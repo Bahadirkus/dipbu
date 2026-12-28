@@ -10268,7 +10268,9 @@
     const ust = PG.ust && !acikPencere(); PG.ust = PG.alt = false;   // kapatılan pencereden gidiliyor: yeni sayfa pencere kaydının yerine geçer; açıksa kayıt durur, geri gelince pencere açılır
     /* Safari motoru (iPhone uygulaması) location.replace("#…") sonrası eski kaydın pencere durumunu korur: kapanan pencere hâlâ geçmişte sanılıp
        geri alınıyor, yeni sayfa açılmadan kapanıyordu (sepette "Yeni adres ekle", süzgeçte "Uygula"). replaceState durumu da değiştirir. */
-    if (!PATHS && !ust) { location.hash = h; return; }
+    /* Sayfa tam yüklenmeden (load) dokunuş dışında verilen location.hash iPhone'da yeni kayıt açmaz, öncekinin yerine yazılır: yığında 2 sayfa görünür ama
+       geri gidilecek kayıt yoktur, Geri takılırdı. O ana kadar kayıt pushState ile eklenir; sitede hep böyledir. */
+    if (!PATHS && !ust && document.readyState === "complete") { location.hash = h; return; }
     PG.yerinde = ust;   // pencere kaydının yerine yazıldı: ayrılınan sayfanın görüntüsü pencere açılmadan önce alındı
     history[ust ? "replaceState" : "pushState"](null, "", urlOf(h)); onRoute(); PG.yerinde = false;
   }
@@ -10295,8 +10297,14 @@
 
   function goBack(parent) {
     if (PG.ust || PG.geri) { PG.is = () => goBack(parent); closeSheet(true); pencereBirak(); return; }   // önce pencere kaydı biter, sonra sayfa
-    if (stack.length > 1) history.back();
-    else goReplace(parent || "#/");      // ilk açılan sayfa (bildirim, bağlantı): üst sayfa onun yerine geçer; eklenince telefonun geri tuşu yine buraya dönüyordu
+    if (stack.length > 1) {
+      const h = current, n = history.state && history.state.n; history.back();
+      /* Güvence: geçmişte kayıt yoksa geri çağrısı hiçbir şey yapmaz, kişi sayfada kalırdı. Kıpırdamadıysa önceki sayfa bunun yerine açılır (yalnız uygulamada). */
+      if (!PATHS) setTimeout(() => {
+        if (PG.ust || PG.geri || current !== h || routeNow() !== h || (history.state && history.state.n) !== n || stack.length < 2) return;
+        const o = stack[stack.length - 2]; stack.length = yigNo.length = stack.length - 1; goReplace(o && o !== h ? o : parent || "#/"); geriIzni();
+      }, 600);
+    } else goReplace(parent || "#/");      // ilk açılan sayfa (bildirim, bağlantı): üst sayfa onun yerine geçer; eklenince telefonun geri tuşu yine buraya dönüyordu
   }
   /* iPhone uygulamasında sol kenardan sağa kaydırınca geri gidilir. Hareketi iOS'un kendisi çizer (CapacitorView.swift, DipbuGeri) ve geçmişte
      bir adım geri gider; burada yalnız ne zaman açık olduğu söylenir: gidilecek sayfa varken, alt pencere ya da yüz tarama ekranı açık değilken.

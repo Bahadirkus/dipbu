@@ -4367,6 +4367,18 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("kombin sepet: sepetteki ikinci kez eklenmez", new Set(t.sepet().map(c => c.u)).size === t.sepet().length && t.sepet().length >= n1, n1 + " → " + t.sepet().length + " / " + u1.length);
     bak("kombin sepet: JS hatası yok (kayıtlı kişi)", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
   });
+  // Uygulama yüklenirken gezinme: iPhone'da sayfa tam yüklenmeden location.hash yeni geçmiş kaydı açmıyor, Geri takılıyordu (simülatörde görüldü; jsdom'da hata kendiliğinden çıkmaz, kaydın nasıl açıldığına bakılır)
+  bolum(14, async () => { for (const plat of ["ios", "android"]) {
+    const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => plat, Plugins: {} }; w.fetch = async () => { throw new Error("yok"); }; }), H = t.w.history, yer = () => t.w.location.hash.split("?")[0], itilen = [];
+    const git = async h => { const b = t.d.createElement("button"); b.dataset.go = h; t.d.getElementById("app").appendChild(b); b.click(); await bekle(300); }, geri = async ms => { t.d.querySelector(".appbar [data-back]").click(); await bekle(ms); }, it = H.pushState; let hazir = "interactive";
+    H.pushState = function (a, b, c) { itilen.push(c); return it.apply(this, arguments); }; Object.defineProperty(t.d, "readyState", { configurable: true, get: () => hazir });
+    const n0 = H.length; await git("#/hakkinda"); const y1 = yer(), n1 = H.length; await geri(400);
+    bak(plat + ": sayfa yüklenmeden açılan sayfanın geçmiş kaydı var, Geri çalışır", itilen.join() === "#/hakkinda" && y1 === "#/hakkinda" && n1 === n0 + 1 && /^(#\/)?$/.test(yer()), JSON.stringify([itilen, y1, n0, n1, yer()]));
+    hazir = "complete"; itilen.length = 0; await git("#/hakkinda"); const y2 = yer(); await geri(1000);
+    bak(plat + ": sayfa yüklendikten sonra eskisi gibi, Geri bir adım gider", !itilen.length && y2 === "#/hakkinda" && /^(#\/)?$/.test(yer()), JSON.stringify([itilen, y2, yer()]));
+    await git("#/kategoriler"); await git("#/hakkinda"); H.back = () => {}; await geri(1000); const y3 = yer(), c3 = !!t.d.querySelector("#app a.kt"); delete H.back; await git("#/hakkinda"); await geri(400);
+    bak(plat + ": geçmişte kayıt yoksa da Geri önceki sayfayı açar, sonraki gezinme bozulmaz", y3 === "#/kategoriler" && c3 && yer() === "#/kategoriler" && !t.hatalar.some(m => !/^Could not load script/.test(m)), JSON.stringify([y3, c3, yer(), t.hatalar])); t.w.close();
+  } });
   const benim = parcala(PARCA[1])[PARCA[0] - 1];
   console.log("parça " + PARCA.join("/") + ": " + BOLUM.length + " bölümden " + benim.length + " tanesi (" + benim.map(b => b.no).join(", ") + ")");
   for (const b of benim) { const t0 = Date.now(), n0 = sonuc.length; await b.is(); console.log("bölüm " + b.no + ": " + (sonuc.length - n0) + " test, " + Math.round((Date.now() - t0) / 1000) + " sn (yazılan " + b.sure + ")"); }
