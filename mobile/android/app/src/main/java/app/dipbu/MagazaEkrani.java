@@ -637,6 +637,7 @@ final class MagazaEkrani extends ComponentDialog {
                 else if (evre == 2 && sure >= (dolu ? 25 : 12) && okunuyor && !yuklemeHata && yenidenAc < 2 && magazada(acikSayfa)) {
                     // Belge 12 saniyedir (gövdesi gelmeye başladıysa 25 saniyedir) okunamıyor: aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
                     yenidenAc++;
+                    sonHareket = SystemClock.elapsedRealtime();      // bekleme yeni denemeden sayılır
                     kayit("sayfa takildi, yeniden aciliyor");
                     web.loadUrl(acikSayfa);
                 } else hazirBak(no, ilk);

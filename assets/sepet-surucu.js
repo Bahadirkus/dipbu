@@ -1183,6 +1183,12 @@ window.DIPBU_DRV = function (CFG) {
       var top = q.reduce(function (a, b) { return a + b; }, 0);
       return top !== n || q.some(function (v) { return v > 1; }) ? "Mağazanın sepetinde " + top + " adet var, " + n + " olmalıydı" : "";
     }
+    // FLO: adet artır / azalt kutusunun içinde düz yazı (28 Aralık, iPhone simülatörü). Kutu sayısı ürün sayımıza eşit değilse okunmamış sayılır
+    if (CFG.store === "flo") {
+      var fl = [].slice.call(document.querySelectorAll('[class*="product-card__inc-dec"] .item-units')).filter(vis).map(function (e) { var m = (e.textContent || "").trim().match(/^\d{1,3}$/); return m ? +m[0] : NaN; });
+      if (!fl.length || fl.length !== n || fl.some(isNaN)) return null;
+      var ft = fl.reduce(function (a, b) { return a + b; }, 0); return ft === n && fl.every(function (v) { return v === 1; }) ? "" : "Mağazanın sepetinde " + ft + " adet var, " + n + " olmalıydı";
+    }
     // Linens: adı olmayan iki düğmenin arasında yalnız sayı var. Sayısı ürün sayımıza eşit olan böyle kutular okunur; eşit değilse okunmamış sayılır
     var ks = [].slice.call(document.querySelectorAll("main div,main span,body div")).filter(function (e) {
       if (e.childElementCount !== 3 || !vis(e) || e.closest("header,footer,nav,#dipbu-serit,[role=dialog]")) return false;

@@ -914,7 +914,7 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                 }
                 else if self.phase == 2, sure >= (govde ? 25 : 12), okunuyor, self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
                     // Belge 12 saniyedir (gövdesi gelmeye başladıysa 25 saniyedir) okunamıyor: aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
-                    self.yenidenAc += 1; self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
+                    self.yenidenAc += 1; self.sonHareket = Date(); self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
                 }
                 else { self.hazirBak(nav, commitGen: commitGen, ilk: ilk) }
             }
