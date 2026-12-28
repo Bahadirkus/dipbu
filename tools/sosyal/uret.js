@@ -1,6 +1,6 @@
 /* Günün kombini videolarını üretir: node tools/sosyal/uret.js <çıktı klasörü>
    Veri o an yayındaki siteden okunur; elle bir şey yazılmaz. Çıktı: gonderiler.json + <yuva>.mp4, <yuva>-kapak.jpg (yuva: erkek, kadin). Hiçbir yere göndermez (yayinla.js gönderir).
-   SAATLI=1: yalnızca paylaşım saati yaklaşan yuva · GUN=YYYY-AA-GG: başka gün (deneme) · DURUM=<durum.json>
+   SAATLI=1: yalnızca paylaşım saati yaklaşan yuva · YUVA=erkek|kadin: yalnız biri · GUN=YYYY-AA-GG: başka gün (deneme) · DURUM=<durum.json>
    Gerekli: playwright-core, Chrome (KROM), ffmpeg (FFMPEG), python3 ve modeller (kalip/video.js). Site yalnız bugünün kombinini gösterdiği için başka günün videosu üretilemez, kuralları denenir. */
 "use strict";
 const fs = require("fs"), path = require("path"), S = require("./sec"), K = require("./kalip/video"), AYAR = require("./ayar"), { kayit } = require("./sayfa");
@@ -29,7 +29,7 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
   // Bahadir'in yönetim sayfasından durdurdukları (api/kombin-video.js): üretilmez, zamanlanmışsa geri çekilir. Liste okunamazsa hiçbir şey zamanlanmaz
   const dur = SAATLI ? (await (await al(SUNUCU + "/sosyal.json?v=" + simdi)).json()).dur : []; if (!Array.isArray(dur)) throw new Error("durdurulanlar okunamadı");
   for (const k of dur) { console.log(k + ": yönetimden durduruldu"); if (Object.keys(((durum.paket || {})[k] || {}).ag || {}).length) iptal.push(k); }
-  const Y = S.yuvalar(gun, simdi, !SAATLI).filter(y => !dur.includes(gun + "|" + y.yuva));
+  const Y = S.yuvalar(gun, simdi, !SAATLI).filter(y => !process.env.YUVA || y.yuva === process.env.YUVA).filter(y => !dur.includes(gun + "|" + y.yuva));
   if (!Y.length) console.log("şu an hazırlanacak gönderi yok");
   else {
     // Zamanlanmış video paylaşımdan önce bir kez daha bakılır: kombin ya da toplam değiştiyse yenisi üretilir, artık doğrulanamıyorsa zamanlanan geri çekilir (yayinla.js)
