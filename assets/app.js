@@ -3026,12 +3026,12 @@
       return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a></h3>" + (SIPB[s] ? sipSoru(s) : "") + g.map(row).join("") +
         (tek_ ? '<p class="cteklif">' + tek_ + "</p>" : "") +
         (si ? (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
-          // Ödenecek tutar açılmadan görünür; satırlar toplanınca o tutarı verir. "Kargo" satırı açılınca yalnız koşullar yazar
+          // Ödenecek tutar açılmadan görünür (mağazanın sepetinde okunmadıysa "Tahmini tutar"); satırlar toplanınca o tutarı verir. "Kargo" satırı açılınca yalnız koşullar yazar
           '<div class="ctop">' + (ok.length > 1 || fark ? '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" : "") +
             (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") +
             '<details><summary class="csum"><span>Kargo' + I.chev + "</span><span" + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + "</span></summary>" +
             [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details></div>" +
-          '<div class="cfoot"><div class="code"><span>Ödeyeceğin tutar</span><b>' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b>" + (tek_ && ind && !bek ? "<small>mağaza indirimi hariç</small>" : "") + "</div>" +
+          '<div class="cfoot"><div class="code"><span>' + (gor ? "Ödeyeceğin tutar" : "Tahmini tutar") + '</span><b>' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b>" + (tek_ && ind && !bek ? "<small>mağaza indirimi hariç</small>" : "") + "</div>" +
             (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") +
         (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '">' + I.check + ad + " siparişini verdim</button>") + "</section>";
     }).join("");
