@@ -1096,10 +1096,31 @@ window.DIPBU_DRV = function (CFG) {
     var d = t.replace(/[^\d.,]/g, ""), m = d.match(/^(.*)[.,](\d{1,2})$/);
     return m ? +(m[1].replace(/[.,]/g, "") + "." + m[2]) : /^\d{1,3}([.,]\d{3})*$|^\d+$/.test(d) ? +d.replace(/[.,]/g, "") : null;
   }
+  /* FLO (29 Aralık): aynı sayfada iki özet var (mobil ve genel), indirim satırının adında başka bir tutar yazıyor ("1.250 TL Üzeri %25 İndirim").
+     Her özet kendi içinde tutmalı: Ürünler − İndirim + Kargo = Toplam. İki özet farklıysa ya da tanınmayan satır varsa okunmamış sayılır */
+  function floTutar() {
+    var hepsi = function (q, k) { return [].slice.call((k || document).querySelectorAll(q)); }, yz = function (e) { return (e.textContent || "").replace(/\s+/g, " ").trim(); }, top = [], son = [];
+    hepsi(".mobile-summary-container-total__text,.cart-summary-container__footer .generic-total").forEach(function (e) { var v = para(yz(e)); if (v !== null && top.indexOf(v) < 0) top.push(v); });
+    var iyi = top.length === 1 && hepsi(".mobile-summary-container,.cart-summary-container__body").every(function (k) {
+      var urun = null, ind = 0, kargo = 0, r = hepsi('[class*="summary-container__review"]', k); if (!r.length) return true;
+      if (!r.every(function (x) {
+        var ad = fold(yz(x.querySelector('[class*="__label"]') || x)), v = hepsi('[class*="__price"],.no-free-cargo-wrapper', x).map(function (e) { return para(yz(e)); }).filter(function (y, i, l) { return y !== null && l.indexOf(y) === i; });
+        if (/^kargo/.test(ad)) { kargo = v.length === 1 ? v[0] : 0; return v.length < 2; }      // tutar yazmıyorsa ("Ücretsiz") 0 sayılır, toplam bunu doğrular
+        if (v.length !== 1) return false;
+        if (/^urun(ler)?( toplami)?( \d+ (urun|adet))?$/.test(ad)) { if (urun !== null) return false; urun = v[0]; return true; }
+        if (/^(indirim|kupon|kampanya)|^[a-z ]*indirimi?( |$)/.test(ad)) { ind += v[0]; return true; }
+        return false;
+      }) || urun === null || Math.abs(urun - ind + kargo - top[0]) > 0.06) return false;
+      var t = Math.round((urun - ind) * 100) / 100; if (son.indexOf(t) < 0) son.push(t); return t > 0;
+    });
+    if (CFG.kayit) note("flo ozeti: toplam " + top + " urun " + son + (iyi ? "" : " tutmuyor"));
+    return iyi && son.length === 1 ? son[0] : null;
+  }
   async function tutarOku() {
     if (window.Shopify) {
       try { var c = await (await fetch("/cart.js", { credentials: "same-origin", headers: { Accept: "application/json" } })).json(); return c && c.currency === "TRY" && c.total_price > 0 ? c.total_price / 100 : null; } catch (e) { return null; }
     }
+    if (CFG.store === "flo") return floTutar();
     var yaz = function (e) { return String(e.innerText || e.textContent || "").replace(/\s+/g, " ").trim(); }, ust = "header,footer,nav,#dipbu-serit", son = [], ara = [], diger = [], kargo = [], ind = 0, topInd = [];
     var l = [].slice.call(document.querySelectorAll("body *")).filter(function (e) { return !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName) && (e.textContent || "").length < 600 && e.textContent.replace(/\s+/g, " ").trim().length < 60 && !e.closest(ust) && vis(e); });
     var p = l.filter(function (e) { return para(yaz(e)) !== null && ![].some.call(e.children, function (x) { return para(yaz(x)) !== null; }); });

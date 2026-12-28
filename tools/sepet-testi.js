@@ -330,6 +330,9 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     await son(p);
   })());
   // 7a) Mağaza sepetindeki gerçek tutar (Hatemoğlu: Dipbu 7.984, mağazanın sepeti 5.738): özet satırları birbirini doğrularsa bildirilir, yoksa boş kalır
+  // FLO'nun gerçek sepet kutuları (29 Aralık): ürün kartı, mobil özet ve genel özet aynı sayfada
+  const floOz = (urun, ind, kargo, top, top2, ek) => { const g = (c, l) => l.filter(x => x[1]).map(([a, b]) => '<div class="' + c + '__review"><div class="' + c + '__label">' + a + '</div><div class="' + c + "__price" + (/^Kargo/.test(a) ? "--cargo" : "") + '">' + b + "</div></div>").join(""), l = [["Ürünler", urun], ["İndirim<div><div>1.250 TL Üzeri %25 İndirim</div></div>", ind], ["Kargo", kargo], [ek, ek ? "10,00 TL" : ""]];
+    return '<div class="merchant-product-card__inc-dec-wrapper"><span class="inc-dec--buttons"><i></i><span class="item-units">1</span><i></i></span></div><div class="merchant-product-card__price-wrapper">' + urun + '</div><div class="mobile-summary-container ">' + g("mobile-summary-container", l) + '<p>Toplam</p><span class="mobile-summary-container-total__text">' + top + '</span></div><div class="cart-summary-container"><div class="cart-summary-container__body">' + g("cart-summary-container", l) + '</div><div class="cart-summary-container__footer">Toplam <span class="generic-total">' + (top2 || top) + "</span></div></div>"; };
   const adet = '<input name="qty" value="1">', oz = (...l) => l.map(([a, b]) => "<div><span>" + a + "</span><span>" + b + "</span></div>").join("");
   for (const [ad, ozet, beklenen, sz, yok, magaza] of [
     ["ara toplam, indirim, bedava kargo", oz(["Ara Toplam", "7.984,00 TL"], ["Sepette indirim", "-2.246,00 TL"], ["Kargo", "Ücretsiz"], ["Genel Toplam", "5.738,00 TL"]), 5738],
@@ -346,7 +349,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     ["Hatemoğlu: ürün satırındaki kampanya ayrıca yazar, toplam indirim yeter", oz(["Kampanya İndirimi", "-250,00 TL"]) + "<hr>" + oz(["Öneri ürün indirimi", "6.000,00 TL"], ["Ürünlerin Toplamı", "29.900,00 TL"], ["Toplam İndirim", "-20.170,00 TL"], ["Genel Toplam", "9.730,00 TL"]), 9730],
     ["Slazenger: toplam ödeme düğmesinde, kazanç satırı indirim", '<p>Ücretsiz kargo için <strong>1.500,10 TL</strong> daha ürün ekleyin.</p>' + oz(["Ürün Toplamı", "2.599,90 TL"], ["Kazancınız:", "-1.800,00 TL"], ["Teslimat Ücreti", "99,90 TL"]) + '<a id="cart-checkout-btn"><span>899,80 TL -&nbsp;</span>Satın Al</a>', 799.9, "", 0, "slazenger"],
     ["Linens: genel toplam satırı yok, adet iki düğme arasında", '<div><div><button></button><span>1</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-249,00 TL"]), 2241, "", 1, "linens"],
-    ["FLO: adet düz yazı", '<div class="merchant-product-card__inc-dec-wrapper"><i></i><span class="item-units">1</span><i></i></div><p><span>1.349,99 TL</span></p>' + oz(["Kargo", "79,99 TL"], ["Toplam", "1.429,98 TL"]), 1349.99, "", 1, "flo"],
+    ["FLO: iki özet, indirim ve kargo", floOz("1.899,99 TL", "-&nbsp;475,00 TL", "79,99 TL", "1.504,98 TL"), 1424.99, "", 1, "flo"],
+    ["FLO: indirim yok", floOz("1.349,99 TL", "", "79,99 TL", "1.429,98 TL"), 1349.99, "", 1, "flo"],
+    ["FLO: kargo ücretsiz", floOz("2.899,99 TL", "-&nbsp;475,00 TL", "Ücretsiz", "2.424,99 TL"), 2424.99, "", 1, "flo"],
+    ["FLO: kargonun ücretsiz olduğu yazıyor, toplam tutmuyor", floOz("2.899,99 TL", "", "Ücretsiz", "2.979,98 TL"), null, "", 1, "flo"],
+    ["FLO: indirim okunup toplamla tutmuyor", floOz("1.899,99 TL", "-&nbsp;400,00 TL", "79,99 TL", "1.504,98 TL"), null, "", 1, "flo"],
+    ["FLO: iki özet farklı", floOz("1.899,99 TL", "-&nbsp;475,00 TL", "79,99 TL", "1.504,98 TL", "1.604,98 TL"), null, "", 1, "flo"],
+    ["FLO: tanınmayan satır", floOz("1.899,99 TL", "-&nbsp;475,00 TL", "79,99 TL", "1.504,98 TL", "", "Hediye paketi"), null, "", 1, "flo"],
     ["Linens: satırlar tutmuyor", '<div><div><button></button><span>1</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-149,00 TL"]), null, "", 1, "linens"],
     ["Linens: toplam var, bir indirimin adı tanınmıyor", oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Tüm İndirimlere Ek %10", "-249,50 TL"], ["Sepette %50", "2.495,00 TL"], ["Toplam", "2.245,50 TL"]), 2245.5, "", 0, "linens"],
     ["Taç: toplam var, indirimin adı tanınmıyor", oz(["Ara Toplam", "3.759,00 TL"], ["Kargo", "Ücretsiz"], ["Sepette %25", "939,75 TL"], ["Toplam", "2.819,25 TL"]), 2819.25, "", 0, "tac"],
