@@ -624,7 +624,12 @@ window.DIPBU_DRV = function (CFG) {
     var p0 = here(), sz = kendi ? { el: null } : S.elle === S.i && (!it.sz || etk || st.boy === "?") ? { el: null } : await pickSize(it.sz, st);
     // Beden düğmeleri "Sepete ekle"den geç çizilebiliyor (Columbia, 28 Aralık: sayfa geldikten 3 sn sonra "bulunamadı" denmişti): beklenir, yine yoksa sayfa bir kez yenilenir
     for (var gec = 0; sz.bul && !etk && gec < 5000; gec += 500) { await sleep(500); if (gec === 1000) closeOverlays(); if (sizeCands(nz(it.sz)).some(function (x) { return x.sc >= 4; }) || (/^\d{2}$/.test(nz(it.sz)) && boylar(nz(it.sz)).boy.length)) { note("beden gec cizildi"); sz = await pickSize(it.sz, st); } }
-    if (CFG.kayit && sz.bul && !etk) { var bv = []; [].slice.call(document.querySelectorAll("option,button,label,li,a,span,div")).forEach(function (e) { var t = String(e.textContent || "").trim(); if (!e.childElementCount && t && t.length < 12 && bv.length < 24 && ctxScore(e).sc >= 4 && bv.indexOf(t) < 0) bv.push(t); }); note("sayfadaki bedenler: " + bv.join(" | ")); }
+    if (CFG.kayit && sz.bul && !etk) {      // ölçüm: mağaza bedeni nasıl çiziyor
+      var kd0 = [].slice.call(document.querySelectorAll("body *")).filter(function (e) { return !/^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) && !e.childElementCount && vis(e) && !e.closest("header,footer,nav"); });
+      note("sayfadaki sayilar: " + kd0.filter(function (e) { return /^\W*\d{2}(\W.{0,8})?$/.test((e.textContent || "").trim()); }).slice(0, 14).map(function (e) { return e.tagName + ":" + e.textContent.trim() + ":" + ctxScore(e).sc; }).join(" | "));
+      kd0.filter(function (e) { return /beden|boy /.test(fold(e.textContent) + " ") && e.textContent.length < 60; }).slice(0, 4).forEach(function (e) { var k = e.parentElement.parentElement || e; note("beden yazisi: " + String(k.innerText || "").replace(/\s+/g, " ").slice(0, 80) + " # " + k.outerHTML.replace(/\s+/g, " ").slice(0, 110)); });
+      try { var pv = JSON.parse(document.getElementById("__NEXT_DATA__").textContent).props.pageProps.product.variants; note("sayfa verisi: " + pv.length + " " + JSON.stringify([].concat(pv[0].specs || []).map(function (x) { return x.specName + "=" + x.specValueName; })).slice(0, 160)); } catch (e) { note("sayfa verisi yok"); }
+    }
     if (sz.bul && !etk && yenile("beden")) return "nav";
     if (sz.boy) { note("birden cok boy: " + sz.boy.join(",")); st.boy = "?"; if (CFG.dvm) return sec(); return fail("Bu bedenin birden çok boyu var; boyunu mağazada seç"); }
     if (S.elle === S.i && etk) st.elle = 1;                         // ölçüyü kullanıcı seçti: sepette listemizdeki adla karşılaştırılmaz
