@@ -4,7 +4,7 @@
 import { ikiParmak } from "./android-hesaplar.mjs";
 // data/gorsel/eksik.js yerine: "yok" = dosya inmedi, "liste" = ayakkabı dışındaki bütün Slazenger ürünlerinin fotoğrafı eksik
 const EKSIK = `(()=>{const h=document.head,a=h.appendChild.bind(h);window.__ek={mod:'yok',n:0};h.appendChild=e=>{if(e.tagName!=='SCRIPT'||!/gorsel\\/eksik\\.js/.test(e.src))return a(e);const m=__ek.mod;if(m==='liste'){const l=[];const al=(x,k)=>{if(/slazenger/.test(x.img||'')&&(x.p||k)!=='ayakkabi')l.push(new URL(x.img).toString())};(window.DEALS||[]).forEach(x=>al(x));Object.keys(window.KATALOG||{}).forEach(k=>(KATALOG[k]._x||[]).forEach(x=>al(x,k.split('|')[1])));window.GORSEL_EKSIK=l.concat('https://www.slazenger.com.tr/deneme-1.jpg');__ek.n=l.length}setTimeout(()=>m==='liste'?e.onload():e.onerror(),50);return e}})()`;
-const SUNUCU = `(()=>{ if(window.__sn)return; const S=window.__sn={veri:{},surum:1,cagri:[],jeton:100,limit:0,cakisma:0}; const f=window.fetch;
+export const SUNUCU = `(()=>{ if(window.__sn)return; const S=window.__sn={veri:{},surum:1,cagri:[],jeton:100,limit:0,cakisma:0}; const f=window.fetch;
   const Y=(o,s)=>Promise.resolve(new Response(JSON.stringify(o),{status:s||200,headers:{"content-type":"application/json"}}));
   S.hak=()=>({uye:true,plus:true,plusBitis:Date.now()+2e9,manken:{kalan:S.jeton,sinir:100,ek:0,yenilenme:Date.now()+4e8},foto:{kalan:50,sinir:50,yenilenme:Date.now()+4e7},odeme:true});
   S.uyari=[];

@@ -8,6 +8,7 @@ import { spawnSync, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { gezinti } from "./android-gezinti.mjs";
+import { SUNUCU } from "./android-hesap.mjs";
 
 const OUT = process.argv[2] || "android-cikti", MAGAZA = process.argv.slice(3), PK = "app.dipbu", ADB = process.env.ADB || "adb";
 fs.mkdirSync(OUT, { recursive: true });
@@ -421,8 +422,40 @@ async function magaza(m) {
   } finally { lc.kill(); gun.end(); }
 }
 
+/* Güncelleme: eski paket (ESKI) gerçek hâliyle kurulur; sepet, favori, adres ve açık hesap oluşturulur, üstüne yeni paket (YENI) kurulur, hepsi yerinde mi bakılır.
+   Hesap uydurmadır, sunucunun yanıtı uygulamanın içinde verilir. Yeni paketin ilk açılışı uçak kipindedir: uydurma oturum gerçek sunucuya gitmez. */
+async function guncelleme() {
+  const J = JSON.stringify, ucak = a => adbS("shell", "cmd", "connectivity", "airplane-mode", a ? "enable" : "disable"), surum = () => (adbS("shell", "dumpsys", "package", PK).match(/versionCode=(\d+)/) || [])[1], KART = "#app .pcard";
+  const yaz = (p, s = "#app") => p.js(`((document.querySelector(${J(s)})||{}).innerText||"").replace(/\\s+/g," ")`), git = async (p, h, ms = 1500) => { await p.js(`location.hash=${J(h)}`); await bekle(ms); }, kap = async p => { await p.js("[...document.querySelectorAll('#sheet [data-close-sheet],#consent button')].forEach(b=>b.click())"); await bekle(700); };
+  const depo = p => p.js("JSON.stringify(Object.assign({},localStorage))").then(JSON.parse), dolu = p => kadar(() => p.js(`document.querySelectorAll(${J(KART)}).length`), 60000);
+  const ANAHTAR = ["ir-cart", "ir-like", "ir-fav", "ir-addr", "ir-gender", "ir-kisiler", "ir-izin", "ir-consent"], sira = d => JSON.parse(d["ir-cart"] || "[]").map(c => c.u + "|" + (c.sz || "")), satir = p => p.js("[...document.querySelectorAll('.crow')].map(c=>c.querySelector('[data-cart-del]').dataset.cartDel+'|'+(c.querySelector('[data-cart-del]').dataset.sz||''))");
+  console.log("Güncelleme"); adbS("uninstall", PK); adb("install", process.env.ESKI); const v0 = surum(); await durul(); baslat(); let p = await uyg(); await karsilama(p); await dolu(p); await kap(p);
+  await p.gonder("Page.enable"); await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: SUNUCU }); await p.gonder("Page.reload"); await bekle(5000); await dolu(p); await kap(p);
+  // Sepete dokunarak: üç ayrı mağazadan birer ürün, ilki favoriye de eklenir
+  for (const m of ["puma", "gap", "hotic"]) {
+    await git(p, "#/marka/" + m); await dolu(p); await bekle(1200); await dokun(p, "#app .pcard a, #app a.pcard"); if (!await kadar(() => p.js("!!document.querySelector('[data-item-add]')"), 10000)) { ok("güncelleme hazırlığı: " + m + " ürünü açıldı", false, await p.js("location.hash")); continue; } await bekle(1000);
+    if (m === "puma") { await dokun(p, "#app [data-like]"); await bekle(1200); await kap(p); }
+    if (await p.js("(()=>{const l=[...document.querySelectorAll('[data-item-sz]')].filter(e=>!e.disabled&&e.getClientRects().length);if(l.length<2)return false;l[l.length-1].setAttribute('data-gd','1');return true})()")) { await dokun(p, "[data-gd]"); await bekle(500); }
+    await dokun(p, "[data-item-add]"); await bekle(1500); await kap(p);
+  }
+  const adr = { s: 2, l: [{ id: "a1", ad: "Deneme", soyad: "Test", eposta: "deneme@example.com", tel: "5321234567", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa Mah", adres: "Deneme Sokak No 1 Daire 1", pk: "34710", izin: 1 }], v: "a1", ep: ["deneme@example.com"], on: 0 };
+  await p.js(`localStorage.setItem("ir-addr",${J(J(adr))});localStorage.setItem("ir-uye",${J(J({ oturum: "deneme", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google", taban: {}, at: 0 }))})`); await p.gonder("Page.reload"); await bekle(8000); await dolu(p); await kap(p);
+  await git(p, "#/profil", 2500); const pr0 = await yaz(p); foto("08n-eski-profil"); await git(p, "#/sepet", 3000); foto("08n-eski-sepet"); const d0 = await depo(p), sn = await p.js("JSON.stringify({veri:__sn.veri,surum:__sn.surum})"), s0 = sira(d0);
+  ok("güncelleme: " + v0 + " sürümünde sepet dolu, hesap açık", s0.length === 3 && /Deneme/.test(pr0) && !!d0["ir-uye"], s0.length + " ürün · " + pr0.slice(0, 120)); console.log("    kayıtlar: " + Object.keys(d0).join(" "));
+  // Üstüne kurulum: uygulama arka planda, sonra ağ kapalıyken ilk açılış
+  tus("KEYCODE_HOME"); await bekle(5000); p.kapat(); ucak(true); await bekle(3000); const kur = adb("install", "-r", process.env.YENI), v1 = surum(); ok("güncelleme: " + v0 + " üstüne " + v1 + " kurulur", /Success/.test(kur) && +v1 > +v0, kur.trim().slice(-60));
+  baslat(); p = await uyg(); await bekle(6000); const d1 = await depo(p); await kap(p); await git(p, "#/sepet", 2500); foto("08n-yeni-agsiz");
+  ok("güncelleme: sepet aynı ürün ve bedenlerle kalır", J(sira(d1)) === J(s0), sira(d1).join(" ")); const u0 = JSON.parse(d0["ir-uye"] || "{}"), u1 = JSON.parse(d1["ir-uye"] || "{}"); ok("güncelleme: hesap açık kalır", !!u1.oturum && u1.oturum === u0.oturum && u1.eposta === u0.eposta, "aynı oturum: " + (u1.oturum === u0.oturum));
+  const fark = ANAHTAR.filter(k => d0[k] !== undefined && k !== "ir-cart" && d0[k] !== d1[k]); ok("güncelleme: favori, adres ve tercihler kalır", !fark.length && !!d1["ir-addr"] && !!(d1["ir-like"] || d1["ir-fav"]), "değişen: " + (fark.join(" ") || "yok") + " · silinen kayıt: " + (Object.keys(d0).filter(k => d1[k] === undefined).join(" ") || "yok"));
+  // Ağ açılınca: ekranda da aynı sepet, aynı hesap
+  await p.gonder("Page.enable"); await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: SUNUCU + `;(()=>{const v=${sn};if(!sessionStorage.getItem("gd-sn")){sessionStorage.setItem("gd-sn","1");__sn.veri=v.veri;__sn.surum=v.surum}})()` }); await p.gonder("Page.reload"); await bekle(2000); ucak(false); await bekle(12000); await p.gonder("Page.reload").catch(() => {}); await bekle(8000); await git(p, "#/"); await dolu(p); await kap(p);
+  await git(p, "#/sepet", 2500); await kadar(async () => !/Yükleniyor/.test(await yaz(p)), 25000); await bekle(1500); foto("08n-yeni-sepet"); const l = await satir(p), sy = await yaz(p); ok("güncelleme: sepet ekranında aynı ürünler, son eklenen üstte", J(l) === J(s0.slice().reverse()), l.join(" ")); ok("güncelleme: yeni sepet görünümü gelir", /Mağaza toplamı/.test(sy), sy.slice(0, 200));
+  await git(p, "#/profil", 2500); const pr1 = await yaz(p); foto("08n-yeni-profil"); ok("güncelleme: profilde aynı hesap", /Deneme/.test(pr1) && !/Google ile (devam|giriş)/i.test(pr1), pr1.slice(0, 160)); await git(p, "#/favoriler", 2500); ok("güncelleme: favori ürün durur", /Ürünler 1/.test(await yaz(p)), (await yaz(p)).slice(0, 80)); p.kapat();
+}
+
+if (process.env.YALNIZ_MAGAZA === "guncelleme") try { await guncelleme(); } catch (e) { ok("güncelleme: beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
 try { if (!process.env.YALNIZ_MAGAZA || process.env.YALNIZ_MAGAZA === "uygulama") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
-try { if (!/^(1|uygulama)$/.test(process.env.YALNIZ_MAGAZA || "")) await gez();   // "ekran": yalnız gezinti, "uygulama": gezintisiz
+try { if (!/^(1|uygulama|guncelleme)$/.test(process.env.YALNIZ_MAGAZA || "")) await gez();   // "ekran": yalnız gezinti, "uygulama": gezintisiz
  } catch (e) { ok("gezinti: beklenmeyen hata", false, e.stack); try { foto("g-hata"); } catch (x) {} neden(); }
 for (const m of MAGAZA) try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} }
 const kayitlar = adbS("logcat", "-d", "-v", "time", "*:E"); fs.writeFileSync(path.join(OUT, "logcat-hatalar.txt"), kayitlar.split("\n").slice(-400).join("\n"));
