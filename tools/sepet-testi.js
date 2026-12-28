@@ -728,6 +728,24 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.w.DIPBU_DRV({ run, store: "puma", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 50 && !bek.test(kayit(p)); t++) await bekle(500);
     bak("sepetten sil: " + ad, bek.test(kayit(p)) && !fav, fav + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
   })());
+  // Colin's (28 Aralık): tek bedenli çanta ve şapkada kutu "Seçiniz"de duruyor ("STND" ya da başka adla), seçilmeden eklenmiyordu. İki seçenek varsa kendiliğinden seçilmez
+  for (const [ad, ops, bek] of [["STND", ["STND"], "7"], ["bilinmeyen ad", ["Ayarlanabilir"], "7"], ["iki seçenek", ["Kısa", "Uzun"], "0"]]) is.push((async () => {
+    const run = "tk" + Math.random(), p = sayfa("https://magaza.test/urun-1", '<main><h1>Bot</h1><div class="product-variant"><select name="size"><option value="0">Seçiniz</option>' + ops.map((o, i) => '<option value="' + (7 + i) + '">' + o + "</option>").join("") + '</select></div><button id="e">Sepete Ekle</button></main>', yazi), d = p.w.document, s = d.querySelector("select"); let bas = "";
+    d.getElementById("e").addEventListener("click", () => { bas = s.value; if (s.value !== "0") d.querySelector("main").insertAdjacentHTML("beforeend", "<p>Ürün sepete eklendi</p>"); });
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 0 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "colins", cart: "/cart", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 40 && !bas; t++) await bekle(500);
+    bak("tek bedenli kutu: " + ad, bas === bek, bas + " " + kayit(p)); await son(p);
+  })());
+  // Colin's (28 Aralık): ilk girişte "Sepeti Onayla" boşa gidiyor; mağazanın kendi sepet formu bir kez gönderilir. Bağlantı çalışıyorsa forma dokunulmaz
+  for (const calisir of [false, true]) is.push((async () => {
+    const run = "fo" + Math.random(), p = sayfa("https://magaza.test/cart", '<main><form><div class="u"><a href="/bot">Bot</a><span>100 TL</span></div><a id="nextStep" class="nextStep btn" href="javascript:;">Sepeti Onayla</a><input type="submit" name="startcheckout" value="startcheckout"></form></main>', yazi), d = p.w.document; let form = 0, bag = 0;
+    d.querySelector("form").addEventListener("submit", e => { e.preventDefault(); if (e.submitter && e.submitter.name === "startcheckout") { form++; p.w.history.pushState({}, "", "/login/checkoutasguest"); } });
+    d.getElementById("nextStep").addEventListener("click", () => { bag++; if (calisir) p.w.history.pushState({}, "", "/login/checkoutasguest"); });
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "pay", tutar: null, it: [{ st: "var", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], odeT: Date.now(), bas: {} }));
+    if (calisir) d.getElementById("nextStep").click();
+    p.w.DIPBU_DRV({ run, store: "colins", cart: "/cart", items: [{ u: "https://magaza.test/bot", sz: "" }], addr: ADR }); await bekle(14000);
+    bak("sepet formuyla ödemeye geçiş: " + (calisir ? "bağlantı çalıştıysa dokunulmaz" : "bir kez"), form === (calisir ? 0 : 1), form + "/" + bag + " " + kayit(p)); await son(p);
+  })());
   // Colin's (28 Aralık): sepette önceden kalan ürün satırdaki "Sil" ile silinmiyordu; sepet formunun kendi silme kutularıyla boşaltılır, favori kutusuna dokunulmaz. Form da işe yaramazsa eski yol
   for (const calisir of [1, 0]) is.push((async () => {
     const run = "sf" + Math.random(), sat = i => '<div class="u"><img src="a.jpg"><a href="/bot">Bot</a><span>100 TL</span><input type="checkbox" name="removefromcart" value="' + i + '"><a class="removefromcart-link">Sil</a><input type="checkbox" name="removefromcartandaddfavorite" value="' + i + '"></div>', p = sayfa("https://magaza.test/cart", "<main><form>" + sat(1) + sat(2) + '<input type="submit" name="updatecart" value="updatecart"></form></main>', yazi), d = p.w.document; let gon = "", kac = 0;
