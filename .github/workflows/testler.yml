@@ -138,3 +138,21 @@ jobs:
         run: PARCA=${{ matrix.parca }}/8 KAT=data/katalog node --max-old-space-size=8192 tools/yayin-testi.js
       - uses: actions/upload-artifact@v4
         with: { name: "uyari-${{ matrix.parca }}", path: "${{ runner.temp }}/uyari-${{ matrix.parca }}.json", retention-days: 1, if-no-files-found: ignore }
+  # Sepet ekranının düzeni gerçek tarayıcıda (6 ekran boyu, 5 sepet): taşan ya da üst üste binen yazı yok. jsdom yerleşim hesaplamaz.
+  # Yalnız pull request'te: düzen ürün verisiyle değil kodla değişir, fiyat yayını beklemez.
+  duzen:
+    name: Sepet düzeni
+    if: github.event_name == 'pull_request'
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: paket, path: "${{ runner.temp }}" }
+      - run: tar -xzf "$RUNNER_TEMP/paket.tgz"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Yazı genişliği telefondakine yakın olsun: makinede Inter yok, yerine gelen yazı tipi daha geniş ve satırları böler
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
+      # Tarayıcı makinede kurulu (Chrome); yalnız onu süren küçük paket iner
+      - run: npm i --no-save --no-audit --no-fund playwright-core@1.63.0 && node tools/sepet-duzen-testi.js

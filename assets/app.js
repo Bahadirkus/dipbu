@@ -1559,12 +1559,48 @@
   /* Listedeki hazır galerilere davranış bağlanır: nokta göstergesi, sürükleme, fotoğrafların dokununca inmesi.
      Hem tam çizimde hem listenin yerinde yenilendiği durumda ("Daha fazla göster", süzgeç) çağrılır;
      eskiden ikincisinde bağlanmıyor, yeni gelen kartların galerisi tepkisiz kalıyordu. */
-  /* Sepette mağazanın yana kayan ürünleri: alttaki nokta kaydırdıkça ilerler, şeridin sonunda son nokta yanar */
+  /* Sepette mağazanın yana kayan ürünleri: ekranda tam görünen ürünlerin noktası yanar. İki ürün yan yana sığar, noktası yoktur */
   function seritNokta(e) {
-    const l = e.nextElementSibling.children, en = e.scrollWidth - e.clientWidth, n = en > 0 ? Math.round(e.scrollLeft / en * (l.length - 1)) : 0;
-    [...l].forEach((o, i) => o.classList.toggle("on", i === n));
+    const l = e.nextElementSibling; if (!l || !l.classList.contains("cnokta")) return;
+    [...e.children].forEach((r, i) => { const x = r.offsetLeft - e.offsetLeft - e.scrollLeft; l.children[i].classList.toggle("on", x > -9 && x + r.offsetWidth < e.clientWidth + 9); });
   }
   document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("cserit")) seritNokta(e.target); }, { capture: true, passive: true });
+  /* Yana kaydırma kartın başka yerinde (mağaza adı, ödeme satırları) başlarsa da ürünler kayar. O bölümlerde touch-action: pan-y olduğundan
+     dikey kaydırma tarayıcıda kalır (touchcancel gelir), kaydırınca düğmeye basılmış sayılmaz. Sol kenar iPhone'un geri hareketinindir */
+  let kartKay = null;
+  document.addEventListener("touchstart", e => {
+    const t = e.touches[0], k = e.touches.length === 1 && t.clientX >= 24 && e.target.closest && e.target.closest(".cgroup"), s = k && !e.target.closest(".cserit") && k.querySelector(".cserit");
+    kartKay = s ? { s, x: t.clientX, y: t.clientY, b: s.scrollLeft, d: 0 } : null;
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    const k = kartKay; if (!k) return;
+    const dx = e.touches[0].clientX - k.x, dy = e.touches[0].clientY - k.y;
+    if (!k.d) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (Math.abs(dx) <= Math.abs(dy)) { kartKay = null; return; } k.d = 1; k.s.style.scrollSnapType = "none"; }
+    k.dx = dx; k.s.scrollLeft = k.b - dx;
+  }, { passive: true });
+  const kartBirak = () => {
+    const k = kartKay; kartKay = null; if (!k || !k.d) return;
+    const l = k.s.children, ad = l.length > 1 ? l[1].offsetLeft - l[0].offsetLeft : 1, pay = Math.max(0, (parseFloat(getComputedStyle(k.s).scrollPaddingLeft) || 0) - 12), i0 = Math.round((k.b + pay) / ad);
+    let i = Math.round((k.s.scrollLeft + pay) / ad); if (i === i0 && Math.abs(k.dx) > 30) i += k.dx < 0 ? 1 : -1;      // kısa kaydırma da bir ürün ilerletir
+    k.s.scrollTo({ left: Math.max(0, i * ad - pay), behavior: "smooth" }); setTimeout(() => { if (!kartKay || kartKay.s !== k.s) k.s.style.scrollSnapType = ""; }, 450);
+  };
+  document.addEventListener("touchend", kartBirak, { passive: true });
+  document.addEventListener("touchcancel", kartBirak, { passive: true });
+  /* Açılan döküm ve altındaki düğme çubuğun arkasında kalırsa sayfa o kadar kayar; toplam satırı hep ekranda kalır.
+     O sırada fiyat gelip sayfa yeniden çizilirse kayma yarıda kalıyordu: yerinde sayıyorsa 1,5 sn içinde yeniden başlatılır. */
+  const DOKUM = { s: "", t: 0, y: -1, z: 0 }, dokumKay = () => {
+    clearTimeout(DOKUM.z);
+    const d = Date.now() - DOKUM.t < 1500 && document.querySelector('[data-odeme="' + DOKUM.s + '"]'), c = document.querySelector(".cbar"), b = document.querySelector(".appbar"); if (!d || !d.open || !c) return;
+    const k = Math.min((d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect().bottom + 10 - c.getBoundingClientRect().top, d.getBoundingClientRect().top - (b ? b.getBoundingClientRect().bottom : 0) - 8);
+    if (k <= 1) return;
+    if (window.scrollY === DOKUM.y || DOKUM.y < 0) window.scrollBy({ top: k, behavior: "smooth" });
+    DOKUM.y = window.scrollY; DOKUM.z = setTimeout(dokumKay, 150);
+  };
+  document.addEventListener("click", e => {
+    const d = e.target.closest && e.target.closest("[data-odeme] > summary") && e.target.closest("[data-odeme]"); if (!d) return;
+    DOKUM.s = d.dataset.odeme; DOKUM.t = d.open ? 0 : Date.now(); DOKUM.y = -1; clearTimeout(DOKUM.z); if (!d.open) DOKUM.z = setTimeout(dokumKay, 60);
+  });
+  ["touchstart", "wheel"].forEach(o => document.addEventListener(o, () => { DOKUM.t = 0; }, { passive: true }));   // kişi sayfayı kendisi tutunca bırakılır
   function galeriBagla(kok) {
     kok.querySelectorAll(".cgal").forEach(g => {
       if (g._b) return; g._b = 1;
@@ -3000,10 +3036,10 @@
     if (!cart.length) return { tab: "sepet", html: head + empty("", "Sepetin boş", "", "#/", "Ürünlere göz at") + sipAcik({}) + sipLink() };
     const im = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     const row = r => {
-      const x = r.x, sz = r.c.sz && !yerTutucu(r.c.sz) ? r.c.sz : "", ref = x ? x.ref || x.old : 0;
+      const x = r.x, sz = r.c.sz && !yerTutucu(r.c.sz) ? r.c.sz : "", ref = x ? x.ref || x.old : 0, bOn = !x ? "" : sz.length > 5 ? '<span class="bon">' + bAdX(x) + " </span>" : bAdX(x) + " ";      // dar kutuda uzun beden ("24/36 Ay") tek satıra sığsın diye başındaki ad gizlenir
       const beden = !x ? (sz ? "Beden " + esc(sz) : "") : x.sz && x.sz.length && (x.sz.length > 1 || !r.ok)
-        ? '<button class="cbeden" data-cart-beden="' + esc(x.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="' + bAdX(x) + ' değiştir">' + (sz ? bAdX(x) + " " + esc(sz) : bAdX(x) + " seç") + I.chev + "</button>"
-        : sz ? bAdX(x) + " " + esc(sz) : x.szYok === 1 ? "Bedeni mağazada seçersin" : x.szYok === 2 ? "Tek beden" : "";
+        ? '<button class="cbeden" data-cart-beden="' + esc(x.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="' + bAdX(x) + ' değiştir">' + (sz ? bOn + esc(sz) : bAdX(x) + " seç") + I.chev + "</button>"
+        : sz ? bOn + esc(sz) : x.szYok === 1 ? "Bedeni mağazada seçersin" : x.szYok === 2 ? "Tek beden" : "";
       return '<div class="crow' + (r.ok ? "" : " off") + '">' +
         '<span class="cimg">' + im(x ? x.img : r.c.img) + "</span>" +
         '<span class="cbody"><b>' + (x ? '<a class="cad" href="' + itemHref(x) + '">' + esc(x.n) + "</a>" : esc(r.c.n || "Bu ürün artık listede yok")) + "</b>" +
@@ -3020,17 +3056,18 @@
       if (AUTO(s)) { const y = sepetYazi(s); return '<button class="' + cls + '" data-cart-auto="' + s + ad + y + '">' + y + "</button>"; }
       return '<button class="' + cls + '" data-cart-go="' + s + ad + (NATIVE ? 'mağazada tamamla">Mağazada tamamla' : sepetYazi(s) + '">' + sepetYazi(s)) + "</button>";
     };
-    /* Kartın ödeme bölümü: solda ad, sağda tutar; satırlar toplanınca "Mağaza toplamı"nı verir ve hep açıktır. Mağazanın yapabileceği ama okunmamış
-       indirim düşülmez, "Mağazada düşebilir" yazar. Koşullar varsa "Kargo" satırına dokununca açılır */
-    const odeme_ = (s, ok, sm, tm, fark, si, gor, tek_, ind, bek) => {
+    /* Kartın ödeme bölümü: "Mağaza toplamı" hep görünür, dokununca altında onu veren satırlar açılır (Bahadır, 28 Aralık). Mağazanın yapabileceği
+       ama okunmamış indirim düşülmez, "Mağazada düşebilir" yazar; koşullar satırların altındadır */
+    const odeme_ = (s, ok, sm, tm, fark, si, tek_, ind, bek) => {
       const st = (l, v, c) => '<div class="csum' + (c || "") + '"><span>' + l + "</span><span>" + v + "</span></div>";
       const kv = (si.ok ? '<span class="ok">' : "<span>") + si.kargo + "</span>";
-      const not = [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(esc).concat(tek_ || []);
-      return (ok.length > 1 || fark || si.n ? st("Ürünler", tlx(sm)) : "") +
+      const not = [si.not, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(esc).concat(tek_ || []);
+      return '<details data-odeme="' + esc(s) + '"><summary class="csum tot"><span>Mağaza toplamı<i class="cdetay"><span class="dac">Detay</span><span class="dkp">Gizle</span>' + I.chev + "</i></span><b>" + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b></summary>" +
+        st("Ürünler", tlx(sm)) +
         (fark ? st(fark > 0 ? "Sepet indirimi" : "Mağazadaki fark", (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)), fark > 0 ? " ind" : "") : tek_ && ind ? st("Sepet indirimi", "Mağazada düşebilir") : "") +
-        (not.length ? '<details><summary class="csum"><span>Kargo' + I.chev + "</span>" + kv + "</summary>" + not.concat(si.src || []).map(v => '<p class="cship-src">' + v + "</p>").join("") + "</details>" : '<div class="csum"><span>Kargo</span>' + kv + "</div>") +
+        '<div class="csum"><span>Kargo</span>' + kv + "</div>" +
         (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + "</span></a>" : "") +
-        '<div class="csum tot"><span>Mağaza toplamı</span><b>' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b></div>";
+        not.concat(si.src || []).map(v => '<p class="cship-src">' + v + "</p>").join("") + "</details>";
     };
     let toplam = 0, indirim = 0, kargo = 0, belirsiz = false, olasi = false, cubuk = "";
     const kartlar = keys.map(s => {
@@ -3041,18 +3078,19 @@
       toplam += tm; if (fark > 0) indirim += fark; if (tek_ && ind) olasi = true; ok.forEach(r => { const f = r.x.ref || r.x.old; if (f > r.x.eff) indirim += f - r.x.eff; });
       if (si) { if (si.n === null) belirsiz = true; else kargo += si.n; }
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
-      return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" +
+      return '<section class="cgroup ayri"><div class="cust"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" +
         // Birden çok ürün yana kayar, kart uzamaz; başlıkta toplama giren (stokta olan) ürün sayısı yazar
-        (ok.length > 1 ? '<span class="n say">' + ok.length + " ürün</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + (g.length > 1 ? '<div class="cserit" data-serit="' + esc(s) + '">' + g.map(row).join("") + '</div><div class="cnokta" aria-hidden="true">' + g.map((r, i) => i ? "<i></i>" : '<i class="on"></i>').join("") + "</div>" : g.map(row).join("")) +
-        (si ? '<div class="code">' + odeme_(s, ok, sm, tm, fark, si, gor, tek_, ind, bek) + (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") +
-        (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '" aria-label="' + ad + ' siparişini verdim">Siparişi verdim</button>') + "</section>";
+        (ok.length > 1 ? '<span class="n say">' + ok.length + " ürün</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + (g.length > 1 ? '<div class="cserit" data-serit="' + esc(s) + '">' + g.map(row).join("") + "</div>" + (g.length > 2 ? '<div class="cnokta" aria-hidden="true">' + g.map((r, i) => i > 1 ? "<i></i>" : '<i class="on"></i>').join("") + "</div>" : "") : g.map(row).join("")) + "</div>" +
+        // Ödeme bölümü ürünlerden ayrı, sabit bir parçadır (Bahadır, 28 Aralık: kart tek parça görününce hepsi kayacak sanılıyordu)
+        (!si && (SIPB[s] || !g.some(r => r.x)) ? "" : '<div class="calt">') + (si ? '<div class="code">' + odeme_(s, ok, sm, tm, fark, si, tek_, ind, bek) + (tek ? "" : eylem(s, ok, "cbtn koyu")) + "</div>" : "") +
+        (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '" aria-label="' + ad + ' siparişini verdim">Siparişi verdim</button>') + (!si && (SIPB[s] || !g.some(r => r.x)) ? "" : "</div>") + "</section>";
     }).join("");
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
       (odeme ? '<button class="cadres" data-adr-liste><span>Teslimat adresi</span><b>' + (addr ? esc(adrAd(addr)) : "Ekle") + "</b>" + I.chev + "</button>" : "") +
-      sipLink() + sipAcik(groups) + kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
+      sipLink() + sipAcik(groups) + kartlar + (gone.length ? '<section class="cgroup ayri"><div class="cust"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</div></section>" : "") +
       '<p class="note cdip">Ürünü mağaza satar, ödemeyi mağazada yaparsın. Fiyat ve stok değişebilir.</p>' +
-      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + (rows.some(r => r.bek) ? "Yükleniyor…" : tlx(r2(toplam + kargo)) + (belirsiz ? " <small>+ kargo</small>" : "")) + "</b><span>" + [acik.length > 1 ? acik.length + " mağaza" : "", olasi ? "mağaza indirimi hariç" : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
+      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + (rows.some(r => r.bek) ? "Yükleniyor…" : tlx(r2(toplam + kargo)) + (belirsiz ? " <small>+ kargo</small>" : "")) + "</b><span>" + [acik.length > 1 ? "<i>" + acik.length + " mağaza" : "", olasi ? "mağaza indirimi hariç" : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : nOk + " ürün"].filter(Boolean).join(" · </i>") + "</span></div>" +
         (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Ayrı ayrı öde" : "Sırayla sepete git") + " <small>" + (odeme ? odeme + " ödeme" + (odeme < sirada.length ? ", " + (sirada.length - odeme) + " sepet" : "") : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
@@ -10145,7 +10183,8 @@
     refresh();
     // yana kayan satırlar (süzgeç çubuğu, alt türler, kategori kısa yolları…) aynı ekranda yenilenince yerinde kalır
     const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app " + KAYAN.split(", ").join(", #app "))].map(e => [e.classList[0], e.scrollLeft]) : null;
-    const seritYer = [...document.querySelectorAll("#app [data-serit]")].map(e => [e.dataset.serit, e.scrollLeft]);      // sepette fiyat tazelenince kaydırılan ürün yerinde kalır
+    const seritYer = [...document.querySelectorAll("#app [data-serit]")].map(e => [e.dataset.serit, e.scrollLeft]),
+      odemeAcik = [...document.querySelectorAll("#app [data-odeme][open]")].map(e => e.dataset.odeme);      // sepette fiyat tazelenince kaydırılan ürün yerinde, açılan döküm açık kalır
     const { parts, params } = parse(routeNow());
     if (parts[0] !== "gorseller") GAL_SEC = null;
     if (parts[0] !== "kisi") TASLAK = null;   // düzenleme ekranından çıkıldıysa taslak bırakılır
@@ -10263,7 +10302,9 @@
       // konum satıra göre (offsetLeft geniş ekranda ortalanmış kabın kenarından ölçüyordu, seçili öğe kaçıyordu)
       const x = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; if (x + on.offsetWidth > row.clientWidth) row.scrollLeft = x - 16; });
     seritYer.forEach(([s, x]) => { const e = x && app.querySelector('[data-serit="' + s + '"]'); if (e) { e.scrollLeft = x; seritNokta(e); } });
+    odemeAcik.forEach(s => { const e = app.querySelector('[data-odeme="' + s + '"]'); if (e) e.open = true; });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
+    if (DOKUM.t) { clearTimeout(DOKUM.z); DOKUM.z = setTimeout(dokumKay, 60); }
   }
 
   const yol = h => String(h).split("?")[0];
