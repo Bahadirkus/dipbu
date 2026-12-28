@@ -34,8 +34,11 @@ jobs:
         run: if [ "$SAATLI" = 1 ] && [ "$(node -p 'require("./tools/sosyal/ayar").acik')" = true ]; then echo PAYLAS=1 >> "$GITHUB_ENV"; else echo "paylaşım yok, yalnız üretilir"; fi
       - name: Buffer hesaplarını denetle
         if: ${{ inputs.is == 'denetle' }}
-        env: { BUFFER_KEY: "${{ secrets.BUFFER_KEY }}", KONTROL: "1" }
-        run: node tools/sosyal/yayinla.js && node tools/sosyal/gonderi.js
+        env: { BUFFER_KEY: "${{ secrets.BUFFER_KEY }}", KONTROL: "1", GONDERI: "${{ inputs.gun }}" }
+        # GONDERI (yalnız bu dalda, elle): "klasör|zaman|ağlar"; doluysa o kaydırmalı gönderi Buffer'da zamanlanır
+        run: |
+          if [ -z "$GONDERI" ]; then node tools/sosyal/yayinla.js && node tools/sosyal/gonderi.js; exit; fi
+          IFS='|' read -r K SAAT AGLAR <<< "$GONDERI"; export SAAT AGLAR; node tools/sosyal/gonderi.js "tools/sosyal/gonderi/$K"
       - name: Paylaşım kaydını al
         if: ${{ inputs.is != 'denetle' }}
         run: |

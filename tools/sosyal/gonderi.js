@@ -29,4 +29,6 @@ async function paylas(klasor) {
   if (hata) throw new Error(hata + " ağ gönderilemedi");
 }
 module.exports = { girdi };
-if (require.main === module) (process.argv[2] ? paylas(process.argv[2]) : denetle()).catch(e => { console.error("HATA: " + e.message); process.exit(1); });
+// Zamanlanan gönderilerin sonucu (yalnız okur): SONUC=id,id
+async function sonuc(l) { for (const id of l.split(",")) console.log("sonuç " + id + ": " + JSON.stringify((await gql("query($i: PostInput!) { post(input: $i) { status dueAt error { message } } }", { i: { id } })).post)); }
+if (require.main === module) (process.argv[2] === "tools/sosyal/gonderi/sonuc" ? sonuc(process.env.SAAT) : process.argv[2] ? paylas(process.argv[2]) : denetle()).catch(e => { console.error("HATA: " + e.message); process.exit(1); });
