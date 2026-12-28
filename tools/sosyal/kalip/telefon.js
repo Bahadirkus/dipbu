@@ -53,7 +53,7 @@ async function sepet(tarayici, cins, W) {
     const kac = await p.evaluate(() => JSON.parse(localStorage.getItem("ir-cart") || "[]").length); if (kac !== n) throw new Error("sepete " + kac + "/" + n + " parça eklendi");
     await p.waitForTimeout(3000); await p.evaluate(() => { location.hash = "#/sepet"; }); await p.waitForTimeout(2500); await p.addStyleTag({ content: ".cbar,.toast,.tabbar .badge{display:none!important}" });
     const uygun = V.urunler.map(u => u.s).filter(s => !ODEMESIZ.includes(s));
-    const r = await p.evaluate(uygun => { [...document.querySelectorAll(".cgroup *")].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && /\d,\d\d/.test(n.data))).forEach(e => { const k = e.closest(".cfree"); if (k) k.style.display = "none"; else (e.closest(".n") || e).style.visibility = "hidden"; });
+    const r = await p.evaluate(uygun => { [...document.querySelectorAll(".cgroup *")].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && /\d,\d\d/.test(n.data))).forEach(e => { const k = e.closest(".cfree,.csum"); if (k) k.style.display = "none"; else (e.closest(".n") || e).style.visibility = "hidden"; });
       const q = [...document.querySelectorAll(".cgroup [data-cart-auto],.cgroup [data-cart-shop]")].find(b => /Ödemeye geç/.test(b.textContent) && uygun.includes(b.dataset.cartAuto || b.dataset.cartShop)); if (!q) return null;
       const y = q.getBoundingClientRect().bottom; if (y > 600) window.scrollBy(0, y - 560); const k = q.getBoundingClientRect(); return { dugme: [k.left, k.top, k.width, k.height], s: q.dataset.cartAuto || q.dataset.cartShop, ad: q.getAttribute("aria-label").split(":")[0] }; }, uygun);
     if (!r) throw new Error("ödeme sahnesine uygun mağaza yok");
