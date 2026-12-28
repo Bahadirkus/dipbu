@@ -656,6 +656,7 @@ body.sheet-open{overflow:hidden}
 .cgroup h3 .cstore{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:44px;color:inherit}
 .cgroup h3 .cstore svg{width:16px;height:16px;flex:none}
 .cgroup h3 .n{margin-left:auto;font-size:15px;font-weight:600;white-space:nowrap}
+.cgroup h3 .n small{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
 .crow{position:relative;display:flex;align-items:flex-start;gap:12px;padding:8px 0}
 .crow.off .cimg,.crow.off .cbody b,.crow.off .cprice{opacity:.4}
 .cimg{flex-shrink:0;position:relative;width:68px;height:85px;border-radius:10px;background:var(--paper);overflow:hidden}
@@ -687,17 +688,14 @@ body.sheet-open{overflow:hidden}
 .cfree-b svg{width:14px;height:14px;stroke:currentColor}
 .cteklif{margin:0;padding:8px 0 2px;font-size:14px;line-height:1.4;color:var(--muted)}
 .cteklif b{font-weight:600;color:var(--ok)}
-.ctop{padding-top:6px}
-.ctop summary{min-height:44px;align-items:center;cursor:pointer;list-style:none}
-.ctop summary::-webkit-details-marker{display:none}
-.ctop summary span:first-child{display:inline-flex;align-items:center;gap:4px}
-.ctop summary .ok{color:var(--ok);font-weight:600}
-.ctop summary svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .2s var(--press)}
-.ctop details[open] summary svg{transform:rotate(-90deg)}
-.cfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 8px}
-.code{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:13px;color:var(--muted)}
-.code b{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
-.code small{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.cfoot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 12px}
+.cfoot details{flex:1 1 auto}
+.cfoot details[open]{flex-basis:100%}
+.cfoot summary{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;white-space:nowrap;color:var(--muted);cursor:pointer;list-style:none}
+.cfoot summary::-webkit-details-marker{display:none}
+.cfoot summary.ok{color:var(--ok);font-weight:600}
+.cfoot summary svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .2s var(--press)}
+.cfoot details[open] summary svg{transform:rotate(-90deg)}
 .cbtn{position:relative;display:inline-flex;align-items:center;min-height:36px;margin:4px 0 4px auto;padding:0 14px;border-radius:18px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
 .cbtn::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
 .cbtn.koyu{background:var(--ink);color:#fff}

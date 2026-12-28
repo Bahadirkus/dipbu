@@ -2931,22 +2931,22 @@
     return "#/marka/" + s + (q.length ? "?" + q.join("&") : "");
   }
   // Sepette mağaza başına kargo: yalnızca mağazanın kendi yazdığı bilgiyle
-  // Döner: { kisa: "Kargo" satırının karşısında yazan durum ya da tutar, ok: kargo bedava, kalan/oran: bedava kargoya kalan tutar ve doluluk,
-  //          n: kargo tutarı (bilinmiyorsa null), not: mağazanın koşulu, src: kaynak }
+  // Döner: { kisa: kartta görünen kısa durum, ok: kargo bedava, kalan/oran: bedava kargoya kalan tutar ve doluluk,
+  //          n: kargo tutarı (bilinmiyorsa null), kargo: ayrıntıdaki tutar, not: mağazanın koşulu, src: kaynak }
   // Mağaza eşiğe indirimden SONRAKİ tutarla bakar (22 Aralık, Koton: 3.429,98 TL'lik sepet 500 TL indirimle 2.929,98 oldu, kargo eklendi).
   // Bu yüzden "Kargo bedava" yalnızca tutar en çok inebileceği yere inse de eşiği geçiyorsa yazılır.
   // enAz: tutarın inebileceği en düşük değer (mağazanın sepetinde görülen tutarda tutarın kendisi)
   function shipInfo(s, sum, enAz) {
-    const k = kargoKural(s), r2 = v => Math.round(v * 100) / 100, belirsiz = { kisa: "Ödeme sayfasında", n: null, not: "", src: "" };
+    const k = kargoKural(s), r2 = v => Math.round(v * 100) / 100, belirsiz = { kisa: "Kargo ödeme sayfasında", kargo: "Ödeme sayfasında", n: null, not: "", src: "" };
     if (!k || k.eski) return belirsiz;
     const ek = { not: k.not || "", src: "Kesin tutarı mağaza gösterir." };
     if (k.camp) return Object.assign(belirsiz, ek, { not: k.camp });
     const gecer = v => k.ust ? v > k.free : v >= k.free;
     if (!k.all && k.free && gecer(sum) && !gecer(enAz))
-      return Object.assign(belirsiz, ek, { kisa: tlx(k.free) + (k.ust ? " üzeri" : " ve üzeri") + " bedava", not: "Mağazanın sepet indirimi tutarı bu sınırın altına indirirse kargo " + (k.fee ? tlx(k.fee) + " olur." : "eklenir.") + (k.not ? " " + k.not : "") });
+      return Object.assign(belirsiz, ek, { kisa: "Kargo " + tlx(k.free) + (k.ust ? " üzeri" : " ve üzeri") + " bedava", not: "Mağazanın sepet indirimi tutarı bu sınırın altına indirirse kargo " + (k.fee ? tlx(k.fee) + " olur." : "eklenir.") + (k.not ? " " + k.not : "") });
     if (k.all || (k.free && gecer(sum)))
-      return Object.assign({ kisa: k.not ? "Bedava (koşullu)" : "Bedava", ok: 1, n: k.not ? null : 0 }, ek);
-    const u = k.fee ? { kisa: tlx(k.fee), n: k.fee } : belirsiz;
+      return Object.assign({ kisa: k.not ? "Kargo bedava (koşullu)" : "Kargo bedava", ok: 1, kargo: k.not ? "Ücretsiz (koşullu)" : "Ücretsiz", n: k.not ? null : 0 }, ek);
+    const u = k.fee ? { kisa: "Kargo " + tlx(k.fee), kargo: tlx(k.fee), n: k.fee } : belirsiz;
     if (!k.free) return Object.assign(u, ek);
     const kalan = r2(k.free - sum);
     return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya " + (sepetInd(s, k.free) ? "en az " : "") + "<b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", eksik: Math.max(0, Math.ceil(kalan + (k.ust ? 0.01 : 0))), oran: Math.max(4, Math.min(100, Math.round(sum / k.free * 100))) });
@@ -2981,7 +2981,7 @@
   }
   if (window.DIPBU_TEST) window.DIPBU_TEST.sepetSatir = cartRows;
   if (window.DIPBU_TEST) window.DIPBU_TEST.kesinBeden = (x, bd) => kesinBeden(x, bd);
-  /* Sepet: her mağaza tek kart (ürünler, kargo, ödenecek tutar, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta.
+  /* Sepet: her mağaza tek kart (kargo dahil tutar, ürünler, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta.
      Sıra: son ürün eklenen mağaza ve mağaza içinde son eklenen ürün üstte. cart ekleme sırasını tutar (yeni ürün hep sona yazılır);
      fiyat, stok, beden değişince ya da liste geç inince yer değişmez. */
   function scrCart() {
@@ -3023,15 +3023,15 @@
       toplam += tm; if (fark > 0) indirim += fark; if (tek_ && ind) olasi = true; ok.forEach(r => { const f = r.x.ref || r.x.old; if (f > r.x.eff) indirim += f - r.x.eff; });
       if (si) { if (si.n === null) belirsiz = true; else kargo += si.n; }
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
-      return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a></h3>" + (SIPB[s] ? sipSoru(s) : "") + g.map(row).join("") +
+      return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" +
+        // Son tutar açılmadan görünür: ürünler, mağazanın sepetinde okunan indirim ve bilinen kargo. Bilinmeyen kargo "+ kargo" yazar
+        (ok.length ? '<span class="n">' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + g.map(row).join("") +
         (tek_ ? '<p class="cteklif">' + tek_ + "</p>" : "") +
+        (gor && fark ? '<p class="cteklif">' + (fark > 0 ? ad + " sepette <b>" + tlx(fark) + "</b> indirim yaptı." : ad + " sepetinde tutar " + tlx(-fark) + " daha yüksek.") + "</p>" : "") +
         (si ? (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
-          // Ödenecek tutar açılmadan görünür (mağazanın sepetinde okunmadıysa "Tahmini tutar"); satırlar toplanınca o tutarı verir. "Kargo" satırı açılınca yalnız koşullar yazar
-          '<div class="ctop">' + (ok.length > 1 || fark ? '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" : "") +
-            (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") +
-            '<details><summary class="csum"><span>Kargo' + I.chev + "</span><span" + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + "</span></summary>" +
-            [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details></div>" +
-          '<div class="cfoot"><div class="code"><span>' + (gor ? "Ödeyeceğin tutar" : "Tahmini tutar") + '</span><b>' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b>" + (tek_ && ind && !bek ? "<small>mağaza indirimi hariç</small>" : "") + "</div>" +
+          '<div class="cfoot"><details><summary' + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + I.chev + "</summary>" +
+            '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" + (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") + '<div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(tm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
+            [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details>" +
             (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") +
         (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '">' + I.check + ad + " siparişini verdim</button>") + "</section>";
     }).join("");
