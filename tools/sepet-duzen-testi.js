@@ -2,7 +2,8 @@
    jsdom yerleşim hesaplamadığı için ayrı. Pull request'te koşar; ürün verisi yayınını durdurmaz. Ağ kapalı: ürün fotoğrafı ve canlı fiyat istenmez.
    node tools/sepet-duzen-testi.js [görüntü klasörü] */
 const http = require("http"), fs = require("fs"), path = require("path"), KOK = path.join(__dirname, "..");
-let P; try { P = require("playwright"); } catch (e) { console.log("ATLANDI: playwright yok"); process.exit(process.env.CI ? 1 : 0); }
+let P; try { P = require("playwright"); } catch (e) { try { P = require("playwright-core"); } catch (e2) {}  }
+if (!P) { console.log("ATLANDI: playwright yok"); process.exit(process.env.CI ? 1 : 0); }
 const GORUNTU = process.argv[2] || "", TUR = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
 const EKRAN = [["320x568", 320, 568, 20, 0], ["360x740", 360, 740, 24, 0], ["375x667", 375, 667, 20, 0], ["390x844", 390, 844, 47, 34], ["412x915", 412, 915, 24, 0], ["768x1024", 768, 1024, 24, 20]];
 const UZUN = "Kadın Çıkarılabilir Suni Kürk Yakalı Fermuarlı Cepli Oversize Kapitone Kışlık Uzun Mont";

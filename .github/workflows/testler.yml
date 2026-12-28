@@ -152,4 +152,5 @@ jobs:
       - run: tar -xzf "$RUNNER_TEMP/paket.tgz"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/sepet-duzen-testi.js
+      # Tarayıcı makinede kurulu (Chrome); yalnız onu süren küçük paket iner
+      - run: npm i --no-save --no-audit --no-fund playwright-core@1.63.0 && node tools/sepet-duzen-testi.js
