@@ -624,6 +624,11 @@ window.DIPBU_DRV = function (CFG) {
     if (document.readyState !== "complete") await sakin(6000);      // sayfa tam bitmeden başlandıysa: kendi istekleri durulsun
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
     for (var wm = 0; wm < 12000 && !findAdd(null) && mesgul(); wm += 400) await sleep(400);      // hâlâ yükleniyorsa en çok 12 sn daha
+    // Linens (28 Aralık): sayfa bazen çizili gelip hiç canlanmıyor (fiyat ve ölçüler yok, düğmeler ölü): beklenir, olmazsa bir kez yenilenir
+    var olu = function () { var ab = findAdd(null); if (!/^(linens|tac)$/.test(CFG.store || "") || !document.getElementById("__next") || !ab) return false; for (var k in ab) if (/^__react/.test(k)) return false; return true; };
+    for (var wc = 0; wc < 8000 && olu(); wc += 400) await sleep(400);
+    if (olu() && yenile("sayfanin canliligi")) return "nav";
+    if (olu()) note("sayfa canlanmadi");
     await sleep(500); closeOverlays();
     var etk = !!it.sz && ETIKET.test(nz(it.sz));
     var tekrar = false, sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? (tekrar ? "Ölçüye dokunup seç, sonra Devam et'e bas." : "Ölçünü seç") : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : "Bedenini seç"); try { sessionStorage.removeItem("dipbuDok"); } catch (e) {} var bk = bedenCok() || olcuYeri(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
