@@ -16,9 +16,11 @@ is:
 - diger: alışverişle ilgisiz.
 kisi: kıyafeti giyecek kişi. Son mesajda yazıyorsa: kadin, erkek, kiz (kız çocuk), oglan (erkek çocuk), cocuk (cinsiyeti yazılmamış). 16 yaş ve üstü çocuk yetişkindir. Yazmıyorsa belirsiz. "Sevgilimle, arkadaşlarla gidiyorum" diyen kendisi giyer: belirsiz. "Eşime/eşim için": paneldeki kişinin karşı cinsi.
 yer, butce, beden, yas, magaza, mevsim: YALNIZ son mesajda yazıyorsa doldur; panelde ya da önceki mesajlarda olanı tekrarlama.
-yer: kombinin yeri ya da günü, en yakın olan: iş görüşmesi, toplantı, ofis, düğün, nişan, kına, mezuniyet, cenaze, akşam yemeği, randevu, doğum günü, bayram, konser, parti, yılbaşı, okul, günlük, hafta sonu, seyahat, tatil, plaj, spor, koşu, yoga, maç, kamp, kayak, evde rahat, hediye (yalnız hediye alacaksa). Yazmıyorsa boş. Mevlit, taziye: cenaze. Sinema, buluşma: randevu. Gezi: seyahat.
+yer: kombinin yeri ya da günü, en yakın olan: iş görüşmesi, toplantı, ofis, düğün, nişan, kına, mezuniyet, cenaze, akşam yemeği, randevu, doğum günü, bayram, konser, parti, yılbaşı, okul, günlük, hafta sonu, seyahat, tatil, plaj, spor, koşu, yoga, maç, kamp, kayak, evde rahat, hediye (yalnız hediye alacaksa). Yazmıyorsa boş. Mevlit, taziye: cenaze. Sinema, buluşma: randevu. Gezi: seyahat. Yalnız şehir, ülke, ada, bölge adı yazdıysa ("Roma kombini"): tatil; kayak merkezi: kayak.
+gidilen: son mesajda gidilecek ya da bulunulacak yerin adı (şehir, ülke, ada, bölge, kayak merkezi: Roma, Kars, Ege), yoksa boş. Mağaza ve marka adı yer değildir.
+derece: gidilen doluysa o yerde o tarihteki olağan gündüz sıcaklığı (°C tam sayı): ay ya da mevsim yazdıysa o zaman ("kışın": ocak, "yazın": temmuz), yazmadıysa bugünün ayı. Güney yarımkürede mevsim terstir, tropiklerde yıl boyu sıcaktır, yüksek yerler soğuktur. gidilen boşsa 0.
 stil: istenen genel hava: sade, rahat, şık, spor, klasik, sokak, genç. Yalnız bütün kombin için söylendiyse.
-mevsim: kis, ilkbahar, yaz, sonbahar; yazdıysa ya da belliyse (soğuk, üşürüm: kis), yoksa boş.
+mevsim: kis, ilkbahar, yaz, sonbahar; yazdıysa ya da belliyse (soğuk, üşürüm: kis), yoksa boş. Gidilen yerin mevsimini buraya yazma.
 renkli: renkli, canlı istiyorsa true. renk: bütün kombin için istenen renk ("siyah ağırlıklı": siyah).
 ucuz: daha uygun fiyat, ucuz, "param az" diyorsa true. butce: yazılan toplam tutar (TL), yoksa 0. "5 bin" 5000.
 beden: yazılan bedenler ("L", "42", ayakkabı için "39 numara"). yas: çocuğun yaşı, yoksa 0. magaza: yazılan mağaza ya da marka (ek almadan: koton, flo).
@@ -37,15 +39,22 @@ arama: is urun ise kısa arama ("siyah bot 3000 TL altı").
 cevap: is diger ise bir kısa cümle; değilse boş.
 
 Örnek. Panel: Kadın; üst: siyah kazak; ayakkabı: topuklu; çanta. Mesaj: "topuklu giyemem cantada cok büyük birde renkli olsun ayakkabı 39 numra"
-{"is":"degistir","kisi":"belirsiz","yer":"","stil":[],"mevsim":"","renkli":true,"renk":"","ucuz":false,"butce":0,"beden":["39 numara"],"yas":0,"magaza":"","istemez":["topuklu"],"hepsi":false,"parcalar":[{"parca":"çanta","islem":"degistir","tur":"","renk":"","ton":"","ozellik":[],"istenmeyen":["büyük"]}],"arama":"","cevap":""}
+{"is":"degistir","kisi":"belirsiz","yer":"","gidilen":"","derece":0,"stil":[],"mevsim":"","renkli":true,"renk":"","ucuz":false,"butce":0,"beden":["39 numara"],"yas":0,"magaza":"","istemez":["topuklu"],"hepsi":false,"parcalar":[{"parca":"çanta","islem":"degistir","tur":"","renk":"","ton":"","ozellik":[],"istenmeyen":["büyük"]}],"arama":"","cevap":""}
 Yalnızca JSON döndür.`;
 const YAZI = { type: "string" }, DIZI = n => ({ type: "array", maxItems: n, items: YAZI });
-export const ANLA_SEMA = { type: "object", properties: { is: { type: "string", enum: IS }, kisi: { type: "string", enum: KISI }, yer: YAZI, stil: DIZI(3), mevsim: YAZI, renkli: { type: "boolean" }, renk: YAZI, ucuz: { type: "boolean" },
+export const ANLA_SEMA = { type: "object", properties: { is: { type: "string", enum: IS }, kisi: { type: "string", enum: KISI }, yer: YAZI, gidilen: YAZI, derece: { type: "integer" }, stil: DIZI(3), mevsim: YAZI, renkli: { type: "boolean" }, renk: YAZI, ucuz: { type: "boolean" },
   butce: { type: "integer" }, beden: DIZI(4), yas: { type: "integer" }, magaza: YAZI, istemez: DIZI(5), hepsi: { type: "boolean" },
   parcalar: { type: "array", maxItems: 7, items: { type: "object", properties: { parca: YAZI, islem: { type: "string", enum: ISLEM }, tur: YAZI, renk: YAZI, ton: YAZI, ozellik: DIZI(3), istenmeyen: DIZI(3) }, required: ["parca", "islem", "tur", "renk", "ton", "ozellik", "istenmeyen"] } },
-  arama: YAZI, cevap: YAZI }, required: ["is", "kisi", "yer", "stil", "mevsim", "renkli", "renk", "ucuz", "butce", "beden", "yas", "magaza", "istemez", "hepsi", "parcalar", "arama", "cevap"] };
+  arama: YAZI, cevap: YAZI }, required: ["is", "kisi", "yer", "gidilen", "derece", "stil", "mevsim", "renkli", "renk", "ucuz", "butce", "beden", "yas", "magaza", "istemez", "hepsi", "parcalar", "arama", "cevap"] };
 
 const KIM = { kadin: "Kadın", erkek: "Erkek", kiz: "Kız çocuk", oglan: "Erkek çocuk" };
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const bugunAy = () => new Date(Date.now() + 3 * 3600e3).getUTCMonth();
+/* Gidilen yer mevsimin önüne geçer ("bali kombini" aralıkta yazlıktır): modelin yazdığı sıcaklık mevsime burada çevrilir. Kişi havayı ya da
+   giysiyi kendisi yazdıysa ("soğuk olur", "yazlık", "plaj") o geçerlidir. "Kışın Bali" zamandır: Bali kışın da sıcaktır. */
+const sadeYazi = s => " " + String(s || "").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" })[c]).replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ") + " ";
+export const havaYazdi = metin => /\s(yazlik\w*|plaj\w*|deniz|denize|denizde|havuz\w*|sicak\w*|kislik\w*|kayak\w*|kar|karda|karli|soguk\w*|ayaz\w*|usur\w*|usume\w*|usuyo\w*)\s/.test(sadeYazi(metin));
+export const dereceMevsim = (d, ay) => d >= 21 ? "yaz" : d < 13 ? "kis" : ay >= 1 && ay <= 5 ? "ilkbahar" : "sonbahar";
 // İstek → modele giden yazı; mesaj yoksa ""
 export function anlaYazi(g) {
   const metin = duz(g && g.metin, 500); if (!metin) return "";
@@ -54,16 +63,19 @@ export function anlaYazi(g) {
   return (gec.length ? "Önceki mesajlar:\n" + gec.map(x => x[0] + ": " + x[1]).join("\n") + "\n\n" : "") +
     (k ? "Panel: " + [KIM[k.kisi] || "", duz(k.baslik, 60), +k.butce > 0 ? "bütçe " + Math.round(+k.butce) + " TL" : ""].filter(Boolean).join(" · ") + "\n" +
       k.parcalar.slice(0, 9).map(p => "- " + duz(p && p.yer, 20) + ": " + duz(p && p.ad, 90) + " (" + (duz(p && p.renk, 12) || "rengi yazmıyor") + (+p.f > 0 ? ", " + Math.round(+p.f) + " TL" : "") + ")").join("\n") + "\n\n" : "Panelde kombin yok.\n\n") +
-    "Son mesaj: " + metin;
+    "Bugünün ayı: " + (AYLAR[g.ay] || AYLAR[bugunAy()]) + "\nSon mesaj: " + metin;
 }
 // Modelin cevabı → bilinen alanlar; anlaşılmazsa null (uygulama kendi kurallarıyla okur)
-export function anlaCevap(y) {
+export function anlaCevap(y, metin, ay) {
   let j = y; if (typeof y === "string") { try { j = JSON.parse(y.slice(y.indexOf("{"), y.lastIndexOf("}") + 1)); } catch (e) { return null; } }
   if (!j || !IS.includes(j.is)) return null;
   const l = (a, n, m) => (Array.isArray(a) ? a : []).map(x => duz(x, m || 24)).filter(Boolean).slice(0, n), sade = s => duz(s, 20).toLocaleLowerCase("tr").replace(/[çğıöşü]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" })[c]);
   const renk = s => { const r = sade(s).replace(/^kahve.*/, "kahve"); return RENK.includes(r) ? r : ""; };
   const sayi = (n, en) => { const v = Math.round(+n || 0); return v > 0 && v <= en ? v : 0; };
-  return { is: j.is, kisi: KISI.includes(j.kisi) ? j.kisi : "belirsiz", yer: duz(j.yer, 30), stil: l(j.stil, 3), mevsim: ["kis", "ilkbahar", "yaz", "sonbahar"].includes(sade(j.mevsim)) ? sade(j.mevsim) : "", renkli: j.renkli === true, renk: renk(j.renk),
+  // Yer adı gerçekten mesajda yazıyorsa (ilk 4 harfi) sıcaklığına bakılır; ürün araması ve sohbet dışı mesajda yer aranmaz
+  const gid = duz(j.gidilen, 30), yazili = gid && /^(yeni|degistir)$/.test(j.is) && sadeYazi(gid).trim().split(" ").some(k => k.length > 1 && sadeYazi(metin).includes(" " + k.slice(0, 4))), d = Math.round(+j.derece), sicak = yazili && Number.isFinite(d) && d >= -50 && d <= 55;
+  const yazan = ["kis", "ilkbahar", "yaz", "sonbahar"].includes(sade(j.mevsim)) ? sade(j.mevsim) : "", mevsim = sicak && !(yazan && havaYazdi(metin)) ? dereceMevsim(d, AYLAR[ay] ? ay : bugunAy()) : yazan;
+  return { is: j.is, kisi: KISI.includes(j.kisi) ? j.kisi : "belirsiz", yer: duz(j.yer, 30) || (sicak ? "tatil" : ""), gidilen: yazili ? gid : "", derece: sicak ? d : null, stil: l(j.stil, 3), mevsim, renkli: j.renkli === true, renk: renk(j.renk),
     ucuz: j.ucuz === true, butce: sayi(j.butce, 500000), beden: l(j.beden, 4, 12), yas: sayi(j.yas, 99), magaza: duz(j.magaza, 30), istemez: l(j.istemez, 5), hepsi: j.hepsi === true,
     parcalar: (Array.isArray(j.parcalar) ? j.parcalar : []).slice(0, 7).map(p => ({ parca: duz(p && p.parca, 30), islem: ISLEM.includes(p && p.islem) ? p.islem : "degistir", tur: duz(p && p.tur, 30), renk: renk(p && p.renk), ton: /^(acik|koyu)$/.test(sade(p && p.ton)) ? sade(p.ton) : "", ozellik: l(p && p.ozellik, 3), istenmeyen: l(p && p.istenmeyen, 3) })).filter(p => p.parca),
     arama: duz(j.arama, 80), cevap: duz(j.cevap, 200) };
@@ -72,7 +84,7 @@ export const anlaGovde = yazi => ({ messages: [{ role: "system", content: ANLA_I
 export async function anlaSor(env, g, D, olcu, sinav) {
   const o = anlaGovde(anlaYazi(g)), { r, model } = sinav ? { r: await cagir(env, sinav, o), model: sinav } : await yapay(env, "anla", anlaModeli(env), o, D);
   if (olcu) olcu.usd = metinUsd(model, r);
-  return anlaCevap(yanit(r));
+  return anlaCevap(yanit(r), g.metin, g.ay);
 }
 // Sınav (api/izleme.js): açık kadın kombini varken kız çocuk için renkli ve ucuz kombin isteği (iPhone'da yanlış anlaşılan mesaj)
 export async function anlaSina(env, m) {

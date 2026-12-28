@@ -204,6 +204,17 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
       await dokun(p, "#addr-form [name=onay]"); await bekle(500); await dokun(p, "[data-addr-save]"); await bekle(2000); ok("adres: kutu işaretlenince kaydedilir, izin verilmiş sayılır", !/adres\/a1/.test(await p.js("location.hash")) && await on() === "1", await p.js("location.hash") + " " + await on());
     } finally { await kap(); await p.js(`(()=>{const y=JSON.parse(${J(eski)});localStorage.clear();Object.keys(y).forEach(k=>localStorage.setItem(k,y[k]))})()`); await p.js("location.hash='#/'"); await p.gonder("Page.reload"); await bekle(5000); await kadar(() => say(KART), 40000); }
   });
+  // 283: sayfa tam yüklenmeden kodla (bildirim gibi) açılan sayfada Geri takılmaz; sonra da telefonun geri tuşu bir adım gider
+  await bol("283 geri", async () => {
+    const yer = () => p.js("location.hash.split('?')[0]"), git2 = h => `const b=document.createElement("button");b.dataset.go=${J(h)};document.getElementById("app").appendChild(b);b.click()`;
+    await p.gonder("Page.enable");
+    for (const [ad, geri] of [["üstteki ok", () => p.js("document.querySelector('.appbar [data-back]').click()")], ["telefonun tuşu", () => tus(4)]]) {
+      await git("#/"); await kap(); const k = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: `document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{window.__ne=document.readyState;${git2("#/hakkinda")}},0))` });
+      await p.gonder("Page.reload"); await bekle(6000); await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: (k.result || k).identifier }); const y1 = await yer(), ne = await p.js("window.__ne"); await ekran("130-yuklenirken-" + (ad[0] === "ü" ? "ok" : "tus")); await geri(); await bekle(1800); const y2 = await yer();
+      ok("283 geri (" + ad + "): yüklenirken açılan sayfadan ana sayfaya döner", y1 === "#/hakkinda" && /^(#\/)?$/.test(y2), ne + " · " + y1 + " → " + y2);
+      await p.js(`(()=>{${git2("#/kategoriler")}})()`); await bekle(900); await p.js(`(()=>{${git2("#/hakkinda")}})()`); await bekle(900); await geri(); await bekle(1500); const y3 = await yer(); await geri(); await bekle(1500); const y4 = await yer(); ok("283 geri (" + ad + "): sonra her basış bir adım gider", y3 === "#/kategoriler" && /^(#\/)?$/.test(y4), y3 + " → " + y4);
+    }
+  });
   // Karma kombin (277): bekleme ekranı, gelen kombin yalnız gönderilen adaylardan, Karıştır, yazarak renk değiştirme; cevap gelmez ya da gecikirse kuralların kombini
   await bol("karma kombin", async () => {
     await p.js(`(()=>{if(window.__kur)return;window.__kur=[];window.__kurKip="";const f=window.fetch;window.fetch=function(u,o){if(!/asistan\\/kur$/.test(String(u&&u.url||u)))return f.apply(this,arguments);const k={t:Date.now(),g:JSON.parse(o.body)};__kur.push(k);if(__kurKip==="hata")return Promise.reject(new TypeError("deneme"));if(__kurKip==="gec")return new Promise((c,r)=>{o.signal&&o.signal.addEventListener("abort",()=>{k.iptal=Date.now()-k.t;r(new Error("iptal"))})});return f.apply(this,arguments).then(async r=>{k.d=r.status;k.sn=(Date.now()-k.t)/1000;k.y=await r.clone().json().catch(()=>null);return r})}})()`);
