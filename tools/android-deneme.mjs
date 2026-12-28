@@ -15,7 +15,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const adb = (...a) => execFileSync(ADB, a, { encoding: "utf8", maxBuffer: 1 << 26 });
 const adbS = (...a) => { try { return adb(...a); } catch (e) { return ""; } };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-const foto = ad => fs.writeFileSync(path.join(OUT, ad + ".png"), execFileSync(ADB, ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 27 }));
+const foto = (ad, b64) => fs.writeFileSync(path.join(OUT, ad + ".png"), b64 ? Buffer.from(b64, "base64") : execFileSync(ADB, ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 27 }));
 const S = []; const ok = (ad, c, ek) => { S.push({ ad, gecti: !!c, ek: ek === undefined ? "" : String(ek).slice(0, 300) }); console.log((c ? "  ✓ " : "  ✗ ") + ad + (ek !== undefined ? " · " + String(ek).slice(0, 200) : "")); };
 const kadar = async (f, ms = 15000, ara = 300) => { const t = Date.now(); let r; while (Date.now() - t < ms) { try { r = await f(); if (r) return r; } catch (e) {} await bekle(ara); } return r; };
 
