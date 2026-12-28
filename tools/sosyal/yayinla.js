@@ -86,5 +86,5 @@ async function calis(klasor, simdi = Date.now) {
   delete durum.urun; delete durum.kombin; delete durum.taki; fs.rmSync(path.join(D, "paket"), { recursive: true, force: true });
   yaz(); if (hata) throw new Error(hata + " hata");
 }
-module.exports = { calis, girdi };
+module.exports = { calis, girdi, gql, hesaplar, yukle };
 if (require.main === module) calis(process.argv[2]).catch(e => { console.error("HATA: " + e.message); process.exit(1); });

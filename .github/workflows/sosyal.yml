@@ -35,7 +35,7 @@ jobs:
       - name: Buffer hesaplarını denetle
         if: ${{ inputs.is == 'denetle' }}
         env: { BUFFER_KEY: "${{ secrets.BUFFER_KEY }}", KONTROL: "1" }
-        run: node tools/sosyal/yayinla.js
+        run: node tools/sosyal/yayinla.js && node tools/sosyal/gonderi.js
       - name: Paylaşım kaydını al
         if: ${{ inputs.is != 'denetle' }}
         run: |
