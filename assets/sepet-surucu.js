@@ -367,19 +367,22 @@ window.DIPBU_DRV = function (CFG) {
   /* Pantolonda bedenin yanında boy da yazan mağaza (Columbia: "36-R"; Dipbu'da "36"). Aynı bedenin sayfada ve sayfa verisinde tek boyu varsa o seçilir,
      birden çoksa kullanıcı seçer. Sepette de bedenin ve seçilen boyun aynısı aranır */
   var BOY = "(REGULAR|SHORT|LONG|TALL|PETITE|REG|[RSLTP])", BOYRX = new RegExp("^(\\d{2})\\s*[-\\/ ]\\s*" + BOY + "$", "i");
-  function boyAyri(t) { var m = String(t || "").trim().match(BOYRX); return m ? { s: m[1], b: m[2].toUpperCase() } : null; }
+  // sayi: boyu sayı yazan mağaza ("36-32", Columbia pantolon). Yalnız mağazanın kendi sayfa verisi 32'nin boy olduğunu söylüyorsa kullanılır; "36-38" aralığı boy sayılmaz
+  var SAYIRX = /^(\d{2})\s*[-\/]\s*(\d{2})$/;
+  function boyAyri(t, sayi) { t = String(t || "").trim(); var m = t.match(BOYRX) || sayi && t.match(SAYIRX); return m ? { s: m[1], b: m[2].toUpperCase() } : null; }
   function boylar(want) {
     var o = { boy: [], yazi: "" }, koy = function (b) { b = String(b || "").trim().toUpperCase(); if (b && o.boy.indexOf(b) < 0) o.boy.push(b); };
-    [].slice.call(document.querySelectorAll("option,button,a,li,label,span,div,p")).forEach(function (e) {
-      if (e.childElementCount > 3 || (e.textContent || "").length > 24) return;
-      var x = boyAyri(e.textContent); if (x && x.s === want && ctxScore(e).sc >= 4) { koy(x.b); o.yazi = o.yazi || nz(e.textContent); }
-    });
-    if (o.yazi) try {
+    var veri = []; try {
       JSON.parse(document.getElementById("__NEXT_DATA__").textContent).props.pageProps.product.variants.forEach(function (v) {
-        var l = [].concat(v.specs || [], v), ad = function (rx) { var q = l.filter(function (k) { return rx.test(String(k.specName || "")); })[0]; return q ? String(q.specValueName || "") : ""; };
-        if (nz(ad(/^(size|beden|numara|ebat)$/i)) === want) koy(ad(/^(drop|boy|length|inseam|bacak boyu)$/i));
+        var l = [].concat(v.specs || [], v), ad = function (rx) { var q = l.filter(function (k) { return rx.test(String(k.specName || "")); })[0]; return q ? String(q.specValueName || "").trim() : ""; };
+        if (nz(ad(/^(size|beden|numara|ebat)$/i)) === want) veri.push(ad(/^(drop|boy|length|inseam|bacak boyu)$/i).toUpperCase());
       });
     } catch (e) {}
+    [].slice.call(document.querySelectorAll("option,button,a,li,label,span,div,p")).forEach(function (e) {
+      if (e.childElementCount > 3 || (e.textContent || "").length > 24) return;
+      var x = boyAyri(e.textContent, 1); if (x && x.s === want && (!/^\d/.test(x.b) || veri.indexOf(x.b) >= 0) && ctxScore(e).sc >= 4) { koy(x.b); o.yazi = o.yazi || nz(e.textContent); }
+    });
+    if (o.yazi) veri.forEach(koy);
     return o;
   }
   // Mağazanın kendi yazdığı seçili beden: "Beden:" yazısının hemen yanındaki değer
@@ -624,17 +627,11 @@ window.DIPBU_DRV = function (CFG) {
     var p0 = here(), sz = kendi ? { el: null } : S.elle === S.i && (!it.sz || etk || st.boy === "?") ? { el: null } : await pickSize(it.sz, st);
     // Beden düğmeleri "Sepete ekle"den geç çizilebiliyor (Columbia, 28 Aralık: sayfa geldikten 3 sn sonra "bulunamadı" denmişti): beklenir, yine yoksa sayfa bir kez yenilenir
     for (var gec = 0; sz.bul && !etk && gec < 5000; gec += 500) { await sleep(500); if (gec === 1000) closeOverlays(); if (sizeCands(nz(it.sz)).some(function (x) { return x.sc >= 4; }) || (/^\d{2}$/.test(nz(it.sz)) && boylar(nz(it.sz)).boy.length)) { note("beden gec cizildi"); sz = await pickSize(it.sz, st); } }
-    if (CFG.kayit && sz.bul && !etk) {      // ölçüm: mağaza bedeni nasıl çiziyor
-      var kd0 = [].slice.call(document.querySelectorAll("body *")).filter(function (e) { return !/^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) && !e.childElementCount && vis(e) && !e.closest("header,footer,nav"); });
-      note("sayfadaki sayilar: " + kd0.filter(function (e) { return /^\W*\d{2}(\W.{0,8})?$/.test((e.textContent || "").trim()); }).slice(0, 14).map(function (e) { return e.tagName + ":" + e.textContent.trim() + ":" + ctxScore(e).sc; }).join(" | "));
-      kd0.filter(function (e) { return /beden|boy /.test(fold(e.textContent) + " ") && e.textContent.length < 60; }).slice(0, 4).forEach(function (e) { var k = e.parentElement.parentElement || e; note("beden yazisi: " + String(k.innerText || "").replace(/\s+/g, " ").slice(0, 80) + " # " + k.outerHTML.replace(/\s+/g, " ").slice(0, 110)); });
-      try { var pv = JSON.parse(document.getElementById("__NEXT_DATA__").textContent).props.pageProps.product.variants; note("sayfa verisi: " + pv.length + " " + JSON.stringify([].concat(pv[0].specs || []).map(function (x) { return x.specName + "=" + x.specValueName; })).slice(0, 160)); } catch (e) { note("sayfa verisi yok"); }
-    }
+    if (CFG.kayit && sz.bul && !etk) note("sayfadaki sayilar: " + [].slice.call(document.querySelectorAll("body *")).filter(function (e) { return !/^(SCRIPT|STYLE|NOSCRIPT)$/.test(e.tagName) && !e.childElementCount && vis(e) && /^\W*\d{2}(\W.{0,8})?$/.test((e.textContent || "").trim()); }).slice(0, 14).map(function (e) { return e.tagName + ":" + e.textContent.trim(); }).join(" | "));
     if (sz.bul && !etk && yenile("beden")) return "nav";
     if (sz.boy) { note("birden cok boy: " + sz.boy.join(",")); st.boy = "?"; if (CFG.dvm) return sec(); return fail("Bu bedenin birden çok boyu var; boyunu mağazada seç"); }
     if (S.elle === S.i && etk) st.elle = 1;                         // ölçüyü kullanıcı seçti: sepette listemizdeki adla karşılaştırılmaz
     else if (sz.err && etk && !sz.yok) {      // mağaza aynı adlı ölçüyü "stokta yok" diye gösteriyorsa (Taç) ölçü sorulmaz, tükendiği söylenir
-     
       var ol = sayfaOlculeri();
       if (ol ? ol.length > 1 : bedenCok()) { if (CFG.dvm) return sec(); return fail("Bu ürünün birden çok ölçüsü var; ölçüsünü mağazada seç"); }
       if (ol) { st.elle = 2; sz = { el: null, none: true }; note("tek olculu urun"); }
@@ -906,7 +903,7 @@ window.DIPBU_DRV = function (CFG) {
   // "Çift Kişilik XL", "50 x 85 x 3": ölçünün devamı varsa istenen ölçü değildir, okunmamış sayılır
   function olcuSurer(want, son) { son = String(son || ""); return /(KIŞILIK|KING|QUEEN)$/.test(want) ? !!son && !/^(adet|renk|fiyat|\d)/i.test(son) : /^\d.*X\d/.test(want) && /^[x*×+]/i.test(son); }
   function bedenOku(t, want, boy) {
-    var o = [], m, brx = new RegExp("^(\\d{2})\\s*[-\\/ ]\\s*" + BOY + "(?=$|[\\s)])", "i"), rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size|ebat|boyut)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
+    var o = [], m, brx = new RegExp("^(\\d{2})\\s*[-\\/ ]\\s*" + (boy === "?" || /^\d/.test(boy || "") ? "(\\d{2}|" + BOY.slice(1) : BOY) + "(?=$|[\\s)])", "i"), rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size|ebat|boyut)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
     t = String(t || "").replace(/(king|queen)[^\S\n]+size(?![a-z])/gi, "$1");      // "King Size" altındaki fiyat ("607,49 TL") beden sanılmasın
     while ((m = rx.exec(t))) {
       var v = m[1].trim(), par = v.split(/\s+/), tam = "", bm = boy && v.match(brx);
@@ -1012,7 +1009,7 @@ window.DIPBU_DRV = function (CFG) {
       var b = sepetBedenleri(it, S.it[i]);
       if (!b.length) { if (seen[i] || !any) okunmayan++; note("sepette beden okunamadi #" + i); return; }
       var sb = S.it[i].boy;
-      if (b.some(function (x) { var y = sb && boyAyri(x); return y ? y.s === nz(it.sz) && (sb === "?" || y.b === sb) : szSame(x, nz(it.sz)); })) { note("sepette beden dogrulandi #" + i); return; }
+      if (b.some(function (x) { var y = sb && boyAyri(x, sb === "?" || /^\d/.test(sb)); return y ? y.s === nz(it.sz) && (sb === "?" || y.b === sb) : szSame(x, nz(it.sz)); })) { note("sepette beden dogrulandi #" + i); return; }
       seen[i] = false; S.it[i].st = "err"; S.it[i].soft = false; S.it[i].err = "Mağazanın sepetine başka beden (" + b[0] + ") girdi; mağazanın sepetinden sil";
       yanlisBeden = b[0]; note("sepette yanlis beden #" + i + ": " + b[0]);
     });
