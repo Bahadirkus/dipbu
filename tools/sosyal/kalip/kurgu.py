@@ -23,11 +23,15 @@ if S:sesler+=list(zip(t,C))
 son=round(float(np.ceil(bit/B)*B+.03),3);sure=round(son+1.12,2);json.dump(dict(GIT=GIT,DON=round(DON,2),UZ=round(UZ,2),T1=round(T1,2),T2=round(T2,2),BT=round(BT,2),h=[round(float(v),3) for v in h],son=son,sure=sure),open(K+'veri.json','w'));print(open(K+'veri.json').read())
 kal=buras+'/ses.py';muz=buras+'/muzik/dimension.mp3'   # dosya kullanılan bölümden başlar (muzik.json)
 subprocess.run([sys.executable,kal,muz,str(BAS),str(son),str(sure),str(B),K+'muzik.wav'],check=True);w=wave.open(K+'muzik.wav');z=np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,2)/32768.;N=len(z)
-if sesler:   # konuşurken müzik yumuşakça kısılır, konuşma bandı biraz daha açılır
-    hed=np.zeros(N);v=np.zeros(N)
-    for t,y in sesler:i=int(t*H);j=min(N,i+len(y));v[i:j]+=y[:j-i];hed[max(0,i-int(.10*H)):min(N,j+int(.05*H))]=1
-    u=np.hanning(int(.36*H));u/=u.sum();k=np.convolve(hed,u,'same')[:,None];orta=signal.sosfiltfilt(signal.butter(1,[900,4200],'band',fs=H,output='sos'),z,axis=0)
-    kis=z*.40-orta*.14;q=(v!=0);es=10**((10*np.log10((v[q&(np.abs(v)>.01)]**2).mean()/(kis[q]**2).mean())-12)/20);kis=kis*np.clip(es,.5,1);z=z*(1-k)+kis*k+v[:,None];p=np.abs(z).max()
-    if p>.89:z=np.where(np.abs(z)<.6,z,np.sign(z)*(.6+.28*np.tanh((np.abs(z)-.6)/.28)))
-    m=int(sesler[0][0]*H);q=v!=0;print('konuşma/müzik farkı dB: %.1f'%(10*np.log10((v[q]**2).mean()/(kis[q]**2).mean())))
+# Müzik baştan sona alçak fondur (Bahadir, 28 Aralık 2026: "fon müziği aşırı sesli, rahatsız edici"): konuşmanın FON dB altında, konuşurken 3 dB daha alçak; araya geçiş yavaştır, birden yükselmez. Sert tizler yumuşatılır
+FON=12;KISIK=3
+def bant(y,a,b):return signal.sosfiltfilt(signal.butter(1,[a,b],'band',fs=H,output='sos'),y,axis=0)
+z=signal.sosfiltfilt(signal.butter(1,6500,fs=H,output='sos'),z,axis=0);z=z-.45*bant(z,1800,5500)
+v=np.zeros(N);hed=np.zeros(N)
+for t,y in sesler:i=int(t*H);j=min(N,i+len(y));v[i:j]+=y[:j-i];hed[max(0,i-int(.3*H)):min(N,j+int(.5*H))]=1
+ses=.135;z*=ses*10**(-FON/20)/np.sqrt((z[:int(son*H)]**2).mean());u=np.hanning(int(1.0*H));u/=u.sum();k=signal.fftconvolve(hed,u,'same').clip(0,1)[:,None];z=z*10**(-KISIK*k/20)
+p=.16;c=np.abs(z);z=np.where(c<p,z,np.sign(z)*(p+.05*np.tanh((c-p)/.05)))   # vuruşların tepesi yumuşatılır
+q=np.abs(v)>.01
+if sesler:print('konuşma/müzik farkı dB: konuşurken %.1f, arada %.1f'%tuple(20*np.log10(np.sqrt((v[q]**2).mean())/np.sqrt((z[g]**2).mean())) for g in(v!=0,(v==0)&(np.arange(N)<son*H))))
+z=z+v[:,None]
 w=wave.open(K+'ses.wav','wb');w.setparams((2,2,H,0,'NONE',''));w.writeframes((z*32767).clip(-32767,32767).astype('<i2').tobytes())
