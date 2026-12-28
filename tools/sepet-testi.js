@@ -764,6 +764,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.w.DIPBU_DRV({ run, store: "colins", cart: "/cart", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 40 && !(tek ? /"i":0,"step":"done"|kullanicida|tek beden var/.test(kayit(p) + p.msj.join()) : bas); t++) await bekle(500);
     bak("tek bedenli kutu: " + ad, (tek ? bas !== "7" && s.value === "0" : bas === bek) && !!tek === /tek secenek beden/.test(kayit(p)), bas + " " + kayit(p)); await son(p);
   })());
+  // Columbia (29 Aralık): beden seçilmeden "Devam et"e basılınca düğme "Lütfen beden seçin" yazıyor; ürün "eklenemedi" sayılmaz, yeniden sorulur
+  is.push((async () => {
+    const run = "ys" + Math.random(), p = sayfa("https://magaza.test/urun-1", '<main><h1>Çorap</h1><span>Beden</span><div><button type=button>L</button></div><button>Lütfen beden seçin</button></main>', yazi);
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, elle: 0, step: "add", it: [{ st: "", err: "", nav: 0, elle: 1 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "columbia", cart: "/basket", hold: 1, dvm: 1, items: [{ u: "https://magaza.test/urun-1", sz: "", n: "Çorap" }], addr: ADR }); for (let t = 0; t < 40 && !p.msj.includes("sec"); t++) await bekle(500);
+    bak("beden seçilmeden devam: yeniden sorulur", p.msj.includes("sec") && /yeniden soruluyor/.test(kayit(p)) && !/bulunamad/.test(kayit(p)), p.msj.join(",") + " " + kayit(p)); await son(p);
+  })());
   // Colin's (28 Aralık): ilk girişte "Sepeti Onayla" boşa gidiyor; mağazanın kendi sepet formu bir kez gönderilir. Bağlantı çalışıyorsa forma dokunulmaz
   for (const calisir of [false, true]) is.push((async () => {
     const run = "fo" + Math.random(), p = sayfa("https://magaza.test/cart", '<main><form><div class="u"><a href="/bot">Bot</a><span>100 TL</span></div><a id="nextStep" class="nextStep btn" href="javascript:;">Sepeti Onayla</a><input type="submit" name="startcheckout" value="startcheckout"></form></main>', yazi), d = p.w.document; let form = 0, bag = 0;
