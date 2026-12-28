@@ -1380,11 +1380,11 @@
      yenilenene kadar yeniden aranmaz. Eskiden aranmadan "artık listede değil" deniyor, "Temizle" favoriyi hesaptan siliyordu.
      Döner: true (kopyası yazıldı) · undefined (dosyalar iniyor) · null (dosya inmedi, bilinmiyor) · false (listede yok). */
   let katYok = load("ir-katyok", {}), KEV = null; const ARANAN = new Set();   // aramanın istediği dosyalar: aynı anda en çok 3, kaç favori olursa olsun
+  const evMagaza = u => { if (!KEV) { KEV = {}; Object.keys(BRANDS).forEach(k => { const h = evAdi(BRANDS[k].url); if (h) KEV[h.toLowerCase()] = k; }); } return KEV[(evAdi(u) || "").toLowerCase()]; };   // adresin mağazası
   const evAdi = u => (/^https?:\/\/(?:www\.|tr\.)?([^/?#]+)/i.exec(String(u)) || [])[1];
   function katAra(u) {
     if (katSnap[u]) return true;
-    if (!KEV) { KEV = {}; Object.keys(BRANDS).forEach(k => { const h = evAdi(BRANDS[k].url); if (h) KEV[h.toLowerCase()] = k; }); }
-    const s2 = KEV[(evAdi(u) || "").toLowerCase()]; if (!s2) return false;
+    const s2 = evMagaza(u); if (!s2) return false;
     if (katYok[u] === katKey()) return false;
     const g = gizliBul(u); if (g) return false; if (g === undefined) return undefined;
     if (!window.KATINDEX) { katIndex(); return KS.index === "bad" ? null : undefined; }
@@ -1559,6 +1559,12 @@
   /* Listedeki hazır galerilere davranış bağlanır: nokta göstergesi, sürükleme, fotoğrafların dokununca inmesi.
      Hem tam çizimde hem listenin yerinde yenilendiği durumda ("Daha fazla göster", süzgeç) çağrılır;
      eskiden ikincisinde bağlanmıyor, yeni gelen kartların galerisi tepkisiz kalıyordu. */
+  /* Sepette mağazanın yana kayan ürünleri: alttaki nokta kaydırdıkça ilerler, şeridin sonunda son nokta yanar */
+  function seritNokta(e) {
+    const l = e.nextElementSibling.children, en = e.scrollWidth - e.clientWidth, n = en > 0 ? Math.round(e.scrollLeft / en * (l.length - 1)) : 0;
+    [...l].forEach((o, i) => o.classList.toggle("on", i === n));
+  }
+  document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("cserit")) seritNokta(e.target); }, { capture: true, passive: true });
   function galeriBagla(kok) {
     kok.querySelectorAll(".cgal").forEach(g => {
       if (g._b) return; g._b = 1;
@@ -2931,25 +2937,25 @@
     return "#/marka/" + s + (q.length ? "?" + q.join("&") : "");
   }
   // Sepette mağaza başına kargo: yalnızca mağazanın kendi yazdığı bilgiyle
-  // Döner: { kisa: kartta görünen kısa durum, ok: kargo bedava, kalan/oran: bedava kargoya kalan tutar ve doluluk,
-  //          n: kargo tutarı (bilinmiyorsa null), kargo: ayrıntıdaki tutar, not: mağazanın koşulu, src: kaynak }
+  // Döner: { kargo: "Kargo" satırında yazan tutar ya da durum, ok: kargo bedava, kalan/eksik: bedava kargoya kalan tutar,
+  //          n: kargo tutarı (bilinmiyorsa null), not: mağazanın koşulu, src: kaynak }
   // Mağaza eşiğe indirimden SONRAKİ tutarla bakar (22 Aralık, Koton: 3.429,98 TL'lik sepet 500 TL indirimle 2.929,98 oldu, kargo eklendi).
   // Bu yüzden "Kargo bedava" yalnızca tutar en çok inebileceği yere inse de eşiği geçiyorsa yazılır.
   // enAz: tutarın inebileceği en düşük değer (mağazanın sepetinde görülen tutarda tutarın kendisi)
   function shipInfo(s, sum, enAz) {
-    const k = kargoKural(s), r2 = v => Math.round(v * 100) / 100, belirsiz = { kisa: "Kargo ödeme sayfasında", kargo: "Ödeme sayfasında", n: null, not: "", src: "" };
+    const k = kargoKural(s), r2 = v => Math.round(v * 100) / 100, belirsiz = { kargo: "Ödeme sayfasında", n: null, not: "", src: "" };
     if (!k || k.eski) return belirsiz;
     const ek = { not: k.not || "", src: "Kesin tutarı mağaza gösterir." };
     if (k.camp) return Object.assign(belirsiz, ek, { not: k.camp });
     const gecer = v => k.ust ? v > k.free : v >= k.free;
     if (!k.all && k.free && gecer(sum) && !gecer(enAz))
-      return Object.assign(belirsiz, ek, { kisa: "Kargo " + tlx(k.free) + (k.ust ? " üzeri" : " ve üzeri") + " bedava", not: "Mağazanın sepet indirimi tutarı bu sınırın altına indirirse kargo " + (k.fee ? tlx(k.fee) + " olur." : "eklenir.") + (k.not ? " " + k.not : "") });
+      return Object.assign(belirsiz, ek, { not: "Kargo " + tlx(k.free) + (k.ust ? " üzeri" : " ve üzeri") + " bedava. Mağazanın sepet indirimi tutarı bu sınırın altına indirirse kargo " + (k.fee ? tlx(k.fee) + " olur." : "eklenir.") + (k.not ? " " + k.not : "") });
     if (k.all || (k.free && gecer(sum)))
-      return Object.assign({ kisa: k.not ? "Kargo bedava (koşullu)" : "Kargo bedava", ok: 1, kargo: k.not ? "Ücretsiz (koşullu)" : "Ücretsiz", n: k.not ? null : 0 }, ek);
-    const u = k.fee ? { kisa: "Kargo " + tlx(k.fee), kargo: tlx(k.fee), n: k.fee } : belirsiz;
+      return Object.assign({ ok: 1, kargo: k.not ? "Bedava (koşullu)" : "Bedava", n: k.not ? null : 0 }, ek);
+    const u = k.fee ? { kargo: tlx(k.fee), n: k.fee } : belirsiz;
     if (!k.free) return Object.assign(u, ek);
     const kalan = r2(k.free - sum);
-    return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya " + (sepetInd(s, k.free) ? "en az " : "") + "<b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", eksik: Math.max(0, Math.ceil(kalan + (k.ust ? 0.01 : 0))), oran: Math.max(4, Math.min(100, Math.round(sum / k.free * 100))) });
+    return Object.assign(u, ek, { kalan: kalan > 0 ? "Bedava kargoya " + (sepetInd(s, k.free) ? "en az " : "") + "<b>" + tlx(kalan) + "</b> kaldı" : "Biraz daha ekle, kargo bedava", eksik: Math.max(0, Math.ceil(kalan + (k.ust ? 0.01 : 0))) });
   }
   /* Mağazanın sepette kendisi yaptığı tutar indirimi (ör. Koton 2.500 TL'ye 500 TL): günlük güncellemede mağazadan okunur
      (tools/feed/sepet-teklif.js). Hangi ürünlerin girdiği okunamadığı için toplamdan düşülmez, yazıyla söylenir; süresi geçince görünmez. */
@@ -2981,12 +2987,14 @@
   }
   if (window.DIPBU_TEST) window.DIPBU_TEST.sepetSatir = cartRows;
   if (window.DIPBU_TEST) window.DIPBU_TEST.kesinBeden = (x, bd) => kesinBeden(x, bd);
-  // Sepet: her mağaza tek kart (ürünler, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta
+  /* Sepet: her mağaza tek kart üç bölümdür (mağaza adı, yana kayan ürünler, ödeme); genel toplam ve asıl düğme altta sabit çubukta.
+     Sıra: son ürün eklenen mağaza ve mağaza içinde son eklenen ürün üstte. cart ekleme sırasını tutar (yeni ürün hep sona yazılır);
+     fiyat, stok, beden değişince ya da liste geç inince yer değişmez. */
   function scrCart() {
-    const rows = cartRows(), groups = {}, r2 = v => Math.round(v * 100) / 100;
+    const rows = cartRows().reverse(), groups = {}, r2 = v => Math.round(v * 100) / 100;
     rows.filter(r => r.ok).slice(0, 12).forEach((r, i) => setTimeout(() => anlSor(r.x), i * 1100));   // sepete girilince fiyat ve stok mağazadan (mağazaya saniyede en çok bir istek)
-    rows.forEach(r => { const s = r.x ? r.x.s : "_"; (groups[s] = groups[s] || []).push(r); });
-    const keys = Object.keys(groups).filter(k => k !== "_").sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+    rows.forEach(r => { const bl = !r.x && katBilinmez(r.c.u); r.bek = !r.x && !bl && katBekliyor(r.c.u); const s = r.x ? r.x.s : (r.bek || bl) && evMagaza(r.c.u) || "_"; (groups[s] = groups[s] || []).push(r); });
+    const keys = Object.keys(groups).filter(k => k !== "_");
     const gone = groups._ || [];
     const head = '<header class="appbar"><div class="appbar-in"><h1>Sepetim</h1>' + profBtn() + "</div></header>";
     if (!cart.length) return { tab: "sepet", html: head + empty("", "Sepetin boş", "", "#/", "Ürünlere göz at") + sipAcik({}) + sipLink() };
@@ -2999,9 +3007,9 @@
       return '<div class="crow' + (r.ok ? "" : " off") + '">' +
         '<span class="cimg">' + im(x ? x.img : r.c.img) + "</span>" +
         '<span class="cbody"><b>' + (x ? '<a class="cad" href="' + itemHref(x) + '">' + esc(x.n) + "</a>" : esc(r.c.n || "Bu ürün artık listede yok")) + "</b>" +
-        '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (katBilinmez(r.c.u) ? "Şu an denetlenemedi" : !x && katBekliyor(r.c.u) ? "Yükleniyor…" : x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
+        '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (katBilinmez(r.c.u) ? "Şu an denetlenemedi" : r.bek ? "Yükleniyor…" : x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
         (x ? '<span class="cprice">' + tlx(x.eff) + (r.ok && ref > x.eff ? " <s>" + tlx(ref) + "</s>" : "") + (x.eff < x.now ? "<i>Sepette</i>" : "") + "</span>" +
-          '<a class="cgor" ' + storeAttrs(x) + ">" + esc(BRANDS[x.s].name) + " mağazasında gör" + I.ext + "</a>" : "") + "</span>" +
+          '<a class="cgor" ' + storeAttrs(x) + ' aria-label="' + esc(BRANDS[x.s].name) + ' mağazasında gör">Mağazada gör' + I.ext + "</a>" : "") + "</span>" +
         '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
     };
     const sirada = siraMagazalar(), coklu = sirada.length > 1, odeme = sirada.filter(s => !SEPET_YALNIZ[s]).length, acik = keys.filter(s => groups[s].some(r => r.ok)), tek = acik.length === 1;
@@ -3012,31 +3020,39 @@
       if (AUTO(s)) { const y = sepetYazi(s); return '<button class="' + cls + '" data-cart-auto="' + s + ad + y + '">' + y + "</button>"; }
       return '<button class="' + cls + '" data-cart-go="' + s + ad + (NATIVE ? 'mağazada tamamla">Mağazada tamamla' : sepetYazi(s) + '">' + sepetYazi(s)) + "</button>";
     };
+    /* Kartın ödeme bölümü: solda ad, sağda tutar; satırlar toplanınca "Mağaza toplamı"nı verir ve hep açıktır. Mağazanın yapabileceği ama okunmamış
+       indirim düşülmez, "Mağazada düşebilir" yazar. Koşullar varsa "Kargo" satırına dokununca açılır */
+    const odeme_ = (s, ok, sm, tm, fark, si, gor, tek_, ind, bek) => {
+      const st = (l, v, c) => '<div class="csum' + (c || "") + '"><span>' + l + "</span><span>" + v + "</span></div>";
+      const kv = (si.ok ? '<span class="ok">' : "<span>") + si.kargo + "</span>";
+      const not = [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(esc).concat(tek_ || []);
+      return (ok.length > 1 || fark || si.n ? st("Ürünler", tlx(sm)) : "") +
+        (fark ? st(fark > 0 ? "Sepet indirimi" : "Mağazadaki fark", (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)), fark > 0 ? " ind" : "") : tek_ && ind ? st("Sepet indirimi", "Mağazada düşebilir") : "") +
+        (not.length ? '<details><summary class="csum"><span>Kargo' + I.chev + "</span>" + kv + "</summary>" + not.concat(si.src || []).map(v => '<p class="cship-src">' + v + "</p>").join("") + "</details>" : '<div class="csum"><span>Kargo</span>' + kv + "</div>") +
+        (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + "</span></a>" : "") +
+        '<div class="csum tot"><span>Mağaza toplamı</span><b>' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b></div>";
+    };
     let toplam = 0, indirim = 0, kargo = 0, belirsiz = false, olasi = false, cubuk = "";
     const kartlar = keys.map(s => {
-      const g = groups[s], ok = g.filter(r => r.ok), sm = r2(ok.reduce((t, r) => t + r.x.eff, 0)), ad = esc(BRANDS[s].name),
+      const g = groups[s], ok = g.filter(r => r.ok), bek = g.some(r => r.bek), sm = r2(ok.reduce((t, r) => t + r.x.eff, 0)), ad = esc(BRANDS[s].name),
         gor = ok.length ? gorOku(s, ok) : null, tm = gor ? gor.t : sm, fark = r2(sm - tm), ind = gor ? 0 : sepetInd(s, sm),
         // Birden çok üründe mağazanın çoklu alım indirimi de olabilir (okunmuyor): tutar yarıya inse bile eşik geçiliyorsa kesin sayılır
         si = ok.length ? shipInfo(s, tm, gor ? tm : Math.min(sm - ind, ok.length > 1 ? sm / 2 : sm)) : null, tek_ = gor ? "" : ok.length ? sepetTeklif(s, sm) : "";
       toplam += tm; if (fark > 0) indirim += fark; if (tek_ && ind) olasi = true; ok.forEach(r => { const f = r.x.ref || r.x.old; if (f > r.x.eff) indirim += f - r.x.eff; });
       if (si) { if (si.n === null) belirsiz = true; else kargo += si.n; }
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
-      return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" + (ok.length ? '<span class="n">' + tlx(tm) + "</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + g.map(row).join("") +
-        (tek_ ? '<p class="cteklif">' + tek_ + "</p>" : "") +
-        (gor && fark ? '<p class="cteklif">' + (fark > 0 ? ad + " sepette <b>" + tlx(fark) + "</b> indirim yaptı." : ad + " sepetinde tutar " + tlx(-fark) + " daha yüksek.") + "</p>" : "") +
-        (si ? (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
-          '<div class="cfoot"><details><summary' + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + I.chev + "</summary>" +
-            '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" + (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") + '<div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(tm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
-            [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details>" +
-            (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") +
-        (SIPB[s] ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '">' + I.check + ad + " siparişini verdim</button>") + "</section>";
+      return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" +
+        // Birden çok ürün yana kayar, kart uzamaz; başlıkta toplama giren (stokta olan) ürün sayısı yazar
+        (ok.length > 1 ? '<span class="n say">' + ok.length + " ürün</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + (g.length > 1 ? '<div class="cserit" data-serit="' + esc(s) + '">' + g.map(row).join("") + '</div><div class="cnokta" aria-hidden="true">' + g.map((r, i) => i ? "<i></i>" : '<i class="on"></i>').join("") + "</div>" : g.map(row).join("")) +
+        (si ? '<div class="code">' + odeme_(s, ok, sm, tm, fark, si, gor, tek_, ind, bek) + (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") +
+        (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '" aria-label="' + ad + ' siparişini verdim">Siparişi verdim</button>') + "</section>";
     }).join("");
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
       (odeme ? '<button class="cadres" data-adr-liste><span>Teslimat adresi</span><b>' + (addr ? esc(adrAd(addr)) : "Ekle") + "</b>" + I.chev + "</button>" : "") +
       sipLink() + sipAcik(groups) + kartlar + (gone.length ? '<section class="cgroup"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</section>" : "") +
       '<p class="note cdip">Ürünü mağaza satar, ödemeyi mağazada yaparsın. Fiyat ve stok değişebilir.</p>' +
-      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + tlx(r2(toplam + kargo)) + "</b><span>" + [acik.length > 1 ? acik.length + " mağaza toplamı" : "", belirsiz && !olasi ? "+ kargo" : "", olasi ? (belirsiz ? "kargo ve mağaza indirimi hariç" : "mağaza indirimi hariç") : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : belirsiz ? "" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
+      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + (rows.some(r => r.bek) ? "Yükleniyor…" : tlx(r2(toplam + kargo)) + (belirsiz ? " <small>+ kargo</small>" : "")) + "</b><span>" + [acik.length > 1 ? acik.length + " mağaza" : "", olasi ? "mağaza indirimi hariç" : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
         (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Ayrı ayrı öde" : "Sırayla sepete git") + " <small>" + (odeme ? odeme + " ödeme" + (odeme < sirada.length ? ", " + (sirada.length - odeme) + " sepet" : "") : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
@@ -3315,9 +3331,9 @@
      Kart ekranına gidenler önce, yalnızca sepeti doldurulanlar sonra. Ödeme görülmediği için hiçbir mağaza "ödendi" sayılmaz. */
   let sira = null;
   function siraMagazalar() {
-    const l = []; cartRows().forEach(r => { if (r.ok && AUTO(r.x.s) && l.indexOf(r.x.s) < 0) l.push(r.x.s); });
+    const l = []; cartRows().reverse().forEach(r => { if (r.ok && AUTO(r.x.s) && l.indexOf(r.x.s) < 0) l.push(r.x.s); });
     return l.filter(s => !cartLink(s, cartRows().filter(r => r.ok && r.x.s === s)))
-      .sort((a, b) => (SEPET_YALNIZ[a] ? 1 : 0) - (SEPET_YALNIZ[b] ? 1 : 0) || BRANDS[a].name.localeCompare(BRANDS[b].name, "tr"));
+      .sort((a, b) => (SEPET_YALNIZ[a] ? 1 : 0) - (SEPET_YALNIZ[b] ? 1 : 0));   // gerisi sepet sayfasındaki sırayla
   }
   function siraBasla(sadece) {
     const l = siraMagazalar(); if (!l.length) return;
@@ -10129,6 +10145,7 @@
     refresh();
     // yana kayan satırlar (süzgeç çubuğu, alt türler, kategori kısa yolları…) aynı ekranda yenilenince yerinde kalır
     const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app " + KAYAN.split(", ").join(", #app "))].map(e => [e.classList[0], e.scrollLeft]) : null;
+    const seritYer = [...document.querySelectorAll("#app [data-serit]")].map(e => [e.dataset.serit, e.scrollLeft]);      // sepette fiyat tazelenince kaydırılan ürün yerinde kalır
     const { parts, params } = parse(routeNow());
     if (parts[0] !== "gorseller") GAL_SEC = null;
     if (parts[0] !== "kisi") TASLAK = null;   // düzenleme ekranından çıkıldıysa taslak bırakılır
@@ -10245,6 +10262,7 @@
     else satirlar.forEach(row => { if (row.classList.contains("lbar")) return; const on = row.querySelector(".chip.on, .ac.on, .lt.on, .kb.on"); if (!on) return;
       // konum satıra göre (offsetLeft geniş ekranda ortalanmış kabın kenarından ölçüyordu, seçili öğe kaçıyordu)
       const x = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; if (x + on.offsetWidth > row.clientWidth) row.scrollLeft = x - 16; });
+    seritYer.forEach(([s, x]) => { const e = x && app.querySelector('[data-serit="' + s + '"]'); if (e) { e.scrollLeft = x; seritNokta(e); } });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
   }
 
