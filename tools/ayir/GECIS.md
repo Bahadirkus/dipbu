@@ -16,12 +16,13 @@ Sonuç: bugünkü depo geçmişiyle gizli olur, içinde yalnız `gizli.txt`'deki
 6. Hepsi temizse kullanıcı bugünkü depoyu gizli yapar. Sonra: anahtardan "Secrets" yetkisi kaldırılır, `TASIMA_ANAHTARI` ve `anahtar-tasi.yml` silinir, Mac'in kod adresi yeni depo olur.
 
 ## Günlük video ve paylaşım ("Dipbu pazarlama." projesi) kesilmesin
+- Instagram ve TikTok paylaşımı KAPALI (`tools/sosyal/ayar.js` acik, `api/guncelleme.js` SOSYAL_ACIK: ikisi de false); 17:07 ve 19:07'de yalnız video üretilir. Kullanıcı "başlat" demeden açılmaz. Durum dosyalarda durduğu için aynen taşınır; `BUFFER_KEY`'in taşınması paylaşımı başlatmaz (gönderim adımı acik=true ister). Geçişten hemen önce ve sonra iki değere bakılır.
 - Geçiş 17:07 ve 19:07'deki işlerle çakışmaz: ya 16:30'dan önce biter ya da 19:45'ten sonra başlar. Süren `sosyal.yml` varken başlanmaz.
 - `sosyal` dalı en son paylaşımdan sonra kopyalanır (`durum.json` paylaşılanları tutar; eskisi kopyalanırsa aynı gönderi yinelenebilir). `BUFFER_KEY` taşınır.
-- Eski depodaki `sosyal.yml` kalkmadan yenisindeki zamanlama çalışmamalı: iki depo aynı gün aynı kombini paylaşmasın.
+- Eski depodaki `sosyal.yml` kalkmadan yenisindeki zamanlama çalışmamalı: aynı video iki kez üretilmesin; paylaşım açıldıysa aynı kombin iki kez paylaşılmasın.
 - Yönetim sayfasındaki videolar yeni deponun dosyalarından gelir; geçişten önceki günün videosu orada görünmez.
 - Geçişten önce o projeye yeni adres, saat ve yapacakları koordinatör üzerinden yazılır. Açık pull request'leri geçişten önce birleşir ya da yeni depoda yeniden açılır.
-- Geçişten sonra ilk 17:07 ve 19:07 paylaşımı denetlenir.
+- Geçişten sonra ilk 17:07 ve 19:07'de yalnız videonun üretildiğine ve "Buffer'da zamanla" adımının atlandığına bakılır.
 
 ## Geri dönüş
 Depo gizlenmeden önce: 4. adımın pull request'i geri alınır, Worker'a eski GitHub anahtarı yazılır (kullanıcıda ya da yenisi üretilir), yeni depoda Actions kapatılır. Veri kaybı olmaz; üye kayıtları iki depoda da değildir.
