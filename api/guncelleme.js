@@ -92,7 +92,7 @@ export async function yoklaTik(env, D, simdi = Date.now(), cek = fetch) {
 /* Günün kombini paylaşımı (sosyal.yml is=paylas): video, saatinden önceki 85 dakika içinde en güncel kombin ve fiyatla hazırlanıp Buffer'a verilir. GitHub'ın kendi zamanlaması
    3-4 saat geciktiği için (23-26 Aralık 2026) işi Worker başlatır: yuva başına en çok 3 deneme, biri başarıyla bitince durur; paylaşımdan yarım saat kala bir kez daha başlatılıp kombinin değişmediğine bakılır. Saat geçtiğinde paylaşım açık ama son
    çalışma başarılı değilse bir kez haber verilir. Video hazır olunca da haber verilir (izleme ve durdurma: api/kombin-video.js). Paylaşım kapalıyken (SOSYAL_ACIK) aynı saatlerde yalnız üretilir. Saatler ve açık/kapalı tools/sosyal/ayar.js ile AYNI. "sosyal" ayarı. */
-export const SOSYAL_ACIK = false;
+export const SOSYAL_ACIK = true;
 export const SOSYAL_SAAT = { erkek: "18:30", kadin: "20:30" };
 const SOSYAL = "https://api.github.com/repos/" + DEPO + "/actions/workflows/sosyal.yml";
 export const sosyalBaslat = (env, cek = fetch) => cek(SOSYAL + "/dispatches", { method: "POST", headers: baslik(env), body: JSON.stringify({ ref: "main", inputs: { is: "paylas" } }) }).then(r => r.ok).catch(() => false);
