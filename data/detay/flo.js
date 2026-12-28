@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-28T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-28T12:29", base: "", items: {
   "https://www.flo.com.tr/urun/kinetix-wilde-enj-f-haki-erkek-cocuk-outdoor-102716650": {"d":"Kinetix WILDE ENJ F Haki Erkek Çocuk Outdoor Ayakkabı, dayanıklı yapısı ve sportif tasarımıyla günlük kullanım ve açık hava aktivitelerine uyum sağlar. Suni deri üst yüzeyi dayanıklılığı desteklerken, tekstil iç astarı rahat kullanıma katkıda bulunur."},
   "https://www.flo.com.tr/urun/kinetix-balvin-f-siyah-kiz-cocuk-outdoor-102716662": {"d":"Kinetix BALVIN F Siyah Kız Çocuk Outdoor Ayakkabı, dayanıklı yapısı ve sportif tasarımıyla günlük kullanım ve açık hava aktivitelerine uyum sağlar. Suni deri üst yüzeyi dayanıklılığı desteklerken, nefes alabilen tekstil iç astarı rahat kullanıma katkıda bulunur."},
   "https://www.flo.com.tr/urun/polaris-osimi-kahverengi-erkek-cocuk-high-sneaker-102695472": {"d":"Polaris OSIM I Kahverengi Erkek Çocuk Spor Ayakkabı, yüksek bilek formu ve konforlu yapısıyla günlük kullanıma uyum sağlar. Memory Foam iç yapısı rahat kullanıma katkıda bulunurken, nefes alabilen dokusu gün boyu konforu destekler. Cırtlı kapama sistemi kolayca giyilip çıkarılmasına yardımcı olur."},

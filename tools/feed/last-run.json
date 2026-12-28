@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T09:28:40.042Z",
+ "at": "2026-12-28T09:46:15.313Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 4701,
     "feedBeden": 4695,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5627,
     "feedBeden": 5627,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1284,
     "feedBeden": 0,
@@ -285,7 +285,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2739,
     "feedBeden": 2739,
@@ -381,7 +381,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 4,
    "beden": {
     "bedenli": 8934,
     "feedBeden": 8930,
@@ -613,7 +613,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 12,
+   "secs": 9,
    "beden": {
     "bedenli": 20420,
     "feedBeden": 20412,
@@ -716,7 +716,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5524,
     "feedBeden": 0,
@@ -764,7 +764,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3618,
     "feedBeden": 3609,
@@ -972,7 +972,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 7670,
     "feedBeden": 7665,
@@ -1065,15 +1065,15 @@
    "items": 42725,
    "products": 7008,
    "rows": 900,
-   "kat": 9160,
+   "kat": 9158,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9153,
+    "yeni": 9151,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 4,
    "beden": {
     "bedenli": 8395,
     "feedBeden": 8389,
@@ -1179,7 +1179,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1209,7 +1209,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1239,7 +1239,7 @@
     "toplu": 70
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 41,
     "feedBeden": 0,
@@ -1302,7 +1302,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 4,
    "beden": {
     "bedenli": 5738,
     "feedBeden": 5736,
@@ -1398,7 +1398,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 4,
    "beden": {
     "bedenli": 5718,
     "feedBeden": 5718,
@@ -1484,7 +1484,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1585,7 +1585,6 @@
   "m": {
    "colins": {
     "s": [
-     5487,
      5478,
      5478,
      5478,
@@ -1598,12 +1597,12 @@
      5478,
      5478,
      5478,
+     5458,
      5458
     ]
    },
    "sportive": {
     "s": [
-     6768,
      6763,
      6763,
      6763,
@@ -1616,6 +1615,7 @@
      6735,
      6731,
      6730,
+     6726,
      6726
     ]
    },
@@ -1625,13 +1625,13 @@
      1380,
      1380,
      1380,
-     1380,
      1378,
      1378,
      1378,
      1378,
      1378,
      1378,
+     1374,
      1374,
      1374,
      1374
@@ -1639,7 +1639,6 @@
    },
    "puma": {
     "s": [
-     3093,
      3087,
      3087,
      3087,
@@ -1652,12 +1651,12 @@
      3078,
      3078,
      3078,
+     3054,
      3054
     ]
    },
    "sporthink": {
     "s": [
-     10224,
      10221,
      10221,
      10221,
@@ -1670,12 +1669,12 @@
      10175,
      10175,
      10175,
+     10184,
      10184
     ]
    },
    "hatemoglu": {
     "s": [
-     2029,
      2028,
      2028,
      2028,
@@ -1688,12 +1687,12 @@
      2025,
      2024,
      2023,
+     2020,
      2020
     ]
    },
    "hotic": {
     "s": [
-     2574,
      2571,
      2571,
      2571,
@@ -1706,12 +1705,12 @@
      2565,
      2565,
      2565,
+     2560,
      2560
     ]
    },
    "koton": {
     "s": [
-     24231,
      24173,
      24173,
      24173,
@@ -1724,12 +1723,12 @@
      23449,
      23449,
      23449,
+     23270,
      23270
     ]
    },
    "ayakkabidunyasi": {
     "s": [
-     7315,
      7313,
      7313,
      7313,
@@ -1742,12 +1741,12 @@
      7305,
      7305,
      7305,
+     7346,
      7346
     ]
    },
    "dagi": {
     "s": [
-     3976,
      3947,
      3947,
      3947,
@@ -1760,6 +1759,7 @@
      3902,
      3902,
      3902,
+     3896,
      3896
     ]
    },
@@ -1769,13 +1769,13 @@
      4212,
      4212,
      4212,
-     4212,
      4195,
      4195,
      4196,
      4196,
      4179,
      4179,
+     4180,
      4180,
      4180,
      4180
@@ -1783,7 +1783,6 @@
    },
    "gap": {
     "s": [
-     8368,
      8335,
      8335,
      8335,
@@ -1796,12 +1795,12 @@
      8276,
      8276,
      8276,
+     8248,
      8248
     ]
    },
    "ms": {
     "s": [
-     9272,
      9252,
      9252,
      9251,
@@ -1814,12 +1813,12 @@
      9192,
      9178,
      9178,
-     9160
+     9160,
+     9158
     ]
    },
    "saatsaat": {
     "s": [
-     12638,
      12630,
      12630,
      12630,
@@ -1832,12 +1831,12 @@
      12608,
      12608,
      12605,
+     12603,
      12603
     ]
    },
    "konyalisaat": {
     "s": [
-     8469,
      8464,
      8464,
      8464,
@@ -1850,6 +1849,7 @@
      8452,
      8452,
      8452,
+     8440,
      8440
     ]
    },
@@ -1863,7 +1863,7 @@
      78,
      78,
      78,
-     78,
+     72,
      72,
      72,
      72,
@@ -1873,7 +1873,6 @@
    },
    "slazenger": {
     "s": [
-     6171,
      6173,
      6173,
      6173,
@@ -1886,12 +1885,12 @@
      6159,
      6159,
      6159,
+     6160,
      6160
     ]
    },
    "flo": {
     "s": [
-     6110,
      6094,
      6094,
      6094,
@@ -1904,12 +1903,12 @@
      5958,
      5958,
      5958,
+     6138,
      6138
     ]
    },
    "tac": {
     "s": [
-     1176,
      1176,
      1176,
      1176,
@@ -1922,12 +1921,12 @@
      1176,
      1176,
      1164,
+     1162,
      1162
     ]
    },
    "linens": {
     "s": [
-     1228,
      1228,
      1228,
      1228,
@@ -1940,12 +1939,12 @@
      1222,
      1222,
      1208,
+     1206,
      1206
     ]
    },
    "madamecoco": {
     "s": [
-     3598,
      3583,
      3583,
      3583,
@@ -1958,6 +1957,7 @@
      2959,
      2959,
      2959,
+     3370,
      3370
     ]
    },
@@ -1967,7 +1967,6 @@
      513,
      513,
      513,
-     513,
      511,
      511,
      511,
@@ -1976,6 +1975,7 @@
      508,
      506,
      506,
+     512,
      512
     ]
    }
@@ -2007,255 +2007,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-28T08:18:48.386Z",
+ "bedenAt": "2026-12-28T09:44:11.595Z",
  "bedenGizle": "true",
- "dusen": 35,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Ayıcık İşlemeli Yarım Fermuarlı Uzun",
-   "u": "https://www.koton.com/product/1601078/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Üç İplik Şardonlu Baskılı Yarım Fermuarlı ",
-   "u": "https://www.koton.com/uc-iplik-sardonlu-baskili-yarim-fermuarli-oversize-sweatshirt-lacivert-4154769-3/",
-   "once": 1099.99,
-   "simdi": 549.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Geniş Paça Beli Bağcıklı Panto",
-   "u": "https://www.koton.com/product/1570270/",
-   "once": 1199.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu V Yaka Triko Kazak",
-   "u": "https://www.koton.com/product/1592235/",
-   "once": 1199.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yüksek Bel Modal Karışımlı Beli Bağcıklı İ",
-   "u": "https://www.koton.com/yuksek-bel-modal-karisimli-beli-bagcikli-ispanyol-paca-spor-esofman-alti-lacivert-4154614-2/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Klasik Yaka Düğmeli Regular Fit Basic Uzun",
-   "u": "https://www.koton.com/klasik-yaka-dugmeli-regular-fit-basic-uzun-kollu-poplin-gomlek-acik-indigo-4215696-1/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Stitch Lisanslı Baskılı Rahat Kalıp Şardon",
-   "u": "https://www.koton.com/stitch-lisansli-baskili-rahat-kalip-sardonlu-bisiklet-yaka-uzun-kollu-sweatshirt-ekru-4155925-2/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Drapeli Metal Aksesuarlı Bisiklet Yaka Kol",
-   "u": "https://www.koton.com/product/1621667/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Çizgili Bisiklet Yaka Triko Kazak",
-   "u": "https://www.koton.com/product/1437964/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Cepli Pamuklu Tapered Fit Jean ",
-   "u": "https://www.koton.com/product/1612930/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Pamuklu 5 Cepli Skinny Fit Jean",
-   "u": "https://www.koton.com/product/1626222/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu 5 Cepli Normal Bel Slim Fit Jean P",
-   "u": "https://www.koton.com/product/1633243/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Pamuklu Cepli Loose Fit Jean Pa",
-   "u": "https://www.koton.com/product/1610087/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Geniş Yarasa Kollu Balıkçı Yaka Triko Kaza",
-   "u": "https://www.koton.com/genis-yarasa-kollu-balikci-yaka-triko-kazak-kirmizi-4231919-1/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kolsuz Balık Form Slim Fit Çizgili Asimetr",
-   "u": "https://www.koton.com/product/1601630/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Beş Cepli Pamuklu Tapered Jean ",
-   "u": "https://www.koton.com/product/1637493/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Viskon Uzun Kollu Klasik Yaka Düğmeli Çizg",
-   "u": "https://www.koton.com/product/1584961/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Beş Cepli Düğmeli Düz Paça Pamu",
-   "u": "https://www.koton.com/product/1607271/",
-   "once": 1699.99,
-   "simdi": 849.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Bağlama Detaylı Klasik Yaka Düğmeli Uzun K",
-   "u": "https://www.koton.com/baglama-detayli-klasik-yaka-dugmeli-uzun-kollu-poplin-cizgili-gomlek-mavi-cizgili-4233426-1/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Beli Bağcıklı Cepli Rahat Kalıp Ekoseli Pa",
-   "u": "https://www.koton.com/beli-bagcikli-cepli-rahat-kalip-ekoseli-pantolon-bordo-ekoseli-4227230-1/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Mandarin Yaka Süslü Düğmeli Uzun ",
-   "u": "https://www.koton.com/slim-fit-mandarin-yaka-suslu-dugmeli-uzun-ispanyol-kollu-cicekli-tul-bluz-haki-desenli-4228811-1/",
-   "once": 1899.99,
-   "simdi": 949.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Viskon Kumaş Pileli Geniş Paça Palazzo Pan",
-   "u": "https://www.koton.com/viskon-kumas-pileli-genis-paca-palazzo-pantolon-kahve-4195832-1/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Krep Kumaş Bisiklet Yaka Fularlı Uzun Koll",
-   "u": "https://www.koton.com/krep-kumas-bisiklet-yaka-fular-detayli-uzun-kollu-gomlek-ekru-4205416/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Kapşonlu Uzun Kollu Cepli Fermuarlı ",
-   "u": "https://www.koton.com/product/1601507/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Yüksek Bel Cepli Ayak Bantlı Nervü",
-   "u": "https://www.koton.com/product/1639866/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yan Cepli Kemerli Bol Kesim Pamuklu Poplin",
-   "u": "https://www.koton.com/yan-cep-detayli-kemerli-bol-kesim-pamuklu-poplin-klos-etek-ekru-4214800/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Uzun Kollu Klasik Yaka Blazer Ceke",
-   "u": "https://www.koton.com/product/1611351/",
-   "once": 2999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pullu Payetli Ceket Bağcıklı Yaka Uzun Kol",
-   "u": "https://www.koton.com/product/1635924/",
-   "once": 3399.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Çıkarılabilir Suni Kürk Yakalı Fermuarlı C",
-   "u": "https://www.koton.com/cikarilabilir-suni-kurk-yakali-fermuarli-cepli-kase-ceket-taba-4240617-1/",
-   "once": 3799.99,
-   "simdi": 1899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Fitilli Kadife Blazer Ceket Regular Fit Uz",
-   "u": "https://www.koton.com/product/1638959/",
-   "once": 2799.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Çiçek Desen 2'li Baskılı Hurç - Pudra",
-   "u": "https://www.madamecoco.com/cicek-desen-2-li-baskili-hurc-pudra-hurc00000000011-103/",
-   "once": 419.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "sporthink",
-   "n": "Hummel Hummel Jolie Kadın Dik Yaka Sweatshirt 921997-4073",
-   "u": "https://www.sporthink.com.tr/hummel-jolie-kadin-dik-yaka-sweatshirt-921997-4073",
-   "once": 899.95,
-   "simdi": 649.95
-  },
-  {
-   "s": "flo",
-   "n": "Kinetix Kinetix Erkek Gri Hoodie MB REVES 17LJK-575961 5PR",
-   "u": "https://www.flo.com.tr/urun/kinetix-mb-reves-17ljk-575961-5pr-gri-erkek-sweatshirt-102025481",
-   "once": 1399.99,
-   "simdi": 1049.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Selected by Şahika Ercümen - Dik Yaka Kaşe Bom",
-   "u": "https://www.koton.com/koton-x-selected-by-sahika-ercumen-dik-yaka-kase-bomber-ceket-uzun-kollu-fermuarli-mavi-4248751/",
-   "once": 1999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790743 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790743",
-   "once": 2356,
-   "simdi": 2281
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
