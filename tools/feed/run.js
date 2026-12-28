@@ -370,7 +370,7 @@ async function readStore(cfg, kopyadan) {
     const z = BZ.sayac; if (z.aday) console.log("     beden: bedenli " + z.bedenli + ", feed'de beden " + z.feedBeden + ", feed'de tek beden " + z.tekBeden + ", bedensiz tür " + z.bedensizTur + ", bedeni olmayan " + z.aday + " → sayfadan doldurulan " + z.dolu + " (+ sayfada tek beden " + z.sayfaTek + "), " + (BEDEN.gizle(cfg.store) ? "gizlenen " : "gizlenecek (bu mağazada anahtar kapalı) ") + z.gizli + " " + JSON.stringify(z.neden)); }
   { const z = SUPHELI.uygula(cfg, rows); if (z) console.log("     sayfası okunamıyor, olağandan derin indirim (%" + z.sinir + " üstü) gösterilmeyen: " + z.n); }
   { let n = 0; for (const r of rows) if (!r.gizli && olcuyeDikilen(r)) { r.gizli = "olcuye-dikilen"; n++; } if (n) console.log("     ölçüye dikilen, ölçüsü yazmayan perde, gösterilmeyen: " + n); }
-  const GIZLE = BEDEN.gizle(cfg.store), gizliU = new Set(GIZLE ? rows.filter(r => r.gizli).map(r => r.u) : []);
+  const GIZLE = BEDEN.gizle(cfg.store), saklanir = r => r.gizli && (GIZLE || r.gizli === "olcuye-dikilen"), gizliU = new Set(rows.filter(saklanir).map(r => r.u));   // beden anahtarı kapansa da ölçüye dikilen perde gizli kalır
   /* ---- Gerçek indirim ölçümü
      Mağazanın yazdığı "eski fiyat" şişirilmiş olabilir. Ölçüt, Fiyat Etiketi Yönetmeliği'nin 1 Mart 2022'den
      beri uyguladığı kuraldır: indirimden önceki fiyat = indirim başlamadan önceki 30 gün içinde uygulanan EN DÜŞÜK fiyat.
@@ -453,7 +453,7 @@ async function readStore(cfg, kopyadan) {
     if (r.sbt >= 45) s -= 8;                                         // aylardır aynı fiyat: indirim değil
     return Math.max(0, Math.round(s));
   };
-  const gor = GIZLE ? rows.filter(r => !r.gizli) : rows;   // gizlenen ürün listeye, kataloga ve aramaya girmez
+  const gor = rows.filter(r => !saklanir(r));   // gizlenen ürün listeye, kataloga ve aramaya girmez
   // Mağazanın beden bildirmediği ürün (BILDIRMEZ): hiçbir listeye ve "aynı ürün" karşılaştırmasına girmez; favori ve sepet için gizli.js'e (x.yd) yazılır
   const bedensiz = GIZLE ? rows.filter(r => BEDEN.BILDIRMEZ.has(r.gizli)) : []; bedensiz.forEach(r => { r.yd = 1; delete r.md; });
   rows.forEach(r => { delete r.gizli; });
