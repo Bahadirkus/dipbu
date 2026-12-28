@@ -308,7 +308,7 @@ const kizErkekVeri = () => {
         // Adres uzunluğu: sınıra yaklaşınca sayaç görünür; sınırdan önce kaydedilmiş uzun adres silinmez, kısaltılması istenir
         { const uzun = "Deneme Sokak ".repeat(14) + "No 12 Daire 34", h = await kur(true, tek, { adr: { adres: uzun } }), L = () => JSON.parse(h.t.w.localStorage.getItem("ir-addr")).l[0].adres; h.t.w.location.hash = "#/adres"; await bekle(700);
           const e = h.t.d.getElementById("addr-form").elements.adres, k = () => h.t.d.getElementById("adr-say"), y = v => { e.value = v; e.dispatchEvent(new h.t.w.Event("input", { bubbles: true })); return k().hidden ? "" : k().textContent; }, ilk = k().textContent;
-          bak("adres sınırı: eski uzun adres durur, kısaltması istenir", e.value === uzun && L() === uzun && /biraz kısalt/.test(ilk), ilk);
+          bak("adres sınırı: eski uzun adres durur, kısaltması istenir", e.value === uzun && L() === uzun && /Biraz kısalt/.test(ilk), ilk);
           const m = +e.getAttribute("maxlength"), s = [y("Moda Caddesi No 12"), y("a".repeat(m - 10)), y("a".repeat(m))]; bak("adres sınırı: sayaç yalnızca yaklaşınca görünür", m > 0 && m <= 200 && s[0] === "" && s[1] === (m - 10) + "/" + m && /numarası sığdı mı/.test(s[2]), JSON.stringify(s)); h.t.w.close(); }
         // Adreslerim: birden fazla adres; varsayılan seçili gelir, sepette tek dokunuşla değişir; doğrulanmış e-posta ikinci adreste kod istemez
         { const is = [], h = await kur(true, tek, { kayit: a => ({ s: 2, l: [a, Object.assign({}, a, { id: "a2", etk: "İş", mahalle: "Barbaros", eposta: "is@example.com" })], v: "a1", ep: [a.eposta] }), posta: async (y, g) => { is.push(g.eposta); return J(200, { ok: true, bekle: 60 }); } }), L = () => JSON.parse(h.t.w.localStorage.getItem("ir-addr"));
@@ -730,7 +730,7 @@ const kizErkekVeri = () => {
     { // Plus olmayanın 1 avatar hakkı (27 Aralık 2026), uygulamada: hakkı varken yüz tarama açılır ve tek hak olduğu yazar; dolunca kısa Plus ekranı
       const l = []; for (const [hak, ks] of [[HK(), [{ id: "k1", ad: "Ali", k: "erkek", boy: 180, kilo: 80 }]], [HK({ avatarDolu: true }), [{ id: "k1", ad: "Ali", k: "erkek", boy: 180, kilo: 80 }]], [HK(), [{ id: "k1", ad: "Ali", k: "erkek", boy: 180, kilo: 80 }, { id: "k2", ad: "Can", k: "erkek", av }]], [PL(), [{ id: "k1", ad: "Ali", k: "erkek", boy: 180, kilo: 80 }, { id: "k2", ad: "Can", k: "erkek", av }]]]) {
         const S = { istek: [], hak }, k0 = kur(S, { "ir-uye": UY("ali"), "ir-hak": Object.assign({ at: T0 }, hak), "ir-kisiler": ks }), t = await ac("/", w => { k0(w); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; });
-        t.w.location.hash = "#/kisi/k1"; await bekle(500); const s = (t.d.querySelector("[data-av-olustur]") || {}).textContent || ""; await tikla(t, "[data-av-olustur]", 700); l.push([/Plus/.test(s), /Yüz tarama/.test(yazi(t)), /1 avatar hakkın var/.test(yazi(t)), /Ücretsiz üyelikte 1 avatar/.test(yazi(t)) && /Dipbu Plus'a bak/.test(yazi(t))].map(Number).join("")); t.w.close(); }
+        t.w.location.hash = "#/kisi/k1"; await bekle(500); const s = (t.d.querySelector("[data-av-olustur]") || {}).textContent || ""; await tikla(t, "[data-av-olustur]", 700); l.push([/Plus/.test(s), /Yüz tarama/.test(yazi(t)), /1 avatar hakkın var/.test(yazi(t)), /her kişin için avatar oluşturabilirsin/.test(yazi(t)) && /Dipbu Plus'a bak/.test(yazi(t))].map(Number).join("")); t.w.close(); }
       bak("avatar: ücretsiz üyede 1 hak, dolunca kısa Plus ekranı, Plus'ta sınır yazmaz", l.join() === "0110,1001,1001,0100", l.join()); }
     { const S = { istek: [], hak: PL(), manken: [404, { avatarYok: true, hata: "Bu kişinin avatarı yok." }] }, t = await urunde(S, { "ir-uye": UY("yeni"), "ir-hak": PL({ at: T0 }), "ir-kisiler": [{ id: "k1", ad: "Ali", k: "erkek", av }] }); await tikla(t, "[data-av-urun]", 1200);
       bak("ikinci hesapta önceki hesabın avatarı kalmışsa \"Yeniden dene\" döngüsü değil, avatar oluşturma açılır", /Önce avatarını oluştur/.test(yazi(t)) && !t.d.querySelector("#sheet [data-av-yeniden]") && !kisi(t)[0].av && S.istek.filter(y => y === "/manken").length === 1, yazi(t).slice(0, 200)); t.w.close(); }
@@ -895,7 +895,7 @@ const kizErkekVeri = () => {
     bak("kişi formu: beden alt sayfada seçilir, satırda görünür, temizlenir; ad kaybolmaz", secildi && temiz && k.d.getElementById("kisi-ad").value === "Ben" && !k.d.getElementById("sheet"), [secildi, temiz].join(" · "));
     const bosMarka = deger("m"); await kTik('[data-kisi-ac="m"]');
     const ilk = k.d.querySelector("#sheet .kisi-marka [data-km]");
-    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && bosMarka === "Hepsi" && /Seçmezsen bütün markalar/.test(k.d.getElementById("sheet").textContent), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
+    bak("beden profili: marka seçimi (isteğe bağlı)", !!ilk && bosMarka === "Hepsi" && !!k.d.querySelector("#sheet .kisi-marka"), k.d.querySelectorAll(".kisi-marka [data-km]").length + " marka");
     const marka = ilk ? ilk.getAttribute("data-km") : "";
     if (ilk) { ilk.dispatchEvent(new k.w.MouseEvent("click", { bubbles: true })); await bekle(250); }
     await kTik("#sheet .fs-foot [data-close-sheet]"); await bekle(300);
@@ -1024,7 +1024,7 @@ const kizErkekVeri = () => {
     const gsade = g.replace(/<h2>Kimlere aktarılır<\/h2>[\s\S]*?<h2>/, "<h2>"), hs = fs.readFileSync(path.join(ROOT, "hesap-silme.html"), "utf8");
     bak("teknik ayrıntı yok: hizmet şirketleri yalnızca “Kimlere aktarılır”da, yurt dışı bilgisiyle", !fazla.length && !/Cloudflare|Google Analytics|Firebase/.test(gsade + hs) && [yz, g].every(x => /Cloudflare \(sunucu/.test(x) && /Google Analytics çerezleri/.test(x) && /Türkiye dışında olabilir/.test(x)), fazla.map(x => x.trim().slice(0, 120)).join(" · "));
     // 27 Aralık (Bahadır): bilgilendirmeler kısa; nasıl hesaplandığı, nereden okunduğu, ne yüklendiği yazılmaz
-    const uzun = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").split("\n").filter(x => /ölçümümüzle doğrulanmış|beri ölçüyoruz\.|ürün listelerinden gün içinde|simgelerden otomatik|Yüz algılama yükleniyor|Bildirimden sonra fiyatlar değişti|Son indirilen ürünler gösteriliyor|açıkça yazdığı kampanyaları|Bu liste yalnızca bu cihazda durur/.test(x));
+    const uzun = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").split("\n").filter(x => /ölçümümüzle doğrulanmış|beri ölçüyoruz\.|ürün listelerinden gün içinde|simgelerden otomatik|Yüz algılama yükleniyor|Bildirimden sonra fiyatlar değişti|Son indirilen ürünler gösteriliyor|açıkça yazdığı kampanyaları|Bu liste yalnızca bu cihazda durur|Açarsan telefonuna|aynı anahtardan|ürün" : "Mağazalarımızın ürünleri|birbirine uyan parçaları seçiyorum|yani bütün cihazlarından|İndirimleri cebinde takip/.test(x));
     bak("bilgilendirmeler kısa: iç işleyişi anlatan yazılar geri gelmez", !uzun.length, uzun.map(x => x.trim().slice(0, 120)).join(" · "));
     const c = await ac("/izinler"), cb = c.d.getElementById("consent"), oz = c.d.querySelector('[data-izin="olcum"]');
     bak("çerez sorusu ve izni sade: çerez kullanıldığı yazar, Google Analytics yazmaz", !!cb && /çerez kullanabilir miyiz/.test(cb.textContent) && cb.querySelectorAll("button").length === 2 && !!oz && /^Çerezler/.test(oz.textContent) && !/Google/.test(cb.textContent + oz.textContent), cb ? cb.textContent : "soru yok"); c.w.close();
@@ -3510,7 +3510,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const y = id => t.d.querySelector('#app a.p-row[href$="kisi/' + id + '"] .kisi-yuz'), src = id => { const im = y(id) && y(id).querySelector("img"); return im ? im.getAttribute("src") : ""; };
     bak("Kişilerim: her kişide kendi avatarı", src("k1").endsWith("/avatar/" + A + ".jpg") && src("k2").endsWith("/avatar/" + B + ".jpg"), src("k1") + " " + src("k2"));
     bak("Kişilerim: avatarı olmayanda baş harf (Türkçe büyük harfle), yeni kişide artı", !src("k3") && y("k3").textContent === "İ" && !src("k4") && y("k4").textContent === "K" && !!y("yeni").querySelector("svg"));
-    bak("Kişilerim: kişi varken ekleme satırı yakınlar için olduğunu söyler", /Yeni kişi ekle.*Eşin, çocuğun ya da bir yakının için/.test(y("yeni").parentNode.textContent), y("yeni").parentNode.textContent);
+    bak("Kişilerim: kişi varken ekleme satırı durur, altında açıklama yok", /Yeni kişi ekle/.test(y("yeni").parentNode.textContent), y("yeni").parentNode.textContent);
     y("k1").querySelector("img").dispatchEvent(new t.w.Event("error"));
     bak("Kişilerim: avatar görseli inmezse baş harf kalır", !src("k1") && y("k1").textContent === "B");
     bak("Kişilerim: hesap dairesi baş harf, JS hatası yok", t.d.querySelector("#app .pr-bas").textContent === "A" && !t.d.querySelector("#app .pr-bas img") && !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
@@ -3944,7 +3944,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       a.w.location.hash = "#/profil"; await bekle(400);
       const r = {}; r.kapali = an("fiyat").getAttribute("aria-checked") + an("kampanya").getAttribute("aria-checked"); r.izinsiz = cagri.length + kay().length;
       await tikla(a, an("kampanya"), 300); const on = (a.d.querySelector("#sheet") || {}).textContent || "";
-      r.onay = /Haftada bir/.test(on) && /kampanya ve indirim duyuruları/.test(on) && /Kabul ediyorum, aç/.test(on) && /kapatırsın/.test(on) && !cagri.length && an("kampanya").getAttribute("aria-checked") === "false";
+      r.onay = /Tanıtım amaçlıdır, Profil'den kapatabilirsin/.test(on) && !/Sayı sınırı|tutulur/.test(on) && /Kabul ediyorum, aç/.test(on) && !cagri.length && an("kampanya").getAttribute("aria-checked") === "false";
       await tikla(a, "#sheet [data-close-sheet].btn", 300); r.vazgec = !cagri.length && !kay().length;
       await tikla(a, an("kampanya"), 300); await tikla(a, "#sheet [data-bil-onay]", 500);
       const k1 = kay().slice(-1)[0] || {}; r.kampanya = an("kampanya").getAttribute("aria-checked") === "true" && an("fiyat").getAttribute("aria-checked") === "false" && k1.kampanya === true && k1.fiyat === false && !!k1.ilgi && !k1.kombinler && !cagri.includes("+" + konu); r.plat = k1.platform;
@@ -4000,7 +4000,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const devam = a => tikla(a, "[data-bil-ilk-ok]", 700), metin = a => (a.d.querySelector("#sheet") || {}).textContent || "";
     const i1 = await ilk("prompt", devam);
     bak("ilk açılış izni: ekran çıkar, telefonun sorusu ancak Devam'dan sonra; yalnızca fiyat alarmı açılır", i1.var_ && i1.once === 0 && i1.an === "true,false" && /^izin,\+u_/.test(i1.cagri) && i1.st.ok === 1 && !i1.st.kam && !!i1.kay && i1.kay.fiyat === true && i1.kay.kampanya === false && !i1.hata, JSON.stringify(i1));
-    const i2 = await ilk("prompt", async (a, r) => { r.yok = !/tanıtım amaçlı/.test(metin(a)); await tikla(a, '[data-bil-ilk-sec="kampanya"]', 100); r.var2 = /tanıtım amaçlı/.test(metin(a)) && /Kabul ediyorum, aç/.test(metin(a)); await devam(a); });
+    const i2 = await ilk("prompt", async (a, r) => { r.yok = !/Tanıtım amaçlı/.test(metin(a)); await tikla(a, '[data-bil-ilk-sec="kampanya"]', 100); r.var2 = /Tanıtım amaçlı/.test(metin(a)) && /Kabul ediyorum, aç/.test(metin(a)); await devam(a); });
     bak("ilk açılış izni: kampanya seçilince onay metni görünür, sonra ikisi de açılır", i2.yok && i2.var2 && i2.st.ok === 1 && i2.st.kam === 1 && !!i2.kay && i2.kay.kampanya === true && !i2.hata, JSON.stringify(i2));
     const i3 = await ilk("prompt", async (a, r, c) => { await tikla(a, "#sheet .btn[data-close-sheet]", 400); r.sessiz = !c.length; const b = () => a.d.querySelector('.pcard [data-like][aria-pressed="false"], .pcard [data-like]:not(.on)'); await tikla(a, b(), 400); r.hatirlat = !!a.d.querySelector("[data-push-ok]"); await tikla(a, "#sheet .btn[data-close-sheet]", 400); await tikla(a, b(), 400); r.ucuncu = !!a.d.querySelector("[data-push-ok]"); });
     bak("ilk açılış izni: Şimdi değil telefon iznini harcamaz, ilk favoride bir kez daha sorulur, üçüncüsü yok", i3.sessiz && i3.hatirlat && !i3.ucuncu && !i3.cagri && !i3.hata, JSON.stringify(i3));
