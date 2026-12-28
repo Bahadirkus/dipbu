@@ -796,6 +796,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="ay" required>Aydınlatma metnini ve kullanım sözleşmesini okudum, kabul ediyorum</label><button type="button">Devam Et</button></form>', c), d = p.w.document, b = say(p, "button"), ay = d.getElementById("ay"), dur = () => p.msj.filter(m => m === "manual").length; let tik = 0; ay.addEventListener("click", () => tik++);
     d.querySelector("button").addEventListener("click", () => { if (ay.checked) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
     const bek = async f => { for (let t = 0; t < 40 && !f(); t++) await bekle(500); return f(); };
+    p.w.fetch = u => Promise.resolve({ status: 200, ok: true, clone() { return this; }, text: () => Promise.resolve(JSON.stringify(/baskets\/basket/.test(u) ? { basket: { basketitem_set: [{ product: { pk: 5 } }] } } : { product: { pk: 5 } })) });      // sepetteki ürün mağazanın servisinde doğru
     p.basla(); const ilk = await bek(() => dur() === 1); p.w.DIPBU_DRV(tam(1)); const iki = await bek(() => dur() === 2);
     bak("izin yok: işaretlemeden Devam et yeniden durur ve söyler", ilk && iki && b.n === 0 && !ay.checked && /zorunlu kutuları senin onayın/.test(d.body.textContent), b.n + " " + p.msj.join().slice(0, 200) + kayit(p));
     ay.checked = true; p.w.DIPBU_DRV(tam(2)); const son1 = await bek(() => /kart adimi/.test(kayit(p)));
@@ -855,6 +856,17 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     if (!pay) p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1 }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
     p.w.DIPBU_DRV(Object.assign({ run, store: "madamecoco", dvm: 1, cart: "/baskets/basket/", items: [{ u: PU, sz: "King size", n: PLUS }], addr: ADR }, pay ? { basla: "pay" } : {})); for (let t = 0; t < 30 && !og.n && !p.msj.includes("manual"); t++) await bekle(500);
     bak("mağazanın sepet servisi: " + ad, gecer ? og.n > 0 : og.n === 0 && p.msj.includes("manual") && /başka ürün girdi/.test(p.w.document.body.textContent), og.n + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
+  // Madame Coco (28 Aralık): sepet servisi yanıt vermedi, ürün denetimi atlanıp ödemeye geçiliyordu. Kart adımında kanıt yoksa durulur; geç gelen yanıt "başka ürün" derse yine durulur
+  for (const [ad, pk, gec, kart] of [["hiç yanıt yok", 22, 0, 0], ["geç yanıt, doğru ürün", 22, 5000, 1], ["geç yanıt, başka ürün", 11, 5000, 0]]) is.push((async () => {
+    const run = "ag" + Math.random(), p = sayfa("https://magaza.test/orders/checkout", '<main><p>Kart bilgileri</p><input name="card_number" autocomplete="cc-number"><input name="cvv" autocomplete="cc-csc"></main>', w => { yazi(w); servis(w, [pk], 22); const f = w.fetch; w.fetch = (u, o) => gec ? new Promise(r => setTimeout(r, gec)).then(() => f(u, o)) : new Promise(() => {}); });
+    p.w.sessionStorage.setItem("dipbuCo", "1"); p.w.DIPBU_DRV({ run, store: "madamecoco", dvm: 1, basla: "pay", cart: "/baskets/basket/", items: [{ u: PU, sz: "King size", n: PLUS }], addr: ADR }); for (let t = 0; t < 110 && !p.msj.includes("pay") && !p.msj.includes("manual"); t++) await bekle(500);
+    const y = (p.w.document.getElementById("dipbu-serit") || {}).textContent || ""; bak("servis gecikince: " + ad, kart ? p.msj.includes("pay") : !p.msj.includes("pay") && (gec ? /başka ürün girdi/ : /doğrulanamadı/).test(y), p.msj.join(",").slice(0, 200) + " " + y + " " + kayit(p)); await son(p);
+  })());
+  // FLO (28 Aralık): e-postayla üye girişinin düğmesine basılmaz, üyeliksiz yola geçilir
+  is.push((async () => {
+    const p = odeme('<form><label>E-posta<input name="email" type="email"></label><button type="submit" id="gir">Giriş Yap</button></form><div id="mis" style="cursor:pointer">Üye olmadan devam et</div>', { store: "flo" }), g = say(p, "#gir"), m = say(p, "#mis"); p.w.document.querySelector("form").addEventListener("submit", e => e.preventDefault()); p.basla();
+    for (let t = 0; t < 24 && !m.n; t++) await bekle(500); bak("FLO: giriş düğmesine değil üyeliksiz devama basılır", m.n > 0 && g.n === 0, g.n + "/" + m.n + " " + kayit(p)); await son(p);
   })());
   // Dolu sepet: servis varsa onunla; yoksa "Sepeti Boşalt" ve sorusu. Favori simgesine basılmaz, işe yaramayan düğmede ısrar edilmez
   is.push((async () => {
