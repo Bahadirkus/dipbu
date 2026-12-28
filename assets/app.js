@@ -2981,7 +2981,7 @@
   }
   if (window.DIPBU_TEST) window.DIPBU_TEST.sepetSatir = cartRows;
   if (window.DIPBU_TEST) window.DIPBU_TEST.kesinBeden = (x, bd) => kesinBeden(x, bd);
-  /* Sepet: her mağaza tek kart (kargo dahil tutar, ürünler, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta.
+  /* Sepet: her mağaza tek kart (yana kayan ürünler, mağaza toplamı, kargo durumu, küçük düğme); genel toplam ve asıl düğme altta sabit çubukta.
      Sıra: son ürün eklenen mağaza ve mağaza içinde son eklenen ürün üstte. cart ekleme sırasını tutar (yeni ürün hep sona yazılır);
      fiyat, stok, beden değişince ya da liste geç inince yer değişmez. */
   function scrCart() {
@@ -3024,13 +3024,15 @@
       if (si) { if (si.n === null) belirsiz = true; else kargo += si.n; }
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
       return '<section class="cgroup"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" +
-        // Son tutar açılmadan görünür: ürünler, mağazanın sepetinde okunan indirim ve bilinen kargo. Bilinmeyen kargo "+ kargo" yazar
-        (ok.length ? '<span class="n">' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + g.map(row).join("") +
+        // Birden çok ürün yana kayar, kart uzamaz; kaç ürün olduğu başlıkta yazar
+        (g.length > 1 ? '<span class="n say">' + g.length + " ürün</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + (g.length > 1 ? '<div class="cserit" data-serit="' + esc(s) + '">' + g.map(row).join("") + "</div>" : g.map(row).join("")) +
         (tek_ ? '<p class="cteklif">' + tek_ + "</p>" : "") +
         (gor && fark ? '<p class="cteklif">' + (fark > 0 ? ad + " sepette <b>" + tlx(fark) + "</b> indirim yaptı." : ad + " sepetinde tutar " + tlx(-fark) + " daha yüksek.") + "</p>" : "") +
         (si ? (si.kalan ? '<a class="cfree" href="' + esc(kargoEkLink(s, ok.map(r => r.x), si.eksik)) + '"><span>' + si.kalan + '</span><span class="cfree-b">Ürün ekle' + I.chev + '</span><i aria-hidden="true"><u style="width:' + si.oran + '%"></u></i></a>' : "") +
+          // Son tutar açılmadan, ödeme düğmesinin hemen üstünde: ürünler, mağazanın sepetinde okunan indirim ve bilinen kargo. Bilinmeyen kargo "+ kargo" yazar
+          '<div class="csum tot"><span>Mağaza toplamı</span><b>' + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b></div>" +
           '<div class="cfoot"><details><summary' + (si.ok ? ' class="ok"' : "") + ">" + si.kisa + I.chev + "</summary>" +
-            '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" + (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") + '<div class="csum"><span>Kargo</span><span>' + si.kargo + '</span></div><div class="csum tot"><span>Mağaza toplamı</span><b>' + tlx(r2(tm + (si.n || 0))) + (si.n === null ? " + kargo" : "") + "</b></div>" +
+            '<div class="csum"><span>Ürünler</span><span>' + tlx(sm) + "</span></div>" + (fark ? '<div class="csum"><span>' + (fark > 0 ? "Sepet indirimi" : "Mağazadaki fark") + "</span><span>" + (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)) + "</span></div>" : "") + '<div class="csum"><span>Kargo</span><span>' + si.kargo + "</span></div>" +
             [si.not, gor ? "Tutar " + BRANDS[s].name + " sepetinde okundu, saat " + new Date(gor.z).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) + "." : "", si.src, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(v => '<p class="cship-src">' + esc(v) + "</p>").join("") + "</details>" +
             (tek ? "" : eylem(s, ok, "cbtn" + (coklu && sirada.indexOf(s) >= 0 ? "" : " koyu"))) + "</div>" : "") +
         (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '">' + I.check + ad + " siparişini verdim</button>") + "</section>";
@@ -10133,6 +10135,7 @@
     refresh();
     // yana kayan satırlar (süzgeç çubuğu, alt türler, kategori kısa yolları…) aynı ekranda yenilenince yerinde kalır
     const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app " + KAYAN.split(", ").join(", #app "))].map(e => [e.classList[0], e.scrollLeft]) : null;
+    const seritYer = [...document.querySelectorAll("#app [data-serit]")].map(e => [e.dataset.serit, e.scrollLeft]);      // sepette fiyat tazelenince kaydırılan ürün yerinde kalır
     const { parts, params } = parse(routeNow());
     if (parts[0] !== "gorseller") GAL_SEC = null;
     if (parts[0] !== "kisi") TASLAK = null;   // düzenleme ekranından çıkıldıysa taslak bırakılır
@@ -10249,6 +10252,7 @@
     else satirlar.forEach(row => { if (row.classList.contains("lbar")) return; const on = row.querySelector(".chip.on, .ac.on, .lt.on, .kb.on"); if (!on) return;
       // konum satıra göre (offsetLeft geniş ekranda ortalanmış kabın kenarından ölçüyordu, seçili öğe kaçıyordu)
       const x = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; if (x + on.offsetWidth > row.clientWidth) row.scrollLeft = x - 16; });
+    seritYer.forEach(([s, x]) => { const e = x && app.querySelector('[data-serit="' + s + '"]'); if (e) e.scrollLeft = x; });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
   }
 
