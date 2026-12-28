@@ -624,6 +624,7 @@ window.DIPBU_DRV = function (CFG) {
     var p0 = here(), sz = kendi ? { el: null } : S.elle === S.i && (!it.sz || etk || st.boy === "?") ? { el: null } : await pickSize(it.sz, st);
     // Beden düğmeleri "Sepete ekle"den geç çizilebiliyor (Columbia, 28 Aralık: sayfa geldikten 3 sn sonra "bulunamadı" denmişti): beklenir, yine yoksa sayfa bir kez yenilenir
     for (var gec = 0; sz.bul && !etk && gec < 5000; gec += 500) { await sleep(500); if (gec === 1000) closeOverlays(); if (sizeCands(nz(it.sz)).some(function (x) { return x.sc >= 4; }) || (/^\d{2}$/.test(nz(it.sz)) && boylar(nz(it.sz)).boy.length)) { note("beden gec cizildi"); sz = await pickSize(it.sz, st); } }
+    if (CFG.kayit && sz.bul && !etk) { var bv = []; [].slice.call(document.querySelectorAll("option,button,label,li,a,span,div")).forEach(function (e) { var t = String(e.textContent || "").trim(); if (!e.childElementCount && t && t.length < 12 && bv.length < 24 && ctxScore(e).sc >= 4 && bv.indexOf(t) < 0) bv.push(t); }); note("sayfadaki bedenler: " + bv.join(" | ")); }
     if (sz.bul && !etk && yenile("beden")) return "nav";
     if (sz.boy) { note("birden cok boy: " + sz.boy.join(",")); st.boy = "?"; if (CFG.dvm) return sec(); return fail("Bu bedenin birden çok boyu var; boyunu mağazada seç"); }
     if (S.elle === S.i && etk) st.elle = 1;                         // ölçüyü kullanıcı seçti: sepette listemizdeki adla karşılaştırılmaz
