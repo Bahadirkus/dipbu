@@ -8,6 +8,8 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 global.window = {};
 for (const f of ["campaigns", "products"]) vm.runInThisContext(fs.readFileSync(path.join(__dirname, "..", "data", f + ".js"), "utf8"));
+// ORTAK=iz: ortaklık bağlantısı açılmadan (sahte tıklama olmadan) mağazaya aynı takip parametreleriyle girilir; numara uydurmadır
+const ortak = (u, aff) => process.env.ORTAK === "iz" ? u + "?utm_source=reklamaction&utm_medium=affiliate&utm_campaign=44037&transaction_id=dipbudeneme" + Date.now().toString(36) : process.env.ORTAK && aff ? aff : "";
 const s = process.argv[2], n = Math.max(1, +process.argv[3] || 1);
 /* Canlı katalogdan ürün: DEALS'te olmayan mağazalar da denensin, ürünler her gün değişsin. Uygulama kaydı ürünün dosyasından okur. */
 async function cesit(istenen) {
@@ -22,7 +24,7 @@ async function cesit(istenen) {
     const bul = [];
     for (const k of Object.keys(say)) {
       if (bul.length === istenen.length) break; window.KATALOG = {}; try { await al(s + "-" + k); } catch (e) { continue; }
-      const D = window.KATALOG[s + "|" + k]; if (D) D.r.forEach(r => { const u = /^https?:/.test(r[3]) ? r[3] : D.ub + r[3], x = istenen.find(y => y.u === u); if (x && !bul.some(y => y.u === u)) bul.push({ u, s, b: r[7] || "", n: r[0], now: r[1], old: r[2] || 0, p: k, g: [{ k: "kadin", e: "erkek", c: "cocuk" }[r[5]]].filter(Boolean), img: "", sz: r[6] || [], aff: process.env.ORTAK && r[8] ? D.ab + r[8] : "", kat: 1, sec: x.sec }); });
+      const D = window.KATALOG[s + "|" + k]; if (D) D.r.forEach(r => { const u = /^https?:/.test(r[3]) ? r[3] : D.ub + r[3], x = istenen.find(y => y.u === u); if (x && !bul.some(y => y.u === u)) bul.push({ u, s, b: r[7] || "", n: r[0], now: r[1], old: r[2] || 0, p: k, g: [{ k: "kadin", e: "erkek", c: "cocuk" }[r[5]]].filter(Boolean), img: "", sz: r[6] || [], aff: ortak(u, r[8] && D.ab + r[8]), kat: 1, sec: x.sec }); });
     }
     const yok = istenen.filter(x => !bul.some(y => y.u === x.u)); if (yok.length) throw new Error("katalogda yok: " + yok.map(x => x.u).join(" "));
     return istenen.map(x => bul.find(y => y.u === x.u));
@@ -35,7 +37,7 @@ async function cesit(istenen) {
     const bol = D.r.filter(r => (r[6] || []).filter(v => !yer(v)).length > 2), l = bol.length ? bol : D.r, r = l[rast(l.length)], u = /^https?:/.test(r[3]) ? r[3] : D.ub + r[3];
     if (cik.some(x => x.u === u)) continue;
     const b = r[6] || [], ger = b.filter(v => !yer(v));
-    cik.push({ u, s, b: r[7] || "", n: r[0], now: r[1], old: r[2] || 0, p: k, g: [{ k: "kadin", e: "erkek", c: "cocuk" }[r[5]]].filter(Boolean), img: "", sz: b, aff: process.env.ORTAK && r[8] ? D.ab + r[8] : "", kat: 1, sec: ger.length ? ger[cik.length % 2 ? ger.length - 1 : 0] : b[0] || "" });
+    cik.push({ u, s, b: r[7] || "", n: r[0], now: r[1], old: r[2] || 0, p: k, g: [{ k: "kadin", e: "erkek", c: "cocuk" }[r[5]]].filter(Boolean), img: "", sz: b, aff: ortak(u, r[8] && D.ab + r[8]), kat: 1, sec: ger.length ? ger[cik.length % 2 ? ger.length - 1 : 0] : b[0] || "" });
   }
   return cik;
 }
