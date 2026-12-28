@@ -84,7 +84,7 @@ jobs:
           if [ "$YALNIZ_MAGAZA" = guncelleme ]; then
             BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; keytool -genkeypair -keystore /tmp/g.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
             ham="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"; curl -sfL "$ham/1780cbd8eae8d1078948902a866e284efa768e2e/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; curl -sfL "$ham/106402f45daf6ac65068fe36ea46c4f7ab90091d/dipbu-imzasiz-hizali.apk" -o /tmp/yeni.apk
-            for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; done; export ESKI=/tmp/eski.apk 106402f45daf6ac65068fe36ea46c4f7ab90091d=/tmp/yeni.apk
+            for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; done; export ESKI=/tmp/eski.apk YENI=/tmp/yeni.apk
           fi
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
           K=0; node tools/android-deneme.mjs cikti $MAGAZALAR || K=1
