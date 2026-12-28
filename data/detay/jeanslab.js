@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-29T00:28", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-29T00:29", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/beyaz-logo-baskili-kadin-t-shirt-p-388709": {"im":["W6BI25.K6046.G012-1-260911150737995.jpg","W6BI25.K6046.G012-2-260911150738101.jpg"]},
   "https://www.jeanslab.com/polo-p-287431": {"im":["PH4012.001-1-240222121414035.jpg","PH4012.001-2-240222121414298.jpg"]},
   "https://www.jeanslab.com/sydney-antrasit-erkek-omuz-cantasi-p-387489": {"im":["HMSYSY.P6459.BLA-1-261014113401770.jpg","HMSYSY.P6459.BLA-2-261014113401842.jpg"]},
