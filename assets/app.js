@@ -1586,11 +1586,18 @@
   };
   document.addEventListener("touchend", kartBirak, { passive: true });
   document.addEventListener("touchcancel", kartBirak, { passive: true });
-  // Açılan dökümün altı çubuğun arkasında kalırsa sayfa o kadar kayar
+  /* Açılan döküm ve altındaki düğme çubuğun arkasında kalırsa sayfa o kadar kayar; toplam satırı hep ekranda kalır.
+     O sırada fiyat gelip sayfa yeniden çizilirse kayma yarıda kalıyordu: renderHam yeniden çağırır. */
+  const DOKUM = { s: "", t: 0 }, dokumKay = () => {
+    const d = Date.now() - DOKUM.t < 700 && document.querySelector('[data-odeme="' + DOKUM.s + '"]'), c = document.querySelector(".cbar"), b = document.querySelector(".appbar"); if (!d || !d.open || !c) return;
+    const k = Math.min((d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect().bottom + 10 - c.getBoundingClientRect().top, d.getBoundingClientRect().top - (b ? b.getBoundingClientRect().bottom : 0) - 8);
+    if (k > 0) window.scrollBy({ top: k, behavior: "smooth" });
+  };
   document.addEventListener("click", e => {
-    const d = e.target.closest && e.target.closest("[data-odeme] > summary") && e.target.closest("[data-odeme]"); if (!d || d.open) return;
-    setTimeout(() => { const c = document.querySelector(".cbar"), k = d.open && c ? d.getBoundingClientRect().bottom + 8 - c.getBoundingClientRect().top : 0; if (k > 0) window.scrollBy({ top: k, behavior: "smooth" }); }, 60);
+    const d = e.target.closest && e.target.closest("[data-odeme] > summary") && e.target.closest("[data-odeme]"); if (!d) return;
+    DOKUM.s = d.dataset.odeme; DOKUM.t = d.open ? 0 : Date.now(); if (!d.open) setTimeout(dokumKay, 60);
   });
+  document.addEventListener("touchstart", () => { DOKUM.t = 0; }, { passive: true });   // kişi sayfayı kendisi tutunca bırakılır
   function galeriBagla(kok) {
     kok.querySelectorAll(".cgal").forEach(g => {
       if (g._b) return; g._b = 1;
@@ -3052,7 +3059,7 @@
       const st = (l, v, c) => '<div class="csum' + (c || "") + '"><span>' + l + "</span><span>" + v + "</span></div>";
       const kv = (si.ok ? '<span class="ok">' : "<span>") + si.kargo + "</span>";
       const not = [si.not, SEPET_YALNIZ[s] && AUTO(s) ? "Ödemeyi mağazada tamamlarsın: mağaza " + SEPET_YALNIZ[s] + "." : ""].filter(Boolean).map(esc).concat(tek_ || []);
-      return '<details data-odeme="' + esc(s) + '"><summary class="csum tot"><span>Mağaza toplamı' + I.chev + "</span><b>" + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b></summary>" +
+      return '<details data-odeme="' + esc(s) + '"><summary class="csum tot"><span>Mağaza toplamı<i class="cdetay"><span class="dac">Detay</span><span class="dkp">Gizle</span>' + I.chev + "</i></span><b>" + (bek ? "Yükleniyor…" : tlx(r2(tm + (si.n || 0))) + (si.n === null ? " <small>+ kargo</small>" : "")) + "</b></summary>" +
         st("Ürünler", tlx(sm)) +
         (fark ? st(fark > 0 ? "Sepet indirimi" : "Mağazadaki fark", (fark > 0 ? "−" : "+") + tlx(Math.abs(fark)), fark > 0 ? " ind" : "") : tek_ && ind ? st("Sepet indirimi", "Mağazada düşebilir") : "") +
         '<div class="csum"><span>Kargo</span>' + kv + "</div>" +
@@ -3080,7 +3087,7 @@
       (odeme ? '<button class="cadres" data-adr-liste><span>Teslimat adresi</span><b>' + (addr ? esc(adrAd(addr)) : "Ekle") + "</b>" + I.chev + "</button>" : "") +
       sipLink() + sipAcik(groups) + kartlar + (gone.length ? '<section class="cgroup ayri"><div class="cust"><h3>Artık listede olmayanlar</h3>' + gone.map(row).join("") + "</div></section>" : "") +
       '<p class="note cdip">Ürünü mağaza satar, ödemeyi mağazada yaparsın. Fiyat ve stok değişebilir.</p>' +
-      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + (rows.some(r => r.bek) ? "Yükleniyor…" : tlx(r2(toplam + kargo)) + (belirsiz ? " <small>+ kargo</small>" : "")) + "</b><span>" + [acik.length > 1 ? acik.length + " mağaza" : "", olasi ? "mağaza indirimi hariç" : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : nOk + " ürün"].filter(Boolean).join(" · ") + "</span></div>" +
+      (nOk ? '<div class="cbar"><div class="cbar-in"><div class="cbar-t"><b>' + (rows.some(r => r.bek) ? "Yükleniyor…" : tlx(r2(toplam + kargo)) + (belirsiz ? " <small>+ kargo</small>" : "")) + "</b><span>" + [acik.length > 1 ? "<i>" + acik.length + " mağaza" : "", olasi ? "mağaza indirimi hariç" : indirim >= 1 ? "<em>" + tlx(Math.floor(r2(indirim))) + " indirim</em>" : nOk + " ürün"].filter(Boolean).join(" · </i>") + "</span></div>" +
         (coklu ? '<button class="btn accent cikili" data-sira-basla>' + (odeme ? "Ayrı ayrı öde" : "Sırayla sepete git") + " <small>" + (odeme ? odeme + " ödeme" + (odeme < sirada.length ? ", " + (sirada.length - odeme) + " sepet" : "") : sirada.length + " mağaza") + "</small></button>" : cubuk) + "</div></div>" : "") };
   }
   /* Uygulamada otomatik sepet (yalnızca iOS/Android uygulaması): mağazanın kendi sitesi uygulama içinde açılır,
@@ -10294,6 +10301,7 @@
     seritYer.forEach(([s, x]) => { const e = x && app.querySelector('[data-serit="' + s + '"]'); if (e) { e.scrollLeft = x; seritNokta(e); } });
     odemeAcik.forEach(s => { const e = app.querySelector('[data-odeme="' + s + '"]'); if (e) e.open = true; });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
+    if (DOKUM.t) dokumKay();
   }
 
   const yol = h => String(h).split("?")[0];
