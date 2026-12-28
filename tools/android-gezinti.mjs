@@ -261,8 +261,8 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   await bol("283 geri", async () => {
     const yer = () => p.js("location.hash.split('?')[0]"), git2 = h => `const b=document.createElement("button");b.dataset.go=${J(h)};document.getElementById("app").appendChild(b);b.click()`;
     await p.gonder("Page.enable");
-    for (const [ad, geri] of [["üstteki ok", () => p.js("document.querySelector('.appbar [data-back]').click()")], ["telefonun tuşu", () => tus(4)]]) {
-      await git("#/"); await kap(); const k = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: `document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{window.__ne=document.readyState;${git2("#/hakkinda")}},0))` });
+    for (const [ad, geri] of [["üstteki ok", () => dokun(p, "#app [data-back]")], ["telefonun tuşu", () => tus(4)]]) {
+      await git("#/"); await kap(); const k = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: `(()=>{const z=setInterval(()=>{const a=document.getElementById("app");if(!a||!a.children.length)return;clearInterval(z);window.__ne=document.readyState;${git2("#/hakkinda")}},20)})()` });
       await p.gonder("Page.reload"); await bekle(6000); await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: (k.result || k).identifier }); const y1 = await yer(), ne = await p.js("window.__ne"); await ekran("130-yuklenirken-" + (ad[0] === "ü" ? "ok" : "tus")); await geri(); await bekle(1800); const y2 = await yer();
       ok("283 geri (" + ad + "): yüklenirken açılan sayfadan ana sayfaya döner", y1 === "#/hakkinda" && /^(#\/)?$/.test(y2), ne + " · " + y1 + " → " + y2);
       await p.js(`(()=>{${git2("#/kategoriler")}})()`); await bekle(900); await p.js(`(()=>{${git2("#/hakkinda")}})()`); await bekle(900); await geri(); await bekle(1500); const y3 = await yer(); await geri(); await bekle(1500); const y4 = await yer(); ok("283 geri (" + ad + "): sonra her basış bir adım gider", y3 === "#/kategoriler" && /^(#\/)?$/.test(y4), y3 + " → " + y4);
