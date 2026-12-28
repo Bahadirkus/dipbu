@@ -3049,12 +3049,15 @@
         '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
     };
     const sirada = siraMagazalar(), coklu = sirada.length > 1, odeme = sirada.filter(s => !SEPET_YALNIZ[s]).length, acik = keys.filter(s => groups[s].some(r => r.ok)), tek = acik.length === 1;
-    const eylem = (s, ok, cls) => {      // mağazanın kendi düğmesi: tek mağazada alttaki çubukta, çoksa kartın içinde
-      const link = cartLink(s, ok), ad = '" aria-label="' + esc(BRANDS[s].name) + ": ";
-      if (link) return NATIVE && NP.StoreCart ? '<button class="' + cls + '" data-cart-shop="' + s + ad + 'ödemeye geç">Ödemeye geç</button>'
-        : '<a class="' + cls + '" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet' + ad + 'ödemeye geç">Ödemeye geç</a>';
-      if (AUTO(s)) { const y = sepetYazi(s); return '<button class="' + cls + '" data-cart-auto="' + s + ad + y + '">' + y + "</button>"; }
-      return '<button class="' + cls + '" data-cart-go="' + s + ad + (NATIVE ? 'mağazada tamamla">Mağazada tamamla' : sepetYazi(s) + '">' + sepetYazi(s)) + "</button>";
+    /* Mağazanın kendi düğmesi: tek mağazada alttaki çubukta, çoksa kartın içinde. Çok mağazada düğme mağazanın adını yazar: sayfa ortasında
+       ekranda yalnız düğme görünse bile hangi mağazanın olduğu bellidir (Bahadır, 28 Aralık). Ek almayan kalıp: "Colin's ödemesine geç" */
+    const eylem = (s, ok, cls) => {
+      const link = cartLink(s, ok), a = esc(BRANDS[s].name), ad = '" aria-label="' + a + ": ";
+      const y = !link && !AUTO(s) && NATIVE ? "Mağazada tamamla" : link ? "Ödemeye geç" : sepetYazi(s), k = y.charAt(0).toLocaleLowerCase("tr") + y.slice(1),
+        ic = tek ? y : a + (y === "Ödemeye geç" ? " ödemesine geç" : y === "Sepete git" ? " sepetine git" : " mağazasında tamamla"), et = tek ? ad + k : '" aria-label="' + ic;
+      if (link) return NATIVE && NP.StoreCart ? '<button class="' + cls + '" data-cart-shop="' + s + et + '">' + ic + "</button>"
+        : '<a class="' + cls + '" href="' + esc(link) + '" target="_blank" rel="noopener" data-out="' + s + '" data-ck="sepet' + et + '">' + ic + "</a>";
+      return '<button class="' + cls + '" data-cart-' + (AUTO(s) ? "auto" : "go") + '="' + s + et + '">' + ic + "</button>";
     };
     /* Kartın ödeme bölümü: "Mağaza toplamı" hep görünür, dokununca altında onu veren satırlar açılır (Bahadır, 28 Aralık). Mağazanın yapabileceği
        ama okunmamış indirim düşülmez, "Mağazada düşebilir" yazar; koşullar satırların altındadır */
@@ -3083,7 +3086,7 @@
         (ok.length > 1 ? '<span class="n say">' + ok.length + " ürün</span>" : "") + "</h3>" + (SIPB[s] ? sipSoru(s) : "") + (g.length > 1 ? '<div class="cserit" data-serit="' + esc(s) + '">' + g.map(row).join("") + "</div>" + (g.length > 2 ? '<div class="cnokta" aria-hidden="true">' + g.map((r, i) => i > 1 ? "<i></i>" : '<i class="on"></i>').join("") + "</div>" : "") : g.map(row).join("")) + "</div>" +
         // Ödeme bölümü ürünlerden ayrı, sabit bir parçadır (Bahadır, 28 Aralık: kart tek parça görününce hepsi kayacak sanılıyordu)
         (!si && (SIPB[s] || !g.some(r => r.x)) ? "" : '<div class="calt">') + (si ? '<div class="code">' + odeme_(s, ok, sm, tm, fark, si, tek_, ind, bek) + (tek ? "" : eylem(s, ok, "cbtn koyu")) + "</div>" : "") +
-        (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '" aria-label="' + ad + ' siparişini verdim">Siparişi verdim</button>') + (!si && (SIPB[s] || !g.some(r => r.x)) ? "" : "</div>") + "</section>";
+        (SIPB[s] || !g.some(r => r.x) ? "" : '<button class="csip" data-sip-verdim="' + esc(s) + '" aria-label="' + ad + ' siparişini verdim">' + (tek ? "Siparişi verdim" : ad + " siparişini verdim") + "</button>") + (!si && (SIPB[s] || !g.some(r => r.x)) ? "" : "</div>") + "</section>";
     }).join("");
     const nOk = rows.filter(r => r.ok).length;
     return { tab: "sepet", html: head +
