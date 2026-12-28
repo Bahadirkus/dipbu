@@ -398,6 +398,12 @@ async function magaza(m) {
       const a0 = await adr(), g0 = goz(); tus("KEYCODE_BACK"); await bekle(7000); const a1 = await adr(), g1 = goz(); foto(m + "-5-geri");
       ok(m + ": kart ekranından geri düzgün", !a1 || a1 === a0 || !/Ödemeye hazır/.test(g1), a0 + " → " + (a1 || "pencere kapandı") + " · " + g0.slice(0, 90) + " → " + g1.slice(0, 90));
     }
+    // Eklenemeyen ürünün sayfası bir kez açılıp beden bölümü olduğu gibi saklanır: sürücünün bedeni neden bulamadığı buradan okunur
+    for (const no of [...new Set([...tum.matchAll(/(?:eklenemedi|yanlis beden|sepette beden okunamadi) #(\d+)/g)].map(x => +x[1]))]) try {
+      const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); await y.js(`void setTimeout(()=>{location.href=${JSON.stringify(urun[no].u)}},50)`).catch(() => {}); y.kapat(); await bekle(14000); const z = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url));
+      const h = await z.js(`(()=>{const T=e=>(e.innerText||e.value||"").replace(/\\s+/g," ").trim(),l=[...document.querySelectorAll("select,button,a,label,li,span,div,input")].filter(e=>e.tagName==="SELECT"||(!e.closest("header,footer,nav")&&/^(\\d{2}([-\\/ x]\\d{2})?|XXS|XS|S|M|L|XL|XXL|\\d?XL|STD|TEK ?EBAT)$/i.test(T(e)))),K=new Set();l.forEach(e=>{let k=e;for(let i=0;i<4&&k.parentElement&&k.parentElement.outerHTML.length<9000;i++)k=k.parentElement;K.add(k)});const ic=[...K].filter(k=>![...K].some(o=>o!==k&&o.contains(k)));return location.pathname+" · "+document.title+"\\n"+ic.slice(0,6).map(k=>{const c=k.cloneNode(true);c.querySelectorAll("svg,script,style,img").forEach(e=>e.remove());return c.outerHTML.replace(/\\s+/g," ").slice(0,9000)}).join("\\n----\\n")})()`);
+      fs.writeFileSync(path.join(OUT, m + "-urun" + no + ".html.log"), h); foto(m + "-7-urun" + no); console.log("    beden bölümü #" + no + ": " + h.slice(0, 400)); z.kapat();
+    } catch (e) { console.log("    beden bölümü okunamadı: " + e.message); }
     try { await sepetOku(m, urun, tum); } catch (e) { ok(m + ": mağazanın sepeti okundu", false, e.message); }
     // Dipbu listesinde olmayan tek ürünün mağaza sepetindeki tutarı (urun="ek>adres"): sayfada "Sepete ekle"ye kullanıcı gibi basılır, sepet okunur; ödemeye geçilmez
     for (const u of (process.env.URUN || "").split(";;").filter(x => x.startsWith("ek>")).map(x => x.slice(3).split("|")[0])) try {
