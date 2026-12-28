@@ -540,7 +540,7 @@ window.DIPBU_DRV = function (CFG) {
   function urunEsle(it, st, satir) {
     var tk = lastSeg(it.u), bagimsiz = !st.yon, en = 0, nasil = "", koy = function (v, n) { if (v > en) { en = v; nasil = n; } };      // başka adrese yönlenen sayfada yalnız Dipbu'daki ad ve adres kanıttır
     [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).forEach(function (e) {
-      if (en === 2) return; var p = pathOf(e.href || e.getAttribute("data-url") || e.getAttribute("data-href") || ""), v = Math.max(adresAyni(p, tk), bagimsiz ? adresAyni(p, st.seg || "") : 0);
+      if (en === 2) return; var p = pathOf(e.href || e.getAttribute("data-url") || e.getAttribute("data-href") || ""), v = Math.max(adresAyni(p, tk), adresAyni(p, st.esl || ""), bagimsiz ? adresAyni(p, st.seg || "") : 0);
       if (v > en && !oneride(e, satir)) koy(v, "baglanti");
     });
     if (en < 2 && bagimsiz && st.img && st.img.length && [].slice.call(document.querySelectorAll("img")).some(function (e) { return vis(e) && !e.closest("header,footer,nav") && st.img.indexOf(gorselAd(e)) >= 0 && !oneride(e, satir); })) koy(2, "gorsel");
@@ -625,6 +625,8 @@ window.DIPBU_DRV = function (CFG) {
     for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3 || w === 9) closeOverlays(); }   // sayfa çizilene kadar bekle
     for (var wm = 0; wm < 12000 && !findAdd(null) && mesgul(); wm += 400) await sleep(400);      // hâlâ yükleniyorsa en çok 12 sn daha
     await sleep(500); closeOverlays();
+    // Ölçüye göre dikilen ürün (Taç perde, 29 Aralık: ölçü, pile, kanat, astar ve şart onayı ister; iadesi yok): eklenmez, öteki ürünler sürer
+    if (/^(tac|linens)$/.test(CFG.store || "")) { var dk = fold((document.body && (document.body.innerText || document.body.textContent)) || ""); if (/(sana|size) ozel dikil/.test(dk) && /olcu secimi/.test(dk)) return fail("Ölçüne göre dikiliyor; ölçüsünü mağazada kendin seç"); }
     var etk = !!it.sz && ETIKET.test(nz(it.sz));
     var tekrar = false, sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? (tekrar ? "Ölçüye dokunup seç, sonra Devam et'e bas." : "Ölçünü seç") : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : "Bedenini seç"); try { sessionStorage.removeItem("dipbuDok"); } catch (e) {} var bk = bedenCok() || olcuYeri(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
@@ -1003,7 +1005,7 @@ window.DIPBU_DRV = function (CFG) {
         if (S.it[i].elle && t2) k = nosuz(t2);      // seçilen ölçünün kendi sayfası
         if (k === tk || sg.indexOf(tk) >= 0 || (t2 && sg.indexOf(t2) >= 0) || CFG.items.filter(function (x) { return nosuz(lastSeg(x.u)) === k; }).length > 1) return;
         var es = sg.filter(function (x) { return nosuz(x) === k; });
-        if (es.length === 1) { S.it[i].seg = es[0]; note("sepet satiri eslendi #" + i); }
+        if (es.length === 1) { S.it[i].seg = es[0]; if (!S.it[i].elle) S.it[i].esl = es[0]; note("sepet satiri eslendi #" + i); }      // esl: Dipbu'daki adresle eşleşti, yönlenen sayfada da kanıttır (Columbia, 29 Aralık)
       });
     }
     var body = fold((document.body && document.body.innerText) || ""), empty = EMPTY.test(body), any = false;
