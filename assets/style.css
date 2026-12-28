@@ -655,7 +655,7 @@ body.sheet-open{overflow:hidden}
 .cgroup{margin:12px 16px 0;padding:6px 14px 8px;border-radius:16px;background:var(--fog)}
 /* Sepette kart iki parça: üstte kayan ürün kutuları, altta sabit ödeme bölümü */
 /* Her mağaza tek çerçeve; mağazaların arası, kartın içindeki aralıklardan belirgin geniş (Bahadır, 28 Aralık: hangi düğme hangi mağazanın belli değildi) */
-.cgroup.ayri{margin-top:16px;padding:0;border:1px solid var(--sep);border-radius:20px;background:var(--fog);overflow:hidden}
+.cgroup.ayri{margin-top:16px;padding:0;border:1px solid var(--sep);border-radius:20px;background:var(--fog)}
 .cgroup.ayri~.cgroup.ayri{margin-top:32px}
 .cust,.calt{padding:6px 12px 12px}
 .calt{padding:2px 14px 6px;border-top:1px solid var(--sep);border-radius:0}
@@ -733,8 +733,8 @@ body.sheet-open{overflow:hidden}
 .cdetay .dkp,details[open] .cdetay .dac{display:none}
 details[open] .cdetay .dkp{display:inline}
 .code summary:active .cdetay{opacity:.6}
-/* Sepette çubuklar opaktır: arkadan geçen yazılar görünmez */
-body:has(.cgroup) :is(.appbar,.tabbar,.cbar){background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* Sepette çubuklar opaktır: arkadan geçen yazılar görünmez. Bulanıklık kapatılmaz: iPhone çubuğu öteki sayfalardaki gibi ayrı katmanda çizsin */
+body:has(.cgroup) :is(.appbar,.tabbar,.cbar){background:var(--paper)}
 .code details[open] summary svg{transform:rotate(-90deg)}
 .code .ok,.code .ind span:last-child{color:var(--ok)}
 .cbtn{position:relative;display:inline-flex;align-items:center;min-height:36px;margin:4px 0 4px auto;padding:0 14px;border-radius:18px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
