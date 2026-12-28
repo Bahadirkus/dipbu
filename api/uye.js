@@ -335,14 +335,15 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
    uygulama rastgele bir "istek" üretir, Google/Apple'ın giriş sayfasını açar (state = istek.kaynak). Sağlayıcı kimlik
    belgesini buraya gönderir (form_post); belge doğrulanıp 10 dakikalığına saklanır. Uygulama GET /uye/donus/sonuc?istek=
    ile belgeyi bir kez alır ve her zamanki POST /uye/giris ile girer. Belge yalnızca istek'i bilen tarafa verilir.
-   kaynak: a = uygulama (Android/iPhone tarayıcı penceresi), w = sitede açılan pencere, y = sitede aynı sekme */
-/* Giriş sayfasını sunucu açar (GET /uye/basla/google?istek=...&k=a|w|y): dönüş adresi pakete gömülmez, buradan değişir. Yeni dönüş adresi
+   kaynak: i = iPhone uygulaması (sistemin giriş penceresi: app.dipbu://giris adresini görünce kendisi kapanır),
+   a = uygulama (Android tarayıcı penceresi; 282 ve öncesi iPhone paketleri), w = sitede açılan pencere, y = sitede aynı sekme */
+/* Giriş sayfasını sunucu açar (GET /uye/basla/google?istek=...&k=i|a|w|y): dönüş adresi pakete gömülmez, buradan değişir. Yeni dönüş adresi
    (https://dipbu.app/api/uye/donus/...) sağlayıcının panelinde kayıtlı değilse giriş durur; kaydedilen sağlayıcı GIRIS_DONUS'a yazılır
    (wrangler.toml), ötekiler eski adresten döner. */
 export function uyeBasla(env, url, cevap) {
   const s = url.pathname.slice("/uye/basla/".length), istek = url.searchParams.get("istek") || "", k = url.searchParams.get("k") || "";
   const ids = v => String(v || "").split(",").map(x => x.trim()).filter(Boolean), cid = s === "google" ? ids(env.GOOGLE_AUD)[0] : s === "apple" ? ids(env.APPLE_AUD).find(x => x.endsWith(".web")) : "";
-  if (!cid || !istekGecerli(istek) || !/^[awy]$/.test(k)) return cevap({ hata: "Geçersiz istek." }, 400, "");
+  if (!cid || !istekGecerli(istek) || !/^[iawy]$/.test(k)) return cevap({ hata: "Geçersiz istek." }, 400, "");
   const ortak = { client_id: cid, redirect_uri: (ids(env.GIRIS_DONUS).includes(s) ? YENI_KOK : ESKI_KOK) + "/uye/donus/" + s, response_mode: "form_post", state: istek + "." + k, nonce: istek };
   const git = s === "google" ? "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ ...ortak, response_type: "id_token", scope: "openid email profile", prompt: "select_account" })
     : "https://appleid.apple.com/auth/authorize?" + new URLSearchParams({ ...ortak, response_type: "code id_token", scope: "name email" });
@@ -350,14 +351,25 @@ export function uyeBasla(env, url, cevap) {
 }
 const istekGecerli = s => /^[A-Za-z0-9_-]{24,64}$/.test(s);
 function donusSayfasi(ok, kaynak, istek) {
+  if (kaynak === "i" || (ok && kaynak === "a")) return uygDonus(ok, kaynak);
   const baslik = ok ? "Giriş tamam" : "Giriş tamamlanamadı";
-  const metin = ok ? (kaynak === "a" ? "Dipbu'ya dönüyorsun. Açılmazsa bu pencereyi kapat." : "Bu pencereyi kapatabilirsin.") : "Pencereyi kapatıp yeniden dene.";
-  const js = !ok ? "" : kaynak === "a" ? 'if(/Android/i.test(navigator.userAgent))setTimeout(function(){location.href="app.dipbu://giris"},400);'
-    : kaynak === "y" ? 'location.replace("https://dipbu.app/profil?giris=' + istek + '");'
+  const metin = ok ? "Bu pencereyi kapatabilirsin." : "Pencereyi kapatıp yeniden dene.";
+  const js = !ok ? "" : kaynak === "y" ? 'location.replace("https://dipbu.app/profil?giris=' + istek + '");'
     : 'try{window.opener&&window.opener.postMessage("dipbu-giris","https://dipbu.app")}catch(e){}setTimeout(function(){window.close()},300);';
+  return donusHtml(ok, baslik, '<p>' + metin + '</p>', js);
+}
+/* Uygulama hemen öne gelir, pencere kapanır; sayfa boş durur. Telefon dokunuşsuz geçişe izin vermezse 1,2 sn sonra düğme çıkar
+   (sunucu yönlendirmesi, 303, bu durumda kişiyi sağlayıcının sayfasında bırakırdı). 282 ve öncesi iPhone paketinin penceresini bu adres
+   kapatamaz: orada ne yapılacağı yazar. */
+function uygDonus(ok, kaynak) {
+  const git = "app.dipbu://giris" + (ok ? "" : "?hata=1");
+  return donusHtml(ok, ok ? "Giriş tamam" : "Giriş tamamlanamadı", '<a href="' + git + '">Dipbu\'ya dön</a><p>Bu pencereyi kapat.</p>',
+    'var h=document.documentElement,a=' + (kaynak === "i" ? "true" : "/Android/i.test(navigator.userAgent)") + ';h.className=a?"a bos":"i";if(a){location.href="' + git + '";setTimeout(function(){h.className="a"},1200)}');
+}
+function donusHtml(ok, baslik, ic, js) {
   const html = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + baslik + ' · Dipbu</title>' +
-    '<style>body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;min-height:100vh;color:#000;background:#fff}main{padding:24px;text-align:center}h1{font-size:22px;margin:0 0 6px}p{margin:0;color:#6b6b73}</style></head>' +
-    '<body><main><h1>' + baslik + '</h1><p>' + metin + '</p></main><script>' + js + '</script></body></html>';
+    '<style>body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;min-height:100vh;color:#000;background:#fff}main{padding:24px;text-align:center}h1{font-size:22px;margin:0 0 6px}p{margin:0;color:#6b6b73}a{display:inline-block;margin-top:14px;padding:12px 24px;border-radius:999px;background:#000;color:#fff;text-decoration:none;font-weight:600}.bos main{visibility:hidden}.a p,.i a{display:none}</style></head>' +
+    '<body><main><h1>' + baslik + '</h1>' + ic + '</main><script>' + js + '</script></body></html>';
   return new Response(html, { status: ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 export async function uyeDonus(req, env, url, cevap, izinli) {

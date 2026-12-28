@@ -4322,7 +4322,9 @@
     const istek = istekUret(32);
     track("login_start", { method: sg });
     if (NATIVE) {
+      if (girisPencere.acik) return;
       GIRIS_BEK = { istek, t: Date.now() }; save("ir-giris-bek", GIRIS_BEK);   // giriş sayfası açıkken telefon uygulamayı bellekten atabilir: yeniden açılınca giriş sürer
+      if (IOS && NP.DipbuGiris && NP.DipbuGiris.pencere) { if (await girisIos(sg, istek)) return; }
       try { await NP.Browser.open({ url: girisAdresi(sg, istek, "a") }); } catch (e) { GIRIS_BEK = null; girisBekSil(); toast("Giriş sayfası açılamadı."); return; }
     } else {
       /* Telefonda (iPhone Safari, Android tarayıcı) giriş aynı sekmede yapılır: ayrı sekmede Apple girişi "Giriş tamam" deyip
@@ -4334,10 +4336,24 @@
     }
     girisBekle();
   }
+  /* iPhone: sistemin giriş penceresi giriş bitince kendisi kapanır, belge o zaman alınır. Pencere açıkken sorulmaz: arkadaki sayfa
+     durdurulur, yarıda kalan istek tek kullanımlık belgeyi kaybedebilir. Pencere hiç açılamazsa false (tarayıcı penceresi denenir). */
+  async function girisIos(sg, istek) {
+    const B = GIRIS_BEK; let r = null, iptal = false;
+    girisPencere.acik = 1;
+    try { r = await NP.DipbuGiris.pencere({ url: girisAdresi(sg, istek, "i") }); } catch (e) { iptal = !!e && (e.code === "cancel" || e.message === "iptal"); }
+    girisPencere.acik = 0;
+    if (!r && !iptal) return false;
+    if (r && !r.hata) { girisBekle(); girisSor(); return true; }
+    if (iptal) await girisSor();   // giriş bitmiş ama kişi pencereyi kendisi kapatmışsa giriş kaybolmaz
+    if (GIRIS_BEK === B) { GIRIS_BEK = null; girisBekSil(); }
+    if (r) toast("Giriş tamamlanamadı. Yeniden dene.");
+    return true;
+  }
   const girisBekSil = () => { try { localStorage.removeItem("ir-giris-bek"); } catch (e) {} };
   function girisBekle() { clearInterval(girisPencere.t); girisPencere.t = setInterval(() => { if (!GIRIS_BEK) clearInterval(girisPencere.t); else girisSor(); }, 2000); }
   async function girisSor() {
-    const B = GIRIS_BEK; if (!B || B.sor) return;
+    const B = GIRIS_BEK; if (!B || B.sor || girisPencere.acik) return;
     if (Date.now() - B.t > 10 * 60e3) { GIRIS_BEK = null; girisBekSil(); if (B.donus) soft(); return; }
     B.sor = 1; let r = null;
     try { const x = await fetch(UYE_API + "/uye/donus/sonuc?istek=" + encodeURIComponent(B.istek)); r = await x.json(); } catch (e) {}
@@ -11148,7 +11164,7 @@
   render({ scroll: 0 });
   consentBar();
   // Uygulama bir bağlantıyla açıldı ya da öne geldi (soğuk açılışta olay dinleyici kurulana kadar bekletilir)
-  if (NATIVE && NP.App && NP.App.addListener) try { NP.App.addListener("appUrlOpen", e => { const h = uygYol(e && e.url); if (h) { closeSheet(true); go(h); } }); } catch (e) {}
+  if (NATIVE && NP.App && NP.App.addListener) try { NP.App.addListener("appUrlOpen", e => { if (/^app\.dipbu:\/\/giris/.test((e && e.url) || "")) { girisSor(); return; } const h = uygYol(e && e.url); if (h) { closeSheet(true); go(h); } }); } catch (e) {}
   if (window.DIPBU_TEST) window.DIPBU_TEST.uygYol = uygYol;
   if (recent.length) setTimeout(() => ondenIndir(true), 3000);   // arama kullanan kişi: ilk ekran çizildikten sonra
   // Geri sayımları dakikada bir güncelle (yazı yazarken, form ya da pencere açıkken dokunma)

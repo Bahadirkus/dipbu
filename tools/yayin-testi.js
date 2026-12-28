@@ -3377,6 +3377,27 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("android giriş JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
+    // iPhone, Google girişi: sistemin giriş penceresi bitince kendisi kapanır, belge ancak o zaman istenir; vazgeçme, hata ve açılamama
+    await (async () => { {
+      const acilan = [], tarayici = []; let bitir = null, hazir = false;
+      const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); const sf = sahteFetch(w); w.fetch = async (u, o) => { const r = await sf(u, o); return hazir || !/donus\/sonuc/.test(String(u && u.url || u)) ? r : { ok: true, status: 200, json: async () => ({ bekliyor: true }) }; };
+        let site; Object.defineProperty(w, "SITE", { configurable: true, get: () => site, set: v => { site = Object.assign(v, { uye: { google: "web-istemci.apps.googleusercontent.com", apple: "app.dipbu.web" } }); } });
+        w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { DipbuGiris: { pencere: o => { acilan.push(o.url); return new Promise((ol, ret) => { bitir = { ol, ret }; }); } }, Browser: { open: async o => { tarayici.push(o.url); }, close: async () => {}, addListener: () => {} } } }; });
+      const sonuc = () => istek.filter(i => i.yol === "/uye/donus/sonuc").length, bek = () => t.w.localStorage.getItem("ir-giris-bek"), tost = () => (t.d.getElementById("toast") || {}).textContent || "";
+      t.w.location.hash = "#/profil"; await bekle(700);
+      const G = '[data-uye-giris="google"]', n0 = sonuc(); await tikla(t, G, 200); await tikla(t, G, 2400);
+      bak("iphone: Google sistemin giriş penceresinde bir kez açılır, pencere açıkken belge istenmez", acilan.length === 1 && /^https:\/\/dipbu\.app\/api\/uye\/basla\/google\?istek=[A-Za-z0-9_-]{32}&k=i$/.test(acilan[0]) && !tarayici.length && sonuc() === n0 && !!bek(), JSON.stringify([acilan, tarayici, sonuc() - n0]));
+      bitir.ret(Object.assign(new Error("iptal"), { code: "cancel" })); await bekle(300);
+      bak("iphone: vazgeçince uyarı çıkmaz, bekleyen giriş kalmaz (bir kez sorulur)", !bek() && sonuc() === n0 + 1 && !/Giriş/.test(tost()) && !tarayici.length, tost());
+      await tikla(t, G, 200); bitir.ol({ hata: true }); await bekle(300);
+      bak("iphone: giriş yarıda kalırsa söylenir", /tamamlanamadı/.test(tost()) && !bek() && sonuc() === n0 + 1, tost());
+      await tikla(t, G, 200); bitir.ret(new Error("açılamadı")); await bekle(300);
+      bak("iphone: sistem penceresi açılamazsa tarayıcı penceresi açılır", tarayici.length === 1 && /&k=a$/.test(tarayici[0]), JSON.stringify(tarayici));
+      await tikla(t, G, 200); hazir = true; bitir.ol({ hata: false }); await bekle(900);
+      bak("iphone: pencere kapanınca 1 sn içinde girişli, kaldığı ekranda", sonuc() > n0 + 1 && JSON.parse(t.w.localStorage.getItem("ir-uye") || "{}").oturum === "oturum.y" && /profil/.test(t.w.location.href) && /Ayşe Kaya/.test(t.d.getElementById("app").textContent), t.w.location.href);
+      bak("iphone giriş JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
+      t.w.close();
+    } })();
     // Android uygulaması (giriş ve satın alma yok): profilde kalan haklar ve kod alanı; mağaza inceleme kodu girişsiz Plus açar
     await (async () => { {
       const t = await ac("/", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: {} }; w.fetch = sahteFetch(w); });
