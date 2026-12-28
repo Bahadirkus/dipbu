@@ -656,7 +656,12 @@ body.sheet-open{overflow:hidden}
 .cgroup h3 .cstore{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:44px;color:inherit}
 .cgroup h3 .cstore svg{width:16px;height:16px;flex:none}
 .cgroup h3 .n{margin-left:auto;font-size:15px;font-weight:600;white-space:nowrap}
-.cgroup h3 .n small{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.cgroup h3 .say{font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.cserit{display:flex;gap:12px;margin:0 -14px;padding:0 14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cserit::-webkit-scrollbar{display:none}
+.cserit .crow{flex:0 0 calc(100% - 44px);max-width:320px;scroll-snap-align:start}
+.cserit .cbody b{padding-right:30px}
+.cserit .crow .clear-btn{position:absolute;top:8px;right:0}
 .crow{position:relative;display:flex;align-items:flex-start;gap:12px;padding:8px 0}
 .crow.off .cimg,.crow.off .cbody b,.crow.off .cprice{opacity:.4}
 .cimg{flex-shrink:0;position:relative;width:68px;height:85px;border-radius:10px;background:var(--paper);overflow:hidden}
@@ -689,6 +694,7 @@ body.sheet-open{overflow:hidden}
 .cteklif{margin:0;padding:8px 0 2px;font-size:14px;line-height:1.4;color:var(--muted)}
 .cteklif b{font-weight:600;color:var(--ok)}
 .cfoot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 12px}
+.csum.tot+.cfoot{margin-top:-4px}
 .cfoot details{flex:1 1 auto}
 .cfoot details[open]{flex-basis:100%}
 .cfoot summary{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;white-space:nowrap;color:var(--muted);cursor:pointer;list-style:none}
@@ -731,7 +737,8 @@ body.sheet-open{overflow:hidden}
 .it-main .sip-not+.btn{margin-top:16px}
 .csum{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;font-size:14px;color:var(--muted)}
 .csum.tot{color:var(--ink);font-weight:600}
-.csum b{font-family:var(--display);font-size:16px}
+.csum b{font-family:var(--display);font-size:16px;font-weight:600}
+.csum small{font-size:13px;font-weight:400;color:var(--muted)}
 .cship-src{margin:6px 0 4px;font-size:12px;line-height:1.4;color:var(--muted)}
 .cdip{margin-top:14px;padding-bottom:64px}
 .cbar{position:fixed;left:0;right:0;bottom:calc(var(--tabbar-h) + var(--safe-b));z-index:30;background:rgba(255,255,255,.96);backdrop-filter:var(--mat-blur);-webkit-backdrop-filter:var(--mat-blur);border-top:.5px solid var(--sep)}
