@@ -668,11 +668,15 @@ body.sheet-open{overflow:hidden}
 .cserit .crow{flex:0 0 max(124px,calc((100% - 16px)/2.35));max-width:170px;flex-direction:column;align-items:stretch;gap:8px;padding:8px;scroll-snap-align:start}
 .cserit .crow:first-child:nth-last-child(2),.cserit .crow:first-child:nth-last-child(2)+.crow{flex:1 1 0;min-width:0;max-width:none}
 @media (max-width:350px){.cserit{scroll-padding:0 20px}}
-.cserit .cimg{width:100%;height:150px}
+/* Fotoğraf ekrana göre kısalır: mağaza toplamı alttaki çubuğun üstünde, kaydırmadan görünsün */
+.cserit .cimg{width:100%;height:clamp(72px,calc(100vh - var(--kart,642px) - var(--safe-t,0px) - var(--safe-b,0px)),150px)}
 .cserit .cimg img{object-position:50% 20%}
 .cserit .cprice s{display:block;margin:1px 0 0}
 .cserit .cgor{margin-top:auto;white-space:nowrap}
 .cserit .cprice{white-space:nowrap}
+.cserit .cbeden{text-align:left}
+.cserit .bon{display:none}
+@media (max-height:760px){.cgroup.ayri{--kart:575px;margin-top:8px}.cserit .cbody b{-webkit-line-clamp:1}.cserit .crow{gap:4px}.cserit .cbody{gap:1px}.cnokta{padding:8px 0 0}.cust{padding-bottom:8px}.calt{padding-top:4px}.ayri:has(.cserit) .csum{min-height:24px}}
 .cgor{position:relative;z-index:1;display:inline-flex;align-items:center;gap:4px;padding:3px 0;font-size:13px;color:var(--muted)}
 .cgor::after{content:"";position:absolute;left:-6px;right:-6px;top:-4px;bottom:-14px}
 .cgor svg{width:13px;height:13px;flex:none}

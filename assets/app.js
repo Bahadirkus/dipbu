@@ -3021,10 +3021,10 @@
     if (!cart.length) return { tab: "sepet", html: head + empty("", "Sepetin boş", "", "#/", "Ürünlere göz at") + sipAcik({}) + sipLink() };
     const im = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     const row = r => {
-      const x = r.x, sz = r.c.sz && !yerTutucu(r.c.sz) ? r.c.sz : "", ref = x ? x.ref || x.old : 0;
+      const x = r.x, sz = r.c.sz && !yerTutucu(r.c.sz) ? r.c.sz : "", ref = x ? x.ref || x.old : 0, bOn = !x ? "" : sz.length > 5 ? '<span class="bon">' + bAdX(x) + " </span>" : bAdX(x) + " ";      // dar kutuda uzun beden ("24/36 Ay") tek satıra sığsın diye başındaki ad gizlenir
       const beden = !x ? (sz ? "Beden " + esc(sz) : "") : x.sz && x.sz.length && (x.sz.length > 1 || !r.ok)
-        ? '<button class="cbeden" data-cart-beden="' + esc(x.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="' + bAdX(x) + ' değiştir">' + (sz ? bAdX(x) + " " + esc(sz) : bAdX(x) + " seç") + I.chev + "</button>"
-        : sz ? bAdX(x) + " " + esc(sz) : x.szYok === 1 ? "Bedeni mağazada seçersin" : x.szYok === 2 ? "Tek beden" : "";
+        ? '<button class="cbeden" data-cart-beden="' + esc(x.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="' + bAdX(x) + ' değiştir">' + (sz ? bOn + esc(sz) : bAdX(x) + " seç") + I.chev + "</button>"
+        : sz ? bOn + esc(sz) : x.szYok === 1 ? "Bedeni mağazada seçersin" : x.szYok === 2 ? "Tek beden" : "";
       return '<div class="crow' + (r.ok ? "" : " off") + '">' +
         '<span class="cimg">' + im(x ? x.img : r.c.img) + "</span>" +
         '<span class="cbody"><b>' + (x ? '<a class="cad" href="' + itemHref(x) + '">' + esc(x.n) + "</a>" : esc(r.c.n || "Bu ürün artık listede yok")) + "</b>" +
