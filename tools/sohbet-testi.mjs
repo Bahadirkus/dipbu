@@ -5,6 +5,11 @@ import { createRequire } from "node:module"; import { fileURLToPath } from "node
 const require = createRequire(import.meta.url), API = path.join(path.dirname(fileURLToPath(import.meta.url)), "../api");
 let MF; try { MF = require("miniflare"); } catch (e) { console.log("ATLANDI: miniflare kurulu değil (" + e.code + ")"); process.exit(0); }
 const sonuc = []; const bak = (ad, ok, ay) => { sonuc.push(!!ok); console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + JSON.stringify(ay) + ")")); };
+// Gidilen yerin mevsimi (api/anla.js): modelin okuduğu sıcaklık mevsime çevrilir; kişinin yazdığı hava geçerlidir, mesajda yazmayan yer sayılmaz
+{ const { anlaCevap, anlaYazi } = await import(path.join(API, "anla.js")), m = (q, ay, gidilen, derece, mevsim, is) => { const j = anlaCevap({ is: is || "yeni", kisi: "kadin", yer: "", gidilen, derece, mevsim: mevsim || "", parcalar: [] }, q, ay); return j.mevsim + "|" + j.yer; };
+  const L = [["bali kombini yap", 11, "Bali", 30, "kis", "yaz|tatil"], ["kışın bali'ye gidiyorum", 11, "Bali", 30, "kis", "yaz|tatil"], ["Sidney kombini", 6, "Sidney", 16, "", "sonbahar|tatil"], ["Erzurum kombini", 11, "Erzurum", -4, "", "kis|tatil"], ["paris kombini", 3, "Paris", 16, "", "ilkbahar|tatil"],
+    ["prag soğuk olur mu", 6, "Prag", 24, "kis", "kis|tatil"], ["günlük kombin", 11, "", 0, "", "|"], ["günlük kombin", 11, "Bali", 30, "", "|"], ["bali kombini", 11, "Bali", 900, "", "|"]].map(([q, ay, g, d, v, b]) => [q, m(q, ay, g, d, v), b]).filter(x => x[1] !== x[2]);
+  bak("gidilen yerin sıcaklığı mevsime çevrilir (9 örnek)", !L.length, L); bak("modele bugünün ayı gider", /Bugünün ayı: Aralık/.test(anlaYazi({ metin: "bali", ay: 11 })) && /Bugünün ayı: [A-ZŞ]/.test(anlaYazi({ metin: "bali" }))); }
 const rsa = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }), b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
 const mf = new MF.Miniflare({ modules: fs.readdirSync(API).filter(f => f.endsWith(".js")).sort(a => a === "worker.js" ? -1 : 1).map(f => ({ type: "ESModule", path: path.join(API, f), contents: fs.readFileSync(path.join(API, f), "utf8") })),
   modulesRoot: API, compatibilityDate: "2026-08-01", port: +(process.env.PORT || 0),
