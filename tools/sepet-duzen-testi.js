@@ -5,7 +5,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), KOK = 
 let P; try { P = require("playwright"); } catch (e) { try { P = require("playwright-core"); } catch (e2) {}  }
 if (!P) { console.log("ATLANDI: playwright yok"); process.exit(process.env.CI ? 1 : 0); }
 const GORUNTU = process.argv[2] || "", TUR = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
-const EKRAN = [["320x568", 320, 568, 20, 0], ["360x740", 360, 740, 24, 0], ["375x667", 375, 667, 20, 0], ["390x844", 390, 844, 47, 34], ["412x915", 412, 915, 24, 0], ["768x1024", 768, 1024, 24, 20]];
+const EKRAN = [["320x568", 320, 568, 20, 0], ["360x582", 360, 582, 0, 0], ["360x740", 360, 740, 24, 0], ["375x667", 375, 667, 20, 0], ["390x844", 390, 844, 47, 34], ["412x915", 412, 915, 24, 0], ["768x1024", 768, 1024, 24, 20]];
 const UZUN = "Kadın Çıkarılabilir Suni Kürk Yakalı Fermuarlı Cepli Oversize Kapitone Kışlık Uzun Mont";
 // Sepet: [mağaza, ürün sayısı]; ek: gerçek satırların üstüne yazılan uç değerler
 const DURUM = {
@@ -41,6 +41,7 @@ const DURUM = {
       location.hash = "#/favoriler";
     }, [D, UZUN]);
     await pg.waitForFunction(() => !document.querySelector(".cgroup")); await pg.evaluate(() => { location.hash = "#/sepet"; }); await pg.waitForSelector(".cgroup .cprice"); await pg.waitForTimeout(350);
+    if (D.uzun) await pg.evaluate(() => document.querySelectorAll("summary.csum b").forEach(b => { if (!b.querySelector("small")) b.insertAdjacentHTML("beforeend", " <small>+ kargo</small>"); }));   // en uzun toplam
     if (olcek > 1) await pg.evaluate(k => { const l = [...document.querySelectorAll("#app *,.cbar *,.tabbar *")].map(e => [e, parseFloat(getComputedStyle(e).fontSize)]); l.forEach(([e, f]) => { e.style.fontSize = f * k + "px"; }); }, olcek);
     const tara = () => pg.evaluate(() => {
       const H = [], sabit = e => !!e.closest(".cbar,.tabbar,.appbar"), en = document.documentElement.clientWidth, kes = (a, b) => [Math.min(a.right, b.right) - Math.max(a.left, b.left), Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)];
@@ -61,6 +62,8 @@ const DURUM = {
       }
       document.querySelectorAll(".clear-btn,.cimg").forEach(e => { const q = e.getBoundingClientRect(), b = e.matches(".clear-btn") ? 9 : 0; Y.push({ t: e.className, q: { left: q.left + b, right: q.right - b, top: q.top + b, bottom: q.bottom - b }, e, s: false, k: 1 }); });
       Y.forEach((a, i) => Y.slice(i + 1).forEach(b => { if (a.s !== b.s || a.k && b.k || a.n && a.n === b.n) return; const [x, y] = kes(a.q, b.q); if (x > 1 && y > 4) H.push("üst üste: " + a.t + " / " + b.t); }));
+      const ust = e => e.getBoundingClientRect(); document.querySelectorAll("summary.csum").forEach(e => { if (ust(e).height < 48) H.push("toplam satırı dokunmak için alçak " + ust(e).height); const d = ust(e.querySelector(".cdetay")), t = ust(e); if (d.left < t.left + 60) H.push("Detay alt satıra iniyor"); });
+      document.querySelectorAll(".cserit .cprice i").forEach(e => { const i = ust(e), c = ust(e.parentElement); if (i.top > c.top + 12 && i.left > c.left + 1) H.push("fiyatın altındaki yazı içeride: " + e.textContent); });
       const cb = document.querySelector(".cbar .btn"), ct = document.querySelector(".cbar-t"); { const [x, y] = kes(cb.getBoundingClientRect(), ct.getBoundingClientRect()); if (x > 0 && y > 0) H.push("alt çubukta tutar düğmeye giriyor"); }
       document.querySelectorAll(".appbar,.cbar,.tabbar").forEach(e => { const s = getComputedStyle(e); if (/rgba\(.*, 0?\.\d+\)/.test(s.backgroundColor) || s.backgroundColor === "rgba(0, 0, 0, 0)") H.push(e.className + " saydam"); });
       return [...new Set(H)];
@@ -74,8 +77,8 @@ const DURUM = {
         await cek("acik"); await pg.evaluate(() => document.querySelectorAll("[data-odeme]").forEach(d => { d.open = true; }));
       } else {
         await cek("kapali");
-        // İlk bakışta toplam ve düğme görünür (320x568 dışında; birden çok ürünlü ilk kart)
-        if (boy >= 660 && olcek === 1) bak(ad + ", toplam ve düğme kaydırmadan görünür", await pg.evaluate(() => { const d = document.querySelector("[data-odeme]"), a = (d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect(), c = document.querySelector(".cbar").getBoundingClientRect().top, n = document.querySelector(".eski-not"), k = a.bottom - (n ? d.closest(".cgroup").getBoundingClientRect().top - n.getBoundingClientRect().top - (n.style.display = "none", d.closest(".cgroup").getBoundingClientRect().top - document.querySelector(".appbar").getBoundingClientRect().bottom) : 0) - c; if (n) n.style.display = ""; return k > 0 ? ["çubuğun arkasında " + Math.round(k)] : []; }));
+        // İlk bakışta toplam ve düğme görünür; çok kısa ekranda (582) yalnız toplam, 320x568 dışında
+        if (boy >= 582 && olcek === 1) bak(ad + (boy < 660 ? ", toplam" : ", toplam ve düğme") + " kaydırmadan görünür", await pg.evaluate(yalniz => { const d = document.querySelector("[data-odeme]"), a = (!yalniz && d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect(), c = document.querySelector(".cbar").getBoundingClientRect().top, n = document.querySelector(".eski-not"), k = a.bottom - (n ? d.closest(".cgroup").getBoundingClientRect().top - n.getBoundingClientRect().top - (n.style.display = "none", d.closest(".cgroup").getBoundingClientRect().top - document.querySelector(".appbar").getBoundingClientRect().bottom) : 0) - c; if (n) n.style.display = ""; return k > 0 ? ["çubuğun arkasında " + Math.round(k)] : []; }, boy < 660));
       }
       for (const [k, o] of [["başta", 0], ["ortada", .5], ["sonda", 1]]) {
         await serit(o); await pg.evaluate(o => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * o), o); await pg.waitForTimeout(120);
@@ -86,7 +89,7 @@ const DURUM = {
     }
     bak(ad + ", hata yok", hata); await c.close();
   };
-  const is = EKRAN.flatMap(e => Object.entries(DURUM).map(d => [e, d, 1])).concat(EKRAN.slice(1, 4).flatMap(e => Object.entries(DURUM).slice(3).map(d => [e, d, 1.15])));
+  const is = EKRAN.flatMap(e => Object.entries(DURUM).map(d => [e, d, 1])).concat(EKRAN.slice(2, 5).flatMap(e => Object.entries(DURUM).slice(3).map(d => [e, d, 1.15])));
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = is.shift());) try { await dene(...j); } catch (e) { kalan.push(j[0][0] + ", " + j[1][0] + ": " + String(e).slice(0, 300)); } }));
   await br.close(); srv.close(); kalan.forEach(k => console.log("  KALDI  " + k)); console.log(kalan.length ? "SONUÇ: " + kalan.length + " kaldı, " + gecen + " geçti" : "sepet düzeni: hepsi geçti (" + gecen + ")"); process.exit(kalan.length || !gecen ? 1 : 0);
 })();

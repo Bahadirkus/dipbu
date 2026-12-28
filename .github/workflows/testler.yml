@@ -152,5 +152,7 @@ jobs:
       - run: tar -xzf "$RUNNER_TEMP/paket.tgz"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # Yazı genişliği telefondakine yakın olsun: makinede Inter yok, yerine gelen yazı tipi daha geniş ve satırları böler
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
       # Tarayıcı makinede kurulu (Chrome); yalnız onu süren küçük paket iner
       - run: npm i --no-save --no-audit --no-fund playwright-core@1.63.0 && node tools/sepet-duzen-testi.js

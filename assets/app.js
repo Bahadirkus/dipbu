@@ -1589,7 +1589,7 @@
   /* Açılan döküm ve altındaki düğme çubuğun arkasında kalırsa sayfa o kadar kayar; toplam satırı hep ekranda kalır.
      O sırada fiyat gelip sayfa yeniden çizilirse kayma yarıda kalıyordu: renderHam yeniden çağırır. */
   const DOKUM = { s: "", t: 0 }, dokumKay = () => {
-    const d = Date.now() - DOKUM.t < 700 && document.querySelector('[data-odeme="' + DOKUM.s + '"]'), c = document.querySelector(".cbar"), b = document.querySelector(".appbar"); if (!d || !d.open || !c) return;
+    const d = Date.now() - DOKUM.t < 1500 && document.querySelector('[data-odeme="' + DOKUM.s + '"]'), c = document.querySelector(".cbar"), b = document.querySelector(".appbar"); if (!d || !d.open || !c) return;
     const k = Math.min((d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect().bottom + 10 - c.getBoundingClientRect().top, d.getBoundingClientRect().top - (b ? b.getBoundingClientRect().bottom : 0) - 8);
     if (k > 0) window.scrollBy({ top: k, behavior: "smooth" });
   };
@@ -1597,7 +1597,7 @@
     const d = e.target.closest && e.target.closest("[data-odeme] > summary") && e.target.closest("[data-odeme]"); if (!d) return;
     DOKUM.s = d.dataset.odeme; DOKUM.t = d.open ? 0 : Date.now(); if (!d.open) setTimeout(dokumKay, 60);
   });
-  document.addEventListener("touchstart", () => { DOKUM.t = 0; }, { passive: true });   // kişi sayfayı kendisi tutunca bırakılır
+  ["touchstart", "wheel"].forEach(o => document.addEventListener(o, () => { DOKUM.t = 0; }, { passive: true }));   // kişi sayfayı kendisi tutunca bırakılır
   function galeriBagla(kok) {
     kok.querySelectorAll(".cgal").forEach(g => {
       if (g._b) return; g._b = 1;
