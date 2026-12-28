@@ -103,6 +103,20 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.w.DIPBU_DRV({ run, store: "columbia", cart: "/basket", items: [{ u: "https://magaza.test/yesil-elbise-p-57828", sz: "XS", n: "Elbise" }, { u: "https://magaza.test/siyah-pantolon-p-56240", sz: "36", n: "Pantolon" }], addr: ADR }); for (let t = 0; t < 30 && !n && !p.msj.some(x => /^(cart|manual)$/.test(x)); t++) await bekle(500);
     bak("Columbia sepet satırı, " + ad + (gecer ? ": geçilir" : ": geçilmez"), (n > 0) === !!gecer, n + " " + p.msj.join(",").slice(0, 200) + (p.w.__dipbuLog || []).join("|").slice(0, 500)); p.w.close();
   })());
+  // Columbia (29 Aralık): mağaza Dipbu'daki adresi başka yazılışa yönlendiriyor, sepette ise Dipbu'daki yazılış başka numarayla duruyor. Adres adı Dipbu'dakiyle aynıysa ürün kanıtlanmıştır; yalnız yönlenen sayfanınkiyle aynıysa ya da rengi başkaysa geçilmez
+  for (const [ad, satir, gecer] of [["Dipbu'daki ad", "beyaz-tee-polo-tshirt-p-39416", 1], ["yönlenen sayfanın adı", "beyaz-polo-t-shirt-p-39416", 0], ["başka renk", "siyah-tee-polo-tshirt-p-39416", 0]]) is.push((async () => {
+    const run = "yn" + ad, p = sayfa("https://magaza.test/basket", '<main><div><div><a href="https://magaza.test/' + satir + '"><img src="x.jpg"></a>\n<a href="https://magaza.test/' + satir + '">Tee Polo Tshirt</a>\n<p>Beden:</p>\n<p>M</p>\n<p>100 TL</p><input name="quantity" value="1"></div></div><button type="button" id="g">Ödemeye geç</button></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })); let n = 0; p.w.document.getElementById("g").addEventListener("click", () => n++);
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, step: "cart", it: [{ st: "ok", err: "", nav: 1, yon: 1, seg: "beyaz-polo-t-shirt-p-39414" }], cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "columbia", cart: "/basket", items: [{ u: "https://magaza.test/beyaz-tee-polo-tshirt-p-39414", sz: "M", n: "Tee Polo Tshirt" }], addr: ADR }); for (let t = 0; t < 30 && !n && !p.msj.some(x => /^(cart|manual)$/.test(x)); t++) await bekle(500);
+    bak("Columbia yönlenen ürün, sepette " + ad + (gecer ? ": geçilir" : ": geçilmez"), (n > 0) === !!gecer, n + " " + p.msj.join(",").slice(0, 200) + (p.w.__dipbuLog || []).join("|").slice(0, 500)); p.w.close();
+  })());
+  // Taç (29 Aralık): ölçüye göre dikilen perde eklenmez, beden sorulmaz, sıradaki ürüne geçilir
+  is.push((async () => {
+    const run = "dk", p = sayfa("https://magaza.test/urun-1", '<main><h1>Güneşlik</h1><p>Unutma! Bu perde sana özel dikileceği için ölçüleri kontrol et.</p><div>1 Ölçü Seçimi <b>Seçim Yapınız</b></div><button type="button" id="e">Sepete Ekle</button></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })); let n = 0; p.w.document.getElementById("e").addEventListener("click", () => n++);
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 1 }, { st: "", err: "", nav: 0 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "tac", cart: "/cart", dvm: 1, hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "", n: "Güneşlik" }, { u: "https://magaza.test/urun-2", sz: "", n: "Bornoz" }], addr: ADR }); await bekle(6000); const g = JSON.stringify(p.w.__dipbuLog || []);
+    bak("ölçüye dikilen perde atlanır", n === 0 && /eklenemedi #0: Ölçüne göre dikiliyor/.test(g) && !p.msj.includes("sec") && /urun-2/.test(p.w.__dipbuNext || ""), n + p.msj.join() + g.slice(0, 400)); p.w.close();
+  })());
   // Columbia (28 Aralık): beden düğmeleri "Sepete ekle"den geç çizildi, "bulunamadı" denmişti. Beklenir; hiç gelmezse sayfa bir kez yenilenir, sonra söylenir
   for (const [ad, gec, yeni] of [["geç çizilir", 2500, 0], ["hiç gelmez", 0, 0], ["yenilendi, yine yok", 0, 1]]) is.push((async () => {
     const run = "gc" + ad, p = sayfa("https://magaza.test/urun-1", '<main><h1>Pantolon</h1><div class="size-options"></div><button type="button" id="e">Sepete ekle</button><p id="m"></p></main>', w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document; let n = 0, sec = "";
@@ -316,6 +330,9 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     await son(p);
   })());
   // 7a) Mağaza sepetindeki gerçek tutar (Hatemoğlu: Dipbu 7.984, mağazanın sepeti 5.738): özet satırları birbirini doğrularsa bildirilir, yoksa boş kalır
+  // FLO'nun gerçek sepet kutuları (29 Aralık): ürün kartı, mobil özet ve genel özet aynı sayfada
+  const floOz = (urun, ind, kargo, top, top2, ek) => { const g = (c, l) => l.filter(x => x[1]).map(([a, b]) => '<div class="' + c + '__review"><div class="' + c + '__label">' + a + '</div><div class="' + c + "__price" + (/^Kargo/.test(a) ? "--cargo" : "") + '">' + b + "</div></div>").join(""), l = [["Ürünler", urun], ["İndirim<div><div>1.250 TL Üzeri %25 İndirim</div></div>", ind], ["Kargo", kargo], [ek, ek ? "10,00 TL" : ""]];
+    return '<div class="merchant-product-card__inc-dec-wrapper"><span class="inc-dec--buttons"><i></i><span class="item-units">1</span><i></i></span></div><div class="merchant-product-card__price-wrapper">' + urun + '</div><div class="mobile-summary-container ">' + g("mobile-summary-container", l) + '<p>Toplam</p><span class="mobile-summary-container-total__text">' + top + '</span></div><div class="cart-summary-container"><div class="cart-summary-container__body">' + g("cart-summary-container", l) + '</div><div class="cart-summary-container__footer">Toplam <span class="generic-total">' + (top2 || top) + "</span></div></div>"; };
   const adet = '<input name="qty" value="1">', oz = (...l) => l.map(([a, b]) => "<div><span>" + a + "</span><span>" + b + "</span></div>").join("");
   for (const [ad, ozet, beklenen, sz, yok, magaza] of [
     ["ara toplam, indirim, bedava kargo", oz(["Ara Toplam", "7.984,00 TL"], ["Sepette indirim", "-2.246,00 TL"], ["Kargo", "Ücretsiz"], ["Genel Toplam", "5.738,00 TL"]), 5738],
@@ -332,6 +349,13 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     ["Hatemoğlu: ürün satırındaki kampanya ayrıca yazar, toplam indirim yeter", oz(["Kampanya İndirimi", "-250,00 TL"]) + "<hr>" + oz(["Öneri ürün indirimi", "6.000,00 TL"], ["Ürünlerin Toplamı", "29.900,00 TL"], ["Toplam İndirim", "-20.170,00 TL"], ["Genel Toplam", "9.730,00 TL"]), 9730],
     ["Slazenger: toplam ödeme düğmesinde, kazanç satırı indirim", '<p>Ücretsiz kargo için <strong>1.500,10 TL</strong> daha ürün ekleyin.</p>' + oz(["Ürün Toplamı", "2.599,90 TL"], ["Kazancınız:", "-1.800,00 TL"], ["Teslimat Ücreti", "99,90 TL"]) + '<a id="cart-checkout-btn"><span>899,80 TL -&nbsp;</span>Satın Al</a>', 799.9, "", 0, "slazenger"],
     ["Linens: genel toplam satırı yok, adet iki düğme arasında", '<div><div><button></button><span>1</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-249,00 TL"]), 2241, "", 1, "linens"],
+    ["FLO: iki özet, indirim ve kargo", floOz("1.899,99 TL", "-&nbsp;475,00 TL", "79,99 TL", "1.504,98 TL"), 1424.99, "", 1, "flo"],
+    ["FLO: indirim yok", floOz("1.349,99 TL", "", "79,99 TL", "1.429,98 TL"), 1349.99, "", 1, "flo"],
+    ["FLO: kargo ücretsiz", floOz("2.899,99 TL", "-&nbsp;475,00 TL", "Ücretsiz", "2.424,99 TL"), 2424.99, "", 1, "flo"],
+    ["FLO: kargonun ücretsiz olduğu yazıyor, toplam tutmuyor", floOz("2.899,99 TL", "", "Ücretsiz", "2.979,98 TL"), null, "", 1, "flo"],
+    ["FLO: indirim okunup toplamla tutmuyor", floOz("1.899,99 TL", "-&nbsp;400,00 TL", "79,99 TL", "1.504,98 TL"), null, "", 1, "flo"],
+    ["FLO: iki özet farklı", floOz("1.899,99 TL", "-&nbsp;475,00 TL", "79,99 TL", "1.504,98 TL", "1.604,98 TL"), null, "", 1, "flo"],
+    ["FLO: tanınmayan satır", floOz("1.899,99 TL", "-&nbsp;475,00 TL", "79,99 TL", "1.504,98 TL", "", "Hediye paketi"), null, "", 1, "flo"],
     ["Linens: satırlar tutmuyor", '<div><div><button></button><span>1</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-149,00 TL"]), null, "", 1, "linens"],
     ["Linens: toplam var, bir indirimin adı tanınmıyor", oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Tüm İndirimlere Ek %10", "-249,50 TL"], ["Sepette %50", "2.495,00 TL"], ["Toplam", "2.245,50 TL"]), 2245.5, "", 0, "linens"],
     ["Taç: toplam var, indirimin adı tanınmıyor", oz(["Ara Toplam", "3.759,00 TL"], ["Kargo", "Ücretsiz"], ["Sepette %25", "939,75 TL"], ["Toplam", "2.819,25 TL"]), 2819.25, "", 0, "tac"],
@@ -348,6 +372,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   is.push((async () => {
     const p = sepette("</span><span>", "", '<div><div><button></button><span>2</span><button></button></div><p><span>2.241,00 TL</span></p><p><span>2.749,00 TL</span> <span>Kazanç →</span></p></div>' + oz(["Ara Toplam", "4.990,00 TL"], ["Kargo", "Ücretsiz"], ["Fırsat İndirimi", "-2.500,00 TL"], ["Tüm İndirimlere Ek %10 Az Öde!", "-249,00 TL"]), "linens"); for (let t = 0; t < 24 && !p.og.n && !p.msj.includes("manual"); t++) await bekle(500);
     bak("Linens: iki düğme arasında 2 yazıyorsa ödemeye geçilmez", p.og.n === 0 && /adet tutmadi/.test(kayit(p)), kayit(p)); await son(p);
+  })());
+  for (const kutu of [["2"], ["1", "1"]]) is.push((async () => {      // iki kutu: ürün sayımızla tutmaz, okunmamış sayılır; tutar yazılmaz
+    const p = sepette("</span><span>", "", kutu.map(x => '<div class="merchant-product-card__inc-dec-wrapper"><i></i><span class="item-units">' + x + "</span><i></i></div>").join("") + "<p><span>1.349,99 TL</span></p>" + oz(["Kargo", "79,99 TL"], ["Toplam", "1.429,98 TL"]), "flo"); for (let t = 0; t < 24 && !p.og.n && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("FLO: adet yazısı " + kutu.join(" ve "), (kutu.length > 1 ? /adet okunamadi/ : /adet tutmadi/).test(kayit(p)) && (kutu.length > 1 || p.og.n === 0), kayit(p)); await son(p);
   })());
   // 7b) Sepette beden hiç yazmıyorsa ödemeye uygulama geçmez, kullanıcıya bırakılır; bedensiz üründe geçilir
   for (const [sz, gecer] of [["38", 0], ["", 1]]) is.push((async () => {
@@ -745,6 +773,14 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     if (calisir) d.getElementById("nextStep").click();
     p.w.DIPBU_DRV({ run, store: "colins", cart: "/cart", items: [{ u: "https://magaza.test/bot", sz: "" }], addr: ADR }); await bekle(14000);
     bak("sepet formuyla ödemeye geçiş: " + (calisir ? "bağlantı çalıştıysa dokunulmaz" : "bir kez"), form === (calisir ? 0 : 1), form + "/" + bag + " " + kayit(p)); await son(p);
+  })());
+  // Linens (28 Aralık): ölçü kullanıcıya sorulurken düğmeler ekranın altında kalıyordu; ilk ölçü düğmesi ekrana getirilir
+  is.push((async () => {
+    const l = ["235x255", "215X235"], run = "oy" + Math.random(), p = sayfa("https://magaza.test/urun-1", '<main><h1>Extra King Size Yorgan</h1><button id="e">Sepete Ekle</button><div class="m1">' + l.map(b => "<button type=button>" + b + "</button>").join("") + '</div></main><script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { product: { variants: l.map(b => ({ specs: [{ specName: "ebat", specValueName: b }] })) } } } }) + "</script>", yazi); let yer = "", bas = 0;
+    p.w.Element.prototype.scrollIntoView = function () { yer = this.textContent; }; p.w.document.getElementById("e").addEventListener("click", () => bas++);
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 0 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "linens", cart: "/sepetim", hold: 1, dvm: 1, items: [{ u: "https://magaza.test/urun-1", sz: "King size", n: "Extra King Size Yorgan" }], addr: ADR }); for (let t = 0; t < 30 && !p.msj.includes("sec"); t++) await bekle(500);
+    bak("ölçü sorulurken düğmesi ekrana gelir", yer === "235x255" && !bas && p.msj.includes("sec"), yer + " " + bas + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
   // Colin's (28 Aralık): sepette önceden kalan ürün satırdaki "Sil" ile silinmiyordu; sepet formunun kendi silme kutularıyla boşaltılır, favori kutusuna dokunulmaz. Form da işe yaramazsa eski yol
   for (const calisir of [1, 0]) is.push((async () => {
