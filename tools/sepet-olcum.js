@@ -9,7 +9,8 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 global.window = {};
 for (const f of ["campaigns", "products"]) vm.runInThisContext(fs.readFileSync(path.join(__dirname, "..", "data", f + ".js"), "utf8"));
 // ORTAK=iz: ortaklık bağlantısı açılmadan (sahte tıklama olmadan) mağazaya aynı takip parametreleriyle girilir; numara uydurmadır
-const ortak = (u, aff) => process.env.ORTAK === "iz" ? u + "?utm_source=reklamaction&utm_medium=affiliate&utm_campaign=44037&transaction_id=dipbudeneme" + Date.now().toString(36) : process.env.ORTAK && aff ? aff : "";
+// ORTAK=olu / asili: ortaklık adresi hiç açılmıyor (reklam engelleyen DNS) ya da cevap vermiyor; uygulama mağazaya kendisi geçmeli. Gerçek bağlantıya gidilmez
+const ortak = (u, aff) => process.env.ORTAK === "olu" ? "https://olu.dipbu.invalid/aff_c" : process.env.ORTAK === "asili" ? "https://192.0.2.1/aff_c" : process.env.ORTAK === "iz" ? u + "?utm_source=reklamaction&utm_medium=affiliate&utm_campaign=44037&transaction_id=dipbudeneme" + Date.now().toString(36) : process.env.ORTAK && aff ? aff : "";
 const s = process.argv[2], n = Math.max(1, +process.argv[3] || 1);
 /* Canlı katalogdan ürün: DEALS'te olmayan mağazalar da denensin, ürünler her gün değişsin. Uygulama kaydı ürünün dosyasından okur. */
 async function cesit(istenen) {
