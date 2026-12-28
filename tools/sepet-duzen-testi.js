@@ -72,8 +72,12 @@ const DURUM = {
     const serit = async o => pg.evaluate(o => document.querySelectorAll(".cserit").forEach(e => { e.scrollLeft = (e.scrollWidth - e.clientWidth) * o; }), o);
     for (const acik of [0, 1]) {
       if (acik) {
-        await pg.evaluate(() => scrollTo(0, 0)); const s = pg.locator(".cgroup summary").first(); await s.tap(); await pg.waitForTimeout(300); await pg.evaluate(async () => { for (let y = -1, k = 0; k < 8;) { await new Promise(t => setTimeout(t, 90)); k = y === scrollY ? k + 1 : 0; y = scrollY; } });   // kayma bitene kadar
-        bak(ad + ", detay açılınca düğme ve toplam görünür", await pg.evaluate(() => { const d = document.querySelector("[data-odeme]"), a = (d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect(), c = document.querySelector(".cbar").getBoundingClientRect().top, u = document.querySelector(".appbar").getBoundingClientRect().bottom, t = d.getBoundingClientRect().top; return !d.open ? ["açılmadı"] : t < u ? ["toplam başlığın arkasında"] : a.bottom > c && t > u + 12 ? ["düğme çubuğun arkasında " + Math.round(a.bottom - c)] : []; }));
+        await pg.evaluate(() => scrollTo(0, 0)); const s = pg.locator(".cgroup summary").first(); 
+        // Kayma aynı anda açık pencerelerde duraklayabiliyor: süreye değil sonuca bakılır, en çok 6 sn. Kalırsa kaydırma çağrıları yazılır.
+        await pg.evaluate(() => { window.KAY = []; const t0 = performance.now(), yaz = (a, x) => KAY.push(a + " " + JSON.stringify(x) + " " + Math.round(performance.now() - t0) + "ms y" + Math.round(scrollY)); ["scrollBy", "scrollTo"].forEach(k => { const o = window[k]; window[k] = function (...x) { yaz(k, x); return o.apply(this, x); }; }); ["touchstart", "wheel", "click"].forEach(k => document.addEventListener(k, () => yaz(k, 0), true)); });
+        await s.tap(); let sorun; const bas = Date.now();
+        do { await pg.waitForTimeout(250); sorun = await pg.evaluate(() => { const d = document.querySelector("[data-odeme]"), a = (d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect(), c = document.querySelector(".cbar").getBoundingClientRect().top, u = document.querySelector(".appbar").getBoundingClientRect().bottom, t = d.getBoundingClientRect().top; return !d.open ? ["açılmadı"] : t < u ? ["toplam başlığın arkasında"] : a.bottom > c && t > u + 12 ? ["düğme çubuğun arkasında " + Math.round(a.bottom - c) + ", y" + Math.round(scrollY) + " [" + KAY.join("; ") + "]"] : []; }); } while (sorun.length && Date.now() - bas < 6000);
+        bak(ad + ", detay açılınca düğme ve toplam görünür", sorun);
         await cek("acik"); await pg.evaluate(() => document.querySelectorAll("[data-odeme]").forEach(d => { d.open = true; }));
       } else {
         await cek("kapali");
