@@ -7,7 +7,7 @@ def oku(ad):
     f=glob.glob(f'{S}/{ad}.*')
     if not f:sys.exit(f'HATA: ses kaydı yok: {S}/{ad}')
     y=np.frombuffer(subprocess.run([os.environ.get('FFMPEG','ffmpeg'),'-v','error','-i',f[0],'-ac','1','-ar',str(H),'-f','f32le','-'],capture_output=True,check=True).stdout,'f4').astype('f8');e=zarf(y);i=np.where(e>e.max()*.012)[0];y=y[max(0,i[0]-int(.03*H)):i[-1]+int(.12*H)].copy();y[-2400:]*=np.linspace(1,0,2400)
-    y=signal.sosfiltfilt(signal.butter(2,85,'high',fs=H,output='sos'),y);e=zarf(y);g=.135/np.sqrt((y[e>e.max()*.12]**2).mean());return np.tanh(y*g/.8)*.8   # konuşma yaklaşık -15 LUFS
+    y=signal.sosfiltfilt(signal.butter(2,85,'high',fs=H,output='sos'),y);e=zarf(y);g=.12/np.sqrt((y[e>e.max()*.12]**2).mean());return np.tanh(y*g/.8)*.8   # konuşma yaklaşık -16 LUFS
 def zarf(y):return np.sqrt(np.convolve(y*y,np.ones(960)/960,'same'))
 def cumle(y,k):   # en uzun k-1 sessizlikten cümle başları (sn)
     s=zarf(y)<.012;d=np.diff(np.r_[0,s,0].astype(int));a,b=np.where(d==1)[0],np.where(d==-1)[0];q=[(e-c,e) for c,e in zip(a,b) if c>H*.3 and e<len(y)-H*.3];q=sorted(sorted(q)[::-1][:k-1],key=lambda v:v[1])
@@ -23,14 +23,14 @@ if S:sesler+=list(zip(t,C))
 son=round(float(np.ceil(bit/B)*B+.03),3);sure=round(son+1.12,2);json.dump(dict(GIT=GIT,DON=round(DON,2),UZ=round(UZ,2),T1=round(T1,2),T2=round(T2,2),BT=round(BT,2),h=[round(float(v),3) for v in h],son=son,sure=sure),open(K+'veri.json','w'));print(open(K+'veri.json').read())
 kal=buras+'/ses.py';muz=buras+'/muzik/dimension.mp3'   # dosya kullanılan bölümden başlar (muzik.json)
 subprocess.run([sys.executable,kal,muz,str(BAS),str(son),str(sure),str(B),K+'muzik.wav'],check=True);w=wave.open(K+'muzik.wav');z=np.frombuffer(w.readframes(w.getnframes()),'<i2').reshape(-1,2)/32768.;N=len(z)
-# Müzik baştan sona alçak fondur (Bahadir, 28 Aralık 2026: "fon müziği aşırı sesli, rahatsız edici"): konuşmanın FON dB altında, konuşurken 3 dB daha alçak; araya geçiş yavaştır, birden yükselmez. Sert tizler yumuşatılır
-FON=12;KISIK=3
+# Müzik baştan sona alçak fondur (Bahadir, 28 Aralık 2026: "fon müziği aşırı sesli, rahatsız edici", "konuşma da çok öne çıkmasın, tam ortası olsun"): konuşmanın FON dB altında, konuşurken biraz daha alçak; araya geçiş yavaştır, birden yükselmez. Sert tizler yumuşatılır
+FON=7.5;KISIK=2.5
 def bant(y,a,b):return signal.sosfiltfilt(signal.butter(1,[a,b],'band',fs=H,output='sos'),y,axis=0)
 z=signal.sosfiltfilt(signal.butter(1,6500,fs=H,output='sos'),z,axis=0);z=z-.45*bant(z,1800,5500)
 v=np.zeros(N);hed=np.zeros(N)
 for t,y in sesler:i=int(t*H);j=min(N,i+len(y));v[i:j]+=y[:j-i];hed[max(0,i-int(.3*H)):min(N,j+int(.5*H))]=1
-ses=.135;z*=ses*10**(-FON/20)/np.sqrt((z[:int(son*H)]**2).mean());u=np.hanning(int(1.0*H));u/=u.sum();k=signal.fftconvolve(hed,u,'same').clip(0,1)[:,None];z=z*10**(-KISIK*k/20)
-p=.16;c=np.abs(z);z=np.where(c<p,z,np.sign(z)*(p+.05*np.tanh((c-p)/.05)))   # vuruşların tepesi yumuşatılır
+ses=.12;z*=ses*10**(-FON/20)/np.sqrt((z[:int(son*H)]**2).mean());u=np.hanning(int(1.0*H));u/=u.sum();k=signal.fftconvolve(hed,u,'same').clip(0,1)[:,None];z=z*10**(-KISIK*k/20)
+p=.2;c=np.abs(z);z=np.where(c<p,z,np.sign(z)*(p+.05*np.tanh((c-p)/.05)))   # vuruşların tepesi yumuşatılır
 q=np.abs(v)>.01
 if sesler:print('konuşma/müzik farkı dB: konuşurken %.1f, arada %.1f'%tuple(20*np.log10(np.sqrt((v[q]**2).mean())/np.sqrt((z[g]**2).mean())) for g in(v!=0,(v==0)&(np.arange(N)<son*H))))
 z=z+v[:,None]
