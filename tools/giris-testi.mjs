@@ -73,6 +73,12 @@ await dene(ANAHTAR, async ({ U, api, D, belge, depo }) => {
   bak("iPhone: giriş bitince sayfa hemen uygulamaya döner, takılırsa düğme çıkar, belge istekle alınır", di.st === 200 && /a=true;.*location\.href="app\.dipbu:\/\/giris"/.test(di.m) && /href="app\.dipbu:\/\/giris">Dipbu'ya dön/.test(di.m) && !!di.s.token && (await bas("google", "?istek=" + isAp + "&k=i")).p.state === isAp + ".i", di);
   bak("iPhone: giriş yarıda kalırsa pencere yine kapanır, belge olmaz", /location\.href="app\.dipbu:\/\/giris\?hata=1"/.test(dh.m) && dh.s.bekliyor === true, dh);
   bak("Android: sayfa hemen uygulamayı açar; açıklama yazısı yok, site penceresi değişmedi", dn.st === 200 && /location\.href="app\.dipbu:\/\/giris"/.test(dn.m) && !/dönüyorsun/.test(dn.m) && !!dn.s.token && /window\.close/.test(dw.m) && !/app\.dipbu/.test(dw.m), [dn, dw]);
+  // Telefonlarda kurulu eski paketler: sunucudan açan (k=a, dipbu.app/api) ve sağlayıcıyı kendisi açan (266 öncesi, workers.dev), Google ve Apple
+  const eski = []; for (const [i, [kok, s]] of [["/api", "google"], ["/api", "apple"], ["", "google"], ["", "apple"]].entries()) {
+    const x = "e".repeat(31) + i, g = new FormData(); g.set("state", x + ".a"); g.set("id_token", belge(s, "eski" + i, s === "apple" ? "app.dipbu.web" : undefined)); if (s === "apple") g.set("code", "kod-eski" + i);
+    const r = await fetch(U + kok + "/uye/donus/" + s, { method: "POST", body: g }), m = await r.text(), v = (await api(kok + "/uye/donus/sonuc?istek=" + x, null, null, "GET")).j, y = await api(kok + "/uye/giris", { saglayici: v.saglayici, token: v.token, kod: v.kod });
+    eski.push(r.status === 200 && /app\.dipbu:\/\/giris/.test(m) && v.saglayici === s && y.st === 200 && !!y.j.oturum); }
+  bak("eski paketler (266 öncesi ve 266-282): Google ve Apple girişi baştan sona çalışır", eski.length === 4 && eski.every(Boolean) && (await bas("google", Q)).p.state === isAp + ".a" && (await bas("apple", Q)).p.state === isAp + ".a", eski);
   const SW = (await import("./site/worker.js")).default, gel = []; await SW.fetch(new Request("https://dipbu.app/api/uye/veri?a=1", { method: "PUT", body: "x" }), { API: { fetch: async r => { gel.push(r.method + " " + r.url + " " + await r.text()); return new Response(""); } } });
   bak("site Worker'ı /api isteğini olduğu gibi aktarır", gel[0] === "PUT https://dipbu.app/api/uye/veri?a=1 x", gel);
 
