@@ -666,7 +666,7 @@ body.sheet-open{overflow:hidden}
 .cgroup h3 .say{font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted)}
 .cserit{display:flex;gap:8px;margin:0 -12px;padding:0 12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 34px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cserit::-webkit-scrollbar{display:none}
-.cserit .crow{flex:0 0 max(124px,calc((100% - 16px)/2.35));max-width:170px;flex-direction:column;align-items:stretch;gap:8px;padding:8px;scroll-snap-align:start}
+.cserit .crow{flex:0 0 max(124px,calc((100% - 16px)/2.35));max-width:170px;flex-direction:column;align-items:stretch;gap:8px;padding:8px;scroll-snap-align:start;scroll-snap-stop:always}
 .cserit .crow:first-child:nth-last-child(2),.cserit .crow:first-child:nth-last-child(2)+.crow{flex:1 1 0;min-width:0;max-width:none}
 @media (max-width:350px){.cserit{scroll-padding:0 20px}}
 /* Fotoğraf ekrana göre kısalır: mağaza toplamı alttaki çubuğun üstünde, kaydırmadan görünsün */
