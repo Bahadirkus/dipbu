@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (saatsaat): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["saatsaat"] = { at: "2026-12-28T06:13", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["saatsaat"] = { at: "2026-12-28T12:29", base: "", items: {
   "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1631an-710": {"d":"Altın Rengi Renk / Gümüş Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000433": {"d":"Altın Rengi Renk / Çelik Materyal / Sade / Daha Fazlası Takı Şekli / Kolye"},
   "https://www.saatvesaat.com.tr/calvin-klein-erkek-bileklik-p-ckj35000406": {"d":"Siyah Renk / Deri Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
@@ -246,6 +246,7 @@
   "https://www.saatvesaat.com.tr/skechers-kadin-kol-saati-p-sr6304": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/wesse-erkek-bileklik-p-jwel1105-01": {"d":"Metalik Gri|Siyah Renk / Çelik|Deri Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/relic-erkek-kol-saati-p-rl-zr97009": {"d":"Siyah Renk / Boncuk Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
+  "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790743": {"d":"Metalik Gri Renk / Çelik Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/wesse-kadin-bileklik-p-jwel1091-02": {"d":"Altın Rengi Renk / Çelik Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/wesse-erkek-bileklik-p-jwel1116-01": {"d":"Metalik Gri|Siyah Renk / Boncuk|Çelik Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/fossil-erkek-kol-saati-p-ffs5551": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 44 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
@@ -258,6 +259,7 @@
   "https://www.saatvesaat.com.tr/guess-erkek-kol-saati-p-gugw0973g5": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 40 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/esprit-kadin-kol-saati-p-es1l484m2095": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw1042l1": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 34 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
+  "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kol-saati-p-th1710738": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kol-saati-p-th1710739": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kol-saati-p-th1792267": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 40 mm Kasa Çapı / Mineral Cam Özellik / 10 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/lacoste-bileklik-p-lacj2040631": {"d":"Metalik Gri Renk / Çelik Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
@@ -351,6 +353,7 @@
   "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw0469l3": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 28 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/fossil-erkek-kol-saati-p-ffs5666": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/wesse-kol-saati-p-wwg203803": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 41 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
+  "https://www.saatvesaat.com.tr/diesel-erkek-kol-saati-p-dz1807": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 46 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/diesel-kol-saati-p-dz1437": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 44 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/fossil-kadin-kol-saati-p-fes3843": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 36 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw0658l1": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 32 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
@@ -439,6 +442,7 @@
   "https://www.saatvesaat.com.tr/esprit-kadin-kol-saati-p-es1l432m0065": {"d":"Altın Rengi Renk / Alaşım Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/lacoste-erkek-kol-saati-p-lac2011300": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/calvin-klein-erkek-kol-saati-p-ck25200435": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
+  "https://www.saatvesaat.com.tr/guess-kadin-kol-saati-p-gugw0749l2": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 36 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/skagen-kadin-kol-saati-p-skw3149": {"d":"Quartz Teknoloji / Dikdörtgen Kasa Şekli / 30.5 x 15.5 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/cerruti-1881-erkek-kol-saati-p-ciwgo0063703": {"d":"Quartz Teknoloji / Tonneau/Fıçı Kasa Şekli / 43 x 46 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/fossil-erkek-kol-saati-p-ffs6085": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
@@ -697,7 +701,6 @@
   "https://www.saatvesaat.com.tr/skagen-erkek-kol-saati-p-skw6355": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 40 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/michael-kors-erkek-kol-saati-p-mk8561": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 45 mm Kasa Çapı / Mineral Cam Özellik / 10 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/skagen-kadin-kol-saati-p-skw2307": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
-  "https://www.saatvesaat.com.tr/skagen-kadin-kol-saati-p-skw2149": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/skagen-erkek-kol-saati-p-skw6078": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 40 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/skagen-kadin-kol-saati-p-skw2151": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/skagen-kadin-kol-saati-p-skw2150": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
@@ -1029,7 +1032,6 @@
   "https://www.saatvesaat.com.tr/wesse-kadin-kol-saati-p-wwl113212": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 36 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/armani-exchange-erkek-kol-saati-p-ax4184": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kolye-p-jgujubn04652jwygtu": {"d":"Altın Rengi Renk / Çelik Materyal / Taşlı / Daha Fazlası Takı Şekli / Kolye"},
-  "https://www.saatvesaat.com.tr/dkny-kadin-kol-saati-p-dk1l002p0025": {"d":"Quartz Teknoloji / Dikdörtgen Kasa Şekli / 28.5 x 36.5 mm Kasa Çapı / Plastik Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/guess-kadin-bileklik-p-jgujubb05217jwygs": {"d":"Altın Rengi Renk / Çelik Materyal / Sade / Kalp Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/guess-kadin-bileklik-p-jgujubb05113jwrhs": {"d":"Metalik Gri Renk / Çelik Materyal / Zirkon / Doğa Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/guess-kadin-kolye-p-jgujubn05107jwrhtu": {"d":"Metalik Gri Renk / Çelik Materyal / Zirkon / Doğa Takı Şekli / Kolye"},
@@ -1129,6 +1131,7 @@
   "https://www.saatvesaat.com.tr/michael-kors-erkek-kol-saati-p-mk9254": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 46 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/fossil-kadin-bileklik-p-ja7306-710": {"d":"Altın Rengi|Lila Renk / Pirinç Materyal / Sade / Daha Fazlası Takı Şekli / Bileklik"},
   "https://www.saatvesaat.com.tr/tommy-hilfiger-kadin-kupe-p-thj2780971": {"d":"Metalik Gri Renk / Çelik Materyal / Sade / Kalp Takı Şekli / Küpe"},
+  "https://www.saatvesaat.com.tr/wesse-kadin-kol-saati-p-wwl116401": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 24 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/michael-kors-kadin-kol-saati-p-mko1219": {"d":"Quartz Teknoloji / Kare Kasa Şekli / 24 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/calvin-klein-erkek-kol-saati-p-ck25200545": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 40 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/calvin-klein-erkek-kol-saati-p-ck25200544": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 40 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
@@ -1381,5 +1384,8 @@
   "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05028jwygtu": {"d":"Altın Rengi Renk / Çelik Materyal / Taşlı / Kalp Takı Şekli / Küpe"},
   "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05028jwrhtu": {"d":"Metalik Gri Renk / Çelik Materyal / Taşlı / Kalp Takı Şekli / Küpe"},
   "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05054jwygwhtu": {"d":"Altın Rengi Renk / Çelik Materyal / Taşlı / Kalp Takı Şekli / Küpe"},
-  "https://www.saatvesaat.com.tr/guess-erkek-bileklik-p-jgujumb05028jwygs": {"d":"Altın Rengi Renk / Çelik Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"}
+  "https://www.saatvesaat.com.tr/guess-erkek-bileklik-p-jgujumb05028jwygs": {"d":"Altın Rengi Renk / Çelik Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"},
+  "https://www.saatvesaat.com.tr/guess-erkek-bileklik-p-jgujumb05028jwsts": {"d":"Metalik Gri Renk / Çelik Materyal / Taşlı / Daha Fazlası Takı Şekli / Bileklik"},
+  "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05547jwrhtu": {"d":"Metalik Gri Renk / Çelik Materyal / Sade / Yıldız Takı Şekli / Küpe"},
+  "https://www.saatvesaat.com.tr/guess-kadin-kupe-p-jgujube05547jwygtu": {"d":"Altın Rengi Renk / Çelik Materyal / Sade / Yıldız Takı Şekli / Küpe"}
 } };
