@@ -190,6 +190,7 @@ window.DIPBU_DRV = function (CFG) {
     // Üyeliksiz yolda ilk basış sonuç vermediyse (Madame Coco: el.click() boşa gidiyor, gerçek dokunuş çalışıyor) düğmenin ortasındaki asıl öğeye dokunuş sırasıyla basılır
     var ic = null;
     if (ad === "misafir" && n.c) { try { var kr = el.getBoundingClientRect(); ic = document.elementFromPoint(kr.left + kr.width / 2, kr.top + kr.height / 2); } catch (e) {} if (!ic || !(el === ic || el.contains(ic))) ic = el.querySelector("button,a,[role=button]") || el; dokun(ic); }
+    else if (/^sepeti onayla$/.test(txt(el))) note("DENEME: basilmis sayildi");
     else { var az = asil(el); if (az !== el) ic = az; (el.querySelector(".pz-button__text") || az).click(); }
     note("basildi: " + txt(el).slice(0, 30) + " [" + ogeYazi(el) + (ic && ic !== el ? " > " + ogeYazi(ic) : "") + "]");
     return true;
