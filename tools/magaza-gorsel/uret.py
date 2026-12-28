@@ -8,12 +8,13 @@ KISI=[dict(ad="kadin",cins="kadin",boy=170,kilo=62,gun=["2026-12-25","2026-12-27
 def bastir(ad,y):
     b=base64.b64encode(open(y,"rb").read()).decode()
     for i in range(0,len(b),4000): print("@@"+ad+"@"+b[i:i+4000])
+TUR=int(os.environ.get("TUR") or 5)   # aynı kişiyle kaç ayrı avatar denemesi (her biri 2 aday, yaklaşık 0,035 $)
 IS=[]; Y=B+"/yuz"; H=sorted({f.split("_")[0] for f in os.listdir(Y)}) if os.path.isdir(Y) else []
 if H:   # hazır (üretilmiş) yüz varsa yeniden üretilmez: yalnız avatar ve bütün kombinler, yaklaşık 0,05 $
     for k in KISI:
         if k["ad"] in H:
             for j in range(4): cv2.imwrite(f"{D}/{k['ad']}_g{j}.jpg",cv2.imread(f"{Y}/{k['ad']}_g{j}.jpg"),[1,95])
-            IS.append(dict(ad=k["ad"],cins=k["cins"],boy=k["boy"],kilo=k["kilo"],kareler=[f"{D}/{k['ad']}_g{j}.jpg" for j in range(4)],kombinler=[v for g,v in G.items() if "-"+k["cins"] in g]))
+            for t in range(TUR): IS.append(dict(ad=k["ad"]+"%d"%t,aday=t%2,cins=k["cins"],boy=k["boy"],kilo=k["kilo"],kareler=[f"{D}/{k['ad']}_g{j}.jpg" for j in range(4)],kombinler=[v for g,v in G.items() if "-"+k["cins"] in g]))
     KISI=[]
 for n,k in enumerate(KISI):
     ist="Casual front-camera phone photograph of "+k["t"]+". Head and shoulders, looking straight at the camera, neutral relaxed face, eyes open, mouth closed. Plain light grey t-shirt, plain light wall, soft even daylight, natural skin texture. One person only."
@@ -31,4 +32,4 @@ for n,k in enumerate(KISI):
     IS.append(dict(ad=k["ad"],cins=k["cins"],boy=k["boy"],kilo=k["kilo"],kareler=y,kombinler=[G[g+"-"+k["cins"]] for g in k["gun"]]))
 json.dump(IS,open(D+"/is.json","w")); r=subprocess.run(["node",B+"/../avatar-olcum/gercek.mjs",D+"/is.json",D+"/o"],capture_output=True,text=True); print(r.stdout[-3000:],r.stderr[-600:]); print("yüz üretimi $%.3f"%USD[0])
 for f in sorted(os.listdir(D))+["o/"+x for x in sorted(os.listdir(D+"/o"))]:
-    if f.endswith(".jpg") and not f.startswith("o/i"): im=cv2.imread(D+"/"+f); e=kod(im)[0]; a=cv2.imread(D+"/"+f.split("/")[-1].split("_")[0]+"_g0.jpg"); print(f,im.shape,"benzerlik",benzer(kod(a)[0],e)); os.environ.get("SAHTE") or bastir(f.replace("/","-"),D+"/"+f)
+    if f.endswith(".jpg") and not f.startswith("o/i"): im=cv2.imread(D+"/"+f); e=kod(im)[0]; a=cv2.imread(D+"/"+f.split("/")[-1].split("_")[0].rstrip("0123456789")+"_g0.jpg"); print(f,im.shape,"benzerlik",benzer(kod(a)[0],e)); os.environ.get("SAHTE") or bastir(f.replace("/","-"),D+"/"+f)
