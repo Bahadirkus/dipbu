@@ -8,7 +8,7 @@ KISI=[dict(ad="kadin",cins="kadin",boy=170,kilo=62,gun=["2026-12-25","2026-12-27
 def bastir(ad,y):
     b=base64.b64encode(open(y,"rb").read()).decode()
     for i in range(0,len(b),4000): print("@@"+ad+"@"+b[i:i+4000])
-TUR=int(os.environ.get("TUR") or 5)   # aynı kişiyle kaç ayrı avatar denemesi (her biri 2 aday, yaklaşık 0,035 $)
+TUR=int(os.environ.get("TUR") or 3)   # aynı kişiyle kaç ayrı avatar denemesi (her biri 2 aday, yaklaşık 0,035 $)
 IS=[]; Y=B+"/yuz"; H=sorted({f.split("_")[0] for f in os.listdir(Y)}) if os.path.isdir(Y) else []
 if H:   # hazır (üretilmiş) yüz varsa yeniden üretilmez: yalnız avatar ve bütün kombinler, yaklaşık 0,05 $
     for k in KISI:
