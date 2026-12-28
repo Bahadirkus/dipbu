@@ -579,6 +579,10 @@
   const szBeller = l => [...new Set((l || []).map(szBel))];
   const SZTOK = {};      // aynı beden binlerce üründe geçer: belirteç bir kez hesaplanır
   const szTok = x => { const gr = szGroup(x), m = SZTOK[gr] || (SZTOK[gr] = new Map()); return [...new Set(x.sz.map(v => { let t = m.get(v); if (!t) m.set(v, t = gr + ":" + szYaz(v, gr)); return t; }))]; };
+  /* Aynı ürünün bedeni indirim listesinde "XXL", katalogda "2XL" yazabiliyor (29 Aralık: 1.164 ürün): sepetteki beden harfi harfine aranırsa stoktaki
+     beden "Stokta görünmüyor" sanılıyordu. Döner: ürünün kendi yazımı ya da "". Önce birebir yazım; yoksa szYaz ile eşit olan tek beden */
+  const bedenAyni = (x, a, b) => (a || "") === (b || "") || !!a && !!b && !!x && szYaz(a, szGroup(x)) === szYaz(b, szGroup(x));
+  const bedenBul = (x, v) => { const l = (x && x.sz) || []; if (!v || l.includes(v)) return v || ""; const e = l.filter(y => bedenAyni(x, y, v)); return e.length === 1 ? e[0] : ""; };
   /* Beden yerine yazılan yer tutucular ("STD", "OSFA", "Standart", "Tek Beden"): mağaza feed'i ya beden listesi
      vermiyor (Ayakkabı Dünyası, Hotiç, Jeanslab, Columbia) ya da ürün tek ebat. Bunlar beden değildir: süzgeçte,
      beden seçiminde, sepette ve bildirimde gösterilmez. Ürün "bedeni mağazada seçilir" diye işaretlenir. */
@@ -2551,7 +2555,7 @@
   const itemSz = {};   // ürün detayında seçilen beden (ürün kimliğine göre, oturum boyunca)
   /* Üründe seçili beden: ekran ve "Sepete ekle" aynı yerden okur. Yalnızca kullanıcının dokunduğu beden (ya da tek beden) seçilidir;
      tahmin edilen beden (benimBeden) seçili gösterilmez, başlığın yanında "Sık seçtiğin" diye yazar. */
-  const seciliBeden = x => { const l = x.sz || [], s = l.length === 1 ? l[0] : itemSz[x.id] || ""; return l.includes(s) ? s : ""; };
+  const seciliBeden = x => { const l = x.sz || [], s = l.length === 1 ? l[0] : itemSz[x.id] || ""; return bedenBul(x, s); };
   /* Detay verisi (fotoğraflar, açıklama, kumaş, stok adedi) mağaza başına ayrı dosyadadır (data/detay/<mağaza>.js); ürün açılınca yüklenir.
      Dosya ürün listesiyle aynı okumaya ait değilse (yayın sırasında) kullanılmaz: eski stok adedi gösterilmez. */
   const DSTATE = {}, galAt = {};
@@ -2659,7 +2663,7 @@
     if (!D.d || !D.f || !D.im) { const E = ekBul(x); if (E) { if (!D.d && E.d) D.d = E.d; if (!D.f && E.f) D.f = E.f; if (!D.im && E.im) D.im = E.im; } }
     const b = BRANDS[x.s], sizes = x.sz && x.sz.length ? sortSizes(x.sz) : [];
     const sel = seciliBeden(x), sik = sizes.length > 1 && !sel ? benimBeden(x) : "";
-    const inCart = cart.some(c => c.u === x.u && (c.sz || "") === sel), need = sizes.length && !sel;
+    const inCart = cart.some(c => c.u === x.u && bedenAyni(x, c.sz, sel)), need = sizes.length && !sel;
     const seen = (window.PRODUCT_SEEN || {})[x.s], seenTxt = an ? new Date(an.t + 108e5).toISOString().slice(11, 16) + ", mağazanın sayfasından" : seen ? fDay(parseDay(seen.slice(0, 10))) + " " + seen.slice(11, 16) : fLong(parseDay(x.seen));
     const genTxt = (x.g || []).length >= 3 ? "Herkes" : (x.g || []).map(g => GENDER_LABEL[g]).join(", ");
     // Sepetteki mağazalarda aynı türden ürün varsa altta gösterilir (tek kargoda gelsin). "Ayrı kargoyla gönderilir" uyarısı kaldırıldı (22 Aralık 2026): kafa karıştırıyordu, sepet zaten mağaza mağaza ayrı.
@@ -2812,7 +2816,7 @@
       let x = by[c.u] || INDIRIMSIZ[c.u] || katCanli(c.u), yok = false;
       if (!x) { x = katSnapRow(c.u); yok = !!x && !katBekliyor(c.u); }   // katalog yüklendi ve ürün yoksa: stokta değil
       const csz = yerTutucu(c.sz) ? "" : c.sz;
-      return { c, x, ok: !!x && !yok && !x.tuk && (csz ? (x.sz || []).includes(csz) : !(x.sz && x.sz.length)) };
+      return { c, x, ok: !!x && !yok && !x.tuk && (csz ? !!bedenBul(x, csz) : !(x.sz && x.sz.length)) };
     });
   }
   // Sepetteki satın alınabilir ürün sayısı (stokta olmayan ve listeden kalkan sayılmaz): bütün rozet ve başlıklar bunu gösterir
@@ -2913,15 +2917,16 @@
     sz = sz || "";
     const k0 = KBYID[pidOf(u)], kx = k0 && k0.u !== u ? Object.values(KBYID).find(x => x.u === u) : k0; if (kx) katNot(kx);
     { const cx = kx || (FINDS || []).find(x => x.u === u); if (cx) { tasteAdd(cx, 5); if (sz) tasteSize(szGroup(cx) + ":" + szYaz(sz, szGroup(cx))); } }
-    if (!cart.some(c => c.u === u && (c.sz || "") === sz)) {
-      const e = sz ? { u, sz } : { u }, cx = kx || (FINDS || []).find(x => x.u === u) || INDIRIMSIZ[u];   // ad ve görsel: ürün listeden kalkınca sepette gösterilir
+    const cx = kx || (FINDS || []).find(x => x.u === u) || INDIRIMSIZ[u];
+    if (!cart.some(c => c.u === u && bedenAyni(cx, c.sz, sz))) {
+      const e = sz ? { u, sz } : { u };   // ad ve görsel: ürün listeden kalkınca sepette gösterilir
       if (cx && cx.n) e.n = cx.n; if (cx && cx.img) e.img = cx.img;
       cart.push(e); cartSave(); track("add_to_cart", { product: u }); anlSor(cx);
     }
   }
   function cartSheet(x, eski) {    // beden seçimi: yalnızca mağazada stokta görülen bedenler
     openSheet('<h2 id="sheet-t">' + bAdX(x) + ' seç</h2><p>' + esc(x.b) + ", " + esc(x.n) + '</p><div class="fopts">' +
-      sortSizes(x.sz).map(v => '<button class="fo sq' + ((eski === undefined ? cart.some(c => c.u === x.u && c.sz === v) : v === eski) ? " on" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '"' + (eski === undefined ? "" : ' data-eski="' + esc(eski) + '"') + ">" + esc(v) + "</button>").join("") +
+      sortSizes(x.sz).map(v => '<button class="fo sq' + ((eski === undefined ? cart.some(c => c.u === x.u && bedenAyni(x, c.sz, v)) : bedenAyni(x, v, eski)) ? " on" : "") + '" data-cart-put="' + esc(x.u) + '" data-sz="' + esc(v) + '"' + (eski === undefined ? "" : ' data-eski="' + esc(eski) + '"') + ">" + esc(v) + "</button>").join("") +
       '</div><small>' + (benimBeden(x) ? "Sık seçtiğin: <b>" + esc(benimBeden(x)) + "</b>. " : "") +
       'Mağazada başka ' + (evMi(x) ? "ölçüler" : "bedenler") + ' de olabilir.</small><button class="btn block ghost" data-close-sheet>Vazgeç</button>');
   }
@@ -2929,7 +2934,7 @@
   function cartLink(s, rows) {
     const cfg = (window.PRODUCT_COLLECT || {})[s];
     if (!cfg || cfg.type !== "shopify") return "";
-    const ids = rows.map(r => r.x.v && r.x.v[r.c.sz || ""]);
+    const ids = rows.map(r => r.x.v && (r.x.v[r.c.sz || ""] || r.x.v[bedenBul(r.x, r.c.sz)]));
     if (!ids.length || ids.some(v => !v)) return "";
     return new URL(rows[0].x.u).origin + "/cart/" + ids.map(v => v + ":1").join(",");
   }
@@ -10758,7 +10763,7 @@
     if (d.cartBeden) { const r = cartRows().find(y => y.x && y.c.u === d.cartBeden); if (r) cartSheet(r.x, d.sz || ""); return; }
     if (d.cartPut && d.eski !== undefined) {      // sepetteki satırın bedeni değişir, yeri aynı kalır
       const c = cart.find(y => y.u === d.cartPut && (y.sz || "") === d.eski); closeSheet(true);
-      if (c && d.sz !== d.eski) { if (cart.some(y => y.u === d.cartPut && y.sz === d.sz)) cart = cart.filter(y => y !== c); else c.sz = d.sz; cartSave(); soft(); }
+      if (c && d.sz !== d.eski) { const r = cartRows().find(y => y.c === c); if (cart.some(y => y !== c && y.u === d.cartPut && bedenAyni(r && r.x, y.sz, d.sz))) cart = cart.filter(y => y !== c); else c.sz = d.sz; cartSave(); soft(); }
       return;
     }
     if (d.cartPut) {
