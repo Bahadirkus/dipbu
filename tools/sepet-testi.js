@@ -757,12 +757,12 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     bak("sepetten sil: " + ad, bek.test(kayit(p)) && !fav, fav + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
   })());
   // Colin's (28 Aralık): tek bedenli çanta ve şapkada kutu "Seçiniz"de duruyor ("STND" ya da başka adla), seçilmeden eklenmiyordu. İki seçenek varsa kendiliğinden seçilmez
-  for (const [ad, ops, bek] of [["STND", ["STND"], "7"], ["bilinmeyen ad", ["Ayarlanabilir"], "7"], ["iki seçenek", ["Kısa", "Uzun"], "0"]]) is.push((async () => {
+  for (const [ad, ops, bek, tek] of [["STND", ["STND"], "7"], ["bilinmeyen ad", ["Ayarlanabilir"], "7"], ["iki seçenek", ["Kısa", "Uzun"], "0"], ["gerçek beden L", ["L"], "0", "L"], ["gerçek beden 42", ["42"], "0", "42"]]) is.push((async () => {
     const run = "tk" + Math.random(), p = sayfa("https://magaza.test/urun-1", '<main><h1>Bot</h1><div class="product-variant"><select name="size"><option value="0">Seçiniz</option>' + ops.map((o, i) => '<option value="' + (7 + i) + '">' + o + "</option>").join("") + '</select></div><button id="e">Sepete Ekle</button></main>', yazi), d = p.w.document, s = d.querySelector("select"); let bas = "";
     d.getElementById("e").addEventListener("click", () => { bas = s.value; if (s.value !== "0") d.querySelector("main").insertAdjacentHTML("beforeend", "<p>Ürün sepete eklendi</p>"); });
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 0 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
-    p.w.DIPBU_DRV({ run, store: "colins", cart: "/cart", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 40 && !bas; t++) await bekle(500);
-    bak("tek bedenli kutu: " + ad, bas === bek, bas + " " + kayit(p)); await son(p);
+    p.w.DIPBU_DRV({ run, store: "colins", cart: "/cart", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 40 && !(tek ? /"i":0,"step":"done"|kullanicida|tek beden var/.test(kayit(p) + p.msj.join()) : bas); t++) await bekle(500);
+    bak("tek bedenli kutu: " + ad, (tek ? bas !== "7" && s.value === "0" : bas === bek) && !!tek === /tek secenek beden/.test(kayit(p)), bas + " " + kayit(p)); await son(p);
   })());
   // Colin's (28 Aralık): ilk girişte "Sepeti Onayla" boşa gidiyor; mağazanın kendi sepet formu bir kez gönderilir. Bağlantı çalışıyorsa forma dokunulmaz
   for (const calisir of [false, true]) is.push((async () => {
