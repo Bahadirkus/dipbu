@@ -113,6 +113,8 @@ export function katmanCoz(yanit) { let j = yanit; if (typeof j === "string") { t
    çizildi; "yırtık var mı" sorusu bunu ayıramıyor). */
 export const SURUM = 4, gecerli = s => (s || 1) >= 4;
 export const cizilmez = t => !t ? "" : t.ripped === "yes" ? "yırtık" : t.detail ? "zor ayrıntı" : "";
+// Adı renkli, fotoğrafı siyah görünen ürün: rengi taşıyan kombinde siyah durur (28 Aralık 2026: "Kahve tonları"nın çok koyu kahve kazağı mankende siyah çıktı)
+export const koyu = (t, renk) => t && t.color === "black" && renk && !/^(siyah|lacivert|gri)$/.test(renk) ? "siyah görünüyor" : "";
 /* Üretilen görselin bütün denetimi. En çok hatanın çıktığı parça (dış giyim) önce; önemli hata çıkınca kalanı sorulmaz. T: ürün tarifleri (Map).
    Döner: [] uyuyor · [{ rol, img, ne: [...] }] uymuyor · null: model cevap vermedi (karar yok) */
 export async function denetle(parcalar, T, tam, yakin, sorgu, renk) {
