@@ -327,6 +327,17 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
       await kur(["puma", "puma", "puma"]); await isaret(); await orta("[data-kd=toplam]"); await ekran("89b-tek-magaza"); await kay("[data-kd=toplam]", -0.25, 0); const j = await hal(); ok("285 kart: tek mağazada da ödeme bölümünden ürünler kayar", j.tam === "23" && j.nok === "23" && !j.tik.length, J(j));
     } finally { await kap(); await p.js(`(()=>{const y=JSON.parse(${J(eski)});localStorage.clear();Object.keys(y).forEach(k=>localStorage.setItem(k,y[k]))})()`); await p.js("location.hash='#/'"); await p.gonder("Page.reload"); await bekle(5000); await kadar(() => say(KART), 40000); }
   });
+  // 285: parmak ürünlerin üstündeyken her hareket, hızı ne olursa olsun, bir ürün ilerletir (5 ürün; mağaza AÇILMAZ)
+  await bol("285 serit", async () => {
+    if (!kaydir) return; const eski = await p.js("JSON.stringify(Object.assign({},localStorage))"), SR = "#app .cserit[data-serit=puma]";
+    const hal = () => p.js(`(()=>{const e=document.querySelector(${J(SR)}),s=e.getBoundingClientRect();return {tam:[...e.children].map((c,i)=>{const r=c.getBoundingClientRect();return r.left>=s.left-1&&r.right<=s.right+1?i+1:""}).join(""),nok:[...document.querySelectorAll(${J(SR + "+.cnokta i")})].map((i,k)=>i.classList.contains("on")?k+1:"").join(""),h:location.hash,y:Math.round(scrollY)}})()`);
+    try {
+      await p.js(`(()=>{const l=(window.DEALS||[]).filter(x=>x.s==="puma"&&!x.tuk&&x.sz&&x.sz.length>1).slice(0,5);["ir-mgt","ir-addr"].forEach(k=>localStorage.removeItem(k));localStorage.setItem("ir-cart",JSON.stringify(l.map(x=>({u:x.u,sz:x.sz[0],n:x.n}))))})()`); await p.gonder("Page.reload"); await bekle(5000); await kadar(() => p.js("!!(window.DEALS&&DEALS.length)"), 40000); await kap(); await git("#/sepet", ".cserit"); await kadar(async () => !/Yükleniyor/.test(await yaz()), 25000); await bekle(6000);
+      for (const [ad, dx, ms] of [["çok hızlı", 0.5, 60], ["hızlı", 0.25, 100], ["kısa ve hızlı", 0.12, 80], ["orta", 0.3, 250], ["yavaş", 0.35, 700], ["uzun ve hızlı", 0.8, 150]]) {
+        await p.js(`document.querySelector(${J(SR)}).scrollTo(0,0)`); await bekle(700); const y0 = (await hal()).y, git_ = [], don = []; for (let i = 0; i < 4; i++) { await kaydir(SR, -dx, 0, ms); git_.push(await hal()); } for (let i = 0; i < 4; i++) { await kaydir(SR, dx, 0, ms); don.push(await hal()); } const t = l => l.map(h => h.tam).join(" ");
+        ok(`285 serit: ${ad} kaydırma her seferinde bir ürün ilerler, sonda durur, geri de birer birer`, t(git_) === "23 34 45 45" && t(don) === "34 23 12 12" && git_.concat(don).every(h => h.nok === h.tam && h.h === "#/sepet" && Math.abs(h.y - y0) < 3), t(git_) + " | " + t(don)); }
+    } finally { await kap(); await p.js(`(()=>{const y=JSON.parse(${J(eski)});localStorage.clear();Object.keys(y).forEach(k=>localStorage.setItem(k,y[k]))})()`); await p.js("location.hash='#/'"); await p.gonder("Page.reload"); await bekle(5000); await kadar(() => say(KART), 40000); }
+  });
   // 283: sayfa tam yüklenmeden kodla (bildirim gibi) açılan sayfada Geri takılmaz; sonra da telefonun geri tuşu bir adım gider
   await bol("283 geri", async () => {
     const yer = () => p.js("location.hash.split('?')[0]"), git2 = h => `const b=document.createElement("button");b.dataset.go=${J(h)};document.getElementById("app").appendChild(b);b.click()`;

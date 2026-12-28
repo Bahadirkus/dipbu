@@ -1,5 +1,5 @@
 /* Sepet ekranının düzeni gerçek tarayıcıda: taşan, üst üste binen ya da çubuğun arkasından görünen yazı yok (Bahadır, 28 Aralık 2026).
-   jsdom yerleşim hesaplamadığı için ayrı. Pull request'te koşar; ürün verisi yayınını durdurmaz. Ağ kapalı: ürün fotoğrafı ve canlı fiyat istenmez.
+   jsdom yerleşim hesaplamadığı için ayrı. Pull request'te koşar; ürün verisi yayınını durdurmaz. Yazı tipi sabit (Inter, iPhone'unkine yakın). Ağ kapalı: ürün fotoğrafı ve canlı fiyat istenmez.
    node tools/sepet-duzen-testi.js [görüntü klasörü] */
 const http = require("http"), fs = require("fs"), path = require("path"), KOK = path.join(__dirname, "..");
 let P; try { P = require("playwright"); } catch (e) { try { P = require("playwright-core"); } catch (e2) {}  }
@@ -32,7 +32,7 @@ const DURUM = {
       [sec.map(x => ({ u: x.u, sz: x.sz[0], n: x.n, img: x.img })), { s: 2, on: 1, v: "a1", ep: ["d@example.com"], l: [{ id: "a1", ad: "Deneme", soyad: "Test", eposta: "d@example.com", tel: "5000000000", il: "Afyonkarahisar", ilce: "Sinanpaşa", mahalle: "Merkez", adres: "Deneme Sokak No 1 Daire 1", pk: "", izin: 1 }] }]);
     await pg.goto(adres + "/#/sepet"); await pg.waitForSelector(".cgroup .cprice");
     await pg.waitForFunction(n => DIPBU_TEST.sepetSatir().filter(r => r.x).length === n && !document.querySelector(".cbar b").textContent.includes("Yükleniyor"), sec.length);
-    await pg.addStyleTag({ content: `:root{--safe-t:${ust}px!important;--safe-b:${alt}px!important}` });
+    await pg.addStyleTag({ content: `:root{--font:Inter,Roboto,sans-serif!important;--display:Inter,Roboto,sans-serif!important;--safe-t:${ust}px!important;--safe-b:${alt}px!important}` });
     await pg.evaluate(([D, UZUN]) => {
       const R = DIPBU_TEST.sepetSatir(), K = R.filter(r => r.x.s === "koton");
       if (D.uzun) K.forEach((r, i) => { r.x.n = UZUN; r.x.now = r.x.eff = 12999.99 + i; r.x.old = 24999.99; r.x.ref = 0; r.x.sz = ["11/12 Yaş", "24/36 Ay"]; r.c.sz = "11/12 Yaş"; });
@@ -72,7 +72,7 @@ const DURUM = {
     const serit = async o => pg.evaluate(o => document.querySelectorAll(".cserit").forEach(e => { e.scrollLeft = (e.scrollWidth - e.clientWidth) * o; }), o);
     for (const acik of [0, 1]) {
       if (acik) {
-        await pg.evaluate(() => scrollTo(0, 0)); const s = pg.locator(".cgroup summary").first(); await s.tap(); await pg.waitForTimeout(300); await pg.evaluate(async () => { for (let y = -1, k = 0; k < 4;) { await new Promise(t => setTimeout(t, 90)); k = y === scrollY ? k + 1 : 0; y = scrollY; } });   // kayma bitene kadar
+        await pg.evaluate(() => scrollTo(0, 0)); const s = pg.locator(".cgroup summary").first(); await s.tap(); await pg.waitForTimeout(300); await pg.evaluate(async () => { for (let y = -1, k = 0; k < 8;) { await new Promise(t => setTimeout(t, 90)); k = y === scrollY ? k + 1 : 0; y = scrollY; } });   // kayma bitene kadar
         bak(ad + ", detay açılınca düğme ve toplam görünür", await pg.evaluate(() => { const d = document.querySelector("[data-odeme]"), a = (d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect(), c = document.querySelector(".cbar").getBoundingClientRect().top, u = document.querySelector(".appbar").getBoundingClientRect().bottom, t = d.getBoundingClientRect().top; return !d.open ? ["açılmadı"] : t < u ? ["toplam başlığın arkasında"] : a.bottom > c && t > u + 12 ? ["düğme çubuğun arkasında " + Math.round(a.bottom - c)] : []; }));
         await cek("acik"); await pg.evaluate(() => document.querySelectorAll("[data-odeme]").forEach(d => { d.open = true; }));
       } else {
@@ -90,6 +90,6 @@ const DURUM = {
     bak(ad + ", hata yok", hata); await c.close();
   };
   const is = EKRAN.flatMap(e => Object.entries(DURUM).map(d => [e, d, 1])).concat(EKRAN.slice(2, 5).flatMap(e => Object.entries(DURUM).slice(3).map(d => [e, d, 1.15])));
-  await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = is.shift());) try { await dene(...j); } catch (e) { kalan.push(j[0][0] + ", " + j[1][0] + ": " + String(e).slice(0, 300)); } }));
+  await Promise.all([0, 1, 2].map(async () => { for (let j; (j = is.shift());) try { await dene(...j); } catch (e) { kalan.push(j[0][0] + ", " + j[1][0] + ": " + String(e).slice(0, 300)); } }));
   await br.close(); srv.close(); kalan.forEach(k => console.log("  KALDI  " + k)); console.log(kalan.length ? "SONUÇ: " + kalan.length + " kaldı, " + gecen + " geçti" : "sepet düzeni: hepsi geçti (" + gecen + ")"); process.exit(kalan.length || !gecen ? 1 : 0);
 })();
