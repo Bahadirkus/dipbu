@@ -109,6 +109,28 @@ export async function videoIndir(env, id, cek = fetch) {
   const tur = d.getUint16(m + 10, true), boy = d.getUint32(m + 20, true), y = d.getUint32(m + 42, true), bas = y + 30 + d.getUint16(y + 26, true) + d.getUint16(y + 28, true), ic = b.subarray(bas, bas + boy);
   return tur === 0 ? ic : tur === 8 ? new Uint8Array(await new Response(new Blob([ic]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()) : null;
 }
+async function hazirOku(D, gun) { let S = {}; try { S = JSON.parse(await D.ayarOku("sosyalHazir")) || {}; } catch (e) {} return S.gun === gun ? S : { gun, n: 0, y: {} }; }
+/* Videoyu erken hazırlama (Bahadir, 28 Aralık 2026): günün kombini belli olup manken görseli denetimden geçince video hemen üretilir, yönetim sayfasında izlenir. Kombin ya da bir fiyat değişirse
+   yeniden üretilir (kombin başına en çok 3 deneme, günde en çok 10 iş). Bu iş hiçbir şey zamanlamaz: paylaşılacak video yine saatinden önce o anki fiyatla üretilir (sosyalTik); o pencerede ve süren iş varken
+   başlatılmaz, paylaşım işinin sırası karışmasın. Haber sabah 9'dan önce gitmez. uyan: görseli uyan kombinler [{ gun, cins, u }] (/manken/gk.json "ok"). "sosyalHazir" ayarı. */
+export async function hazirTik(env, D, gonder, uyan, simdi = Date.now(), cek = fetch, acik = SOSYAL_ACIK) {
+  const tr = new Date(simdi + 3 * SAAT), dk = tr.getUTCHours() * 60 + tr.getUTCMinutes(), gun = tr.toISOString().slice(0, 10); if (!D || !env.GITHUB_ANAHTAR) return null;
+  const Y = Object.entries(SOSYAL_SAAT).map(([ad, s]) => ({ ad, s, kalan: +s.slice(0, 2) * 60 + +s.slice(3) - dk })); if (Y.some(y => y.kalan <= 95 && y.kalan >= -30)) return null;
+  const S = await hazirOku(D, gun), once = JSON.stringify(S), bas = baslik(env), basla = [];
+  try {
+    const r = await cek(SOSYAL + "/runs?branch=main&per_page=20", { headers: bas }); if (!r.ok || ((await r.json()).workflow_runs || []).some(x => x.status !== "completed" && x.event !== "pull_request")) return S;
+    const t = await (await cek("https://dipbu.app/data/gunun-kombini.js?v=" + simdi, { cf: { cacheTtl: 0 } })).text(), G = (JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)).gunler || {})[gun] || {}, ok = await uyan();
+    for (const y of Y.filter(y => y.kalan > 0)) {
+      const P = (G[y.ad] || {}).parcalar || [], u = P.map(p => p.u), v = S.y[y.ad] = S.y[y.ad] || {}; if (!P.length || P.some(p => p.yok) || !ok.some(x => x.gun === gun && x.cins === y.ad && x.u.length === u.length && u.every(a => x.u.includes(a)))) continue;
+      const imza = P.map(p => p.u + " " + p.f).join("|"); if (v.imza !== imza) Object.assign(v, { imza, n: 0, t: 0, tamam: 0 });
+      if (!v.tamam && v.n) { const b = await videoBul(env, gun, y.ad, cek); if (b && b.t >= v.t) v.tamam = 1; }
+      if (v.tamam && !v.haber && dk >= 540) { v.haber = 1; await gonder({ baslik: (y.ad === "kadin" ? "Kadın" : "Erkek") + " kombin videosu hazır", metin: "Yönetim sayfasında, Kombinler'de izleyebilirsin." + (acik ? " Saat " + y.s + "'da paylaşılacak." : ""), yol: "/" }).catch(() => {}); }
+      if (!v.tamam && v.n < 3 && simdi - v.t > 20 * 60e3) basla.push(y.ad);
+    }
+    if (basla.length && S.n < 10) { const b = await cek(SOSYAL + "/dispatches", { method: "POST", headers: bas, body: JSON.stringify({ ref: "main", inputs: { is: "hazirla", yuva: basla.length > 1 ? "" : basla[0] } }) }); if (b.ok) { S.n++; for (const ad of basla) Object.assign(S.y[ad], { n: S.y[ad].n + 1, t: simdi }); } }
+  } catch (e) { /* sonraki uyanışta */ }
+  if (JSON.stringify(S) !== once) await D.ayarYaz("sosyalHazir", JSON.stringify(S)); return S;
+}
 export async function sosyalTik(env, D, gonder, simdi = Date.now(), cek = fetch, acik = SOSYAL_ACIK) {
   const tr = new Date(simdi + 3 * SAAT), dk = tr.getUTCHours() * 60 + tr.getUTCMinutes(), gun = tr.toISOString().slice(0, 10); if (!D || !env.GITHUB_ANAHTAR) return null;
   const y = Object.entries(SOSYAL_SAAT).map(([ad, s]) => ({ ad, s, kalan: +s.slice(0, 2) * 60 + +s.slice(3) - dk })).find(y => y.kalan <= 85 && y.kalan >= -30); if (!y || (y.kalan < 15 && y.kalan > 0)) return null;
@@ -118,10 +140,11 @@ export async function sosyalTik(env, D, gonder, simdi = Date.now(), cek = fetch,
   const yaz = async o => { Object.assign(S, o, { t: simdi }); await D.ayarYaz("sosyal", JSON.stringify(S)); return S; }, bas = baslik(env);
   try {
     const r = await cek(SOSYAL + "/runs?branch=main&per_page=20", { headers: bas }); if (!r.ok) return yaz({ hata: "GitHub HTTP " + r.status });
-    const acilis = simdi + (y.kalan - 86) * 60e3, L = ((await r.json()).workflow_runs || []).filter(x => Date.parse(x.created_at) >= acilis && x.event !== "pull_request" && !/deneme/.test(x.display_title || ""));
+    const acilis = simdi + (y.kalan - 86) * 60e3, L = ((await r.json()).workflow_runs || []).filter(x => Date.parse(x.created_at) >= acilis && x.event !== "pull_request" && !/deneme|hazırlık/.test(x.display_title || ""));
     if (L.some(x => x.status !== "completed")) return S;
-    if (L.length && L[0].conclusion === "success" && y.kalan > 0 && !S.haber && await videoBul(env, gun, y.ad, cek)) { S.haber = 1;
-      await gonder({ baslik: (y.ad === "kadin" ? "Kadın" : "Erkek") + " kombin videosu hazır", metin: "Yönetim sayfasında, Kombinler'de izleyebilirsin." + (acik ? " Saat " + y.s + "'da paylaşılacak." : ""), yol: "/" }).catch(() => {}); await yaz({}); }
+    if (L.length && L[0].conclusion === "success" && y.kalan > 0 && !S.haber && await videoBul(env, gun, y.ad, cek)) { S.haber = 1; const H = await hazirOku(D, gun);
+      if ((H.y[y.ad] || {}).haber) await yaz({}); else {
+      await gonder({ baslik: (y.ad === "kadin" ? "Kadın" : "Erkek") + " kombin videosu hazır", metin: "Yönetim sayfasında, Kombinler'de izleyebilirsin." + (acik ? " Saat " + y.s + "'da paylaşılacak." : ""), yol: "/" }).catch(() => {}); await yaz({}); } }
     if (L.length && L[0].conclusion === "success" && !son) return yaz(y.kalan > 0 ? { tamam: simdi, hata: "" } : { tamam: simdi, bitti: 1, hata: "" });
     if (y.kalan <= 0) { if (acik) await gonder({ baslik: "Günün kombini paylaşılmadı", metin: (y.ad === "kadin" ? "Kadın" : "Erkek") + " kombininin videosu bugün Instagram ve TikTok'a tam çıkmadı ya da son kontrolü yapılamadı. Sebebi GitHub'daki \"Sosyal medya\" çalışmasında.", yol: "/" }); return yaz({ bitti: 1, hata: "paylaşılmadı" }); }
     if (S.n >= 3 && !son) return S;

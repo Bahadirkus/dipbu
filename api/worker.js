@@ -21,9 +21,9 @@ import { kurIstek, kurSor, kurSina, kurModeli } from "./kur.js";
 import { anlaSor, anlaSina, anlaYazi, anlaModeli } from "./anla.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, frenSiniri } from "./hak.js";
 import { geriTik, geriDeneOku } from "./geri.js";
-import { Manken, mankenUcu, gkMankenUret, MODEL_MANKEN } from "./manken.js";
+import { Manken, mankenUcu, gkUyan, gkMankenUret, MODEL_MANKEN } from "./manken.js";
 import { metinUsd } from "./maliyet.js";
-import { guncellemeTik, geceTik, gunduzTik, yoklaTik, sosyalTik, gkYayinTik, guncellemeOku } from "./guncelleme.js";
+import { guncellemeTik, geceTik, gunduzTik, yoklaTik, sosyalTik, hazirTik, gkYayinTik, guncellemeOku } from "./guncelleme.js";
 import { yayinBak } from "./yayin-bak.js";
 import { durOku, videoHaber } from "./kombin-video.js";
 import { yapay, cagir, yanit, YEDEK, SINAV_RESIM } from "./yapay.js";   // yazı ve fotoğraf modelleri, yedekleri
@@ -241,6 +241,7 @@ export default {
   // Zamanlanmış iş (wrangler.toml [triggers]): günün kombini görselleri
   async scheduled(event, env, ctx) { const D = defter(env); if (D) ctx.waitUntil(guncellemeTik(env, D).catch(() => {}).then(() => geceTik(env, D)).catch(() => {}).then(() => gunduzTik(env, D)).catch(() => {}).then(() => yoklaTik(env, D)).catch(() => {}));   // ürün yenilemeyi başlatır (api/guncelleme.js)
     if (D) ctx.waitUntil(sosyalTik(env, D, o => videoHaber(env, D, o, bildirimNesne(env))).catch(() => {}));   // günün kombini paylaşımı (api/guncelleme.js)
+    if (D && env.MANKEN) ctx.waitUntil(hazirTik(env, D, o => videoHaber(env, D, o, bildirimNesne(env)), () => gkUyan(env)).catch(() => {}));   // videosu, kombin belli olunca (api/guncelleme.js)
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 24) return;   // bu dakika yalnızca ürün yenileme içindir
     if (D) ctx.waitUntil(yayinBak(env, D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // yayın durduysa haber ver
     if (D) ctx.waitUntil(anlikBak(D, o => bildirimNesne(env).denemeGonder(o)).catch(() => {}));   // canlı fiyat sınırı dolmadan haber ver

@@ -1,7 +1,7 @@
 name: Sosyal medya
-run-name: Sosyal medya${{ (github.event_name == 'pull_request' || inputs.is == 'uret') && ' (deneme)' || inputs.is == 'denetle' && ' (deneme, hesap denetimi)' || '' }}
+run-name: Sosyal medya${{ (github.event_name == 'pull_request' || inputs.is == 'uret') && ' (deneme)' || inputs.is == 'denetle' && ' (deneme, hesap denetimi)' || inputs.is == 'hazirla' && ' (hazırlık)' || '' }}
 # Günün kombini: her gün erkek 18:30, kadın 20:30 Instagram Reels ve TikTok (kurallar: tools/sosyal/ayar.js, video: tools/sosyal/kalip). Video, saatinden kısa süre önce o anki
-# kombin ve fiyatla üretilir, Buffer'da saatine zamanlanır. İşi Worker başlatır (api/guncelleme.js sosyalTik); GitHub'ın kendi zamanlaması yedektir.
+# kombin ve fiyatla üretilir, Buffer'da saatine zamanlanır. Kombin belli olunca bir kopyası önceden üretilir (is=hazirla), yönetim sayfasında izlenir. İşi Worker başlatır (api/guncelleme.js sosyalTik); GitHub'ın kendi zamanlaması yedektir.
 # Paylaşım yalnızca tools/sosyal/ayar.js "acik" true ise yapılır (BUFFER_KEY gizli değişkeni gerekir). Kapalıyken ve pull request'te yalnızca üretir; çıktı
 # çalışmanın sayfasındaki "gonderi" dosyasıdır. Durdurmak için "acik" false yapılır. Zamanlanmış gönderi Buffer'dan silinebilir.
 on:
@@ -9,7 +9,8 @@ on:
     - cron: "12 14,16 * * *"   # İstanbul 17:12 ve 19:12 (yedek; Worker'ın başlattığı iş yaptıysa bir şey yapmaz)
   workflow_dispatch:
     inputs:
-      is: { description: "uret: yalnızca dene · paylas: saati gelen kombini üret ve zamanla · denetle: Buffer hesaplarını denetle", type: choice, options: [uret, paylas, denetle], default: uret }
+      is: { description: "uret: yalnızca dene · paylas: saati gelen kombini üret ve zamanla · denetle: Buffer hesaplarını denetle · hazirla: günün videosunu önceden üret (Worker başlatır)", type: choice, options: [uret, paylas, denetle, hazirla], default: uret }
+      yuva: { description: "Yalnız erkek ya da kadin (boş: ikisi; uret ve hazirla)", required: false, default: "" }
       gun: { description: "Denenecek gün (YYYY-AA-GG; boş: bugün; yalnızca uret)", required: false, default: "" }
   pull_request:
     paths: ["tools/sosyal/**", ".github/workflows/sosyal.yml"]
@@ -54,7 +55,7 @@ jobs:
       - name: Videoları üret
         id: uret
         if: ${{ inputs.is != 'denetle' }}
-        env: { GUN: "${{ inputs.is == 'uret' && inputs.gun || '' }}" }
+        env: { GUN: "${{ inputs.is == 'uret' && inputs.gun || '' }}", YUVA: "${{ inputs.is != 'paylas' && inputs.yuva || '' }}" }
         run: |
           export PATH="$RUNNER_TEMP/py/bin:$PATH" MODEL="$RUNNER_TEMP/model" PYTHONDONTWRITEBYTECODE=1 NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" DURUM="$RUNNER_TEMP/durum/durum.json"
           node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
