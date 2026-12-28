@@ -5,7 +5,7 @@
      1) GET  /bildirim/besleme → izlenen ürünler (favori kombinlerin parçaları ve gönderilmeyi bekleyenler)
      2) POST /bildirim/besleme → onların son fiyatı (yalnızca stokta olan ve mağazası bu okumada okunan), fiyatı düşenler,
         özel alarmlar ve haftalık özet için bu hafta dip fiyata inen ürünler
-   Sunucuya ulaşılamazsa eski yoldan (doğrudan FCM) gönderilir. Sessiz saat api/bildirim-ayar.js'te; şu an kapalı.
+   Sunucuya ulaşılamazsa eski yoldan (doğrudan FCM) gönderilir.
 
    Favori ürün bildirimi nasıl çalışır, neyi TUTMAZ:
      - Uygulama, kullanıcının favoriye aldığı her ürün için o ürünün "konu"suna abone olur (konu = u_<ürün kimliği>).
@@ -143,9 +143,6 @@ async function aktar(o, liste) {
   const r = await sunucu("POST", JSON.stringify({ at: Date.parse(o.at) || Date.now(), fiyat, gorsel, dusen, alarm, dip }));
   console.log("bildirim sunucusu: " + dusen.length + " düşüş, " + alarm.length + " özel alarm konusu, izlenen " + (izlenen || []).length + " ürün (" + Object.keys(fiyat).length + " fiyat doğrulandı), bu hafta dip " + dip.l.length + " → kuyrukta " + r.kuyruk + ", izlenen kombin " + r.kombin + (r.sessiz ? " (sessiz saat: bitince gönderilecek)" : ""));
 }
-async function sessizSaat() {
-  try { return (await import("../../api/bildirim-ayar.js")).sessizMi(Date.now()); } catch (e) { return false; }
-}
 if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari, pidOf, katalogFiyat, haftaDip, imza, aktar }; return; }
 
 (async () => {
@@ -155,7 +152,6 @@ if (process.env.ALARM_DENEME) { module.exports = { alarmKonu, alarmGruplari, pid
     .sort((a, b) => (1 - b.simdi / b.once) - (1 - a.simdi / a.once)).slice(0, MAX);
   if (!SA || !SA.private_key || !SA.project_id) { console.log("bildirim: FCM_SERVICE_ACCOUNT tanımlı değil; " + liste.length + " düşüş için bildirim gönderilmedi"); return; }
   try { await aktar(o, liste); return; } catch (e) { console.log("bildirim sunucusuna aktarılamadı (" + ((e && e.message) || e) + ")"); }
-  if (await sessizSaat()) { console.log("bildirim: sessiz saat, eski yoldan gönderilmedi"); return; }
   if (!liste.length && !alarmGruplari(d).size) { console.log("bildirim: gönderilecek düşüş yok"); return; }
   const tk = await token(), url = FCM + "/v1/projects/" + SA.project_id + "/messages:send";
   let ok = 0, hata = 0, i = 0;

@@ -26,7 +26,7 @@
 <script>
 (function () {
   "use strict";
-  var API = "https://dipbu.app/api/hak/yonetim", GH = "https://api.github.com/repos/Bahadirkus/dipbu/actions/workflows/";
+  var API = "https://dipbu.app/api/hak/yonetim";
   // V: kullanım özeti (/ozet) · G: gelir, tüketim ve üyeler (/genel) · IS: GitHub işleri (null: alınamadı) · SG: sunucu sağlığı · YN: son feed okuması (data/yenileme.json)
   var P = "", V = null, G = null, IS = {}, SG = null, YN = null, TU = [], DONEM = "hafta", GRAF = "aktif", USIRA = "yeni", USUZ = "hepsi", UARA = "", UYE = null, UN = 100, FU = "", KSEC = "infl";
   var $ = function (id) { return document.getElementById(id); };
@@ -58,9 +58,9 @@
   var ISLER = [["yayin.yml", "Site yayını"], ["feed.yml", "Ürün yenileme"], ["beden.yml", "Beden okuma"], ["api.yml", "Sunucu yayını"]];
   var DIS = 0;
   function disari() {
-    if (Date.now() - DIS < 3e5) return; DIS = Date.now();   // GitHub kimliksiz istekte saatte 60 ile sınırlı
+    if (Date.now() - DIS < 3e5) return; DIS = Date.now();
     var al = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }, bitti = function () { if (/^(ozet|urunler)$/.test(sekme())) ciz(); };
-    Promise.all(ISLER.map(function (x) { return al(GH + x[0] + "/runs?branch=main&per_page=1").then(function (j) { var r = (j.workflow_runs || [])[0]; IS[x[0]] = r ? { t: Date.parse(r.run_started_at || r.created_at), s: r.status === "completed" ? r.conclusion : "suruyor", u: r.html_url } : null; }).catch(function () { IS[x[0]] = null; }); })
+    Promise.all([cagir("/isler").then(function (j) { IS = j || {}; }).catch(function () { IS = {}; })]
       .concat(al(API.replace("/hak/yonetim", "/saglik")).then(function (j) { SG = j; }).catch(function () { SG = null; }))
       .concat(al("data/yenileme.json?t=" + Date.now()).then(function (j) { YN = j; }).catch(function () { YN = null; }))
       .concat(al("data/test-uyari.json?t=" + Date.now()).then(function (j) { TU = Array.isArray(j) ? j : []; }).catch(function () { TU = []; }))).then(bitti);

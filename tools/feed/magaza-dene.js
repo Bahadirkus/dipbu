@@ -53,7 +53,7 @@ function bitir() {
   // 4) Bütün hat, geçici kopyada ve yalnız bu mağazayla
   const T = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-magaza-")), kat = {}; let son = null;
   try {
-    for (const d of ["tools", "data", "assets", "api"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/](data[\\/](katalog|detay|gorsel)|manken-testi|avatar-olcum)([\\/]|$)/.test(s) }); fs.copyFileSync(path.join(ROOT, "index.html"), path.join(T, "index.html"));
+    for (const d of ["tools", "data", "assets"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/](data[\\/](katalog|detay|gorsel)|manken-testi|avatar-olcum)([\\/]|$)/.test(s) }); fs.copyFileSync(path.join(ROOT, "index.html"), path.join(T, "index.html"));
     fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true }); EKLE.ekle(T, ek);
     const SF = path.join(T, "tools", "feed", "stores.json"); fs.writeFileSync(SF, JSON.stringify(JSON.parse(fs.readFileSync(SF, "utf8")).filter(x => x.store === store)));
     fs.writeFileSync(path.join(T, "f.xml"), xml); fs.writeFileSync(path.join(T, "o.js"), "global.fetch = async u => /\\.xml$/.test(u) ? new Response(require('fs').readFileSync(" + JSON.stringify(path.join(T, "f.xml")) + "), { status: 200, headers: { 'last-modified': " + JSON.stringify(lm) + " } }) : new Response('', { status: 404 });");

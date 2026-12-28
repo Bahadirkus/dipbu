@@ -77,7 +77,6 @@ jobs:
             git add -A && git commit -qm "Mağaza $IS: $SLUG · sürüm $(sed -n 's/^surum=//p' "$RUNNER_TEMP/o")"
             if git push -q origin HEAD:main; then
               git push -q origin --delete magaza-hazirlik || true
-              if grep -q '^api=1' "$RUNNER_TEMP/o"; then gh workflow run api.yml -R "$GITHUB_REPOSITORY" --ref main; fi
               gh workflow run feed.yml -R "$GITHUB_REPOSITORY" --ref main -f kaynak=elle; exit 0
             fi
             sleep 5

@@ -1,5 +1,5 @@
 /* Günün kombini hangi durumda değişir, hangisinde kalır (tools/gunun-kombini.js). Gerçek katalogla çalışır, ağ kullanmaz: KAT=data/katalog node tools/gunun-kombini-testi.js
-   Kural (Bahadir, 27 Aralık 2026): her günün kombini o gün kurulur; gün içinde ürünü biterse yenisi üretilmez; görseli uymayan kombin değişir. */
+   Kural (karar, 27 Aralık 2026): her günün kombini o gün kurulur; gün içinde ürünü biterse yenisi üretilmez; görseli uymayan kombin değişir. */
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), { spawnSync } = require("child_process");
 const D = fs.mkdtempSync(path.join(os.tmpdir(), "gk-")), CIKTI = path.join(D, "gunun-kombini.js"), ESKI = path.join(D, "eski", "gunun-kombini.js"), DENET = path.join(D, "gk.json"); fs.mkdirSync(path.dirname(ESKI));

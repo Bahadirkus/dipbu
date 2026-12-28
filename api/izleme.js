@@ -5,9 +5,10 @@
      4) bozulan mağaza (bir kez) ve tanınmayan ürün türleri (haftada bir): tools/feed/izle.js'in saydıkları
    Bildirim test hesabının cihazlarına, yalnızca TR 09-22 arasında gider; aynı olay ikinci kez gitmez. Durum yönetim sayfasında da yazar. */
 import { YEDEK, kapandiMi } from "./yapay.js";
+import { depoOku } from "./guncelleme.js";
 const GUN = 864e5, SAAT = 36e5, TR = 3 * SAAT, gunAd = t => new Date(t + TR).toISOString().slice(0, 10), trSaat = t => new Date(t + TR).getUTCHours();
 const sayi = n => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, "."), KUR = "https://www.tcmb.gov.tr/kurlar/today.xml";
-const DUYURU = "https://developers.cloudflare.com/changelog/rss/workers-ai.xml", RAPOR = "https://raw.githubusercontent.com/Bahadirkus/dipbu/main/tools/feed/last-run.json";
+const DUYURU = "https://developers.cloudflare.com/changelog/rss/workers-ai.xml";
 const oku = async (D, ad) => { try { return JSON.parse(await D.ayarOku(ad)) || {}; } catch (e) { return {}; } };
 const kisaAd = m => m.split("/").pop();
 
@@ -72,7 +73,7 @@ export async function izlemeTik(env, D, gonder, K, simdi = Date.now(), cek = fet
     if (cik.length) { for (const m of cik) delete Y[m]; await D.ayarYaz("yz_kapali", JSON.stringify(Y)); }
   }
   // 4) mağazalar ve türler: son okumanın kaydından
-  { const x = await al(RAPOR + "?t=" + simdi); let j = null; try { j = JSON.parse(x); } catch (e) {}
+  { const j = await depoOku(env, "main", "tools/feed/last-run.json", simdi, cek);
     if (j && j.izle) { E.bozuk = Object.entries(j.izle.m || {}).filter(e => e[1].d).map(([s, e]) => Object.assign({ s }, e.d)); E.tur = j.izle.t || { n: 0, l: [] }; E.raporAt = j.at; } }
   // Haberler
   if (trSaat(simdi) >= 9 && trSaat(simdi) < 22) {

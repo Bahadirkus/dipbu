@@ -68,7 +68,7 @@ try {
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
   const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
-  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 21 && sayfa.length === 19 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
+  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 22 && sayfa.length === 20 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
   bak("kombin videosu: parolasız 403, video yoksa 404", (await api("GET", "/hak/yonetim/kombinvideo/kadin.mp4")).st === 403 && (await yon("kombinvideo/kadin.mp4")).st === 404);
   const A = await uye("ayse", "ayse@ornek.com"), B = await uye("bora", "bora@ornek.com"), T = await uye("inceleme", "test@dipbu.app");
   bak("giriş: üç üye", A.o && B.o && T.o);

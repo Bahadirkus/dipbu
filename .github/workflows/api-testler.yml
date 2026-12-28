@@ -4,7 +4,7 @@ name: API testleri
 on:
   pull_request:
     branches: [main]
-    paths: ["api/**", "tools/*.mjs", "tools/maske/**", "tools/feed/pencere-test.mjs", ".github/workflows/api.yml", ".github/workflows/api-testler.yml"]
+    paths: ["api/**", "tools/*.mjs", "tools/ortak/**", "tools/feed/pencere.js", "tools/sosyal/ayar.js", ".github/workflows/api.yml", ".github/workflows/api-testler.yml"]
 permissions:
   contents: read
 concurrency:
@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i --no-save --no-audit --no-fund miniflare@4
+      - name: Katalogu al ("katalog" dalı; görsel kuralları günün ürünleriyle de denenir)
+        run: mkdir -p data/katalog && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C data/katalog
       - name: Testler
         run: |
           L="$RUNNER_TEMP/api-testleri"; grep -oE 'node (--no-warnings )?tools/[a-z/-]+\.mjs' .github/workflows/api.yml > "$L"

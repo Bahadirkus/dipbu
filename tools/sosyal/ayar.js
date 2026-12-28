@@ -1,10 +1,10 @@
-/* Sosyal medya paylaşımı: kararların tek yeri. Saatler İstanbul saati. Saat değişirse api/guncelleme.js SOSYAL_SAAT de değişir (testi: tools/feed/pencere-test.mjs). */
+/* Sosyal medya paylaşımı: kararların tek yeri. Saatler İstanbul saati. Saat değişirse api/guncelleme.js SOSYAL_SAAT de değişir (testi: tools/ortak-testi.mjs). */
 module.exports = {
-  // Paylaşım açık mı: Bahadir son videoyu onaylayıp "başlat" deyince true olur (api/guncelleme.js SOSYAL_ACIK da). Kapalıyken aynı saatlerde yalnız üretilir
+  // Paylaşım açık mı: Yönetici son videoyu onaylayıp "başlat" deyince true olur (api/guncelleme.js SOSYAL_ACIK da). Kapalıyken aynı saatlerde yalnız üretilir
   acik: false,
   site: "dipbu.app",
   kanallar: ["instagram", "tiktok"],
-  // Her gün (Bahadir'in isteği, 23 ve 27 Aralık 2026): bir erkek, bir kadın kombini. Doğrulanamayan kombin paylaşılmaz, yerine başka gönderi konmaz
+  // Her gün (istek, 23 ve 27 Aralık 2026): bir erkek, bir kadın kombini. Doğrulanamayan kombin paylaşılmaz, yerine başka gönderi konmaz
   gunluk: [{ yuva: "erkek", saat: "18:30" }, { yuva: "kadin", saat: "20:30" }],
   // Video paylaşım saatinden en çok "enErken" dakika önce hazırlanır (kombin ve fiyat en güncel hâliyle), "enGec" dakikadan az kaldıysa o gün paylaşılmaz
   enErken: 100, enGec: 8,

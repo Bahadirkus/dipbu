@@ -70,7 +70,7 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
       if (y && (!en || p.f - y.f > en.p.f - en.y.f)) en = { p, y }; }
     if (!en) break; secim[secim.indexOf(en.p)] = Object.assign(en.y, { _l: en.p._l, _et: en.p._et });
   }
-  /* Hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar, hava soğuk olsa da (kazak, alt ve ayakkabı kalır). Bahadir, 27 Aralık 2026: kombinler 2-3 bin TL olsun,
+  /* Hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar, hava soğuk olsa da (kazak, alt ve ayakkabı kalır). Karar, 27 Aralık 2026: kombinler 2-3 bin TL olsun,
      5.000 TL aşılmasın; mont kombini tek başına 1.500 TL pahalılaştırıyordu */
   if (top() > hedefTL) { const i = parca.findIndex(q => q[0] === "mont" && q[3] && !q[3].t), sicak = parca.some(q => q[0] === "triko" || q[0] === "sweat" || q[0] === "gomlek"); if (i >= 0 && sicak && secim.length > 3) secim.splice(i, 1); }
   if (top() > enCokTL || desen > 1 || canli > 1) return { eksik: "bütçe " + top() };

@@ -1,5 +1,5 @@
-/* Ürün maskesi testi (api/maske.js): bot fotoğrafındaki jean gibi yabancı giysi modele gitmez. Ağ yok, bağımlılık yok.   node tools/maske/test.mjs */
-import zlib from "node:zlib"; import { maskeCoz, maskeAdi, maskeler, yerlestir, ortu } from "../../api/maske.js";
+/* Ürün maskesi testi (api/maske.js): bot fotoğrafındaki jean gibi yabancı giysi modele gitmez. Ağ yok, bağımlılık yok.   node tools/maske-testi.mjs */
+import zlib from "node:zlib"; import { maskeCoz, maskeAdi, maskeler, yerlestir, ortu } from "../api/maske.js";
 let kaldi = 0; const bak = (ad, ok, ay) => { if (!ok) kaldi++; console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : "  (" + JSON.stringify(ay) + ")")); };
 const rle = l => Buffer.from(l).toString("base64");
 // 100x200 fotoğraf; ürün (bot) alt yarıda, sol yarısı dolu

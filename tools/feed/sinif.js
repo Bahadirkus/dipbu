@@ -89,7 +89,7 @@ const S0 = `(?<![${HARF}])`, S1 = `(?![${HARF}])`, EK = [
   ["corap", `${S0}pati[kğ]i?$`],
   ["elbise", `${S0}salopeti?$`], ["bluz", `${S0}denim üst${S1}`]
 ].map(([k, r]) => [k, new RegExp(r)]);
-/* Bilerek alınmayanlar (Bahadır, 24 Aralık 2026: "çakmağa gerek yok"): giyim, bakım ya da evle ilgisi olmayan ürün ve evcil hayvan ürünü.
+/* Bilerek alınmayanlar (karar, 24 Aralık 2026: "çakmağa gerek yok"): giyim, bakım ya da evle ilgisi olmayan ürün ve evcil hayvan ürünü.
    Tanınmayan sayılmaz, haftalık bildirime girmez. */
 const DISARIDA = new RegExp(`${S0}(çakma[kğ]ı?|puro|çakı|tasma(sı)?|gezdirme kayışı|(tükenmez|roller|dolma|kurşun) kalem|sticker|kırtasiye|boyama seti|not kağıdı|patch)${S1}|(^|> )(pati koleksiyonu|kalem|kırtasiye|çakmaklar|çakı\\/bıçak|puro (aksesuarları|kesiciler))( >|$)`);
 const disarida = (n, pt) => DISARIDA.test(kucuk(n)) || DISARIDA.test(kucuk((pt || []).join(" > ")));

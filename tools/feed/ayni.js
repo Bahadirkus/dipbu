@@ -1,4 +1,4 @@
-/* Aynı ürün birden çok mağazadaysa yalnız ucuz olanı listelenir (22 Aralık 2026, Bahadır'ın kararı).
+/* Aynı ürün birden çok mağazadaysa yalnız ucuz olanı listelenir (22 Aralık 2026, karar).
    Eşleşme KESİN olmalı, ada bakılmaz:
      - barkod (feed'in gtin alanı): barkod ürün + renk + beden başına tektir; bir barkodu ortak olan iki satır aynı ürünün aynı rengidir.
      - marka + üreticinin model kodu (stores.json "kodAlan"): barkod vermeyen mağaza için (Ayakkabı Dünyası; Taç ve Linens'in ortak

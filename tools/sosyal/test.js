@@ -77,7 +77,5 @@ const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinG
     t("sayfa başlığı, görseli ve adresi o gönderinin", ht.includes("<title>Hafta sonu · Dipbu</title>") && ht.includes('og:image" content="https://dipbu.app/api/manken/' + "a".repeat(32) + '.jpg"') && w.DIPBU_K_LISTE[0].gorsel.startsWith("https://dipbu.app/api/") && ht.includes('canonical" href="https://dipbu.app/k/12"') && !ht.includes("og:image:width") && !ht.includes("<1>") && ht.includes('content="noindex'));
     t("kayıt yokken liste boş yazılır, yayın durmaz", sayfaYaz(path.join(D, "yok"), KOK) === 0 && /= \[\];/.test(fs.readFileSync(path.join(KOK, "data/k/liste.js"), "utf8")));
   } finally { console.log = log; sv.close(); fs.rmSync(D, { recursive: true }); }
-  t("açık/kapalı Worker'dakiyle aynı", new RegExp("SOSYAL_ACIK = " + AYAR.acik + ";").test(fs.readFileSync(path.join(__dirname, "../../api/guncelleme.js"), "utf8")));
-  t("saatler Worker'dakiyle aynı", /SOSYAL_SAAT = \{([^}]*)\}/.exec(fs.readFileSync(path.join(__dirname, "../../api/guncelleme.js"), "utf8"))[1].replace(/\s/g, "") === AYAR.gunluk.map(y => y.yuva + ":\"" + y.saat + "\"").join());
   console.log("sosyal: " + n + " test geçti");
 })().catch(e => { console.error(e); process.exit(1); });

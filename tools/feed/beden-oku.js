@@ -86,7 +86,7 @@ function yoklama(liste, U, sim) {
 
 /* Yoklamada düz fiyatına bakılan mağaza (stores.json "duzYokla"): tools/feed/duz-fiyat.js */
 async function duzYokla(cfg, liste, D, gunluk) {
-  const SP = await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), ts = Date.now(), st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, gecerli: 0, kalan: 0, sure: 0, durdu: "" };
+  const SP = await import(require("url").pathToFileURL(path.join(__dirname, "..", "ortak", "sayfa-oku.mjs")).href), ts = Date.now(), st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, gecerli: 0, kalan: 0, sure: 0, durdu: "" };
   const rb = await getir(new URL(liste[0][0]).origin + "/robots.txt"); st.istek++;
   if (!(rb.st === 200 || rb.st === 404 || rb.st === 410)) { st.durdu = "robots.txt okunamadı (" + (rb.st || rb.err) + "): hiç istek atılmadı"; return st; }
   const kural = robots.coz(rb.st === 200 ? rb.body : ""), ara = Math.max(ARA_MS, Math.round(kural.gecikme() * 1000)); let canli = new Map(); try { canli = new Map(JSON.parse(process.env.CANLI || "[]")); } catch (e) {}
@@ -101,7 +101,7 @@ async function duzYokla(cfg, liste, D, gunluk) {
    yeniden pahalı görünür, yoklama mağazanın bütün ürünlerini baştan okurdu. */
 let FEED_F = {};
 async function magaza(cfg, liste, D, t0, gunluk, yok) {
-  const s = cfg.store, SP = cfg.sepetSayfa && !cfg.sayfa ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href) : null, AN = SP || (cfg.duzYokla ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href) : null), FF = cfg.duzYokla && cfg.sayfa === "next" && !cfg.sayfaFiyat ? new Map(FEED_F[s] || []) : null, GUN = TAZELE && !SP, SIRA = cfg.sepetSayfa === "sira", kategori = [], U = SP ? (D.sp = D.sp || {}) : D.u, Q = D.d = D.d || {}, sim = dk();
+  const s = cfg.store, SP = cfg.sepetSayfa && !cfg.sayfa ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "ortak", "sayfa-oku.mjs")).href) : null, AN = SP || (cfg.duzYokla ? await import(require("url").pathToFileURL(path.join(__dirname, "..", "ortak", "sayfa-oku.mjs")).href) : null), FF = cfg.duzYokla && cfg.sayfa === "next" && !cfg.sayfaFiyat ? new Map(FEED_F[s] || []) : null, GUN = TAZELE && !SP, SIRA = cfg.sepetSayfa === "sira", kategori = [], U = SP ? (D.sp = D.sp || {}) : D.u, Q = D.d = D.d || {}, sim = dk();
   const st = { aday: liste.length, istek: 0, okunan: 0, dolu: 0, stokYok: 0, kalkmis: 0, yonlendi: 0, okunamadi: 0, hata: 0, kod: {}, robotsYasak: 0, bugunOkunmus: 0, gecerli: 0, kalan: 0, sure: 0, durdu: "" };
   const origin = new URL(liste[0][0]).origin;
   // robots.txt: ağ hatası ya da 5xx geçici olabilir (20 Aralık ölçümünde Jeanslab bir kez yanıt vermedi): 3 deneme, 20 sn arayla

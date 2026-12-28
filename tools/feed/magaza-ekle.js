@@ -1,12 +1,12 @@
 /* Mağazayı listeye ekler ya da kapatır (magaza.yml; yönetim sayfasındaki "Mağaza ekle"). Dosyalara elle eklemenin aynısı:
      stores.json (feed'i okunan mağazalar), campaigns.js (mağaza adı, adresi, ortaklık numarası), beden-ayar.json (bedeni doğrulanmayan ürünü
-     gösterilmez), manken.js (fotoğraf mağazanın kendi alanındaysa), index.html (sürüm no).
+     gösterilmez), data/gorsel-sunucu.json (fotoğraf mağazanın kendi alanındaysa; sunucu siteden okur), index.html (sürüm no).
    Yeni mağazada "yeni: true": uygulama sepeti otomatik doldurmaz, ürünü mağazada açar; sepet denenince kaldırılır (app.js AUTO).
    r: { store, slug, offer, ad, url, kind, cfg: {…}, gorsel } · Kullanım: node tools/feed/magaza-ekle.js ekle|kapat <rapor.json> [neden] */
 "use strict";
 const fs = require("fs"), path = require("path"), ANAHTAR = /^[a-z][a-z0-9]{1,24}$/, SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
 const oku = (K, f) => fs.readFileSync(path.join(K, f), "utf8"), yaz = (K, f, s) => fs.writeFileSync(path.join(K, f), s), J = JSON.stringify;
-const kac = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), KIND = /^(giyim|ayakkabi|spor|taki|ev|icgiyim|kozmetik|coklu|tesettur)$/;
+const KIND = /^(giyim|ayakkabi|spor|taki|ev|icgiyim|kozmetik|coklu|tesettur)$/;
 function denetle(r) {
   if (!ANAHTAR.test(r.store || "") || !SLUG.test(r.slug || "")) throw new Error("mağaza anahtarı geçersiz");
   if (!(Number.isInteger(r.offer) && r.offer > 0)) throw new Error("ortaklık numarası geçersiz");
@@ -27,19 +27,19 @@ function ekle(K, r) {
   yaz(K, C, tekDegis(c, /(window\.AFF_OFFERS = \{[^}]*?)\s*\};/, (m, a) => a + ", " + r.store + ": " + r.offer + " };", "ortaklık listesi"));
   const BA = "tools/feed/beden-ayar.json", a = JSON.parse(oku(K, BA)); if (Array.isArray(a.gizle) && !a.gizle.includes(r.store) && r.kind !== "ev") { a.gizle.push(r.store); yaz(K, BA, '{ "gizle": ' + J(a.gizle).replace(/,/g, ", ") + " }\n"); }
   // Mankende gör yalnız tanınan fotoğraf sunucularından resim alır: mağazanın kendi alanındaki sunucu eklenir, başkası eklenmez
-  const kok = new URL(r.url).hostname.replace(/^www\./, ""), M = "api/manken.js", m = oku(K, M); let api = false;
-  if (r.gorsel && (r.gorsel === kok || r.gorsel.endsWith("." + kok)) && !m.includes(kac(kok) + "|") && !m.includes(kac(kok) + ")$/")) { yaz(K, M, tekDegis(m, /(const GORSEL_SUNUCU = \/\(\^\|\\\.\)\()/, (x, y) => y + kac(kok) + "|", "fotoğraf sunucuları")); api = true; }
-  return { surum: surum(K), api };
+  const kok = new URL(r.url).hostname.replace(/^www\./, ""), G = "data/gorsel-sunucu.json", ek = JSON.parse(oku(K, G)), var2 = JSON.parse(oku(K, "tools/ortak/gorsel-ayar.json")).sunucu.concat(ek);
+  if (r.gorsel && (r.gorsel === kok || r.gorsel.endsWith("." + kok)) && !var2.some(x => kok === x || kok.endsWith("." + x))) yaz(K, G, J(ek.concat(kok)) + "\n");
+  return { surum: surum(K) };
 }
-function ac(K, store) { const F = "tools/feed/stores.json"; yaz(K, F, tekDegis(oku(K, F), new RegExp('(\\{\\s*"store":\\s*"' + store + '",[\\s]*)"kapali":\\s*"(?:[^"\\\\]|\\\\.)*",\\s*'), (m, a) => a, "kapalı mağaza")); JSON.parse(oku(K, F)); return { surum: surum(K), api: false }; }
+function ac(K, store) { const F = "tools/feed/stores.json"; yaz(K, F, tekDegis(oku(K, F), new RegExp('(\\{\\s*"store":\\s*"' + store + '",[\\s]*)"kapali":\\s*"(?:[^"\\\\]|\\\\.)*",\\s*'), (m, a) => a, "kapalı mağaza")); JSON.parse(oku(K, F)); return { surum: surum(K) }; }
 /* Kapatma: ürünleri bir sonraki okumada listeden çıkar (Modanisa'daki gibi); fiyat geçmişi ve ayarlar kalır, sonra yeniden açılabilir */
 function kapat(K, store, neden) {
   const F = "tools/feed/stores.json", s = oku(K, F), x = JSON.parse(s).find(e => e.store === store); if (!ANAHTAR.test(store) || !x) throw new Error("mağaza listede yok"); if (x.kapali) throw new Error("mağaza zaten kapalı");
-  yaz(K, F, tekDegis(s, satirRe(store), m => m + ' "kapali": ' + J(String(neden || "yönetimden kapatıldı").replace(/[\u0000-\u001f<>]/g, " ").slice(0, 120)) + ",", "mağaza")); JSON.parse(oku(K, F)); return { surum: surum(K), api: false };
+  yaz(K, F, tekDegis(s, satirRe(store), m => m + ' "kapali": ' + J(String(neden || "yönetimden kapatıldı").replace(/[\u0000-\u001f<>]/g, " ").slice(0, 120)) + ",", "mağaza")); JSON.parse(oku(K, F)); return { surum: surum(K) };
 }
 module.exports = { ekle, kapat, denetle };
 if (require.main === module) {
   const [is, dosya, neden] = process.argv.slice(2), K = path.join(__dirname, "..", ".."); let r;
   try { const o = JSON.parse(fs.readFileSync(dosya, "utf8")); if (is === "ekle" && !o.uygun) throw new Error("deneme geçmedi, eklenmez"); r = is === "ekle" ? ekle(K, o.ek) : is === "kapat" ? kapat(K, o.store || (o.ek || {}).store, neden) : null; if (!r) throw new Error("ekle ya da kapat"); } catch (e) { console.error("OLMADI: " + e.message); process.exit(1); }
-  console.log(is + ": sürüm " + r.surum + (r.api ? ", API de değişti" : "")); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "surum=" + r.surum + "\napi=" + (r.api ? 1 : 0) + "\n");
+  console.log(is + ": sürüm " + r.surum); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "surum=" + r.surum + "\n");
 }

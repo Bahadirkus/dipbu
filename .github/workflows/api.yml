@@ -52,8 +52,15 @@ jobs:
         run: node --no-warnings tools/kontrol-testi.mjs
       # Plus ve jeton fiyatlarının App Store'a yazılıp geri okunması: sahte App Store Connect ile. Kalırsa API yayınlanmaz.
       - name: Ürün maskesi testi (Mankende gör)
-        run: node --no-warnings tools/maske/test.mjs
+        run: node --no-warnings tools/maske-testi.mjs
 
+      - name: Katalogu al ("katalog" dalı; görsel kuralları günün ürünleriyle de denenir)
+        run: mkdir -p data/katalog && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C data/katalog
+      # Site ile sunucuda ayrı ayrı duran kurallar aynı mı; Mankende ve Kendinde gör'ün ürün ve istem kuralları. Kalırsa API yayınlanmaz.
+      - name: Ortak kurallar testi
+        run: node --no-warnings tools/ortak-testi.mjs
+      - name: Görsel kuralları testi
+        run: node --no-warnings tools/gorsel-mantik-testi.mjs
       - name: Mağaza fiyatı testi
         run: node tools/fiyat-testi.mjs
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
@@ -80,7 +87,7 @@ jobs:
         run: node tools/eposta-testi.mjs
       # Ürün yenilemeyi zamanında başlatan görev: sahte GitHub ve saatle. Kalırsa API yayınlanmaz.
       - name: Güncelleme zamanlaması testi
-        run: node tools/feed/pencere-test.mjs
+        run: node --no-warnings tools/guncelleme-testi.mjs
       # Resmî kur, model kapatma duyurusu, yedek model, bozulan mağaza bildirimi: sahte saat ve ağla. Kalırsa API yayınlanmaz.
       - name: İzleme testi
         run: node --no-warnings tools/izleme-testi.mjs

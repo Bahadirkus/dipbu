@@ -2,7 +2,7 @@
 import { magazaIstek, magazaListe, slugOku, mesgul } from "../api/magaza.js";
 let kaldi = 0; const bak = (ad, ok, ay) => { console.log((ok ? "  geçti  " : "  KALDI  ") + ad + (ok || ay === undefined ? "" : " · " + JSON.stringify(ay))); if (!ok) kaldi++; };
 const T = Date.UTC(2026, 11, 23, 7, 0), env = { GITHUB_ANAHTAR: "x" }, depo = () => { const m = {}; return { m, ayarOku: async a => m[a], ayarYaz: async (a, d) => (m[a] = d) }; };
-const git = o => { const l = []; return { l, cek: async (u, s) => { if (s && s.method === "POST") { l.push([u, JSON.parse(s.body)]); return new Response(null, { status: o.kod || 204 }); } return u.includes("raw.github") ? Response.json(o.deneme || []) : Response.json({ workflow_runs: o.is || [] }); } }; };
+const git = o => { const l = []; return { l, cek: async (u, s) => { if (s && s.method === "POST") { l.push([u, JSON.parse(s.body)]); return new Response(null, { status: o.kod || 204 }); } return /raw\.github|\/contents\//.test(u) ? Response.json(o.deneme || []) : Response.json({ workflow_runs: o.is || [] }); } }; };
 const A = "https://feed.reklamaction.com/12345/abcdef0123456789/yeni-moda.xml", D1 = { slug: "yeni-moda", uygun: true, at: new Date(T - 36e5).toISOString() };
 bak("adres: yalnız sondaki ad alınır", slugOku(A) === "yeni-moda" && slugOku(" yeni-moda ") === "yeni-moda" && slugOku("Yeni-Moda.xml") === "yeni-moda");
 bak("adres: başka site, yol oyunu ve bozuk ad kabul edilmez", ["https://kotu.com/1/a/x.xml", "../x", "a/b", "https://feed.reklamaction.com/1/a/../../x.xml", "", "x;rm", "https://feed.reklamaction.com/1/a/x.xml?b=1"].every(x => !slugOku(x)));
