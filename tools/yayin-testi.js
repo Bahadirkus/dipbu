@@ -233,7 +233,7 @@ const kizErkekVeri = () => {
         bak("geçmiş siparişler: listeden kalkan ürün kayıttaki hâliyle açılır, fiyat ve sepete ekle yazmaz", (!katVar || /Kalkan Ürün/.test(my)) && (katVar ? /artık satışta görünmüyor/ : /artık satışta görünmüyor|Ürün yüklenemedi/).test(my) && !/\d TL|Sepete ekle/.test(my) && m.hatalar.length === 0, my.slice(0, 200) + m.hatalar.join(" | ")); m.w.close();
         // Elle taşıma (26 Aralık 2026): her mağazanın kendi düğmesi, yalnız o mağazanın ürünleri, Geri al
         const v = await kur(true, uc.slice(1)), vs = v.t.w.localStorage.getItem("ir-cart"), vd = [...v.t.d.querySelectorAll("#app [data-sip-verdim]")];
-        bak("sipariş elle: her mağazanın düğmesi mağazanın adını yazar", vd.length === 2 && vd.every(x => x.textContent === "Siparişi verdim" && x.getAttribute("aria-label") === ad(x.dataset.sipVerdim) + " siparişini verdim" && x.closest(".cgroup").querySelector(".cstore").textContent.includes(ad(x.dataset.sipVerdim))), vd.map(x => x.getAttribute("aria-label")).join());
+        bak("sipariş elle: her mağazanın düğmesi mağazanın adını yazar", vd.length === 2 && vd.every(x => x.textContent === ad(x.dataset.sipVerdim) + " siparişini verdim" && x.getAttribute("aria-label") === ad(x.dataset.sipVerdim) + " siparişini verdim" && x.closest(".cgroup").querySelector(".cstore").textContent.includes(ad(x.dataset.sipVerdim))), vd.map(x => x.getAttribute("aria-label")).join());
         await v.bas('#app [data-sip-verdim="dagi"]');
         bak("sipariş elle: yalnız o mağazanın ürünü geçmişe geçer, ekran sepette kalır", (v.ls("ir-siparis") || []).length === 1 && v.ls("ir-siparis")[0].s === "dagi" && v.ls("ir-siparis")[0].l.length === 1 && v.ls("ir-siparis")[0].l[0].u === uc[2].u && v.ls("ir-cart").length === 1 && v.ls("ir-cart")[0].u === uc[1].u && /^#\/sepet/.test(v.t.w.location.hash) && !v.t.d.querySelector('#app [data-sip-verdim="dagi"]') && !!v.t.d.querySelector("#app a.sip-kart"), v.t.w.location.hash);
         await v.bas("#toast .toast-geri");
@@ -254,7 +254,7 @@ const kizErkekVeri = () => {
       // Sitede (uygulama dışında): "Ödemeye geç" uygulamayı indirme penceresini açar; mağaza adresi yokken bağlantı konmaz, ürünleri mağazada açma yolu kalır
       { const s = await ac("/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-cart", JSON.stringify(uc.slice(1).map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n })))); });
         const d = [...s.d.querySelectorAll("[data-cart-go]")], sh = () => s.d.querySelector("#sheet.open") || s.d.getElementById("sheet");
-        bak("site sepeti: mağaza düğmesi 'Ödemeye geç' yazar", d.length === 2 && d.every(b => b.textContent === "Ödemeye geç"), d.map(b => b.textContent).join());
+        bak("site sepeti: çok mağazada düğme mağazanın adını yazar", d.length === 2 && d.every(b => b.textContent === s.w.BRANDS[b.closest(".cgroup").querySelector("[data-odeme]").dataset.odeme].name + " ödemesine geç"), d.map(b => b.textContent).join());
         s.w.DIPBU_UYGULAMA = { ios: "", android: "" }; d[0].click(); await bekle(400);
         bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
         sh().querySelector("[data-cart-ac]").click(); await bekle(400);
