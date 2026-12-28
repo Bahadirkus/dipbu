@@ -448,7 +448,7 @@ const kizErkekVeri = () => {
         const s0 = W.DIPBU_TEST.sepetSatir().map(r => r.x), once = s0.map(x => [x.now, x.eff, x.sz]); s0[2].now = s0[2].eff = 1; s0[0].sz = []; await ciz(); const a = es([k2, k1], [h1]);
         s0.forEach((x, i) => { [x.now, x.eff, x.sz] = once[i]; }); await ciz(); await v3.bas('[data-cart-beden="' + k1.u + '"]'); await v3.bas('[data-eski][data-sz="' + k1.sz[1] + '"]');
         bak("sepet sırası: fiyat, stok ya da beden değişince yer değişmez", a && es([k2, k1], [h1]), JSON.stringify(dz()));
-        await v3.bas('[data-cart-del="' + h1.u + '"]'); await v3.git("/dipbu?p=" + (W.DEALS.find(x => x.u === h1.u) || {}).id); await v3.bas("[data-item-sz]"); await v3.bas("[data-item-add]"); await v3.git("/sepet");
+        await v3.bas('[data-cart-del="' + h1.u + '"]'); await v3.git("/dipbu?p=" + s0[1].id); await v3.bas("[data-item-sz]"); await v3.bas("[data-item-add]"); await v3.git("/sepet");
         bak("sepet sırası: yeni eklenen ürünün mağazası en üste gelir", es([h1], [k2, k1]), JSON.stringify(dz())); W.close(); }
       /* Mağazanın sepet indirimi ve kargo sınırı (Bahadır'ın 22 Aralık Koton denemesi: 2.999,99 + 429,99 TL sepet mağazada 500 TL indirimle
          2.929,98 TL oldu, 79,99 TL kargo eklendi; Dipbu "Kargo bedava" yazıyordu). Hangi ürünün indirime girdiği bilinmez: tahmin düşülmez. */
