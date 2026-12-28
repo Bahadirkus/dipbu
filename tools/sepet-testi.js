@@ -766,10 +766,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   })());
   // Columbia (29 Aralık): beden seçilmeden "Devam et"e basılınca düğme "Lütfen beden seçin" yazıyor; ürün "eklenemedi" sayılmaz, yeniden sorulur
   is.push((async () => {
-    const run = "ys" + Math.random(), p = sayfa("https://magaza.test/urun-1", '<main><h1>Çorap</h1><span>Beden</span><div><button type=button>L</button></div><button>Lütfen beden seçin</button></main>', yazi);
+    const run = "ys" + Math.random(), p = sayfa("https://magaza.test/urun-1", '<main><h1>Çorap</h1><span>Beden</span><div><button type=button>L</button></div><button>Lütfen beden seçin</button></main>', yazi); let yer = ""; p.w.Element.prototype.scrollIntoView = function () { yer = this.textContent; };
     p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, elle: 0, step: "add", it: [{ st: "", err: "", nav: 0, elle: 1 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
     p.w.DIPBU_DRV({ run, store: "columbia", cart: "/basket", hold: 1, dvm: 1, items: [{ u: "https://magaza.test/urun-1", sz: "", n: "Çorap" }], addr: ADR }); for (let t = 0; t < 40 && !p.msj.includes("sec"); t++) await bekle(500);
-    bak("beden seçilmeden devam: yeniden sorulur", p.msj.includes("sec") && /yeniden soruluyor/.test(kayit(p)) && !/bulunamad/.test(kayit(p)), p.msj.join(",") + " " + kayit(p)); await son(p);
+    bak("beden seçilmeden devam: yeniden sorulur", yer === "L" && /Mağazada tek beden var: L/.test(p.w.document.documentElement.textContent) && p.msj.includes("sec") && /yeniden soruluyor/.test(kayit(p)) && !/bulunamad/.test(kayit(p)), p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
   // Colin's (28 Aralık): ilk girişte "Sepeti Onayla" boşa gidiyor; mağazanın kendi sepet formu bir kez gönderilir. Bağlantı çalışıyorsa forma dokunulmaz
   for (const calisir of [false, true]) is.push((async () => {
