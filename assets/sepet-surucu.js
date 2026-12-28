@@ -72,7 +72,7 @@ window.DIPBU_DRV = function (CFG) {
   if (CFG.devam && S.devam !== CFG.devam) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
-    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
+    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.formBos = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
     if (dv === "kendin") { S.step = "add"; S.kendinDon = 1; } else if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
@@ -773,6 +773,14 @@ window.DIPBU_DRV = function (CFG) {
     // (içerik gelmeden önce de yazabiliyor)
     for (var b0 = 0; b0 < 20 && !silDugmeleri().length; b0++) { if (await sakin(800)) break; }
     await sleep(600);
+    // Colin's (28 Aralık): satırdaki "Sil" ve ardından gelen "Emin misin" penceresi onaylandığı hâlde ürün sepette kalıyordu, sürücü hiç ürün ekleyemeden
+    // duruyordu. Sepet formunun kendi silme kutuları (removefromcart) varsa hepsi işaretlenip form bir kez gönderilir; olmazsa aşağıdaki düğmeler
+    var fk = [].slice.call(document.querySelectorAll('input[type=checkbox][name="removefromcart"]')), fg = fk[0] && fk[0].form && fk[0].form.querySelector('[type=submit][name="updatecart"]');
+    if (fg && !S.formBos) {
+      S.formBos = 1; save(); fk.forEach(function (x) { x.checked = true; }); note("sepet formuyla silme: " + fk.length + " satir"); fg.click();
+      for (var f0 = 0; f0 < 40 && document.querySelector('input[type=checkbox][name="removefromcart"]'); f0++) await sleep(300);
+      await sakin(5000);
+    }
     var bosuna = 0, silN = 0;
     for (var k = 0; k < 12; k++) {
       var body = fold((document.body && document.body.innerText) || "");
@@ -798,7 +806,10 @@ window.DIPBU_DRV = function (CFG) {
       else if (sd.isConnected && !on) { var pn = [].slice.call(document.querySelectorAll("[role=dialog],[aria-modal=true],pz-modal,dialog,[class*=modal],[class*=popup]")).filter(function (x) { return vis(x) && !panelde(x) && (x.innerText || "").trim().length > 3; })[0]; if (pn) note("acik pencere: " + fold(pn.innerText).slice(0, 90)); }
       await sakin(15000);
       // Düğme basılıyor ama sepette hiçbir şey değişmiyor (Puma, 24 Aralık: mağazanın betiği yüklenmemiş, 12 basış boşa gitti): sayfa bir kez yeniden açılır
-      if (fold((document.body && document.body.innerText) || "") === body && silDugmeleri().length >= l.length) { if (++bosuna >= 3) { kotu(); if (!S.silYen) { S.silYen = 1; save(); note("silme ise yaramadi, sepet yeniden aciliyor"); location.assign(location.href.split("#")[0]); return "nav"; } break; } }
+      // Sayfayı baştan açarak silen mağazada yeni sayfa geç gelebilir: hemen yeniden basmak giden isteği keser, önce değişmesi beklenir
+      var ayni = function () { return fold((document.body && document.body.innerText) || "") === body && silDugmeleri().length >= l.length; };
+      for (var g0 = 0; on && g0 < 16 && ayni(); g0++) await sleep(300);
+      if (ayni()) { if (++bosuna >= 3) { kotu(); if (!S.silYen) { S.silYen = 1; save(); note("silme ise yaramadi, sepet yeniden aciliyor"); location.assign(location.href.split("#")[0]); return "nav"; } break; } }
       else { bosuna = 0; S.silSon = ""; }
     }
     S.silSon = ""; save();
