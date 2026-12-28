@@ -1,12 +1,12 @@
 {
- "not": "Gerçek müzisyenin parçası (2017 öncesi). CC BY: ticari kullanım ve kırpma serbest, sanatçı adı ve lisans paylaşım açıklamasında yazılmalı. Lisans Free Music Archive sayfasında 2026-12-27 günü doğrulandı. bas = kullanılan bölümün özgün parçadaki başlangıç saniyesi; muzik/funkula.mp3 oradan başlar.",
- "funkula": {
-  "sanatci": "Juanitos",
-  "parca": "Funkula",
-  "lisans": "CC BY 2.0 FR",
-  "lisansUrl": "https://creativecommons.org/licenses/by/2.0/fr/",
-  "kaynak": "http://freemusicarchive.org/music/Juanitos/Exotica/juanitos_-_07_-_funkula",
-  "bas": 107.599,
-  "bpm": 126.37
+ "not": "Gerçek müzisyenin parçası. CC BY: ticari kullanım ve kırpma serbest, sanatçı adı ve lisans paylaşım açıklamasında yazılmalı. Lisans Free Music Archive sayfasında 2026-12-27 günü doğrulandı (\"AI generated? No\"). bas = kullanılan bölümün özgün parçadaki başlangıç saniyesi; muzik/dimension.mp3 oradan başlar.",
+ "dimension": {
+  "sanatci": "Creo",
+  "parca": "Dimension",
+  "lisans": "CC BY 4.0",
+  "lisansUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "kaynak": "https://freemusicarchive.org/music/Creo/Dimension/Dimension/",
+  "bas": 50.10,
+  "bpm": 115.05
  }
 }
