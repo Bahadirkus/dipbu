@@ -21,7 +21,7 @@ concurrency:
 jobs:
   sosyal:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45   # bir video yaklaşık 6-8 dakika
     permissions: { contents: write, actions: write }   # yalnızca "sosyal" dalı (paylaşılanların kaydı) ve sitenin yayını
     env:
       SAATLI: ${{ (github.event_name == 'schedule' || inputs.is == 'paylas') && '1' || '' }}
@@ -44,18 +44,19 @@ jobs:
           if [ -n "$(git ls-remote --heads origin sosyal)" ]; then git fetch -q --depth 1 origin sosyal && git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/durum"; fi
       - name: Araçlar
         if: ${{ inputs.is != 'denetle' }}
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: |
           # ffmpeg npm paketinden: apt ile kurulum GitHub makinesinde dakikalarca sürebiliyor
           (mkdir -p "$RUNNER_TEMP/arac" && npm i --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/arac" playwright-core@1.49.1 @ffmpeg-installer/linux-x64@4.1.0) & N=$!
-          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q pillow numpy
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q pillow==13.0.0 numpy==2.5.5 scipy==1.18.1 onnxruntime==1.32.0
+          node tools/sosyal/kalip/modeller.js "$RUNNER_TEMP/model"   # fotoğraf kesimi (1,9 GB, ücretsiz ve açık lisanslı)
           wait $N; chmod +x "$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg"
       - name: Videoları üret
         id: uret
         if: ${{ inputs.is != 'denetle' }}
         env: { GUN: "${{ inputs.is == 'uret' && inputs.gun || '' }}" }
         run: |
-          export PATH="$RUNNER_TEMP/py/bin:$PATH" NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" DURUM="$RUNNER_TEMP/durum/durum.json"
+          export PATH="$RUNNER_TEMP/py/bin:$PATH" MODEL="$RUNNER_TEMP/model" PYTHONDONTWRITEBYTECODE=1 NODE_PATH="$RUNNER_TEMP/arac/node_modules" FFMPEG="$RUNNER_TEMP/arac/node_modules/@ffmpeg-installer/linux-x64/ffmpeg" KROM="$(command -v google-chrome || command -v chromium)" DURUM="$RUNNER_TEMP/durum/durum.json"
           node tools/sosyal/uret.js "$RUNNER_TEMP/gonderi"
           echo "gun=${GUN:-$(TZ=Europe/Istanbul date +%F)}" >> "$GITHUB_OUTPUT"
           echo "red=$(cat "$RUNNER_TEMP/gonderi/red.txt")" >> "$GITHUB_OUTPUT"

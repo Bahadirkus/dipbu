@@ -54,7 +54,7 @@ async function kombinGonderi(W, gun, cins, durum, satir, manken, simdi = Date.no
 }
 // Paylaşımın açıklaması. muzik: parçanın sanatçısı (CC BY: adı ve lisansı yazılmak zorunda)
 function yazi(G, muzik) {
-  return `Reklam · Günün kombini, toplam ${tl(G.toplam)}\n${G.baslik}\n\n` + G.parca.map(p => `${p.b} ${kisa(temizAd(p.n), 60)}: ${tl(p.tam)}`).join("\n")
+  return `Reklam · Günün kombini, ${tarih(G.gun)}, toplam ${tl(G.toplam)}\n${G.baslik}\n\n` + G.parca.map(p => `${p.b} ${kisa(temizAd(p.n), 60)}: ${tl(p.tam)}`).join("\n")
     + `\n\nBedenler ve güncel fiyatlar: dipbu.app/k/${G.no}\nHer gün yeni kombin için takip et.\n\nBağlantılar ortaklık bağlantısıdır, Dipbu komisyon kazanabilir. Fiyatlar ${tarih(G.gun)} tarihinde kontrol edildi, değişebilir.\nMüzik: ${muzik.sanatci} - ${muzik.parca} (kırpıldı, üstüne ses eklendi). Lisans: ${muzik.lisans}, ${muzik.lisansUrl.replace("https://", "")}\n\n#kombin #${G.cins === "kadin" ? "kadınkombin" : "erkekkombin"} #dipbu`;
 }
 module.exports = { gunTR, tl, tarih, temizAd, kisa, mevsimUygun, yuvalar, kombinGonderi, yazi, CINS };
