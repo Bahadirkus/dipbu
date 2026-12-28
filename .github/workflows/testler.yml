@@ -23,7 +23,10 @@ jobs:
     outputs: { veri: "${{ steps.kapsam.outputs.veri }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref }}" }
+        with: { ref: "${{ inputs.ref }}", fetch-depth: "${{ github.event_name == 'pull_request' && 2 || 1 }}" }
+      - name: Uygulama kodu değiştiyse sürüm numarası arttı mı?
+        if: github.event_name == 'pull_request'
+        run: node tools/surum-kapisi.js "HEAD^1" HEAD   # HEAD: pull request'in main ile birleşmiş hâli, HEAD^1: main
       # Ürün yenilemenin başlattığı yayında: son başarılı yayından beri yalnız ürün verisi mi değişti? Öyleyse ürün, fiyat, stok ve sepetle
       # ilgisi olmayan bir test (ör. kombin önerisi) yeni fiyatları durdurmaz, yönetim sayfasında uyarı olur (tools/yayin-kapisi.js).
       # Kanıtlanamazsa, kod gönderiminde ve pull request'te bütün testler zorunludur.
