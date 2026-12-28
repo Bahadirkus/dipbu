@@ -1587,15 +1587,18 @@
   document.addEventListener("touchend", kartBirak, { passive: true });
   document.addEventListener("touchcancel", kartBirak, { passive: true });
   /* Açılan döküm ve altındaki düğme çubuğun arkasında kalırsa sayfa o kadar kayar; toplam satırı hep ekranda kalır.
-     O sırada fiyat gelip sayfa yeniden çizilirse kayma yarıda kalıyordu: renderHam yeniden çağırır. */
-  const DOKUM = { s: "", t: 0 }, dokumKay = () => {
+     O sırada fiyat gelip sayfa yeniden çizilirse kayma yarıda kalıyordu: yerinde sayıyorsa 1,5 sn içinde yeniden başlatılır. */
+  const DOKUM = { s: "", t: 0, y: -1, z: 0 }, dokumKay = () => {
+    clearTimeout(DOKUM.z);
     const d = Date.now() - DOKUM.t < 1500 && document.querySelector('[data-odeme="' + DOKUM.s + '"]'), c = document.querySelector(".cbar"), b = document.querySelector(".appbar"); if (!d || !d.open || !c) return;
     const k = Math.min((d.parentNode.querySelector(".cbtn") || d).getBoundingClientRect().bottom + 10 - c.getBoundingClientRect().top, d.getBoundingClientRect().top - (b ? b.getBoundingClientRect().bottom : 0) - 8);
-    if (k > 0) window.scrollBy({ top: k, behavior: "smooth" });
+    if (k <= 1) return;
+    if (window.scrollY === DOKUM.y || DOKUM.y < 0) window.scrollBy({ top: k, behavior: "smooth" });
+    DOKUM.y = window.scrollY; DOKUM.z = setTimeout(dokumKay, 150);
   };
   document.addEventListener("click", e => {
     const d = e.target.closest && e.target.closest("[data-odeme] > summary") && e.target.closest("[data-odeme]"); if (!d) return;
-    DOKUM.s = d.dataset.odeme; DOKUM.t = d.open ? 0 : Date.now(); if (!d.open) setTimeout(dokumKay, 60);
+    DOKUM.s = d.dataset.odeme; DOKUM.t = d.open ? 0 : Date.now(); DOKUM.y = -1; clearTimeout(DOKUM.z); if (!d.open) DOKUM.z = setTimeout(dokumKay, 60);
   });
   ["touchstart", "wheel"].forEach(o => document.addEventListener(o, () => { DOKUM.t = 0; }, { passive: true }));   // kişi sayfayı kendisi tutunca bırakılır
   function galeriBagla(kok) {
@@ -10301,7 +10304,7 @@
     seritYer.forEach(([s, x]) => { const e = x && app.querySelector('[data-serit="' + s + '"]'); if (e) { e.scrollLeft = x; seritNokta(e); } });
     odemeAcik.forEach(s => { const e = app.querySelector('[data-odeme="' + s + '"]'); if (e) e.open = true; });
     if (opts && opts.scroll != null) window.scrollTo(0, opts.scroll);
-    if (DOKUM.t) dokumKay();
+    if (DOKUM.t) { clearTimeout(DOKUM.z); DOKUM.z = setTimeout(dokumKay, 60); }
   }
 
   const yol = h => String(h).split("?")[0];
