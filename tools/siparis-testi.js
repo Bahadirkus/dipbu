@@ -28,7 +28,7 @@ bak("adres değişmeyen tek sayfa ödeme", "/checkout", "<h2>Siparişiniz alınm
 bak("havale ile sipariş", "/odeme/sonuc", "<h1>Siparişiniz oluşturuldu</h1><p>Sipariş No: 55667788</p><p>Teşekkürler</p>", T("55667788"));
 bak("İngilizce", "/checkout/order-received/4455/", "<h1>Thank you for your order</h1><p>Order number: 445566</p>", T("445566"));
 
-// Numara yazmasa da onay yazısı yeter (Bahadır, 25 Aralık 2026)
+// Numara yazmasa da onay yazısı yeter (karar, 25 Aralık 2026)
 for (const m of ["Siparişiniz alındı", "Siparişin alındı!", "Ödeme tamamlandı", "Ödemeniz başarıyla tamamlandı", "Ödemeniz alındı.", "Ödeme işlemi başarıyla gerçekleşti", "Ödeme başarılı", "Alışverişiniz tamamlandı", "Siparişinizi aldık", "Siparişiniz için teşekkür ederiz", "Sipariş oluşturuldu", "Satın alma tamamlandı", "Your order has been received"])
   bak("yazı yeter: " + m, "/checkout", "<h1>" + m + "</h1><p>Teslimat 2-4 gün</p>", T("", 0));
 bak("paragrafta yazı", "/checkout", "<div><p>Ödemeniz alındı, siparişiniz hazırlanıyor.</p></div>", T("", 0));

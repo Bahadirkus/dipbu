@@ -432,7 +432,7 @@ async function readStore(cfg, kopyadan) {
   const olculen = r => !r.toplu && ((r.r30 > r.now && r.tk >= 1 && yeterli(r.r30, r.now)) || (r.dd >= 0 && r.dd <= 30 && yeterli(r.onc, r.now)));
   /* Onaysız ürün: düşüşünü ölçemediğimiz ama mağazanın %30+ indirim yazdığı ürün, ne kadar süredir izlersek izleyelim listede kalır;
      uygulama onu mağazanın yüzdesiyle, onay işareti olmadan gösterir. Eskiden 30 gün izlenip düşüşü görülmeyen ürün atılıyordu:
-     indirimi biz ölçmeye başlamadan önce başlayan mağazalar 30. günde boşalacaktı (22 Aralık 2026, Bahadır'ın kararı). */
+     indirimi biz ölçmeye başlamadan önce başlayan mağazalar 30. günde boşalacaktı (22 Aralık 2026, karar). */
   const secilir = r => olculen(r) || magPct(r) >= 0.3;
   // Yalnızca okuma özeti için: 30 gün izlendiği ya da eski bir düşüşü görüldüğü hâlde son 30 günde ölçülmüş düşüşü olmayan ürün
   const dususYok = r => (r.r30 > 0 && r.tk >= 30) || r.onc > 0;

@@ -7,19 +7,15 @@
      node tools/gorsel-depo.js eksik <katalog> <depo>        depoda fotoğrafı olmayan ürünler: <depo>/eksik.js (yayında; o ürünlerde düğme çıkmaz)
    Dosya adı: sha1(görsel adresi) ilk 20 hane + ".jpg" (Worker aynı adı hesaplar). */
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto"), { execFileSync } = require("child_process");
-/* Mağaza ve kategori listesi tek yerde, Worker'da (api/manken.js): DEPO_MAGAZA'daki mağazalar (görsel sunucusu → mağaza kimliği) ve
-   KAT_ROL'deki kategoriler (Mankende gör'de kullanılabilenler). Worker'a mağaza ya da kategori eklenince günlük ürün güncellemesi
-   onları kendiliğinden alır; burada ayrıca liste tutulmaz. Okunamazsa v165'teki liste kullanılır. */
-const W = (() => { try { return fs.readFileSync(path.join(__dirname, "..", "api", "manken.js"), "utf8"); } catch (e) { return ""; } })();
-const nesne = ad => { const m = W.match(new RegExp("const " + ad + " = \\{([^}]*)\\}")); return m ? m[1] : ""; };
-const MAGAZALAR = [...new Set([...nesne("DEPO_MAGAZA").matchAll(/:\s*"([a-z0-9]+)"/g)].map(m => m[1]))], KAT_W = [...nesne("KAT_ROL").matchAll(/(\w+):/g)].map(m => m[1]);
-if (!MAGAZALAR.length) MAGAZALAR.push("hatemoglu");
+/* Mağaza ve kategori listesi tools/ortak/gorsel-ayar.json: depo (görsel sunucusu → mağaza kimliği) ve kategori (Mankende gör'de
+   kullanılabilenler). Sunucudaki liste (api/manken.js DEPO_MAGAZA, KAT_ROL) aynıdır; tools/ortak-testi.mjs karşılaştırır. */
+const AYAR = require("./ortak/gorsel-ayar.json"), MAGAZALAR = [...new Set(Object.values(AYAR.depo))];
 const UZUN = 640, KALITE = 85, BEKLE = 300, BASLA = Date.now();
 // Süre bütçesi (BUTCE_SN, saniye): aşılınca yeni görsel çekilmez, çekilenler saklanır; kalanlar sonraki ürün güncellemesinde
 // (günde 4) tamamlanır. Yeni mağaza ya da ilk doldurma uzun sürse de iş yarıda kesilip boşa gitmez.
 const BUTCE = (+process.env.BUTCE_SN || 0) * 1000;
 // Mankende gör'de kullanılabilen kategoriler; aksesuar ve takıda yalnızca mankene giden türler (atkı, kemer, şapka, saat, kolye, küpe)
-const KAT = new Set(KAT_W.length ? KAT_W : ["gomlek", "tisort", "triko", "sweat", "pantolon", "mont", "ceket", "takim", "ayakkabi", "bot", "canta", "spor", "elbise", "bluz"]);
+const KAT = new Set(AYAR.kategori);
 KAT.add("altust");   // ürün sayfasında Kendinde gör alt üst takımı da gösterir (api/giyilir.js)
 const AKS = /\b(atk[ıi]|şal|sal|kemer|bere|şapka|sapka|kasket|saat|kolye|küpe|kupe)\b/i;
 const BASLIK = { "user-agent": "DipbuBot/1.0 (+https://dipbu.app)", accept: "image/avif,image/webp,image/*,*/*;q=0.8", "accept-language": "tr-TR,tr;q=0.9,en;q=0.8" };

@@ -26,7 +26,7 @@ async function manken(G) {   // yalnızca hazır görsel (varsa: 1): üretim ba�
   const { chromium } = (() => { try { return require("playwright-core"); } catch (e) { return require("playwright"); } })();
   const simdi = Date.now(), gun = process.env.GUN || S.gunTR(simdi), hazir = [], iptal = []; let durum = {}, red = 0;
   if (process.env.DURUM && fs.existsSync(process.env.DURUM)) durum = JSON.parse(fs.readFileSync(process.env.DURUM, "utf8"));
-  // Bahadir'in yönetim sayfasından durdurdukları (api/kombin-video.js): üretilmez, zamanlanmışsa geri çekilir. Liste okunamazsa hiçbir şey zamanlanmaz
+  // Yöneticinin yönetim sayfasından durdurdukları (api/kombin-video.js): üretilmez, zamanlanmışsa geri çekilir. Liste okunamazsa hiçbir şey zamanlanmaz
   const dur = SAATLI ? (await (await al(SUNUCU + "/sosyal.json?v=" + simdi)).json()).dur : []; if (!Array.isArray(dur)) throw new Error("durdurulanlar okunamadı");
   for (const k of dur) { console.log(k + ": yönetimden durduruldu"); if (Object.keys(((durum.paket || {})[k] || {}).ag || {}).length) iptal.push(k); }
   const Y = S.yuvalar(gun, simdi, !SAATLI).filter(y => !dur.includes(gun + "|" + y.yuva));

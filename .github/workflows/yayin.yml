@@ -22,10 +22,10 @@ jobs:
     permissions:
       contents: read
       actions: read
-  # GitHub Pages yedeği yalnız depo herkese açıkken: ücretsiz planda gizli depodan Pages yayını yapılamaz. dipbu.app Cloudflare'den sunulur (aşağıda).
+  # GitHub Pages yedeği yalnız depo herkese açık ve Pages açıkken. dipbu.app Cloudflare'den sunulur (aşağıda).
   yayin:
     needs: testler
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && github.event.repository.has_pages }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

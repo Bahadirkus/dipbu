@@ -4,7 +4,8 @@
    Aynı anda iki yenileme çalışmaz (feed.yml "products" sırası). GitHub zamanlaması yedektir; dönem okunduysa kendiliğinden durur.
    Gizli değişken GITHUB_ANAHTAR: yalnızca bu depoda "Actions: Read and write" yetkili anahtar. Yoksa hiçbir şey başlatılmaz.
    Durum Defter'in ayar tablosunda ("guncelleme"); yönetim sayfası gösterir. Anahtar hiçbir yere yazılmaz. */
-const SAAT = 3600e3, DEPO = "Bahadirkus/dipbu", IS = "https://api.github.com/repos/" + DEPO + "/actions/workflows/feed.yml";
+const SAAT = 3600e3, DEPO = "Bahadirkus/dipbu", SUNUCU_DEPO = "Bahadirkus/dipbu", IS = "https://api.github.com/repos/" + DEPO + "/actions/workflows/feed.yml";
+/* DEPO: site ve ürün işleri; SUNUCU_DEPO: bu kod (api.yml). İkisi ayrılınca yalnız bu satır, yayin-bak.js, magaza.js ve aşağıdaki "depo" değişir (tools/ayir/). */
 /* Depodaki bir dosya (JSON). Depo gizliyken yalnız anahtarla okunur (GITHUB_ANAHTAR: "Contents: Read-only"). Anahtarın bu yetkisi yoksa depo herkese
    açıkken eskisi gibi kimliksiz okunur. Okunamazsa null. */
 export async function depoOku(env, dal, yol, simdi = Date.now(), cek = fetch) {
@@ -56,7 +57,7 @@ export async function guncellemeTik(env, D, simdi = Date.now(), cek = fetch) {
 export const ISLER = ["yayin.yml", "feed.yml", "beden.yml", "api.yml"];
 export async function islerOku(env, cek = fetch) {
   if (!env.GITHUB_ANAHTAR) return {};
-  return Object.fromEntries(await Promise.all(ISLER.map(async f => { const j = await cek("https://api.github.com/repos/" + DEPO + "/actions/workflows/" + f + "/runs?branch=main&per_page=1", { headers: baslik(env) }).then(r => r.ok ? r.json() : null).catch(() => null), r = j && (j.workflow_runs || [])[0];
+  return Object.fromEntries(await Promise.all(ISLER.map(async f => { const j = await cek("https://api.github.com/repos/" + (f === "api.yml" ? SUNUCU_DEPO : DEPO) + "/actions/workflows/" + f + "/runs?branch=main&per_page=1", { headers: baslik(env) }).then(r => r.ok ? r.json() : null).catch(() => null), r = j && (j.workflow_runs || [])[0];
     return [f, r ? { t: Date.parse(r.run_started_at || r.created_at), s: r.status === "completed" ? r.conclusion : "suruyor", u: r.html_url } : null]; })));
 }
 /* Gece sayfa okuması (beden.yml): GitHub zamanlaması 22 Aralık'ta 6 saat geç başladığı için bunu da Worker başlatır. TR 03:07'den 09:00'a kadar her

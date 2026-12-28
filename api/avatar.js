@@ -21,7 +21,7 @@
    Kendinde gör isteği /manken'e gider ({ ..., avatar: kisi }); manken.js bu dosyadaki kendindeUcu'ya devreder. */
 import { DurableObject } from "cloudflare:workers";
 import { kimlikBul, dakikaAnahtari, defter, hakAl, hakTamam, hakGeri, hakTuket, ucretliHak, frenSiniri, avatarFreni } from "./hak.js";
-import { mankenIstek, panolar, aksIzin, tekTur, aiIsaret } from "./manken.js";
+import { ekSunucu, mankenIstek, panolar, aksIzin, tekTur, aiIsaret } from "./manken.js";
 import { giyilirRol, katalogUrun } from "./giyilir.js";
 import { galeriYaz, galeriSatirSil } from "./galeri.js";
 
@@ -255,6 +255,7 @@ export async function tekIstek(t, cins, cek) {
   const rol = x && giyilirRol(p, x.n, x.g);
   if (!rol || !x.img) return "Bu ürün Kendinde gör'de gösterilemiyor.";
   if (!x.g.includes(cins)) return "Bu ürün " + (x.g.includes("kadin") ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (cins === "kadin" ? "kadın" : "erkek") + ".";
+  await ekSunucu([x.img], cek);
   const ist = mankenIstek({ cins, urunler: [{ img: x.img, ad: x.n, m: x.m, k: p, rol, o: new URL(u).origin }] }, [], 0, 1);
   if (typeof ist === "string") return "Bu ürün Kendinde gör'de gösterilemiyor.";
   const tur = tekTur(rol, p, x.n); if (tur) ist.urunler[0].tur = tur;
@@ -269,6 +270,7 @@ export async function kendindeUcu(req, env, url, cevap, izinli, ctx, g) {
   const P = await uyeBak(req, env, g); if (P.hata) return cevap({ hata: P.hata, giris: P.giris }, P.durum, izinli);
   const av = await dizin(env, P.K.kim).oku(kisi);
   if (!av) return cevap({ hata: "Bu kişinin avatarı yok. Kişilerim'den avatar oluştur.", avatarYok: true }, 404, izinli);
+  if (!g.tek) await ekSunucu(Array.isArray(g.urunler) ? g.urunler.map(u => u && u.img) : []);
   const ist = g.tek ? await tekIstek(g.tek, av.cins) : mankenIstek(g, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") return cevap({ hata: ist }, 400, izinli);
   if (ist.cins !== av.cins) return cevap({ hata: "Bu kombin " + (ist.cins === "kadin" ? "kadın" : "erkek") + " için; seçtiğin kişinin avatarı " + (av.cins === "kadin" ? "kadın" : "erkek") + "." }, 400, izinli);

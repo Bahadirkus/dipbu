@@ -12,7 +12,7 @@ let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kur
 const SRC = fs.readFileSync(path.join(__dirname, "..", "assets", "sepet-surucu.js"), "utf8");
 let gecen = 0, kalan = 0;
 const bak = (ad, ok, ek) => { if (ok) gecen++; else { kalan++; console.log("KALDI: " + ad + (ek ? " — " + ek : "")); } };
-const ADR = { ad: "Bahadır", soyad: "Kuş", eposta: "test@ornek.com", tel: "5321234567", il: "Ankara", ilce: "Keçiören", mahalle: "Yayla", adres: "1539. Cadde Park Vega No 6", pk: "06220" };
+const ADR = { ad: "Zeynep", soyad: "Örnek", eposta: "test@ornek.com", tel: "5321234567", il: "Ankara", ilce: "Gölbaşı", mahalle: "Çınar", adres: "100. Cadde Örnek Park No 6", pk: "06830" };
 function sayfa(url, html, onc) {
   const dom = new J.JSDOM("<!doctype html><html><body>" + html + "</body></html>", { url, runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window, msj = [];
@@ -155,14 +155,14 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   // 1c) FLO: il / ilçe / mahalle düz kutudan açılan listeden seçilir, bitmeden "Adresi Kaydet"e basılmaz; başka mağazada bu kutulara dokunulmaz
   for (const mgz of ["flo", "x"]) is.push((async () => {
     const p = sayfa("https://checkout.magaza.test/payment", '<form><input name="firstName" placeholder="Ad"><input name="lastName" placeholder="Soyad"><div id="b"></div><textarea name="street" placeholder="Adres"></textarea><button type="button" id="k">Adresi Kaydet</button></form>',
-      w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document, sec = [], L = [["İl", ["Adana", "Ankara"]], ["İlçe", ["Çankaya", "Keçiören"]], ["Mahalle", ["Yayla mah", "Bağlum mah"]]]; let kayit = "";
+      w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document, sec = [], L = [["İl", ["Adana", "Ankara"]], ["İlçe", ["Çankaya", "Gölbaşı"]], ["Mahalle", ["Çınar mah", "Bağlum mah"]]]; let kayit = "";
     const ekle = i => { if (i > 2) return; const w = d.createElement("div"); w.innerHTML = "<div class=kutu><span>" + L[i][0] + "</span><svg></svg></div>"; d.getElementById("b").appendChild(w);
       w.firstChild.addEventListener("click", () => { if (w.children.length > 1) return; const l = d.createElement("div"); l.innerHTML = '<input placeholder="Filtrele">' + L[i][1].map(x => "<div><p>" + x + "</p></div>").join(""); w.appendChild(l);
         l.addEventListener("click", e => { const t = e.target.textContent; if (L[i][1].indexOf(t) < 0) return; sec.push(t); w.querySelector("span").textContent = t; l.remove(); ekle(i + 1); }); }); };
     ekle(0); d.getElementById("k").addEventListener("click", () => { kayit = kayit || sec.join(","); });
     p.w.DIPBU_DRV({ run: "rf", store: mgz, basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
     await bekle(14000);
-    if (mgz === "flo") bak("FLO: il, ilçe ve mahalle listeden seçildi, sonra kaydedildi", kayit === "Ankara,Keçiören,Yayla mah", kayit + " / " + sec.join(",") + " " + (p.w.__dipbuLog || []).join("|").slice(0, 600));
+    if (mgz === "flo") bak("FLO: il, ilçe ve mahalle listeden seçildi, sonra kaydedildi", kayit === "Ankara,Gölbaşı,Çınar mah", kayit + " / " + sec.join(",") + " " + (p.w.__dipbuLog || []).join("|").slice(0, 600));
     else bak("düz kutudan seçim yalnızca FLO'da", sec.length === 0, sec.join(","));
     p.w.close();
   })());
@@ -178,10 +178,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     const p = sayfa("https://magaza.test/order", '<form><label>İl<input name="city" readonly></label><div id="l1"></div><label>İlçe<input name="town"></label><div id="l2"></div><textarea name="address" placeholder="Adres"></textarea></form>',
       w => Object.defineProperty(w.HTMLElement.prototype, "innerText", { get() { return this.textContent; }, configurable: true })), d = p.w.document, il = d.querySelector("[name=city]"), ic = d.querySelector("[name=town]");
     const liste = (kutu, yer, l, son) => kutu.addEventListener("click", () => { if (!kutu.readOnly || yer.innerHTML) return; yer.innerHTML = l.map(x => '<li class="selection-li">' + x + "</li>").join(""); [...yer.children].forEach(o => o.addEventListener("click", () => { kutu.value = o.textContent; yer.innerHTML = ""; if (son) son(); })); });
-    liste(il, d.getElementById("l1"), ["Adana", "Ankara"], () => { ic.value = ""; ic.readOnly = true; }); liste(ic, d.getElementById("l2"), ["Çankaya", "KEÇİÖREN"]);
+    liste(il, d.getElementById("l1"), ["Adana", "Ankara"], () => { ic.value = ""; ic.readOnly = true; }); liste(ic, d.getElementById("l2"), ["Çankaya", "GÖLBAŞI"]);
     p.w.DIPBU_DRV({ run: "rs", store: "slazenger", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
     await bekle(9000);
-    bak("silinen ilçe listeden yeniden seçildi", il.value === "Ankara" && ic.value === "KEÇİÖREN", il.value + "/" + ic.value + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
+    bak("silinen ilçe listeden yeniden seçildi", il.value === "Ankara" && ic.value === "GÖLBAŞI", il.value + "/" + ic.value + " " + (p.w.__dipbuLog || []).join("|").slice(0, 400)); p.w.close();
   })());
   // 1e) Sepeti ayrı alt alanda olan mağaza (FLO): sepette boşaltma bitince ürün sayfasında (öteki alan) ekleme adımından sürülür
   is.push((async () => {
@@ -191,7 +191,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     const q = sayfa("https://www.magaza.com.tr/urun-1", "<main></main>", w => { cz.split("; ").forEach(c => { w.document.cookie = c + ";domain=magaza.com.tr;path=/"; }); });
     q.w.DIPBU_DRV(cfg); await bekle(300);
     bak("alt alanlar arasında adım taşınır", gec === "https://www.magaza.com.tr/urun-1" && q.w.__dipbuState && q.w.__dipbuState.step === "add", gec + " " + (q.w.__dipbuState || {}).step);
-    bak("taşınan çerezde kişisel bilgi yok", !/bahad|ornek\.com|5321234567|park vega/i.test(decodeURIComponent(cz)), cz.slice(0, 200)); q.w.close();
+    bak("taşınan çerezde kişisel bilgi yok", !/zeynep|ornek\.com|5321234567|örnek park/i.test(decodeURIComponent(cz)), cz.slice(0, 200)); q.w.close();
   })());
   // 1g) Fitmoda'nın gerçek misafir formu: yalnızca e-posta ve "Giriş Yap" bağlantısı; üyelik duvarı sayılmaz, hiçbir düğmeye basılmaz
   is.push((async () => {
@@ -235,7 +235,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.w.DIPBU_DRV({ run: "r3", store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR });
     await bekle(4000);
     const d = p.w.document;
-    bak("karışık form: ad yazıldı", d.querySelector('[name=firstName]').value === "Bahadır", d.querySelector('[name=firstName]').value);
+    bak("karışık form: ad yazıldı", d.querySelector('[name=firstName]').value === "Zeynep", d.querySelector('[name=firstName]').value);
     bak("karışık form: kart kutuları boş", d.querySelector('[name=cardHolderName]').value === "" && d.querySelector('[name=kartNo]').value === "");
     p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(800); p.w.close();
   })());
@@ -332,16 +332,16 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     bak("sepette beden yazmıyor / istenen '" + sz + "': ödemeye " + (gecer ? "geçildi" : "geçilmedi"), gecer ? p.og.n > 0 : p.og.n === 0 && p.msj.includes("cart"), "basıldı: " + p.og.n + " · " + p.msj.join(",") + " " + kayit(p));
     await son(p);
   })());
-  /* Adres satırı (Bahadır'ın 22 Aralık JeansLab denemesi: mahalle, ilçe ve il iki kez yazılıp 200 karakter sınırında takılmıştı) */
-  const ilceli = '<label>İlçe*<select name="ilce"><option value="1" selected>Keçiören</option></select></label><label>İl*<select name="il"><option value="1" selected>Ankara</option></select></label>', mahli = ilceli + '<label>Mahalle<select name="mahalle"><option value="1" selected>Yayla</option></select></label>';
+  /* Adres satırı (Yöneticinin 22 Aralık JeansLab denemesi: mahalle, ilçe ve il iki kez yazılıp 200 karakter sınırında takılmıştı) */
+  const ilceli = '<label>İlçe*<select name="ilce"><option value="1" selected>Gölbaşı</option></select></label><label>İl*<select name="il"><option value="1" selected>Ankara</option></select></label>', mahli = ilceli + '<label>Mahalle<select name="mahalle"><option value="1" selected>Çınar</option></select></label>';
   for (const [ad, adres, form, beklenen] of [
-    ["tekrar eden mahalle, ilçe, il", "Yayla Mahallesi 15. Sok Bina No: 2 B Blok Daire: 32 Keçiören Ankara", ilceli, "Yayla, 15. Sok Bina No: 2 B Blok Daire: 32"],
-    ["mahallesi ayrı alanda", "Yayla Mah. 15. Sok No 2 D 3, Keçiören / Ankara", mahli, "15. Sok No 2 D 3"],
-    ["ilçe listesi select değilse", "15. Sok No 2 D 3 Ankara", '<label>İlçe*</label><div role="combobox">Keçiören</div>', "Yayla, 15. Sok No 2 D 3"],
-    ["ayrı alanı olmayan mağaza", "15. Sok No 2 D 3 Keçiören Ankara", "", "Yayla, 15. Sok No 2 D 3, Keçiören / Ankara"],
+    ["tekrar eden mahalle, ilçe, il", "Çınar Mahallesi 15. Sok Bina No: 2 B Blok Daire: 32 Gölbaşı Ankara", ilceli, "Çınar, 15. Sok Bina No: 2 B Blok Daire: 32"],
+    ["mahallesi ayrı alanda", "Çınar Mah. 15. Sok No 2 D 3, Gölbaşı / Ankara", mahli, "15. Sok No 2 D 3"],
+    ["ilçe listesi select değilse", "15. Sok No 2 D 3 Ankara", '<label>İlçe*</label><div role="combobox">Gölbaşı</div>', "Çınar, 15. Sok No 2 D 3"],
+    ["ayrı alanı olmayan mağaza", "15. Sok No 2 D 3 Gölbaşı Ankara", "", "Çınar, 15. Sok No 2 D 3, Gölbaşı / Ankara"],
     ["cadde adındaki il ellenmez", "Ankara Caddesi No 5 Daire 3", mahli, "Ankara Caddesi No 5 Daire 3"],
-    ["mahalle adlı cadde ellenmez", "Yayla Caddesi No 5 Daire 3", mahli, "Yayla Caddesi No 5 Daire 3"],
-    ["site adı ellenmez", "15. Sok No 2 Park Keçiören", mahli, "15. Sok No 2 Park Keçiören"]]) is.push((async () => {
+    ["mahalle adlı cadde ellenmez", "Çınar Caddesi No 5 Daire 3", mahli, "Çınar Caddesi No 5 Daire 3"],
+    ["site adı ellenmez", "15. Sok No 2 Park Gölbaşı", mahli, "15. Sok No 2 Park Gölbaşı"]]) is.push((async () => {
     const p = odeme("<form>" + form + '<label>Adres<textarea name="acik"></textarea></label></form>', { addr: Object.assign({}, ADR, { adres }) }), kutu = () => p.w.document.querySelector("textarea").value; p.basla();
     // Yazılmasını bekler (yavaş makinede 2,5 sn yetmiyordu), sonra değişmediğine bakar
     for (let t = 0; t < 60 && kutu() !== beklenen; t++) await bekle(250); await bekle(500);
@@ -369,18 +369,18 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     bak("adres sınırı: JeansLab, " + ad, durur ? b.n === 0 && /en çok 100 karakter/.test(p.w.document.body.textContent) : b.n > 0 && !/Adresin bu mağaza için uzun/.test(p.w.document.body.textContent), b.n + " " + kayit(p)); await son(p);
   })());
   // Mağazada kayıtlı eski adres aynı sokakla başlasa da kapı ya da daire numarası farklıysa bizim adres sayılmaz: yeni adres açılır
-  for (const [ad, yazan, acar] of [["daire farklı", "Yayla, 1539. Cadde Park Vega No 6 D 4, Keçiören", 1], ["kapı farklı", "Yayla, 1539. Cadde Park Vega No 61, Keçiören", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6 D: 12, Keçiören", 0], ["kısaltılmış aynı adres", "1539. Cadde Park Vega…", 0], ["kısaltılmış başka adres", "1539. Cadde Park Orman…", 1]]) is.push((async () => {
-    const p = odeme('<p>' + yazan + '</p><button id="y">Yeni adres ekle</button><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { addr: Object.assign({}, ADR, { adres: "1539. Cadde Park Vega No 6 D 12" }) }), y = say(p, "#y"); p.basla(); await bekle(7000);
+  for (const [ad, yazan, acar] of [["daire farklı", "Çınar, 100. Cadde Örnek Park No 6 D 4, Gölbaşı", 1], ["kapı farklı", "Çınar, 100. Cadde Örnek Park No 61, Gölbaşı", 1], ["aynı adres", "Çınar, 100. Cadde Örnek Park No 6 D: 12, Gölbaşı", 0], ["kısaltılmış aynı adres", "100. Cadde Örnek Park…", 0], ["kısaltılmış başka adres", "1539. Cadde Park Orman…", 1]]) is.push((async () => {
+    const p = odeme('<p>' + yazan + '</p><button id="y">Yeni adres ekle</button><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { addr: Object.assign({}, ADR, { adres: "100. Cadde Örnek Park No 6 D 12" }) }), y = say(p, "#y"); p.basla(); await bekle(7000);
     bak("kayıtlı adres: " + ad, acar ? y.n === 1 : y.n === 0 && /kart adimi/.test(kayit(p)), y.n + " " + kayit(p)); await son(p);
   })());
   // Hotiç: kart bölümü görünmeyen adres adımında yalnız eski adres kayıtlı ve seçili; "Ödeme adımına geç"e basılmadan yeni adres açılır
-  for (const [ad, yazan, acar] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "Yayla, 1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
+  for (const [ad, yazan, acar] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "Çınar, 100. Cadde Örnek Park No 6", 0]]) is.push((async () => {
     const p = odeme('<label><input type="radio" name="address" checked>' + yazan + '</label> <button id="y">Yeni adres ekle</button> <button id="g">Ödeme adımına geç</button>'), y = say(p, "#y"), g = say(p, "#g"); p.basla(); for (let i = 0; i < 25 && !(acar ? p.msj.includes("manual") : g.n); i++) await bekle(1000);
     bak("adres adımı, kayıtlı " + ad, acar ? y.n > 0 && g.n === 0 && p.msj.includes("manual") : y.n === 0 && g.n > 0, y.n + "/" + g.n + " " + kayit(p)); await son(p);
   })());
   // Slazenger: tek sayfada kayıtlı eski adres, "yeni adres" düğmesi yok: ödemeye hazır denmez; "Devam et" ile sürer. Aynı adreste durulmaz
-  for (const [ad, yazan, durur] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "1539. Cadde Park Vega No 6", 0]]) is.push((async () => {
-    const html = '<div><input type="radio" id="delivery-1" data-qa="delivery-address" checked><label for="delivery-1"><div>' + yazan + ' YAYLA MAH</div></label><span id="order-delivery-address-edit-btn-1" data-qa="delivery-address-edit">Düzenle</span></div><h2>Kart Bilgileri</h2><form><input name="cardnumber"></form>', run = "sl" + Math.random();
+  for (const [ad, yazan, durur] of [["başka adres", "Deneme Sokak No 1 Daire 1", 1], ["aynı adres", "100. Cadde Örnek Park No 6", 0]]) is.push((async () => {
+    const html = '<div><input type="radio" id="delivery-1" data-qa="delivery-address" checked><label for="delivery-1"><div>' + yazan + ' ÇINAR MAH</div></label><span id="order-delivery-address-edit-btn-1" data-qa="delivery-address-edit">Düzenle</span></div><h2>Kart Bilgileri</h2><form><input name="cardnumber"></form>', run = "sl" + Math.random();
     const p = odeme(html, { run }); p.basla(); await bekle(7000); const k1 = kayit(p), dn = p.msj.includes("manual") && !/kart adimi/.test(k1);
     if (durur) { p.w.DIPBU_DRV({ run, devam: 1, store: "x", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(4000); }
     bak("tek sayfada kayıtlı " + ad, durur ? dn && /kart adimi/.test(kayit(p)) : /kart adimi/.test(k1) && !p.msj.includes("manual"), kayit(p)); await son(p);
@@ -436,14 +436,14 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   // Kullanıcı Kaydet'e basıp kodu girince (form kapanır) "Devam et" ödemeye kadar sürer; form hâlâ açıksa yine Kaydet'e basılmaz
   for (const [ad, kapandi] of [["kod girildi", 1], ["form hâlâ açık", 0]]) is.push((async () => {
     const run = "sk" + Math.random(), p = odeme('<form id="f"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="k">Kaydet</button></form>', { run, store: "saatsaat" }), d = p.w.document, k = say(p, "#k"); p.basla(); await bekle(5000);
-    let n = 0; if (kapandi) { d.getElementById("f").outerHTML = "<p>" + ADR.adres + ' Keçiören Ankara</p><button id="g">Devam et</button>'; d.getElementById("g").addEventListener("click", () => { n++; d.body.innerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; }); }
+    let n = 0; if (kapandi) { d.getElementById("f").outerHTML = "<p>" + ADR.adres + ' Gölbaşı Ankara</p><button id="g">Devam et</button>'; d.getElementById("g").addEventListener("click", () => { n++; d.body.innerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; }); }
     p.w.DIPBU_DRV({ run, devam: 1, store: "saatsaat", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(6000);
     bak("Saat&Saat, " + ad, k.n === 0 && (kapandi ? n === 1 && /kart adimi/.test(kayit(p)) : !/kart adimi/.test(kayit(p))), k.n + "/" + n + " " + kayit(p)); await son(p);
   })());
   // Gerçek sayfa düzeni (23 Aralık): e-posta ve fatura formu açık kalır; koddan sonra onların düğmesine basılmaz, kart açılınca durulur. Satış sözleşmesi kullanıcıya kalır
   for (const onay of [undefined, 0]) is.push((async () => {
     const run = "sd" + Math.random(), p = odeme('<form id="login"><label>E-posta<input type="email" name="email"></label><button type="button" id="b1">Devam Et</button></form><form id="shipping_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="k">Kaydet</button></form><form id="billing_address"><label>İsim<input name="firstname"></label><label>Adres<input name="street"></label><button type="button" id="b2">Kaydet</button></form><label><input type="checkbox" id="c1">Mesafeli satış sözleşmesini okudum, onaylıyorum</label><button type="button" id="so">Siparişi Tamamla</button><div id="kart"></div>', { run, store: "saatsaat", onay }), d = p.w.document, l = ["#b1", "#k", "#b2", "#so"].map(q => say(p, q)), ay = () => l.map(x => x.n).join("/"); p.basla(); await bekle(6000);
-    const ilk = ay(), dur1 = /gelen kodu gir/.test(d.body.textContent); d.getElementById("shipping_address").innerHTML = "<p>" + ADR.adres + " Keçiören Ankara</p>";
+    const ilk = ay(), dur1 = /gelen kodu gir/.test(d.body.textContent); d.getElementById("shipping_address").innerHTML = "<p>" + ADR.adres + " Gölbaşı Ankara</p>";
     p.w.DIPBU_DRV({ run, devam: 1, store: "saatsaat", onay, cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); await bekle(3000); d.getElementById("kart").innerHTML = '<input name="cardnumber">'; await bekle(4000);
     bak((onay === 0 ? "kutular kullanıcıda, " : "") + "Saat&Saat gerçek düzen: kod uyarısı, sonra kart; başka düğmeye ve sözleşmeye dokunulmaz", dur1 && ilk === "0/0/0/0" && ay() === "0/0/0/0" && !d.getElementById("c1").checked && /kart adimi/.test(kayit(p)), ilk + " " + ay() + " " + d.getElementById("c1").checked + " " + kayit(p)); await son(p);
   })());
@@ -495,8 +495,8 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   // 16) Liste süzgeci Türkçe harfi tanımıyorsa (Columbia) tam listeden birebir aynı ilçe seçilir
   is.push((async () => {
     const p = odeme('<form><label>İlçe<input name="ilce" role="combobox"></label></form><ul role="listbox"></ul>'), d = p.w.document, i = d.querySelector("input"), u = d.querySelector("ul");
-    i.addEventListener("input", () => { u.innerHTML = i.value ? "" : "<li>KEÇİ</li><li id='k'>KEÇİÖREN</li>"; const k = d.getElementById("k"); if (k) k.addEventListener("click", () => { p.secilen = 1; u.innerHTML = ""; }); });
-    p.basla(); await bekle(5000); bak("liste süzgeci: KEÇİÖREN seçildi", p.secilen === 1, kayit(p)); await son(p);
+    i.addEventListener("input", () => { u.innerHTML = i.value ? "" : "<li>KEÇİ</li><li id='k'>GÖLBAŞI</li>"; const k = d.getElementById("k"); if (k) k.addEventListener("click", () => { p.secilen = 1; u.innerHTML = ""; }); });
+    p.basla(); await bekle(5000); bak("liste süzgeci: GÖLBAŞI seçildi", p.secilen === 1, kayit(p)); await son(p);
   })());
   // 17) Adres mağazada zaten kayıtlıysa (GAP) açık kalan pencere kapatılır; kayıtlı adres görünmüyorsa kapatılmaz
   for (const [arka, kapanir] of [["<p>" + ADR.adres + "</p>", 1], ["", 0]]) is.push((async () => {
@@ -640,10 +640,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   // Colin's adres formu (gerçek sayfanın alan adları): mahalle kutusunun adında ilçe de geçer; telefon kutuları biçimli değer bekler; "ÖDEME YAP"a basılmaz
   is.push((async () => {
     const o = l => '<option disabled>Seçiniz</option>' + l.map((x, i) => '<option value="' + (i + 1) + '">' + x + "</option>").join("");
-    const p = odeme('<form id="opcAddressForm"><input name="FirstName" placeholder="Ad"><input name="LastName" placeholder="Soyad"><input name="MobilePhoneCode" placeholder="GSM Kodu" minlength="7"><input name="MobilePhoneNumber" placeholder="Cep Telefonu" minlength="9" maxlength="9"><select name="CityId">' + o(["Ankara", "İzmir"]) + '</select><select name="CityCountyId">' + o(["Çankaya", "Keçiören"]) + '</select><select name="CityCountyDistrictId">' + o(["Etlik", "Yayla"]) + '</select><textarea name="Address1" placeholder="Adres"></textarea><input type="submit" id="k" value="Kaydet"></form><input type="submit" id="o" value="ÖDEME YAP">', { store: "colins" }), d = p.w.document;
+    const p = odeme('<form id="opcAddressForm"><input name="FirstName" placeholder="Ad"><input name="LastName" placeholder="Soyad"><input name="MobilePhoneCode" placeholder="GSM Kodu" minlength="7"><input name="MobilePhoneNumber" placeholder="Cep Telefonu" minlength="9" maxlength="9"><select name="CityId">' + o(["Ankara", "İzmir"]) + '</select><select name="CityCountyId">' + o(["Çankaya", "Gölbaşı"]) + '</select><select name="CityCountyDistrictId">' + o(["Etlik", "Çınar"]) + '</select><textarea name="Address1" placeholder="Adres"></textarea><input type="submit" id="k" value="Kaydet"></form><input type="submit" id="o" value="ÖDEME YAP">', { store: "colins" }), d = p.w.document;
     let kay = null, od = 0; d.getElementById("k").addEventListener("click", ev => { ev.preventDefault(); const f = n => d.querySelector("[name=" + n + "]"); kay = kay || [f("MobilePhoneCode").value, f("MobilePhoneNumber").value, f("CityCountyId").selectedOptions[0].textContent, f("CityCountyDistrictId").selectedOptions[0].textContent].join("|"); }); d.getElementById("o").addEventListener("click", ev => { ev.preventDefault(); od++; });
     p.basla(); for (let t = 0; t < 40 && !kay; t++) await bekle(500);
-    bak("Colin's adres formu dolar ve kaydedilir", kay === "0 (532)|123 45 67|Keçiören|Yayla" && !od, kay + " " + od + " " + kayit(p)); await son(p);
+    bak("Colin's adres formu dolar ve kaydedilir", kay === "0 (532)|123 45 67|Gölbaşı|Çınar" && !od, kay + " " + od + " " + kayit(p)); await son(p);
   })());
   // Hatemoğlu (24 Aralık): çerez seçimi sayfayı yenileyince /sepet geçişi iptal oluyor. Aynı ürün sayfasına geri gelindiyse aynı adres yeniden denenir, "sepet sayfası yok" sayılmaz; döngüye de girmez
   for (const adim of ["bos", "cart", "add"]) is.push((async () => {

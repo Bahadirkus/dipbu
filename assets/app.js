@@ -136,10 +136,10 @@
   let swiped = new Set(load("ir-swiped", []));    // "Sırayla keşfet"te bakılan ürünler (ürün kimliği)
   // Teslimat adresi (yalnızca uygulamada, Profil'den eklenir): bu cihazda saklanır; sunucuya yalnızca e-posta, doğrulama kodu için gider (saklanmaz)
   /* Adreslerim (22 Aralık): { s: 2, l: [adres], v: varsayılanın kimliği, ep: [doğrulanmış e-postalar] }. addr: ödemede kullanılacak adres (sepette
-     seçilen, yoksa varsayılan). E-posta doğrulamasından önceki tek adresli kayıt bir kez bütünüyle silinir (Bahadır); yeni kayda dokunulmaz. */
+     seçilen, yoksa varsayılan). E-posta doğrulamasından önceki tek adresli kayıt bir kez bütünüyle silinir (karar); yeni kayda dokunulmaz. */
   let ADR = load("ir-addr", null), adrSecili = "";
   if (!ADR || ADR.s !== 2 || !Array.isArray(ADR.l)) { if (ADR) try { localStorage.removeItem("ir-addr"); } catch (e) {} ADR = null; }
-  // ADR.on: mağazaların zorunlu kutularını kullanıcı adına işaretleme izni (1 verdi, 0 vermedi, yok: hiç sorulmadı, ilk ödemede sorulur). Adres formunda zorunludur (Bahadır, 26 Aralık)
+  // ADR.on: mağazaların zorunlu kutularını kullanıcı adına işaretleme izni (1 verdi, 0 vermedi, yok: hiç sorulmadı, ilk ödemede sorulur). Adres formunda zorunludur (karar, 26 Aralık)
   if (ADR && ADR.on === undefined && ADR.l.some(a => a.onay === 1)) ADR.on = 1;
   const adrBul = id => (ADR && ADR.l.find(a => a.id === id)) || null;
   let addr = null;
@@ -690,7 +690,7 @@
       })
       /* Mağaza eski fiyat yazmasa bile kendi ölçümümüzde düşüş gördüysek ürün listede kalır (Dipbu onaylı); görmediysek mağazanın
          yazdığı eski fiyat şart: ürün mağazanın yüzdesiyle, onaysız gösterilir. Eskiden 7 gün ölçülüp düşüşü görülmeyen ürün
-         gizleniyordu; ölçüm 7. güne gelince JeansLab, Dagi, Columbia ve Puma neredeyse boşaldı (22 Aralık 2026, Bahadır'ın kararı).
+         gizleniyordu; ölçüm 7. güne gelince JeansLab, Dagi, Columbia ve Puma neredeyse boşaldı (22 Aralık 2026, karar).
          İndirimi olmayan ürün sepette duruyorsa satılmaya devam eder: INDIRIMSIZ'da, üstü çizili fiyatı ve yüzdesi olmadan tutulur. */
       .filter(o => !o.tuk && (o.ger || o.old > o.eff) || (o.ref = o.eff, o.pct = 0, INDIRIMSIZ[o.u] = o, false))
       .sort((a, b) => (b.pz || 0) - (a.pz || 0) || b.pct - a.pct || a.eff - b.eff);
@@ -2662,7 +2662,7 @@
       "</div></article>" +
       (simSepet.length ? '<section class="section" style="margin-top:28px">' + secHead("Sepetindeki mağazalarda benzerleri", "Aynı kargoda gelir", "", "") + '<div class="rail">' + simSepet.map(y => findCard(y)).join("") + "</div></section>" : "") +
       (sim.length ? '<section class="section" style="margin-top:28px">' + secHead("Benzer ürünler", PMAP[x.p].name + ", en yüksek indirim önce", "#/urun/" + x.p, "Tümü") + '<div class="rail">' + sim.map(y => findCard(y)).join("") + "</div></section>" : "") +
-      /* Alt çubuk: fiyat ve Sepete ekle. Mağazaya yalnız sepetten gidilir (Bahadır, 24 Aralık): her sepet satırında mağazanın bağlantısı var. */
+      /* Alt çubuk: fiyat ve Sepete ekle. Mağazaya yalnız sepetten gidilir (karar, 24 Aralık): her sepet satırında mağazanın bağlantısı var. */
       '<div class="actionbar"><div class="actionbar-in it-bar' + (tekVar(x) ? " iki" : "") + '"><div class="it-barp"><small>' + (x.eff < x.now ? "Sepette" : x.pct > 0 ? "%" + x.pct + " indirimli" : "Fiyat") + "</small><b>" + tlx(x.eff) + "</b></div>" + (tekVar(x) ? tekDugme(x) : "") +
         (x.tuk ? '<button class="btn accent it-sep" disabled>Mağazada tükendi</button>' : inCart
           ? '<a class="btn accent it-sep" href="#/sepet">' + I.check + "Sepette</a>"
@@ -2734,7 +2734,7 @@
     if (j.d === "tamam" && (SIPA.odeme || j.y && no) && autoRes && autoRes.items && l.length) { sipYaz(SIPA.s, no, l); SIPA.tamam = { no, id: (SIP[0] || {}).id }; }
     else if (j.d === "tamam" || j.d === "belki") sipBekle();
   }
-  // Her düğme ne olacağını da yazar: "Evet / Hayır" tek başına anlaşılmıyordu (Bahadır, 25 Aralık 2026)
+  // Her düğme ne olacağını da yazar: "Evet / Hayır" tek başına anlaşılmıyordu (karar, 25 Aralık 2026)
   const sipSoru = (s, baslik, sonraki) => (baslik ? '<h2 id="sheet-t">' + esc(BRANDS[s].name) + " siparişini tamamladın mı?</h2>" : '<b class="sip-bas">' + esc(BRANDS[s].name) + " siparişini tamamladın mı?</b>") +
     '<div class="sip-soru"><button class="sip-cvp koyu" data-sip-evet="' + esc(s) + '"><b>Evet, sipariş verdim</b><small>' + (sonraki ? "Sıradaki mağaza açılır: " + esc(BRANDS[sonraki].name) : "Geçmiş siparişlere taşınır") + "</small></button>" +
     '<button class="sip-cvp" data-sip-hayir="' + esc(s) + '"><b>Hayır, vermedim</b><small>Ürünler sepette kalır</small></button></div>';
@@ -3058,7 +3058,7 @@
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
   // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok.
   // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür.
-  // Saat&Saat (telefona kod) ve Hatemoğlu da öyle (Bahadır, 23 Aralık): T.C. kimlik numarası Dipbu'da sorulmaz ve saklanmaz, mağaza isterse kullanıcı mağazanın kutusuna yazar
+  // Saat&Saat (telefona kod) ve Hatemoğlu da öyle (karar, 23 Aralık): T.C. kimlik numarası Dipbu'da sorulmaz ve saklanmaz, mağaza isterse kullanıcı mağazanın kutusuna yazar
   const SEPET_YALNIZ = load("ir-kayit", 0) === 1 && load("ir-tam", 0) === 1 ? {} : { kutahyaporselen: "üyelik istiyor" };
   const sepetYazi = s => SEPET_YALNIZ[s] ? "Sepete git" : "Ödemeye geç";
   // Sürücü önce siteden okunur (mağaza sayfası değişince uygulama güncellemesi beklemeden düzeltilebilsin), olmazsa paketteki kopya kullanılır
@@ -3401,7 +3401,7 @@
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   /* Sipariş verildi. Sırayla ödemede mağaza kaldıysa akıştan çıkılmaz: soruya cevap verildiyse (gec) sıradaki açılır, onay kendiliğinden
-     görüldüyse sıradaki sorulur. Ekran değişmez, kullanıcı sepette kalır (Bahadır, 26 Aralık 2026) */
+     görüldüyse sıradaki sorulur. Ekran değişmez, kullanıcı sepette kalır (karar, 26 Aralık 2026) */
   function sipBitti(sirada, yazi, gec) {
     const y = sirada ? siraKalan() : "";
     if (y && gec) { siraGit(1); return; }
@@ -4390,7 +4390,7 @@
       hakBolum() + kuponForm() + "</section>";
   }
   // Kupon alanı (influencer kuponu ve mağaza inceleme kodu): herkes görür; üye olmayan kullanınca üye ol ekranı açılır
-  /* Kutu sitede, iPhone'da ve Android'de profilde hep durur (Bahadır, 24 Aralık 2026; App Store 3.1.1 riski biliniyor, inceleme notunda yazılı).
+  /* Kutu sitede, iPhone'da ve Android'de profilde hep durur (karar, 24 Aralık 2026; App Store 3.1.1 riski biliniyor, inceleme notunda yazılı).
      Bağlantıyla (dipbu.app/k/KOD) gelen kupon da aynı hesaba yazılır; bir hesapta tek influencer kuponu olur, iki yoldan iki kez sayılmaz. */
   const kuponForm = () => '<details class="davet-d"><summary>Dipbu kuponun var mı?</summary><form class="davet-f" data-davet-form><label for="davet-k">Jeton ya da Plus kazandırır; mağazada geçmez.</label><div><input id="davet-k" name="kod" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kupon"><button class="btn line">Kullan</button></div></form></details>';
   // Girişsiz kupon: inceleme kodu hemen Plus açar; influencer kuponu saklanır ve üye ol ekranı açılır (üye olunca hesaba eklenir)
@@ -4430,7 +4430,7 @@
   const jetonSay = H => H && H.manken && typeof H.manken.kalan === "number" ? Math.max(0, H.manken.kalan) : 0;
   const jetonYaz = H => H && H.sinirsiz ? "Sınırsız" : String(jetonSay(H));   // deneme hesabı
   /* Jeton ekranındaki tek küçük kaynak satırı (başka yerde ayrım yok): "100 jeton 14 Ocak'ta yenilenir · 12 jeton kalıcı",
-     Plus değilse yalnız "12 jetonun süresi dolmaz"; haftalık 3 jeton yazılmaz (Bahadır, 27 Aralık). Kalıcı: satın alınan ve hediye jeton (süresi dolmaz). */
+     Plus değilse yalnız "12 jetonun süresi dolmaz"; haftalık 3 jeton yazılmaz (karar, 27 Aralık). Kalıcı: satın alınan ve hediye jeton (süresi dolmaz). */
   const AY_EK = ["'ta", "'ta", "'ta", "'da", "'ta", "'da", "'da", "'ta", "'de", "'de", "'da", "'ta"];
   const tarihEkli = t => { const d = new Date(t); return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + AY_EK[d.getMonth()]; };
   function jetonKaynak(H) {
@@ -4835,7 +4835,7 @@
       '<button class="btn block ghost" data-close-sheet>Şimdi değil</button>';
     return alt;
   }
-  /* Sitede Kendinde gör: giriş yoksa ya da avatar yoksa yalnız "Dipbu'yu indir" (Bahadir, 27 Aralık 2026: ayrıntı yazma). not: avatarı olan üyeye
+  /* Sitede Kendinde gör: giriş yoksa ya da avatar yoksa yalnız "Dipbu'yu indir" (karar, 27 Aralık 2026: ayrıntı yazma). not: avatarı olan üyeye
      tek satır neden · giris: girişten sonra dönülecek yer (undefined: giriş düğmesi yok). Avatarı olan üye giriş yapınca görselini burada da alır. */
   async function indirPencere(not, giris) {
     const kb = AV_KB; if (!window.DIPBU_UYGULAMA) await new Promise(r => { uygLinkler(r); setTimeout(r, 1500); });
@@ -6309,7 +6309,7 @@
     }
     aiKaydet(); aiDevam();
   }
-  /* ===== Yazılan her mesajı önce yapay zekâ okur (27 Aralık 2026, Bahadır'ın kararı) =====
+  /* ===== Yazılan her mesajı önce yapay zekâ okur (27 Aralık 2026, karar) =====
      Model önceki mesajları ve panodaki kombini görür, yalnızca ne istendiğini alanlara ayırır (api/anla.js). İsteği buradaki kurallar uygular:
      ürün, beden, bütçe, stok, renk ve kişi denetimi hep kuralların işidir. Düğmeler ve öneri çipleri kurallarla, anında çalışır. Cevap 7 saniyede
      gelmezse ya da bozuksa mesajı eskisi gibi kurallar okur. */
@@ -6850,7 +6850,7 @@
     const l = gordum(), yeni = kb.slotlar.map(s => { const a = slotListe(s, kb, src), x = s.sec >= 0 && a[Math.min(s.sec || 0, a.length - 1)]; return x ? urunKod(x) : ""; }).filter(Boolean);
     GORDU = l.filter(e => !yeni.includes(e[0])).concat(yeni.map(u => [u, kb.tz])).slice(-90); save("ir-ai-gor", GORDU);
   }
-  /* ===== Karma kombin (26 Aralık 2026, Bahadır'ın kararı) =====
+  /* ===== Karma kombin (26 Aralık 2026, karar) =====
      Yeni kombin isteğinde kurallar kişiye uygun ve stoktaki aday ürünleri seçer (parça başına en çok 4, birkaç şablondan), son kombini yapay
      zekâ yalnızca bu adaylardan kurar (api/kur.js); seçim kurallarla denetlenir. Cevap gelmez, geç kalır ya da kombin eksik olursa kuralların
      hazır kombini gösterilir. Son gösterilen ürünler (ir-ai-gor) aday olmaz: aynı istekte ürünler yinelenmez. Yazarak değiştirme ve Karıştır
@@ -7613,7 +7613,7 @@
     if (j.hata) { toast(j.hata); return; }
     B.durum = "tamam"; ciz();
   }
-  /* Görsel hazırlanırken (Mankende gör, Kendinde gör, avatar): çalıştığı uzaktan belli olsun. Üç küçük nokta büyük gri alanda donmuş gibi duruyordu (Bahadir,
+  /* Görsel hazırlanırken (Mankende gör, Kendinde gör, avatar): çalıştığı uzaktan belli olsun. Üç küçük nokta büyük gri alanda donmuş gibi duruyordu (karar,
      27 Aralık 2026). Kutuda ışık gezer, altındaki çizgi geçen süreyle dolar ve görsel gelmeden bitmez; "Hareketi Azalt" açıkken de çizgi ilerler. */
   const bekleDolu = (t0, sn) => Math.min(95, Math.round(100 * (1 - Math.exp(-1.6 * (Date.now() - t0) / 1000 / sn))));
   let BEKLE_T = 0;
@@ -7644,7 +7644,7 @@
     track("manken_kaydet", {}); mankenCiz(M);
   }
   /* Görsel isteği, sonucunu yalnız kendi penceresine yazar (el.m: pencerenin isteği). Kapatılan Mankende gör'ün görseli, ardından açılan Kendinde gör'de çıkıyordu
-     (Bahadir, 26 Aralık 2026): iki pencerenin de içi benzer, pencere içindeki öğeden tanınmaz. */
+     (karar, 26 Aralık 2026): iki pencerenin de içi benzer, pencere içindeki öğeden tanınmaz. */
   const isinPenceresi = M => { const el = document.getElementById("sheet"); return !!M && el && el.m === M && !el.dataset.kapaniyor ? el : null; };
   const mankenCiz = M => { const el = isinPenceresi(M), sh = el && el.querySelector(".sheet"); if (sh) { sh.innerHTML = '<div class="sheet-grab"></div>' + mankenHtml(M); if (M.durum === "limit") hakTeklifGoruldu(M.limit); } };
   // Düğme yerinde güncellenir (açık pencereyi bozmamak için sayfa yeniden çizilmez)
@@ -9561,7 +9561,7 @@
     return ["", ""];
   }
   // Kayıtlı adres mağazaya yazılabilir mi: zorunlu alanlar dolu, telefon ve e-posta biçimi doğru, ileti izni verilmiş
-  /* E-posta hesaptan kendiliğinden yazılmaz (Bahadır, 22 Aralık): Apple ile girişte hesaptaki adres Apple'ın gizli adresi olabilir, mağazanın iletisi
+  /* E-posta hesaptan kendiliğinden yazılmaz (karar, 22 Aralık): Apple ile girişte hesaptaki adres Apple'ın gizli adresi olabilir, mağazanın iletisi
      ona ulaşmaz. Yazılan adres kodla doğrulanmadan (ADR.ep) ödemeye geçilmez; doğrulama e-posta başınadır, ikinci adreste yeniden istenmez; hesabın Google/Apple'ca doğrulanmış adresiyle aynıysa kod istenmez. */
   const epGizli = e => /@privaterelay\.appleid\.com$/i.test(String(e || ""));
   const epHesap = e => !!e && !epGizli(e) && !!UYE && String(UYE.eposta || "").trim().toLowerCase() === e;
@@ -9686,7 +9686,7 @@
     }
     const r = await epIste("kod", { eposta: e }), f = document.getElementById("ep-form"); if (!f || EP.e !== e) return;
     const ac = document.getElementById("ep-ac");
-    if (r.kapali) {     // kod gönderilemiyor (posta hizmeti kapalı ya da günlük kota dolu): onaysız e-postayla ödemeye geçilmez (Bahadır, 23 Aralık)
+    if (r.kapali) {     // kod gönderilemiyor (posta hizmeti kapalı ya da günlük kota dolu): onaysız e-postayla ödemeye geçilmez (karar, 23 Aralık)
       ac.textContent = "Kod şu an gönderilemiyor. " + (EP.nereden === "form" ? "Adresin kaydedildi, ödemeye geçerken yeniden isteriz." : "Biraz sonra yeniden dene.");
       f.querySelector(".fld").remove(); f.querySelector(".btn.accent").remove(); epHata(""); epSay(0);
       if (EP.sepet) f.insertAdjacentHTML("beforeend", EP.sepet); return;

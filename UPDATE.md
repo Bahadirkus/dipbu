@@ -93,6 +93,9 @@ Sitede her sayfanın kendi adresi ve kendi HTML dosyası vardır (dipbu.app/kupo
 - Calvin Klein eklendi (tr.calvinklein.com, "Seçili Ürünlerde Sezon Sonu İndirimi"). `data/campaigns.js` içindeki BRANDS listesine de eklendi — kampanya işini yapan gece görevi bu markayı silmemeli.
 - Vakko (outlet) ve Swarovski (outlet) eklendi. Bu iki mağaza ürün listesini sunucuda boş gönderir; `tools/scrape/dom.js` onları Playwright ile gerçek tarayıcıda açıp okur ve `tools/scrape/dom-rows.json` dosyasına yazar (depoya girmez). `run.js` bu dosyayı yalnızca 2 saatten yeniyse kullanır: eski fiyat gösterilmesindense mağaza atlanır. BRANDS listesindeki `vakko` ve `swarovski` da silinmemeli.
 
+## Sunucu kodunun ayrılması
+- Plan ve komutlar: `tools/ayir/GECIS.md`.
+
 ## Depo gizliyken
 - Worker depodaki dosyaları anahtarla okur (`api/guncelleme.js` `depoOku`). `GITHUB_ANAHTAR` yalnız bu depoda "Actions: Read and write" ve "Contents: Read-only" yetkili olmalı. Contents yetkisi yoksa ve depo gizliyse yayın denetimi, mağaza izleme ve mağaza ekleme veriyi okuyamaz.
 - Yönetim sayfası iş durumlarını Worker'dan alır (`/hak/yonetim/isler`), GitHub'a kendisi sormaz.

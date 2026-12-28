@@ -41,6 +41,15 @@ const TABAN_TOHUM = { kadin: 3, erkek: 2 };   // seçilen manken adayı (GET /ma
 const PANO = 504, EN_COK_URUN = 6, EN_BUYUK_GIRDI = 8e6, EN_BUYUK_CIKTI = 1.9e6, BAS_KIRP = 0.20, BAS_KIRP_GK = 0.15, BAS_ROL = /^(ust|dis|ceket)$/;
 // Dipbu katalogundaki ürün fotoğraflarının sunucuları (data/katalog/*.js ve data/products.js görsel adresleri)
 const GORSEL_SUNUCU = /(^|\.)(mncdn\.com|akinoncloudcdn\.com|cdn\.shopify\.com|images\.puma\.com|hatemoglu\.com|slazenger\.com\.tr|konyalisaat\.com\.tr|saatvesaat\.com\.tr|crwizard\.com)$/;
+/* Yönetimden eklenen mağazanın kendi fotoğraf sunucusu sitedeki listede durur (tools/feed/magaza-ekle.js). Yalnız tanınmayan bir sunucu gelince,
+   saatte en çok bir kez okunur; okunamazsa eldeki liste kalır. */
+let EK_SUNUCU = [], ekAn = 0;
+const sunucuMu = h => GORSEL_SUNUCU.test(h) || EK_SUNUCU.some(x => h === x || h.endsWith("." + x));
+export async function ekSunucu(resimler, cek = fetch, simdi = Date.now()) {
+  if (simdi - ekAn < 3600e3 || !(Array.isArray(resimler) ? resimler : []).slice(0, 14).some(u => { try { return !sunucuMu(new URL(u).hostname); } catch (e) { return false; } })) return;
+  ekAn = simdi;
+  try { const r = await cek("https://dipbu.app/data/gorsel-sunucu.json", { signal: AbortSignal.timeout(4000) }), l = r.ok ? await r.json() : null; if (Array.isArray(l)) EK_SUNUCU = l.filter(x => /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(x)).slice(0, 200); } catch (e) {}
+}
 const KAT_AD = { mont: "coat", ceket: "jacket", takim: "suit", triko: "knit sweater", sweat: "sweatshirt", gomlek: "shirt", tisort: "t-shirt", bluz: "blouse",
   elbise: "dress", tesettur: "modest long dress", pantolon: "trousers", spor: "sportswear set", ayakkabi: "shoes", bot: "boots", canta: "bag" };
 // Parçanın kombindeki yeri (istemci de gönderir; eski uygulama göndermezse kategoriden çıkarılır)
@@ -102,7 +111,7 @@ export function mankenIstek(g, aks, aksEnCok, enAz = 2) {   // enAz 1: ürün sa
   const urunler = [], gorulen = new Set();
   for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 14) : [])) {
     let a; try { a = new URL(String(u && u.img || "")); } catch (e) { continue; }
-    if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
+    if (a.protocol !== "https:" || !sunucuMu(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
@@ -651,6 +660,7 @@ export async function gkMankenUret(env, kaynak) {
   if (new Date(Date.now() + 3 * 3600e3).getUTCHours() >= 6 && ["kadin", "erkek"].some(c => !((V.gunler || {})[gun] || {})[c])) yayin = "kurulmadı";
   for (const cins of ["kadin", "erkek"]) { const ana = ((V.gunler || {})[gun] || {})[cins], ADAY = [ana, ...(((V.yedek || {})[gun] || {})[cins] || [])].filter(k => k && Array.isArray(k.mnk) && k.mnk.length > 1); let red = 0;
    for (const G of ADAY) {
+    await ekSunucu(G.mnk.map(u => u && u.img));
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
@@ -710,6 +720,7 @@ export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
   if (g && g.avatar) return kendindeUcu(req, env, url, cevap, izinli, ctx, g);   // Kendinde gör: sabit manken yerine kişinin avatarı (2 jeton)
   const aksVar = !!(env.MANKEN_AKSESUAR_INCELEME && g && Array.isArray(g.urunler) && g.urunler.some(u => u && AKS_AD[u.rol]));
+  await ekSunucu(g && Array.isArray(g.urunler) ? g.urunler.map(u => u && u.img) : []);
   const ist = mankenIstek(g, aksIzin(env, aksVar && await incelemeHesabi(req, env, g)), env.MANKEN_AKS_EN_COK);
   if (typeof ist === "string") { kayit({ ok: false, red: ist, n: Array.isArray(g && g.urunler) ? g.urunler.length : 0 }); return cevap({ hata: ist }, 400, izinli); }
   // Günün kombininin denetimden geçmiş görseli varsa herkese o verilir; yoksa kişinin görseli güncel istem sürümüyle aranır

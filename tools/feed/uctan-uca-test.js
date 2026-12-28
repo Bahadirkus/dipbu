@@ -4,7 +4,7 @@
    run.js → build-products.js → build-catalog.js. Hat çökmemeli, katalog satırları beklenen alanları taşımalı. */
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
 const ROOT = path.join(__dirname, "..", ".."), T = fs.mkdtempSync(path.join(os.tmpdir(), "dipbu-e2e-"));
-for (const d of ["tools", "data", "assets", "api"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
+for (const d of ["tools", "data", "assets"]) fs.cpSync(path.join(ROOT, d), path.join(T, d), { recursive: true, filter: s => !/[\\/]data[\\/]katalog([\\/]|$)/.test(s) });
 fs.mkdirSync(path.join(T, "data", "katalog"), { recursive: true });
 /* Eski düzende ikinci renk "<ilk rengin adresi>#renk-<renk>" adıyla tutuluyordu: o adla kayıtlı fiyat geçmişi
    rengin kendi adresine taşınmalı (ölçtüğümüz gün sayısı sıfırlanmasın) */

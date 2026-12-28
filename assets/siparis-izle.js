@@ -7,7 +7,7 @@
      {"d":"tamam","no":"…","y":1} onay yazısı görünüyor ("Siparişiniz alındı", "Ödeme tamamlandı"…). no: sayfada sipariş numarası yazıyorsa.
                                  y: adres de onay sayfası (…/success, …/completed); app.js ödeme ekranının bu alışverişte görülmüş olmasını arar;
                                  yalnız numara ve onay adresi birlikteyse aramaz
-   Kural (Bahadır, 25 Aralık 2026): onay yazısı görülünce sorulmadan geçmiş siparişe geçer, görülmezse sorulur. Onay olmayan yazılar elenir:
+   Kural (karar, 25 Aralık 2026): onay yazısı görülünce sorulmadan geçmiş siparişe geçer, görülmezse sorulur. Onay olmayan yazılar elenir:
    ödeme düğmesi ya da kart alanı olan sayfa, reddedilen ya da beklenen ödeme, adım çubuğu, koşul cümlesi, eski siparişler, doldurulan form.
    Siteden okunur: mağaza sayfasını değiştirirse uygulama güncellemesi beklemeden düzeltilir (tools/siparis-testi.js). */
 window.DIPBU_SIP = function () {

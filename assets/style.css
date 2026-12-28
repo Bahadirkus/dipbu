@@ -2146,7 +2146,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .ai-ekle span{flex:none;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;color:var(--muted)}
 .ai-ek{flex:none;min-height:38px;padding:0 14px;border-radius:19px;background:var(--paper);box-shadow:none;font-size:14px;font-weight:600;transition:transform .1s var(--press)}
 .ai-ek:active{transform:scale(.95)}
-/* Ana düğme: Kendinde gör siyah, Mankende gör yanında beyaz (Bahadır, 25 Ara) */
+/* Ana düğme: Kendinde gör siyah, Mankende gör yanında beyaz (karar, 25 Ara) */
 .pano-mnk{margin:16px 0 0}
 .pano-mnk .pano-manken{min-height:50px;border-radius:14px;font-size:15px;font-weight:600}
 .pano-mnk .pano-kendinde{background:var(--ink);color:#fff}
@@ -2165,7 +2165,7 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .pano-mnk .pano-manken .jt-1{margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
 .pano-mnk .pano-kendinde .jt-1{color:#c7c7cc}
 @media (max-width:459px){.pano-mnk .pano-manken{flex-basis:auto;font-size:15px;gap:8px;padding:0 14px}.pano-mnk .pano-manken .jt-1{font-size:13px}}
-/* Daha sade kombin (Bahadır, 22 Ara): parça kartında yalnızca ürün, "Değiştir" ve çıkar (×). Kilit, ‹ › okları ve
+/* Daha sade kombin (karar, 22 Ara): parça kartında yalnızca ürün, "Değiştir" ve çıkar (×). Kilit, ‹ › okları ve
    "N seçenekten" sayacı gizli (öğeler sayfada durur; Değiştir alternatifleri listeler). Stil notu 2 satır.
    Sohbette "Üye ol" satırı yalnızca boş sayfada. */
 .ks-ic[data-kskilit],.ks-ok,.ks-sira{display:none}

@@ -332,7 +332,7 @@ const kizErkekVeri = () => {
           await h.bas("[data-ep-yeni]"); bak("e-posta: hizmet dönünce aynı pencerede kod istenir", /kod gönderdik/.test(sh(h).textContent) && !!sh(h).querySelector("[name=kod]") && h.t.hatalar.length === 0, sh(h).textContent + h.t.hatalar.join("|")); h.t.w.close(); } }
       const q = await kur(false, uc.slice(1)); await q.bas("[data-sira-basla]");
       bak("sırayla öde: adres yoksa mağaza açılmaz, adres sorulur", q.acilan.length === 0 && !!q.t.d.querySelector("[data-cart-adres]"));
-      // İlk alışverişteki pencere (Bahadır, 22 Aralık: "adres ekle çalışmıyor"): iki düğmesi de tek mağazada denenir
+      // İlk alışverişteki pencere (karar, 22 Aralık: "adres ekle çalışmıyor"): iki düğmesi de tek mağazada denenir
       { const i1 = await kur(null, [uc[2]]); await i1.bas("[data-cart-auto]"); await i1.bas("[data-cart-adres]"); await bekle(400);
         const form = i1.t.w.location.hash.indexOf("#/adres") === 0 && !!i1.t.d.getElementById("addr-form") && !i1.t.d.getElementById("sheet") && !(i1.t.w.history.state && i1.t.w.history.state.pencere); i1.t.w.close();
         const i2 = await kur(null, [uc[2]]); await i2.bas("[data-cart-auto]"); await i2.bas("[data-cart-only]");
@@ -394,7 +394,7 @@ const kizErkekVeri = () => {
           const e = await kur(true, [ak], { sor: 1, adr: { onay: 1 } }); await e.bas("[data-cart-auto]"); bak("kutu izni: adres formunda önceden verilmiş izin geçerli, yeniden sorulmaz", e.acilan.length === 1 && /"onay":1/.test(cf(e.acilan[0])) && !/"onay":0/.test(cf(e.acilan[0]))); e.t.w.close();
           const v = await kur(true, uc, { sor: 1, adr: { onay: 0 } }); await v.bas("[data-sira-basla]"); const v0 = SOR.test(sh(v)) && v.acilan.length === 0; v.t.d.querySelector("[data-close-sheet]") ? await v.bas("[data-close-sheet]") : v.t.w.history.back(); await bekle(500); const v1 = v.acilan.length === 0 && L(v).on === undefined;
           await v.bas("[data-sira-basla]"); await v.bas('[data-kutu="1"]'); await bekle(500); bak("kutu izni: sırayla ödede de bir kez sorulur, kapatılırsa izin sayılmaz", v0 && v1 && v.acilan.length === 1 && /"onay":1/.test(cf(v.acilan[0])), [v0, v1, v.acilan.length].join()); v.t.w.close();
-          // Bahadır, 26 Aralık: kutu işaretlenmeden adres kaydedilmez; kendiliğinden işaretli gelmez, nedeni yazar
+          // Karar, 26 Aralık: kutu işaretlenmeden adres kaydedilmez; kendiliğinden işaretli gelmez, nedeni yazar
           const z = await kur(true, [ak], { sor: 1 }), F = () => z.t.d.getElementById("addr-form"); z.t.w.location.hash = "#/adres/a1"; await bekle(1500); const z0 = F().elements.onay.checked; F().elements.etk.value = "Ev"; F().elements.tel.value = "5321234567"; F().elements.adres.value = "Moda Caddesi No 12 Daire 3";
           for (const a of ["iller", "34"]) new Function("window", fs.readFileSync(path.join(ROOT, "data/adres", a + ".js"), "utf8"))(z.t.w); for (const [n, d] of [["il", "İstanbul"], ["ilce", "Kadıköy"], ["mahalle", z.t.w.ADRES_MAH["34"]["Kadıköy"][0]]]) { const o = z.t.d.createElement("option"); o.textContent = d; F().elements[n].innerHTML = ""; F().elements[n].appendChild(o); F().elements[n].value = d; } await z.bas("[data-addr-save]");
           const zy = (z.t.d.getElementById("addr-err") || {}).textContent || "", z1 = !!F() && L(z).on === undefined && !L(z).l[0].etk && !z.t.d.getElementById("addr-err").hidden; F().elements.onay.checked = true; await z.bas("[data-addr-save]"); await bekle(500);
@@ -439,7 +439,7 @@ const kizErkekVeri = () => {
       const bdn = '[data-cart-beden="' + bx.u + '"]'; await v.bas(bdn); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector(bdn) || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
-      /* Mağazanın sepet indirimi ve kargo sınırı (Bahadır'ın 22 Aralık Koton denemesi: 2.999,99 + 429,99 TL sepet mağazada 500 TL indirimle
+      /* Mağazanın sepet indirimi ve kargo sınırı (Yöneticinin 22 Aralık Koton denemesi: 2.999,99 + 429,99 TL sepet mağazada 500 TL indirimle
          2.929,98 TL oldu, 79,99 TL kargo eklendi; Dipbu "Kargo bedava" yazıyordu). Hangi ürünün indirime girdiği bilinmez: tahmin düşülmez. */
       { const kn = (w0.DEALS || []).filter(x => x.s === "koton" && (x.sz || []).length).slice(0, 2), v2 = await kur(true, kn), W = v2.t.w, D = v2.t.d, q = s => (D.querySelector(s) || {}).textContent || "";
         const gunOnce = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), T = [[2500, 500], [3500, 1000]], ciz = async (a, b, son) => { W.DIPBU_TEST.sepetSatir().forEach((r, i) => { r.x.now = r.x.eff = [a, b][i]; r.x.bp = 0; }); W.KARGO_OKU = { koton: { fee: 79.99, free: 3000, at: gunOnce(0) } }; W.SEPET_TEKLIF = { koton: { t: T, son: new Date(Date.now() + son).toISOString() } }; W.location.hash = "#/favoriler"; await bekle(300); W.location.hash = "#/sepet"; await bekle(400);
@@ -557,52 +557,11 @@ const kizErkekVeri = () => {
     bak(ad + " ekranı çiziliyor", !!t.d.querySelector("#app " + sec) && !t.d.querySelector(".iskelet") && !t.d.querySelector("#app-fail") && t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
   } });
-  /* Ürün sayfasında Kendinde gör (24 Aralık 2026): hangi üründe çıktığı, sunucunun aynı kuralı katalogdan okuyarak uyguladığı ve istemin
-     kişiyi hiçbir üründe çıplak bırakmadığı. Sonra ürün sayfasındaki akış: düğme, istek, avatarı olmayan kişi, Plus olmayan kişi. */
-  bolum(12, async () => {
-    const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "tek-")), url = f => require("url").pathToFileURL(path.join(d, f)).href, oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8");
-    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
-    fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", "") + "\nexport { flux };\n");
-    fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
-    fs.writeFileSync(path.join(d, "avatar.js"), oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, "").replace("extends DurableObject", ""));
-    const G = await import(url("giyilir.js")), M = await import(url("manken.js")), A = await import(url("avatar.js")), rol = G.giyilirRol, K = ["kadin"], E = ["erkek"];
-    const al = t => { const i = t.indexOf("function giyilirRol"); return t.slice(i).split("\n").reduce((o, l) => { if (!o.bit) { o.l.push(l.trim()); if (/^ {0,2}}$/.test(l)) o.bit = 1; } return o; }, { l: [] }).l.join("\n"); };
-    bak("kendinde gör (ürün): site ve sunucu aynı uygunluk kuralını kullanır", al(oku("giyilir.js")).length > 1500 && al(oku("giyilir.js")) === al(fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8")));
-    bak("kendinde gör (ürün): alt üst takım yetişkinde takım sayılır, çocukta ve pijamada çıkmaz", rol("altust", "Keten Gömlek Pantolon Takım", K) === "takim" && rol("altust", "Bebek Takımı", ["cocuk"]) === "" && rol("altust", "Saten Pijama Takımı", K) === "");
-    const yok = [["icgiyim", "Siyah Bikini Üstü", K], ["pijama", "Saten Gecelik", K], ["bluz", "Dantelli Bodysuit", K], ["pantolon", "Erkek Mayo Şort", E], ["elbise", "Plaj Elbisesi", K], ["elbise", "Yarı Transparan Tül Elbise", K], ["spor", "Sporcu Sütyeni", K],
-      ["tisort", "Baskılı Tişört", ["cocuk"]], ["tisort", "Baskılı Tişört", ["kadin", "cocuk"]], ["tisort", "Baskılı Tişört", []], ["corap", "Soket Çorap", K], ["evmutfak", "Saklama Kabı", K], ["evmutfak", "Saklama Kabı", []], ["canta", "Kabin Boy Valiz", K], ["canta", "Deri Cüzdan", K], ["ayakkabi", "Beyaz Bağcık", E], ["ayakkabi", "Deri Bakım Kremi", E], ["canta", "Çanta Askısı", K], ["pantolon", "Deniz Şortu", E], ["taki", "Kol Saati", E], ["aksesuar", "Deri Kemer", E], ["constructor", "x", K]].filter(x => rol(...x));
-    bak("kendinde gör (ürün): açık giysi, çocuk ürünü, ev ürünü, çorap ve giyilmeyen üründe düğme yok", yok.length === 0, JSON.stringify(yok));
-    const var_ = [["pantolon", "Slim Fit Jean Pantolon", E, "alt"], ["elbise", "Pileli Mini Etek", K, "alt"], ["elbise", "Midi Elbise", K, "tek"], ["gomlek", "Keten Gömlek", E, "ust"], ["mont", "Şişme Mont", K, "dis"], ["spor", "Eşofman Takımı", E, "takim"], ["spor", "Yüksek Bel Tayt", K, "alt"], ["spor", "Galatasaray Forma", E, "ust"], ["ayakkabi", "Bağcık Detaylı Loafer", K, "ayak"], ["canta", "Omuz Çantası", K, "canta"], ["ayakkabi", "Krem Kadın Sneaker", K, "ayak"], ["ayakkabi", "Erkek Deniz Ayakkabısı", E, "ayak"], ["canta", "Zincir Askı Detaylı Çanta", K, "canta"], ["spor", "Kadın Eşofman Alt", K, "alt"], ["tisort", "Deniz Kabuğu Baskılı Tişört", K, "ust"]].filter(x => rol(x[0], x[1], x[2]) !== x[3]);
-    bak("kendinde gör (ürün): giysi, ayakkabı ve çantada doğru parça", var_.length === 0, JSON.stringify(var_));
-    const dosya = { "koton-bluz": { ub: "https://k.com/", ib: "https://cdn.shopify.com/", r: [["Kadın Bodysuit", 1, 0, "body", "b.jpg", "k", [], "Koton"], ["Kadın Saten Bluz", 1, 0, "bluz", "s.jpg", "k", [], "Koton"], ["Kız Çocuk Bluz", 1, 0, "cc", "c.jpg", "c", [], "Koton"]] }, "koton-icgiyim": { ub: "https://k.com/", ib: "https://cdn.shopify.com/", r: [["Bikini Takımı", 1, 0, "bikini", "x.jpg", "k", [], "Koton"]] } };
-    const cek = async a => { const ad = a.replace(/^.*\/|\.js$/g, ""); if (ad === "gizli") return { ok: true, status: 200, text: async () => 'window.KATGIZLI = {};\n' }; return dosya[ad] ? { ok: true, status: 200, text: async () => "/* [x] = */\n(window.KATALOG = window.KATALOG || {})[" + JSON.stringify(ad.replace("-", "|")) + "] = {ub:" + JSON.stringify(dosya[ad].ub) + ",ib:" + JSON.stringify(dosya[ad].ib) + ',ab:"",at:"2026-12-24T12:28",r:' + JSON.stringify(dosya[ad].r) + "};\n" } : { ok: false, status: 404 }; };
-    const ist = (p, u, c) => A.tekIstek({ s: "koton", p, u: "https://k.com/" + u, ad: "Kazak", img: "https://cdn.shopify.com/sahte.jpg" }, c || "kadin", cek), iyi = await ist("bluz", "bluz");
-    const red = [await ist("bluz", "body"), await ist("bluz", "cc"), await ist("icgiyim", "bikini"), await ist("bluz", "bikini"), await ist("bluz", "yok"), await ist("bluz", "bluz", "erkek"), await A.tekIstek({}, "kadin", cek), await A.tekIstek({ s: "../x", p: "bluz", u: "https://k.com/bluz" }, "kadin", cek)];
-    const kop = await A.tekIstek({ s: "koton", p: "bluz", u: "https://k.com/bluz" }, "kadin", async () => ({ ok: false, status: 500 }));
-    bak("kendinde gör (ürün): sunucu ürünü katalogdan okur, istemcinin yazdığı ada ve fotoğrafa bakmaz", iyi.tek === 1 && iyi.urunler.length === 1 && iyi.urunler[0].img === "https://cdn.shopify.com/s.jpg" && iyi.urunler[0].rol === "ust", JSON.stringify(iyi));
-    bak("kendinde gör (ürün): sunucu açık giysiyi, çocuk ürününü, listede olmayanı ve başka cinsi reddeder; katalog okunamazsa üretmez", red.every(x => typeof x === "string") && /kullanılamıyor/.test(kop), JSON.stringify(red.concat(kop)));
-    if (katVar) {   // günün gerçek katalog dosyalarıyla: her mağazadan bir ürün, bir de gizli.js'ten
-      const w = {}; new Function("window", fs.readFileSync(path.join(KAT, "gizli.js"), "utf8"))(w);
-      const ger = async a => { const y = path.join(KAT, a.replace(/^.*\//, "")); return fs.existsSync(y) ? { ok: true, status: 200, text: async () => fs.readFileSync(y, "utf8") } : { ok: false, status: 404 }; };
-      const bek = [], ekle = (an, D) => { const [s, p] = an.split("|"), a = D.r.find(x => /^[ke]$/.test(x[5]) && x[4] && rol(p, x[0], [x[5] === "k" ? "kadin" : "erkek"])); if (a) bek.push([s, p, D.ub + a[3], a[5] === "k" ? "kadin" : "erkek", D.ib + a[4]]); };
-      const gor = new Set(); fs.readdirSync(KAT).filter(f => /^[a-z0-9]+-(tisort|pantolon|ayakkabi|ceket|canta)(-\d)?\.js$/.test(f)).forEach(f => { const s = f.split("-")[0]; if (gor.has(s) && !/-\d\.js$/.test(f)) return; gor.add(s); const o = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(o); Object.entries(o.KATALOG).forEach(([k, v]) => ekle(k, v)); });
-      Object.entries(w.KATGIZLI || {}).slice(0, 40).forEach(([k, v]) => ekle(k, v));
-      const kotu = []; for (const [s, p, u, c, img] of bek) { const x = await A.tekIstek({ s, p, u }, c, ger); if (!x.tek || x.urunler[0].img !== new URL(img).toString()) kotu.push([s, p, u, x.tek ? x.urunler[0].img : x]); }
-      bak("kendinde gör (ürün): sunucu günün katalog dosyalarını okur, her mağazanın ürününü bulur", bek.length > 10 && kotu.length === 0, bek.length + " ürün " + JSON.stringify(kotu.slice(0, 4)));
-    }
-    { const h = s => (s.match(/const DEPO_MAGAZA = (\{.*?\})/) || [])[1] || "{}", m = Object.keys(JSON.parse(h(oku("manken.js")))), r = new RegExp((fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").match(/const DEPO_SUNUCU = \/(.*)\/;/) || [])[1] || "^$");
+  /* Ürün fotoğrafı deposunu dolduran araç (tools/gorsel-depo.js): mağaza listesi uygulamadakiyle aynı, çocuk ürününü almaz */
+  bolum(2, async () => {
+    const os = require("os"), S = "https://www.slazenger.com.tr/a/b.jpg", H = "https://www.hatemoglu.com/a/b.jpg", ad = u => require("crypto").createHash("sha1").update(u).digest("hex").slice(0, 20) + ".jpg";
+    { const m = Object.keys(require("./ortak/gorsel-ayar.json").depo), r = new RegExp((fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").match(/const DEPO_SUNUCU = \/(.*)\/;/) || [])[1] || "^$");
       bak("ürün fotoğrafı deposu: depodaki mağazaların hepsinde (ve yalnız onlarda) site düğmeyi eksik listesine göre gösterir", m.length >= 3 && m.every(x => r.test(x)) && !r.test("cdn.shopify.com") && m.includes("www.slazenger.com.tr"), JSON.stringify(m)); }
-    /* Marka amblemi yüzünden filtreye takılan görsel (3030): aynı istem yinelenmez, amblemsiz istenir; en çok üç deneme (maliyet artmaz) */
-    { const den = async (n, amblem) => { const p = []; let kes = 0, hata = ""; const env = { AI: { run: async (m, o) => { p.push(await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData()); if (p.length <= n) throw new Error("AiError: 3030: Your output has been flagged"); return { image: "/9j/" }; } } }, g = [new Uint8Array([1]), Object.assign(new Uint8Array([2]), { maskeli: 1 })];
-        try { await M.flux(env, M.istemTek("erkek", { rol: "ust", k: "tisort", ad: "Tişört" }), g, 5, async () => { kes++; return [new Uint8Array([3])]; }, amblem); } catch (e) { hata = String(e.isaret); } return { l: p.map(f => /unbranded plain version/.test(f.get("prompt")) && !/print, logo/.test(f.get("prompt"))), kes, hata }; };
-      const a = [await den(0), await den(1), await den(9), await den(1, 1)], k = M.amblemsiz(M.istem("kadin", M.panolar([{ rol: "ust", k: "tisort", ad: "T", img: "a" }, { rol: "alt", k: "pantolon", ad: "P", img: "b" }])));
-      bak("kendinde gör: filtreye takılan görsel ikinci denemede amblemsiz istenir, en çok üç deneme; günün kombininde istem değişmez", JSON.stringify(a) === JSON.stringify([{ l: [false], kes: 0, hata: "" }, { l: [false, true], kes: 1, hata: "" }, { l: [false, true, true], kes: 1, hata: "3" }, { l: [false, false], kes: 1, hata: "" }]) && /unbranded plain version/.test(k) && !/print, logo/.test(k), JSON.stringify(a)); }
-    /* Fotoğraf deposu: Hatemoğlu'nun fotoğrafı dipbu.app'ten okunur; öbür mağazalarda oraya hiç gidilmez.
-       Depoyu dolduran araç aynı mağaza listesini ve aynı dosya adını kullanır, çocuk ürününü almaz. */
-    { const ist = [], f0 = global.fetch, S = "https://www.slazenger.com.tr/a/b.jpg", H = "https://www.hatemoglu.com/a/b.jpg", ad = u => "https://dipbu.app/data/gorsel/" + (u === S ? "slazenger/" : "hatemoglu/") + require("crypto").createHash("sha1").update(u).digest("hex").slice(0, 20) + ".jpg"; let r = [], yok = 1;
-      global.fetch = async u => { ist.push(String(u)); return new Response("foto", { headers: { "content-type": "image/jpeg" } }); };
-      try { for (const u of [S, H, "https://ktnimg2.mncdn.com/a.jpg"]) r.push(!!(await M.depodan(u))); global.fetch = async () => new Response("", { status: 404 }); yok = await M.depodan(H); } finally { global.fetch = f0; }
-      bak("ürün fotoğrafı deposu: Slazenger ve Hatemoğlu depodan, öbürleri mağazadan; depoda yoksa mağazaya geçer", r.join() === "true,true,false" && ist.join() === [ad(S), ad(H)].join() && yok === null, JSON.stringify([r, ist, yok]));
       const k = fs.mkdtempSync(path.join(os.tmpdir(), "depo-")), dp = path.join(k, "depo"), kt = path.join(k, "kat"), var1 = path.basename(ad(H)), varS = path.basename(ad(S)); fs.mkdirSync(kt); for (const m of ["slazenger", "hatemoglu"]) fs.mkdirSync(path.join(dp, m), { recursive: true });
       fs.writeFileSync(path.join(kt, "slazenger-tisort.js"), 'window.KATALOG={"slazenger|tisort":{ub:"https://www.slazenger.com.tr/",ib:"https://www.slazenger.com.tr/a/",r:[["Tişört",1,0,"x","b.jpg","e"],["Çocuk Tişört",1,0,"y","c.jpg","c"]]}}');
       fs.writeFileSync(path.join(kt, "hatemoglu-tisort.js"), fs.readFileSync(path.join(kt, "slazenger-tisort.js"), "utf8").replace(/www\.slazenger\.com\.tr/g, "www.hatemoglu.com").replace(/slazenger/g, "hatemoglu"));
@@ -611,17 +570,7 @@ const kizErkekVeri = () => {
       bak("ürün fotoğrafı deposu: çocuk ürününü almaz, listeden çıkanı siler", c.status === 0 && fs.readdirSync(path.join(dp, "slazenger")).join() === varS && /hatemoglu: Mankende gör'de kullanılabilen 1 görsel/.test(c.stdout) && fs.readdirSync(path.join(dp, "hatemoglu")).join() === var1, c.stdout + c.stderr);
       fs.rmSync(path.join(dp, "slazenger", varS)); fs.writeFileSync(path.join(kt, "gizli.js"), 'window.KATGIZLI={"slazenger|mont":{ub:"https://www.slazenger.com.tr/",ib:"https://www.slazenger.com.tr/a/",r:[["Mont",1,0,"x","g h.jpg","k"]]}}');
       require("child_process").spawnSync(process.execPath, [path.join(ROOT, "tools/gorsel-depo.js"), "eksik", kt, dp]); const wE = {}; new Function("window", fs.readFileSync(path.join(dp, "eksik.js"), "utf8"))(wE);
-      bak("ürün fotoğrafı deposu: fotoğrafı olmayan ürünler eksik.js'e yazılır (listelenmeyen ürün de)", JSON.stringify(wE.GORSEL_EKSIK) === JSON.stringify([S, "https://www.slazenger.com.tr/a/g%20h.jpg"]), JSON.stringify(wE)); }
-    {   // mankenin öbür giysileri: ne zaman bakılır, açık üst ne zaman elenir
-      const m = (y0, y1) => ({ x0: 0.2, x1: 0.8, y0, y1, gen: 1, yuk: 1, g: [1] }), P = renk => { const d = new Uint8Array(504 * 504 * 4); for (let i = 0; i < 504 * 504; i++) d.set([...renk, 255], i * 4); return { data: d, width: 504, height: 504 }; }, h = { x: 252, y: 4, w: 248, h: 372 };
-      const Y = M.yanKes;
-      bak("kendinde gör (ürün): öbür giysiler yalnız fotoğrafta görünüyorsa alınır, baş hiç girmez", Y("alt", null) === null && Y("canta", m(0.2, 0.5)) === null && Y("alt", m(0.45, 0.9)) >= 0.18 && Y("alt", m(0.05, 0.98)) === null && Y("ust", m(0.17, 0.6)) >= 0.17 && Y("ust", m(0.17, 0.98)) === null);
-      bak("kendinde gör (ürün): mankenin üstü açıksa o görünüm taşınmaz; tişörtlüyse taşınır", M.tenAcik(P([214, 170, 145]), h, 0.2, "alt", m(0.5, 0.95)) && M.tenAcik(P([120, 80, 60]), h, 0.2, "alt", m(0.5, 0.95)) && ![[250, 250, 250], [30, 40, 90], [100, 30, 45], [128, 128, 128]].some(r => M.tenAcik(P(r), h, 0.2, "alt", m(0.5, 0.95))));
-      bak("kendinde gör (ürün): istem öbür giysileri yalnız fotoğraf konunca söyler", /right half of image 2/i.test(M.istemTek("kadin", { rol: "alt", k: "pantolon", ad: "Pantolon" }, true)) && !/right half of image 2/i.test(M.istemTek("kadin", { rol: "alt", k: "pantolon", ad: "Pantolon" })));
-      bak("kendinde gör (ürün): korse grubu şortta çıkmaz, tayt ve pantolonda çıkar", rol("pantolon", "Ten Light Şekillendirici Midi Şort", K) === "" && rol("spor", "Dikişsiz Şekillendirici Biker Tayt", K) === "alt" && rol("pantolon", "Şekillendirici Jean Pantolon", K) === "alt");
-    }
-    const T = (r, k, ad) => M.istemTek("kadin", Object.assign({ rol: r, k, ad }, M.tekTur(r, k, ad) ? { tur: M.tekTur(r, k, ad) } : {}));
-    bak("kendinde gör (ürün): alt giyimde üst, üst giyimde pantolon yerinde kalır; mont kendi üstünün üstüne", /shorts/.test(T("alt", "pantolon", "Kot Şort")) && /plain grey top and the plain white sneakers of image 0 stay/.test(T("alt", "pantolon", "Kot Şort")) && /grey trousers and the plain white sneakers of image 0 stay/.test(T("ust", "bluz", "Bluz")) && /worn open over the plain grey top/.test(T("dis", "mont", "Mont")) && /top, the plain grey trousers and the plain white sneakers/.test(T("canta", "canta", "Omuz Çantası")) && !/sportswear set/.test(T("alt", "spor", "Tayt")));
+      bak("ürün fotoğrafı deposu: fotoğrafı olmayan ürünler eksik.js'e yazılır (listelenmeyen ürün de)", JSON.stringify(wE.GORSEL_EKSIK) === JSON.stringify([S, "https://www.slazenger.com.tr/a/g%20h.jpg"]), JSON.stringify(wE));
   });
   bolum(14, async () => { if (katVar) {
     const HP = { plus: true, plusBitis: Date.now() + 9e9, odeme: true, jeton: 0, hediye: 0, uye: true, manken: { kalan: 50, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 3, sinir: 3, yenilenme: 0 } }, UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
@@ -734,7 +683,7 @@ const kizErkekVeri = () => {
       bak("avatar: ücretsiz üyede 1 hak, dolunca kısa Plus ekranı, Plus'ta sınır yazmaz", l.join() === "0110,1001,1001,0100", l.join()); }
     { const S = { istek: [], hak: PL(), manken: [404, { avatarYok: true, hata: "Bu kişinin avatarı yok." }] }, t = await urunde(S, { "ir-uye": UY("yeni"), "ir-hak": PL({ at: T0 }), "ir-kisiler": [{ id: "k1", ad: "Ali", k: "erkek", av }] }); await tikla(t, "[data-av-urun]", 1200);
       bak("ikinci hesapta önceki hesabın avatarı kalmışsa \"Yeniden dene\" döngüsü değil, avatar oluşturma açılır", /Önce avatarını oluştur/.test(yazi(t)) && !t.d.querySelector("#sheet [data-av-yeniden]") && !kisi(t)[0].av && S.istek.filter(y => y === "/manken").length === 1, yazi(t).slice(0, 200)); t.w.close(); }
-    { /* Kapatılan görsel isteği başka pencereye yazılmaz (Bahadir, 26 Aralık 2026: Mankende gör kapatılıp Kendinde gör açılınca mankendeki görsel çıkıyordu).
+    { /* Kapatılan görsel isteği başka pencereye yazılmaz (karar, 26 Aralık 2026: Mankende gör kapatılıp Kendinde gör açılınca mankendeki görsel çıkıyordu).
          Cevaplar elle, istenen sırayla verilir: Mankende gör ↔ Kendinde gör, ürün → başka ürün, kapatılan istekte jeton bitmesi */
       const S = { istek: [], hak: PL() }, bek = [], R = c => c.repeat(32), kisiler = [{ id: "k1", ad: "Ali", k: "erkek", av }, { id: "k2", ad: "Ece", k: "kadin", av: Object.assign({}, av, { cins: "kadin" }) }];
       const kurB = w => { kur(S, { "ir-uye": UY("ali"), "ir-hak": PL({ at: T0 }), "ir-kisiler": kisiler })(w); const f = w.fetch; w.fetch = (u, o) => /\/manken$/.test(String(u)) ? new Promise(ok => bek.push((st, j) => ok({ ok: st < 300, status: st, json: async () => j }))) : f(u, o); };
@@ -798,38 +747,6 @@ const kizErkekVeri = () => {
     t.w.DIPBU_TEST.uye && t.w.DIPBU_TEST.uye.giris && await t.w.DIPBU_TEST.uye.giris("google", "belge", "Yeni"); await bekle(300); if (!/bağlan|Bağlantı/i.test(tst())) kac.push("giriş yazısı: " + tst());
     bak("sunucuya ulaşılamıyor, katalog açık (" + ad + "): ekranlar ayakta, para alınmaz, giriş nedenini söyler", kac.length === 0 && t.hatalar.length === 0, kac.concat(t.hatalar).slice(0, 6).join(" · ")); t.w.close();
   } });
-  // Mankende gör istemi: çanta tek yerde (elde, öteki el belde; bel ve sırt çantası kendi yerinde); aynı rolden iki ürün modele gitmez
-  bolum(2, async () => { {
-    const os = require("os"), gecici = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "mnk-")), "manken.mjs");
-    fs.writeFileSync(gecici, fs.readFileSync(path.join(ROOT, "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("extends DurableObject", ""));
-    const M = await import(require("url").pathToFileURL(gecici)), u = (k, rol, ad, n) => ({ img: "https://cdn.shopify.com/" + n + ".jpg", k, rol, ad });
-    const kur = (...c) => { const i = M.mankenIstek({ cins: "kadin", urunler: [u("elbise", "tek", "Siyah Elbise", 1), u("ayakkabi", "ayak", "Topuklu", 2)].concat(c.map((ad, n) => u("canta", "canta", ad, 9 + n))) }, [], 0), P = M.panolar(i.urunler || []); return { P, t: P.length ? M.istem("kadin", P) : String(i) }; };
-    const el = kur("Siyah Omuz Çantası", "Gold Abiye Çanta"), bel = kur("Gri Bel Çantası"), sirt = kur("Phase Backpack Sırt Çantası"), yok = kur();
-    bak("mankende gör: iki çanta gönderilse de modele tek çanta gider", el.P.flat().filter(x => x.rol === "canta").length === 1, el.t.slice(0, 80));
-    bak("mankende gör: çanta elde, öteki el belde; bel ve sırt çantası kendi yerinde; çantasız kombinde çanta yazmaz", /right hand holds the bag and the left hand rests on the hip/.test(el.t) && !/relaxed|Omuz/.test(el.t) && /relaxed standing pose/.test(yok.t) && /Bel Çantası/.test(bel.t) && /waist bag around the waist/.test(bel.t) && /backpack on the back/.test(sirt.t) && !/on the hip/.test(yok.t + sirt.t));
-    // Ceketin altındaki üst (22 Aralık 2026): kendi panosunda tek başına ve istemde adıyla; ceket fotoğrafındaki kişinin kıyafeti çizilmez
-    const kat = (...l) => { const P = M.panolar(M.mankenIstek({ cins: "erkek", urunler: l }, [], 0).urunler); return { P, t: M.istem("erkek", P) }; };
-    const g = u("gomlek", "ust", "Mavi Gömlek", 1), p = u("pantolon", "alt", "Siyah Pantolon", 2), b = u("ayakkabi", "ayak", "Bot", 3), c = u("mont", "dis", "Yeşil Yelek", 4), kt = kat(c, g, p, b), tk = kat(g, p, b), el2 = kat(u("elbise", "tek", "Elbise", 5), c, b);
-    bak("mankende gör: ceket altındaki üst kendi panosunda, istemde adıyla; en çok 3 pano, parça kaybolmaz", kt.P.length === 3 && kt.P[0].length === 1 && kt.P[0][0].rol === "ust" && kt.P.flat().length === 4 && /Under it the person wears the shirt from image 1,/.test(kt.t) && /under the vest in image 2 on the left/.test(kt.t) && !/Under it/.test(tk.t) && tk.P.length === 3 && /Under it the person wears the dress from image 1 on the left/.test(el2.t), kt.t.slice(0, 60));
-  } });
-  /* Kendinde gör yüz nakli (api/yuz-nakil.js, 22 Aralık 2026): çıktıdaki yüz avatarın yüzüyle değişir; başın dışı aynen kalır; hizalanamayan
-     ya da okunamayan görsele dokunulmaz. Çizilmiş baş ile, gerçek JPEG açma/kapama dahil. */
-  bolum(3, async () => {
-    const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "nkl-")); fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}');
-    for (const f of ["jpeg.js", "yuz-nakil.js"]) fs.copyFileSync(path.join(ROOT, "api", f), path.join(d, f));
-    const yol = f => require("url").pathToFileURL(path.join(d, f)).href, N = await import(yol("yuz-nakil.js")), J = await import(yol("jpeg.js")), W = 480, H = 640;
-    // baş boyu 80: düz zemin, gövde, yüz (gözler, kaş, ağız). k: gözlerin arası (kişiden kişiye değişir), dx/dy: başın yeri
-    const ciz = (k, dx, dy, bas = true) => { const v = new Uint8ClampedArray(W * H * 4).fill(255), kutu = (x0, y0, x1, y1, r) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; v[i] = r[0]; v[i + 1] = r[1]; v[i + 2] = r[2]; } };
-      kutu(0, 0, W, H, [205, 206, 208]); kutu(195, 100, 285, 620, [40, 50, 90]); if (!bas) return { width: W, height: H, data: v };
-      for (let y = -42; y < 42; y++) for (let x = -30; x < 30; x++) if (Math.hypot(x / 29, y / 41) < 1) kutu(240 + dx + x, 62 + dy + y, 241 + dx + x, 63 + dy + y, y < -24 ? [50, 35, 25] : [215 - x * x / 9 - y, 165 - x * x / 9 - y, 130 - y]);
-      for (const s of [-1, 1]) { kutu(240 + dx + s * k - 4, 60 + dy, 240 + dx + s * k + 4, 64 + dy, [30, 25, 25]); kutu(240 + dx + s * k - 6, 52 + dy, 240 + dx + s * k + 6, 54 + dy, [70, 45, 35]); } kutu(231 + dx, 84 + dy, 249 + dx, 88 + dy, [170, 70, 70]);
-      return { width: W, height: H, data: v }; };
-    const jpg = g => J.encode(g, 92).data, fark = (a, b, x0, y0, x1, y1) => { let t = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { t += Math.abs(a.data[(y * W + x) * 4 + 1] - b.data[(y * W + x) * 4 + 1]); n++; } return t / n; };
-    const av = ciz(11, 0, 0), cik = ciz(13, 4, 4), hedef = ciz(11, 4, 4), s = N.yuzNakli(jpg(av), jpg(cik)), y = J.decode(s.veri), goz = g => fark(g, hedef, 226, 64, 229, 68) + fark(g, hedef, 259, 64, 262, 68), once = goz(cik), sonra = goz(y);   // yalnız çıktıdaki yüzde göz olan yer
-    bak("kendinde gör: çıktıdaki yüz avatarın yüzü olur, kıyafet ve zemin değişmez", s.r.ok && sonra < once * .55 && fark(y, cik, 0, 130, W, H) < 1.5, JSON.stringify([s.r, once, sonra]));
-    const bos = jpg(ciz(11, 0, 0, false)), b1 = N.yuzNakli(jpg(av), bos), b2 = N.yuzNakli(jpg(av), new Uint8Array([255, 216, 1, 2])), b3 = N.yuzNakli(new Uint8Array([1, 2, 3]), bos);
-    bak("kendinde gör: yüz bulunamazsa ya da görsel okunamazsa çıktı olduğu gibi kalır", !b1.r.ok && b1.veri === bos && !b2.r.ok && b2.veri.length === 4 && !b3.r.ok && b3.veri === bos, JSON.stringify([b1.r, b2.r, b3.r]));
-  });
   /* Kombin çeşitliliği ve uyumu (21 Aralık 2026): aynı istek hep aynı kombini veriyordu (1.140 kombinin %93'ü tekrar). Her istek
      6 kez kurulur: kombinler farklı, hepsi giyilebilir (üst + alt ya da elbise ya da takım, ayakkabı), adıyla yanlış ürün yok. */
   bolum(12, async () => { if (katVar) {
@@ -987,30 +904,6 @@ const kizErkekVeri = () => {
     const B = { l: [] }, b = await ac("/gorseller", kur(B, true)); await bekle(400); bak("görsellerim: boşken ne yapılacağı yazar", /Henüz görselin yok/.test(b.d.getElementById("app").textContent) && !b.d.querySelector("[data-gal-sec]")); b.w.close();
     const G = {}, c = await ac("/gorseller", kur(G)); bak("görsellerim: girişsiz istek gitmez, giriş istenir", !G.n && /Giriş yap/.test(c.d.getElementById("app").textContent)); await git(c, "/profil"); bak("görsellerim: girişsiz profilde satır yok", !c.d.querySelector(".gal-satir")); c.w.close();
   });
-  /* Kişisel veri (24 Aralık 2026): avatar silinince o kişinin avatarıyla üretilen Kendinde gör görselleri de silinir, rıza kaydedilir,
-     Plus'ı biten de silebilir; yapay zekâ görselinde makineyle okunan işaret var. Bellekte sahte Durable Object ile, ağa çıkmaz. */
-  bolum(12, async () => {
-    const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "av-")), oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8"), url = f => require("url").pathToFileURL(path.join(d, f)).href;
-    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js")); fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
-    const DO = "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }\n";
-    fs.writeFileSync(path.join(d, "manken.js"), DO + oku("manken.js").replace(/^import .*$/gm, ""));
-    fs.writeFileSync(path.join(d, "avatar.js"), DO + 'const kimlikBul = async (r, e) => e.K, defter = e => e.D, hakAl = async () => ({ izin: true, k: "u:1" }), hakTamam = async () => null, hakGeri = async () => {}, hakTuket = async () => {}, ucretliHak = () => true, frenSiniri = () => 1, avatarFreni = () => 1, dakikaAnahtari = async () => "x";\n' + oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, ""));
-    const A = await import(url("avatar.js")), M = await import(url("manken.js"));
-    const ns = (Sinif, env) => { const m = new Map(), depo = new Map(); return { depo, idFromName: n => n, get(n) { if (!m.has(n)) { const h = new Map(); depo.set(n, h); m.set(n, new Sinif({ storage: {
-      get: async k => Array.isArray(k) ? new Map(k.filter(x => h.has(x)).map(x => [x, h.get(x)])) : h.get(k), put: async (k, v) => { if (typeof k === "object") Object.entries(k).forEach(([a, b]) => h.set(a, b)); else h.set(k, v); }, delete: async k => { [].concat(k).forEach(x => h.delete(x)); }, deleteAll: async () => h.clear(),
-      list: async o => new Map([...h].filter(([k]) => !o || !o.prefix || k.startsWith(o.prefix))), setAlarm: async () => {}, deleteAlarm: async () => {}, getAlarm: async () => null } }, env)); } return m.get(n); } }; };
-    const env = { K: { uye: "1", kim: "u:1" }, D: { durum: async () => ({ plus: env.plus }), avatarSec: async () => true, avatarSecGeri: async () => true }, plus: true, IMAGES: {}, AI: {} }; env.AVATAR = ns(A.Avatar, env); env.MANKEN = ns(M.Manken, env);
-    const iste = async (yol, g) => { const r = await A.avatarUcu({ method: "POST", json: async () => g }, env, new URL("https://a.test" + yol), (o, s) => ({ o, s }), "x"); return r; };
-    const D = env.AVATAR.get("h|u:1"), T = "a".repeat(32), T2 = "b".repeat(32), kur = async (t, g) => { await env.AVATAR.get("t|" + t).gorselYaz(new Uint8Array([255, 216, 1]), true); await D.adayYaz("ben", [t], "kadin"); const r = await iste("/avatar/sec", { kisi: "ben", aday: 0 }); if (g) { env.MANKEN.get("k|" + g); env.MANKEN.depo.get("k|" + g).set("img", 1); await D.gorselEkle("ben", g); } return r; };
-    const dolu = g => env.MANKEN.depo.get("k|" + g).size > 0;
-    await kur(T, "g1"); const once = dolu("g1"); await D.gorselEkle("es", "g9"); env.MANKEN.get("k|g9"); env.MANKEN.depo.get("k|g9").set("img", 1);
-    await kur(T2, "g2"); bak("avatar yenilenince eski avatar silinir, Görsellerim'deki görseller durur", once && dolu("g1") && !env.AVATAR.depo.get("t|" + T).size && dolu("g2") && dolu("g9"));
-    env.plus = false; const s1 = await iste("/avatar/sil", { kisi: "ben" }); bak("avatar silme: Plus bitmiş olsa da çalışır, Kendinde gör görselleri de silinir", s1.s === 200 && !dolu("g1") && !dolu("g2") && !env.AVATAR.depo.get("t|" + T2).size && !(await D.oku("ben")) && dolu("g9"), JSON.stringify(s1));
-    await D.rizaYaz("ben", "2026-12-24"); const rz = env.AVATAR.depo.get("h|u:1").get("r:ben"); await A.avatarHesapSil(env, "u:1");
-    bak("hesap silinince bütün Kendinde gör görselleri ve rıza kaydı da silinir", !!rz && rz.v === "2026-12-24" && rz.at > 0 && !dolu("g9") && env.AVATAR.depo.get("h|u:1").size === 0);
-    const J = new Uint8Array([255, 216, 255, 224, 0, 4, 1, 2, 255, 219, 7]), i = M.aiIsaret(J), yz = Buffer.from(i).toString("latin1"), n = i[10] * 256 + i[11];
-    bak("yapay zekâ görselinde makineyle okunan işaret var, görüntü verisi değişmez", yz.includes("digitalsourcetype/trainedAlgorithmicMedia") && i[8] === 255 && i[9] === 225 && i[10 + n] === 255 && i[11 + n] === 219 && i[12 + n] === 7 && M.aiIsaret(new Uint8Array([1, 2])).length === 2);
-  });
   // İzinler verildiği kadar kolay geri alınır; İletişim, Gizlilik ve Koşullar'da yasal bölümler
   bolum(6, async () => {
     const t = await ac("/izinler", w => { w.localStorage.setItem("ir-consent", '"yes"'); w.localStorage.setItem("ir-foto-izin", "1"); }), b = k => t.d.querySelector('[data-izin="' + k + '"]');
@@ -1019,11 +912,11 @@ const kizErkekVeri = () => {
     t.w.close(); const u = await ac("/profil", w => { w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: {} }; w.fetch = async () => { throw new Error("yok"); }; }); u.w.location.hash = "#/gizlilik"; await bekle(600); const yz = u.d.body.textContent;
     bak("gizlilik (uygulama): veri sorumlusu, hukuki dayanak, aktarım ve KVKK m.11 hakları yazar", ["Veri sorumlusu", "Hangi hukuki dayanakla", "Kimlere aktarılır", "KVKK m.11", "30 gün"].every(x => yz.includes(x)), yz.slice(0, 200)); u.w.close();
     const g = fs.readFileSync(path.join(ROOT, "gizlilik.html"), "utf8"); bak("gizlilik.html aynı bölümleri taşır", ["<!--satici-->", "Hangi hukuki dayanakla", "Kimlere aktarılır", "KVKK m.11"].every(x => g.includes(x)) && !/anonim kullanım/.test(g));
-    // Teknik ayrıntı yazılmaz (Bahadır, 25 Aralık): hizmet şirketlerinin adı yalnızca gizlilikte "Kimlere aktarılır" bölümünde geçer
+    // Teknik ayrıntı yazılmaz (karar, 25 Aralık): hizmet şirketlerinin adı yalnızca gizlilikte "Kimlere aktarılır" bölümünde geçer
     const fazla = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").replace(/^\s*\/\*[\s\S]*?\*\//gm, "").split("\n").map(x => x.replace(/(^|\s)\/\/ .*$/, "")).filter(x => /Cloudflare|Google Analytics|Firebase Cloud/.test(x) && !/<h3>Kimlere aktarılır<\/h3>/.test(x));
     const gsade = g.replace(/<h2>Kimlere aktarılır<\/h2>[\s\S]*?<h2>/, "<h2>"), hs = fs.readFileSync(path.join(ROOT, "hesap-silme.html"), "utf8");
     bak("teknik ayrıntı yok: hizmet şirketleri yalnızca “Kimlere aktarılır”da, yurt dışı bilgisiyle", !fazla.length && !/Cloudflare|Google Analytics|Firebase/.test(gsade + hs) && [yz, g].every(x => /Cloudflare \(sunucu/.test(x) && /Google Analytics çerezleri/.test(x) && /Türkiye dışında olabilir/.test(x)), fazla.map(x => x.trim().slice(0, 120)).join(" · "));
-    // 27 Aralık (Bahadır): bilgilendirmeler kısa; nasıl hesaplandığı, nereden okunduğu, ne yüklendiği yazılmaz
+    // 27 Aralık (karar): bilgilendirmeler kısa; nasıl hesaplandığı, nereden okunduğu, ne yüklendiği yazılmaz
     const uzun = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").split("\n").filter(x => /ölçümümüzle doğrulanmış|beri ölçüyoruz\.|ürün listelerinden gün içinde|simgelerden otomatik|Yüz algılama yükleniyor|Bildirimden sonra fiyatlar değişti|Son indirilen ürünler gösteriliyor|açıkça yazdığı kampanyaları|Bu liste yalnızca bu cihazda durur/.test(x));
     bak("bilgilendirmeler kısa: iç işleyişi anlatan yazılar geri gelmez", !uzun.length, uzun.map(x => x.trim().slice(0, 120)).join(" · "));
     const c = await ac("/izinler"), cb = c.d.getElementById("consent"), oz = c.d.querySelector('[data-izin="olcum"]');
@@ -1447,7 +1340,7 @@ const kizErkekVeri = () => {
           if (t.hatalar.length) bozuk.push(kat + ": " + t.hatalar.join(" · ")); t.w.close();
         }
         bak("tür + Dipbu onaylı / Son 24 saat: her kategoride her türde yalnız o türün ürünleri, sayı çiple aynı", !bozuk.length && denenen > 60 && kartli > 500, bozuk.slice(0, 6).join(" · ") || denenen + " liste, " + kartli + " kart");
-        // Bahadır'ın yolu: Takı > Saat > Dipbu onaylı (dokunarak); Dipbu onaylı kapanınca Saat yine seçili
+        // Yöneticinin yolu: Takı > Saat > Dipbu onaylı (dokunarak); Dipbu onaylı kapanınca Saat yine seçili
         const s = await ac("/urun/taki?k=erkek"), cip = [...s.d.querySelectorAll(".falt a.ac")].find(x => /^Saat/.test(x.textContent));
         tik(s, cip); await s.durul(); const hepsi = s.adet(), on = [...s.d.querySelectorAll(".lbar a.tg")].find(x => /Dipbu onaylı/.test(x.textContent)), yazan = on ? n(on.querySelector(".n")) : 0;
         if (on) { tik(s, on); await s.durul(); }
@@ -1898,12 +1791,12 @@ const kizErkekVeri = () => {
     const kur = ek => w => { w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); Object.entries(ek || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v))); }, hata = [];
     const metin = t => t.d.getElementById("app").textContent, kapat = t => { hata.push(...t.hatalar); t.w.close(); };
     const p = await ac("/profil", kur()); await bekle(300);
-    bak("anlaşılır: girişte ilk girişin üyelik olduğu yazıyor, haftalık jeton yazmıyor (Bahadır, 27 Aralık)", !/pazartesi|1 jeton =/i.test(metin(p)) && /İlk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
+    bak("anlaşılır: girişte ilk girişin üyelik olduğu yazıyor, haftalık jeton yazmıyor (karar, 27 Aralık)", !/pazartesi|1 jeton =/i.test(metin(p)) && /İlk girişte üye olursun/.test(metin(p)), metin(p).slice(0, 200));
     bak("anlaşılır: kupon mağaza kuponu sanılmıyor", /Dipbu kuponun var mı\?/.test(metin(p)) && /mağazada geçmez/.test(metin(p)));
     p.d.querySelector("[data-reset]").click(); bak("anlaşılır: silmeden önce geri alınamayacağı yazıyor", /Geri alınamaz/.test(p.d.getElementById("reset-label").textContent), p.d.getElementById("reset-label").textContent); kapat(p);
     const k = await ac("/kisi/yeni", kur()); await bekle(300);
     bak("anlaşılır: boy ve kilonun niye sorulduğu yazıyor, örnek değer dolu gibi durmuyor", /Boy ve kilo yalnızca avatar için/.test(metin(k)) && /^ör\. /.test(k.d.getElementById("kisi-boy").placeholder) && /^ör\. /.test(k.d.getElementById("kisi-kilo").placeholder)); kapat(k);
-    // Bahadır 22 Ara 2026: gereksiz açıklama yazılmaz (süzgeçte indirim notu, ürün sayfasında "… TL ucuz" satırı); fiyat takibi kutusu kalır
+    // Karar 22 Ara 2026: gereksiz açıklama yazılmaz (süzgeçte indirim notu, ürün sayfasında "… TL ucuz" satırı); fiyat takibi kutusu kalır
     { const l = await ac("/", kur()); const dg = l.d.querySelector('[data-fopen="i"]'); if (dg) dg.click(); for (let i = 0; i < 150 && l.d.querySelectorAll('#sheet [data-f="i"]').length < 4; i++) await bekle(100);   // seçenekler dizin inince gelir
       const sh = l.d.getElementById("sheet");
       bak("sade: İndirim süzgecinde açıklama yok, seçenekler yerinde", !!sh && sh.querySelectorAll('[data-f="i"]').length === 4 && !sh.querySelector(".fs-not"), sh && sh.textContent.slice(0, 200)); kapat(l);
@@ -2573,7 +2466,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
           w.setInterval(() => { const p = w.document.querySelector(".pano"); if (!p) return; const b = p.querySelector(".ks.bek"), n = p.querySelectorAll(".ks:not(.bek) .pcard").length; if (b && n) bek++; if (b && para(p)) top.push("eksik " + para(p)); }, 20); });
         const kt = z.d.querySelector("[data-kmbac]"); if (kt) kt.dispatchEvent(new z.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(3000); for (let i = 0; i < 40 && z.d.querySelector(".pano .ks.bek"); i++) await bekle(500); await z.durul(); const p = z.d.querySelector(".pano"); bak("kombin: bütün parçalar gelmeden toplam yazmaz, gelince yazar", bek > 0 && !top.length && !!p && !p.querySelector(".ks.bek") && /TL/.test(para(p)), JSON.stringify([bek, top.slice(0, 2), p && para(p), dos.length, !!kt])); z.w.close(); } finally { GECIK.clear(); SAHTE.delete("/data/products.js"); } }
     await tik("[data-aiyeni]", 150); await yaz("oğlum 18 yaşında ona kombin", J({ is: "yeni", kisi: "oglan", yas: 18 })); bak("Okuma: 18 yaşındaki oğul için yetişkin kombini kurulur", kb().cins === "erkek", kb().cins);
-    // Bahadır'ın 280 için istediği dört düzeltme (27 Aralık 15:14): yalnız yazılan parça değişir, bütçe aşılırsa söylenir, soğukta mont gelir
+    // Yöneticinin 280 için istediği dört düzeltme (27 Aralık 15:14): yalnız yazılan parça değişir, bütçe aşılırsa söylenir, soğukta mont gelir
     const fiy = k => bul(k).f, ad4 = () => ["ust", "alt", "ayak"].map(k => (bul(k) || {}).ad).join();
     await tik("[data-aiyeni]", 150); await yaz("maça gidiyoruz soğuk olcak", J({ is: "yeni", kisi: "erkek", yer: "maç", mevsim: "kis" })); bak("Okuma: “maç, soğuk olacak” yazınca kombinde mont olur", !!bul("dis"), A().gercek().map(x => x.rol).join());
     { const f = fiy("dis"), o = ad4(); await yaz("mont pahalı daha ucuzunu bul", J({ ucuz: true, istemez: ["pahalı"], parcalar: [P("mont", "degistir", { ozellik: ["ucuz"], istenmeyen: ["pahalı"] })] })); bak("Okuma: “mont pahalı, ucuzunu bul” yalnız montu ucuzlatır, öteki parçalar kalır", !!bul("dis") && (fiy("dis") < f || /bulamadım/.test(son())) && ad4() === o && !kb().ucuz, [f, bul("dis") && fiy("dis"), son()]); }
@@ -2712,7 +2605,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       satirlar.every((r, i) => r.getAttribute("data-pu") === G.erkek.parcalar[i].u && /^#?\/dipbu\?p=/.test(r.getAttribute("href") || "")) && !a.w.DIPBU_TEST.ai.durum().kb && a.istenen.filter(f => f !== "index.js").length === 0,
       satirlar.length + " satır · " + (a.w.location.pathname + a.w.location.hash));
     bak("günün kombini: sayfada toplam, Kaydet, Paylaş ve Dipbu AI'da değiştir", /Toplam/.test(a.d.querySelector(".gkp").textContent) && !!a.d.querySelector("[data-gkkaydet]") && !!a.d.querySelector("[data-gkpaylas]") && !!a.d.querySelector("[data-gkduzenle]"));
-    bak("günün kombini: “Güncel fiyat ve stok ürünün sayfasında” yazmaz (Bahadır, 26 Aralık)", !/ürünün sayfasında/.test(a.d.querySelector(".gkp").textContent));
+    bak("günün kombini: “Güncel fiyat ve stok ürünün sayfasında” yazmaz (karar, 26 Aralık)", !/ürünün sayfasında/.test(a.d.querySelector(".gkp").textContent));
     // Tümünü sepete ekle (25 Aralık): katalog ancak basınca iner; beden bilinmiyorsa sorulur, seçilmeden sepete girmez
     { const sp = () => JSON.parse(a.w.localStorage.getItem("ir-cart") || "[]"), once = sp().length, dug = () => (a.d.querySelector(".gkp-sepet") || {}).textContent || "";
       bak("günün kombini: Tümünü sepete ekle düğmesi var", /Tümünü sepete ekle/.test(dug()));
@@ -3101,7 +2994,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("çıkış: JS hatası yok", !hata.some(t => t.hatalar.length), hata.flatMap(t => t.hatalar).join(" · ")); hata.forEach(t => t.w.close());
   } });
   // 5h) Haklar: davet bağlantısı, cihaz kimliği, limit ekranı (ödeme anahtarı kapalı ve açık), satın alma ve geri yükleme, davet kodu
-  // Filtrele > Kimin için > Kişilerim: basınca seçilir ve seçili görünür, yeniden basınca bedenleriyle birlikte kalkar (Bahadır, 27 Aralık 2026)
+  // Filtrele > Kimin için > Kişilerim: basınca seçilir ve seçili görünür, yeniden basınca bedenleriyle birlikte kalkar (karar, 27 Aralık 2026)
   bolum(12, async () => { if (katVar) {
     const t = await ac("/urun/pantolon?k=erkek", w => { w.localStorage.setItem("ir-kisiler", JSON.stringify([{ id: "k1", ad: "Ali", k: "erkek", g: ["g:M"], a: ["a:44"], c: [], m: [] }, { id: "k2", ad: "Ayşe", k: "kadin", g: ["g:S"], a: [], c: [], m: [] }, { id: "k3", ad: "Can", k: "erkek", g: ["g:M"], a: ["a:44"], c: [], m: [] }])); });
     const bas = async q => { const e = t.d.querySelector(q); if (e) e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(200); };
@@ -3969,7 +3862,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("bildirim (uygulama): aynı yerden kapanır; ikisi de kapanınca sunucudaki kayıt ve bildirim adresi silinir", i.kapat);
     bak("bildirim (uygulama): telefon izni kapalıysa anahtar açılmaz, ayarların yeri yazar", i.red);
     bak("bildirim (uygulama): dokununca ürün, kombin, kampanya sayfası ve özel alarm açılır", i.acKampanya && i.acUrun && i.acAlarm && i.acKombin, JSON.stringify(i));
-    /* "Kombin ucuzladı" bildirimi (Bahadır, 27 Aralık 2026): açılan kombinde yalnız kaydedildiğindekinden ucuz olan parça işaretli */
+    /* "Kombin ucuzladı" bildirimi (karar, 27 Aralık 2026): açılan kombinde yalnız kaydedildiğindekinden ucuz olan parça işaretli */
     {
       const D0 = new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8") + ";return window.DEALS")({}), sec = p => D0.find(x => x.s === "koton" && x.p === p && (x.g || []).includes("kadin") && x.now > 200 && !x.kd);
       const L = ["gomlek", "pantolon", "canta"].map(p => sec(p) || D0.find(x => x.p === p && (x.g || []).includes("kadin") && x.now > 200)), eff = L.map(x => x.eff || x.now);
@@ -4352,7 +4245,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("sepette geçerli fiyat, süzgeç: JS hatası yok", !t.hatalar.length, t.hatalar.join(" · ")); t.w.close();
     } finally { SAHTE.clear(); }
   });
-  /* 25 Aralık 2026 (Bahadır): çocuk listesinde kız / erkek ayrımı. Yalnız kesin bilinen ürün Kız'a ya da Erkek'e girer, bilinmeyen Hepsi'nde kalır */
+  /* 25 Aralık 2026 (karar): çocuk listesinde kız / erkek ayrımı. Yalnız kesin bilinen ürün Kız'a ya da Erkek'e girer, bilinmeyen Hepsi'nde kalır */
   bolum(45, async () => {
     if (!katVar) return; const bos = w => w.localStorage.clear(), cins = t => [...t.d.querySelectorAll("#app .fcc .ac")], ad = t => cins(t).map(x => x.textContent.replace(/[\d.\s]/g, "")).join(), sayi = x => +((x.querySelector(".n") || {}).textContent || "").replace(/\D/g, "");
     const tik = async (t, e) => { e.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await t.durul(); }, hata = [], yol = t => t.w.location.pathname + t.w.location.search;

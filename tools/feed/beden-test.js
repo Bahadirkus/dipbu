@@ -103,7 +103,7 @@ t("bedensiz tür değil: şal yaka ceket, atkı detaylı mont, kemerli pantolon,
   const S = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8")), M = s => S.find(c => c.store === s) || {};
   t("stores.json: tekBedenDogrulanmaz yalnızca JeansLab'de (GAP 'Tek beden' kalır)", M("jeanslab").tekBedenDogrulanmaz === true && !M("koton").tekBedenDogrulanmaz && !M("gap").tekBedenDogrulanmaz && S.filter(c => c.tekBedenDogrulanmaz).length === 1);
   const G = require("./beden-ayar.json").gizle;
-  t("beden-ayar.json: gizleme bütün mağazalarda açık (22 Aralık, Bahadır'ın kararı; yeni mağaza da kapsamda)", G === true); }
+  t("beden-ayar.json: gizleme bütün mağazalarda açık (22 Aralık, karar; yeni mağaza da kapsamda)", G === true); }
 
 // Sayfadan fiyat (Columbia): örnekler 22 Aralık 2026'da okunan sayfalardan
 { const S = require("./sayfa-beden.js"), M = (text, ek) => Object.assign({ text, showOnWeb: true, startDate: "2026-11-25T08:34:00", endDate: "2027-07-31T08:34:00" }, ek), an = Date.parse("2026-12-22T12:00:00Z");

@@ -2,7 +2,7 @@
    ya da ürünlerinin en az üçte biri birden kaybolduysa, değişen ürünlerden 8 tanesi mağazanın kendi sayfasından okunup feed'le karşılaştırılır.
      uyuyor     : değişim gerçek, yayınlanır · uyusmuyor: çoğunun fiyatı tutmuyor ya da tükenmiş; mağaza bu okumada gösterilmez (run.js), fiyat
                   geçmişi ve fiyat alarmı yazılmaz · belirsiz: sayfası okunamayan mağaza; yayınlanır, yönetim sayfası uyarır.
-   Yalnızca robots.txt'si izin veren mağazalar (api/anlik.js MAGAZA), mağazaya 1,1 saniyede bir istek, kendimizi tanıtarak; engel görülünce durulur. */
+   Yalnızca robots.txt'si izin veren mağazalar (tools/ortak/sayfa-oku.mjs MAGAZA), mağazaya 1,1 saniyede bir istek, kendimizi tanıtarak; engel görülünce durulur. */
 "use strict";
 const path = require("path"), { pathToFileURL } = require("url");
 // TOPLU_EN_AZ yalnız testte verilir
@@ -19,7 +19,7 @@ function degisim(PH, SH, prices, gun) {
 }
 const ayni = (a, b) => Math.abs(a - b) <= Math.max(1, b * 0.01);
 async function dogrula(store, d, cek = fetch, bekle = ms => new Promise(r => setTimeout(r, ms)), yeniHost = "") {   // yeniHost: henüz eklenmemiş mağaza (magaza-dene.js)
-  const { MAGAZA, robotIzin, sayfaOku, sepetFiyati } = await import(pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), host = MAGAZA[store] || yeniHost, s = { okunan: 0, tutan: 0, fark: [] };
+  const { MAGAZA, robotIzin, sayfaOku, sepetFiyati } = await import(pathToFileURL(path.join(__dirname, "..", "ortak", "sayfa-oku.mjs")).href), host = MAGAZA[store] || yeniHost, s = { okunan: 0, tutan: 0, fark: [] };
   if (!host) return Object.assign(s, { sonuc: "belirsiz", neden: "sayfası okunmuyor" });
   const al = u => cek(u, { headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "tr-TR,tr" }, signal: AbortSignal.timeout(15000) });
   try {

@@ -1,0 +1,39 @@
+name: Anahtarları yeni depoya taşı
+# Bir kez, elle (tools/ayir/GECIS.md). Buradaki gizli değişkenleri yeni açık deponun gizli değişkenlerine şifreleyerek yazar; değerler log'a yazılmaz.
+# TASIMA_ANAHTARI: yalnız yeni depoda yetkili GitHub anahtarı (Secrets yaz, Actions yaz, Contents oku). is=sunucu: aynı anahtar Worker'ın
+# GITHUB_ANAHTAR'ı olur; sunucunun yeni depoya bakan sürümü yayınlanırken çalıştırılır.
+on:
+  workflow_dispatch:
+    inputs:
+      depo: { description: "Yeni açık depo (hesap/depo)", required: true }
+      is: { description: "anahtar | sunucu", required: true, default: "anahtar" }
+permissions: { contents: read }
+jobs:
+  tasi:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gizli değişkenleri yaz
+        if: inputs.is == 'anahtar'
+        env:
+          DEPO: ${{ inputs.depo }}
+          TASIMA_ANAHTARI: ${{ secrets.TASIMA_ANAHTARI }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FEED_BASE: ${{ secrets.FEED_BASE }}
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          GOOGLE_SERVICES_ANDROID: ${{ secrets.GOOGLE_SERVICES_ANDROID }}
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+        run: pip install -q pynacl && python3 tools/ayir/anahtar.py
+      - name: Worker'ın GitHub anahtarını değiştir
+        if: inputs.is == 'sunucu'
+        working-directory: api
+        env:
+          TASIMA_ANAHTARI: ${{ secrets.TASIMA_ANAHTARI }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$TASIMA_ANAHTARI" ] || { echo "::error::TASIMA_ANAHTARI tanımlı değil"; exit 1; }
+          printf '%s' "$TASIMA_ANAHTARI" | npx --yes wrangler@4 secret put GITHUB_ANAHTAR

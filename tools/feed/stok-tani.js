@@ -5,7 +5,7 @@
 const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url"), UA = "DipbuBot/1.0 (+https://dipbu.app)";
 const [DIR, ...istenen] = process.argv.slice(2), N = +process.env.ORNEK || 40, bekle = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
-  const A = await import(pathToFileURL(path.join(__dirname, "..", "..", "api", "anlik.js")).href), w = {};
+  const A = await import(pathToFileURL(path.join(__dirname, "..", "ortak", "sayfa-oku.mjs")).href), w = {};
   for (const f of fs.readdirSync(DIR)) if (/\.js$/.test(f) && !/^(index|suzgec|adlar|gizli|renk-)/.test(f)) new Function("window", fs.readFileSync(path.join(DIR, f), "utf8"))(w);
   const L = {}; for (const k in w.KATALOG) { const s = k.split("|")[0], d = w.KATALOG[k]; for (const a of d.r) if (!/#/.test(a[3])) (L[s] = L[s] || []).push({ u: d.ub + a[3], now: a[1], et: a[12] || 0, sz: a[6] || [] }); }
   const al = u => fetch(u, { headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "tr-TR,tr;q=0.9" }, signal: AbortSignal.timeout(30000) });

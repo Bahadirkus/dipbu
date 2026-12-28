@@ -1,5 +1,5 @@
 /* Günün kombini: yalnız bugünün kadın ve erkek kombini → data/gunun-kombini.js. Önceden hazırlanmaz: her gün gece fiyat güncellemesinden sonraki
-   ilk yayında, o anki stok ve fiyatla kurulur (Bahadir, 27 Aralık 2026).
+   ilk yayında, o anki stok ve fiyatla kurulur (karar, 27 Aralık 2026).
    Kombin uygulamanın kendi kurallarıyla (Dipbu AI'ın yerel planı, kombinBul, kombinSec) bütün katalogla kurulur: site jsdom'da
    açılır, DIPBU_TEST.gk.hazirla(cins, gün) çağrılır. Herkes aynı gün aynı kombini görür; ana sayfa katalogu indirmez.
    Yayın iş akışında testlerden sonra çalışır (.github/workflows/yayin.yml); kurulamazsa yayın durmaz, bölüm görünmez.
@@ -72,7 +72,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
     }
     return en; };
   /* Bugünün kombini. Sıra (L): yayındaki kombin ve yedekleri, görseli uymayanlar çıkarılmış.
-       görseli onaylanmış olan varsa o günün kombinidir, gün boyu değişmez: ürünü biterse "yok" yazılır (Tükendi), fiyatı tazelenir, yenisi kurulmaz (Bahadir, 27 Aralık 2026)
+       görseli onaylanmış olan varsa o günün kombinidir, gün boyu değişmez: ürünü biterse "yok" yazılır (Tükendi), fiyatı tazelenir, yenisi kurulmaz (karar, 27 Aralık 2026)
        yoksa SABAH'a kadar tükenen ya da sınırı aşan çıkarılır, eksik yer yeni adaylarla dolar; SABAH'tan sonra yalnız hepsi uymadıysa yenisi kurulur
      Yedekler (ADAY - 1) görsel uymazsa sıradakidir: sunucu ilk uyana kadar sırayla dener, ötekilerin görseli hiç üretilmez. */
   const al = async f => { while (Date.now() - t0 < 240e3) { const y = f(); if (y !== null) return y; await bekle(150); } return null; };

@@ -1,0 +1,35 @@
+{
+ "depo": {
+  "www.hatemoglu.com": "hatemoglu",
+  "hatemoglu.com": "hatemoglu",
+  "www.slazenger.com.tr": "slazenger"
+ },
+ "kategori": [
+  "gomlek",
+  "tisort",
+  "bluz",
+  "triko",
+  "sweat",
+  "pantolon",
+  "elbise",
+  "tesettur",
+  "takim",
+  "spor",
+  "ceket",
+  "mont",
+  "ayakkabi",
+  "bot",
+  "canta"
+ ],
+ "sunucu": [
+  "mncdn.com",
+  "akinoncloudcdn.com",
+  "cdn.shopify.com",
+  "images.puma.com",
+  "hatemoglu.com",
+  "slazenger.com.tr",
+  "konyalisaat.com.tr",
+  "saatvesaat.com.tr",
+  "crwizard.com"
+ ]
+}
