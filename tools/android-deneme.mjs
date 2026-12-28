@@ -15,7 +15,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const adb = (...a) => execFileSync(ADB, a, { encoding: "utf8", maxBuffer: 1 << 26 });
 const adbS = (...a) => { try { return adb(...a); } catch (e) { return ""; } };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
-const foto = (ad, b64) => fs.writeFileSync(path.join(OUT, ad + ".png"), b64 ? Buffer.from(b64, "base64") : execFileSync(ADB, ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 27 }));
+let TUR = ""; const ZIYARET = {};   // aynı mağazaya ikinci giriş: ürünler URUN içinde "mağaza#2>…", dosyalar "2-mağaza…"
+const foto = (ad, b64) => fs.writeFileSync(path.join(OUT, TUR + ad + ".png"), b64 ? Buffer.from(b64, "base64") : execFileSync(ADB, ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 27 }));
 const S = []; const ok = (ad, c, ek) => { S.push({ ad, gecti: !!c, ek: ek === undefined ? "" : String(ek).slice(0, 300) }); console.log((c ? "  ✓ " : "  ✗ ") + ad + (ek !== undefined ? " · " + String(ek).slice(0, 200) : "")); };
 const kadar = async (f, ms = 15000, ara = 300) => { const t = Date.now(); let r; while (Date.now() - t < ms) { try { r = await f(); if (r) return r; } catch (e) {} await bekle(ara); } return r; };
 
@@ -345,15 +346,42 @@ async function sirali(m) {
     ok(m + ": çökme yok", !/FATAL EXCEPTION[^\n]*\n[^\n]*Process: app\.dipbu/.test(tum)); await p.js("['ir-cart','ir-siparis','ir-sip-bek'].forEach(k=>localStorage.removeItem(k))");
   } finally { fs.writeFileSync(path.join(OUT, "sirali.log"), tum); lc.kill(); }
 }
+// "a,b,c": hepsi tek Dipbu sepetinde. Her mağazanın kendi düğmesine sırayla basılır, mağazanın sepeti okunur, pencere kapatılır, soru çıkarsa Hayır denir; sonunda sepet eksilmemiş olmalı
+async function coklu(l) {
+  const K = {}, urun = {}; TUR = "c-"; console.log("Mağaza: " + l.length + " mağazalı tek sepet");
+  for (const s of l) { const on = s + "#3>", r = spawnSync(process.execPath, ["tools/sepet-olcum.js", s, "1"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1", DIPBU_URUN: (process.env.URUN || "").split(";;").filter(x => x.startsWith(on)).map(x => x.slice(on.length)).join("\n") }) }); if (r.status) { ok("çoklu " + s + ": ürün bulundu", false, r.stderr); continue; }
+    const b = Buffer.from(r.stdout, "base64").toString("utf8"), k = new Function("return " + b.slice(b.indexOf("K={") + 2, b.indexOf("};\nif") + 1))(); urun[s] = JSON.parse(r.stderr.slice(r.stderr.indexOf("URUN ") + 5)); console.log("  ürün " + s + ": " + urun[s].map(x => x.sz + " · " + x.f + " TL · " + x.n + " · " + x.u).join(" ;; "));
+    for (const a in k) K[a] = a === "ir-cart" ? (K[a] || []).concat(k[a]) : a === "ir-katsnap" ? Object.assign(K[a] || {}, k[a]) : k[a]; }
+  const N = K["ir-cart"].length; adb("shell", "am", "force-stop", PK); await durul(); adbS("logcat", "-c"); baslat(); await bekle(8000);
+  const lc = spawn(ADB, ["logcat", "-v", "raw", "-s", "DIPBU-KAYIT:I", "AndroidRuntime:E"]); let hep = "", bas = 0; lc.stdout.on("data", d => { hep += d; });
+  try {
+    let p = await uyg(); await p.js(`(()=>{const K=${JSON.stringify(K)};["ir-siparis","ir-sip-bek"].forEach(k=>localStorage.removeItem(k));for(const k in K)localStorage.setItem(k,JSON.stringify(K[k]));location.hash="#/sepet"})()`); await p.gonder("Page.reload"); await bekle(6000);
+    await kadar(() => p.js("!!document.querySelector('[data-cart-auto],[data-cart-shop]')"), 60000); await bekle(8000); await p.js("[...document.querySelectorAll('#consent button')].forEach(b=>b.click())"); foto("coklu-1-sepet");
+    const dg = JSON.parse(await p.js(`JSON.stringify([...document.querySelectorAll("#app .code .cbtn")].map(b=>[b.dataset.cartAuto||b.dataset.cartShop||b.dataset.cartGo||"",b.innerText.trim()]))`)); console.log("    düğmeler: " + dg.map(x => x[1]).join(" · ")); ok("çoklu: sepette " + Object.keys(urun).length + " mağaza, her birinin düğmesi var", Object.keys(urun).every(s => dg.some(x => x[0] === s)), dg.length + " düğme");
+    for (const [m, yazi] of dg.filter(x => urun[x[0]])) try {
+      bas = hep.length; const tum = () => hep.slice(bas), sec = `#app [data-cart-auto="${m}"].cbtn,#app [data-cart-shop="${m}"].cbtn,#app [data-cart-go="${m}"].cbtn`; console.log("  -- " + yazi); p = await uyg(); await p.js("location.hash='#/sepet'"); await bekle(1500); await dokun(p, sec); p.kapat();
+      if (!await kadar(() => /sayfa geldi/.test(tum()), 45000)) { foto("coklu-" + m + "-acilmadi"); ok("çoklu " + m + ": mağaza açıldı", false); }
+      await kadar(() => /BITTI/.test(tum()), 260000, 1000); await bekle(3000); foto(m + "-3-sonuc"); const t = tum(), son = [...t.matchAll(/([\d.]+) BITTI ?(\w*)/g)].pop() || [], durum = (t.match(/durum: .*/g) || []).pop() || ""; let serit = "";
+      try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); serit = await y.js(`location.host+location.pathname+" · "+((document.getElementById("dipbu-serit-t")||{}).textContent||"")`); y.kapat(); } catch (e) {}
+      ok("çoklu " + m + ": akış", son[2] === "pay" || son[2] === "manual" && /senin (onayın|kararın)/.test(serit) || son[2] === "cart" && m === "kutahyaporselen", (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum + " · " + serit);
+      if (son[2] !== "pay") console.log(t.split("\n").filter(Boolean).slice(-15).map(x => "    " + x.slice(0, 260)).join("\n"));
+      try { await sepetOku(m, urun[m], t); } catch (e) { ok(m + ": mağazanın sepeti okundu", false, e.message); }
+      ekrandaDokun("Kapat"); await bekle(4000); p = await uyg(); const s = await p.js(`((document.querySelector("#sheet")||{}).innerText||"").replace(/\\s+/g," ").trim()`); if (/siparişini tamamladın mı/.test(s)) { await dokun(p, "#sheet [data-sip-hayir]"); await bekle(1200); } await p.js("[...document.querySelectorAll('#sheet [data-close-sheet]')].forEach(b=>b.click())"); await bekle(800);
+      const kal = JSON.parse(await p.js("localStorage.getItem('ir-cart')||'[]'")).length; if (kal !== N) ok("çoklu " + m + ": Dipbu sepeti eksilmez", false, kal + "/" + N); p.kapat();
+    } catch (e) { ok("çoklu " + m + ": beklenmeyen hata", false, e.stack); foto("coklu-" + m + "-hata"); ekrandaDokun("Kapat"); await bekle(3000); }
+    p = await uyg(); await p.js("location.hash='#/sepet'"); await bekle(2500); foto("coklu-9-son"); const kal = JSON.parse(await p.js("localStorage.getItem('ir-cart')||'[]'")).length; ok("çoklu: bütün mağazalardan sonra Dipbu sepeti tam", kal === N, kal + "/" + N); ok("çoklu: çökme yok", !/FATAL EXCEPTION[^\n]*\n[^\n]*Process: app\.dipbu/.test(hep)); await p.js("['ir-cart','ir-siparis','ir-sip-bek'].forEach(k=>localStorage.removeItem(k))");
+  } finally { fs.writeFileSync(path.join(OUT, "coklu.log"), hep); lc.kill(); TUR = ""; }
+}
 async function magaza(m) {
-  if (m.includes("+")) return sirali(m);
-  console.log("Mağaza: " + m);
+  if (m.includes("+")) return sirali(m); if (m.includes(",")) return coklu(m.split(","));
+  const zn = ZIYARET[m] = (ZIYARET[m] || 0) + 1, UR = (process.env.URUN || "").split(";;"), on = UR.some(x => x.startsWith(m + "#" + zn + ">")) ? m + "#" + zn + ">" : m + ">"; TUR = zn > 1 ? zn + "-" : "";
+  console.log("Mağaza: " + m + (zn > 1 ? " (" + zn + ". giriş, mağazanın sepetinde önceki ürünler var)" : ""));
   // Canlı katalogdan iki ayrı kategoriden iki ürün: birinde ilk, ötekinde son beden (tek açılış)
-  const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1", DIPBU_URUN: (process.env.URUN || "").split(";;").filter(x => x.startsWith(m + ">")).map(x => x.slice(m.length + 1)).join("\n") }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
+  const sr = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1", DIPBU_URUN: UR.filter(x => x.startsWith(on)).map(x => x.slice(on.length)).join("\n") }) }); if (sr.status) { ok(m + ": ürün bulundu", false, sr.stderr); return; }
   const betik = Buffer.from(sr.stdout, "base64").toString("utf8"), urun = JSON.parse(sr.stderr.slice(sr.stderr.indexOf("URUN ") + 5));
   urun.forEach((x, i) => console.log("  ürün #" + i + ": " + x.sz + " · " + x.f + " TL · " + x.n + " · " + x.u));
   adb("shell", "am", "force-stop", PK); await durul(); adbS("logcat", "-c"); baslat();
-  const gun = fs.createWriteStream(path.join(OUT, m + ".log")), lc = spawn(ADB, ["logcat", "-v", "raw", "-s", "DIPBU-KAYIT:I", "AndroidRuntime:E"]); let tum = ""; lc.stdout.on("data", d => { tum += d; gun.write(d); });
+  const gun = fs.createWriteStream(path.join(OUT, TUR + m + ".log")), lc = spawn(ADB, ["logcat", "-v", "raw", "-s", "DIPBU-KAYIT:I", "AndroidRuntime:E"]); let tum = ""; lc.stdout.on("data", d => { tum += d; gun.write(d); });
   try {
     // Uygulama açılırken kapandıysa neden yazılır, bir kez daha açılır (mağaza daha açılmadı)
     await bekle(6000); if (!/app\.dipbu/.test(onde())) { console.log("    uygulama önde değil"); neden(); baslat(); await bekle(8000); }
@@ -384,7 +412,7 @@ async function magaza(m) {
     urun.forEach((x, i) => ok(m + ": #" + i + " sepette, bedeni doğru (" + (x.sz || "bedensiz") + ")", (new RegExp("(sepette beden dogrulandi #" + i + "(\\D|$)|sonuc #" + i + ": ok(?!\\?))").test(tum) || [...tum.matchAll(/sepet: (\{.*\})/g)].some(k => { try { const y = JSON.parse(k[1]).items[i]; return y && y.ok && y.u && y.sz === x.sz; } catch (e) { return false; } })) && !new RegExp("(yanlis beden|eklenemedi|sepette beden okunamadi) #" + i + "(\\D|$)").test(tum)));
     try { const p = await uyg(); if (p) { console.log("    Dipbu sepet ekranı: " + String(await p.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 1200)); p.kapat(); } } catch (e) { console.log("    Dipbu ekranı okunamadı: " + e.message); }
     // Kart ekranına varmadıysa mağaza sayfasının o anki hâli saklanır (betiksiz, gizli alansız): sürücünün neyi okuyamadığı buradan bulunur
-    if (son[2] !== "pay") try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); const ag = await y.js(`performance.getEntriesByType("resource").filter(e=>/fetch|xmlhttprequest/.test(e.initiatorType)&&(e.responseStatus>=400||!e.responseStatus||new URL(e.name).host.endsWith(location.host.replace(/^www\\./,"")))).slice(-40).map(e=>e.responseStatus+" "+Math.round(e.duration)+" ms "+e.name.split("?")[0].slice(0,110)).join("\\n")`); fs.writeFileSync(path.join(OUT, m + ".ag.log"), ag); const h = await y.js(`(()=>{const d=document.body.cloneNode(true);d.querySelectorAll("script,style,svg,noscript,input[type=hidden]").forEach(e=>e.remove());return location.host+location.pathname+"\\n"+document.title+"\\n"+d.innerHTML.replace(/\\s+/g," ").slice(0,400000)})()`); y.kapat(); fs.writeFileSync(path.join(OUT, m + ".html.log"), h); } catch (e) { console.log("    sayfa okunamadı: " + e.message); }
+    if (son[2] !== "pay") try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); const ag = await y.js(`performance.getEntriesByType("resource").filter(e=>/fetch|xmlhttprequest/.test(e.initiatorType)&&(e.responseStatus>=400||!e.responseStatus||new URL(e.name).host.endsWith(location.host.replace(/^www\\./,"")))).slice(-40).map(e=>e.responseStatus+" "+Math.round(e.duration)+" ms "+e.name.split("?")[0].slice(0,110)).join("\\n")`); fs.writeFileSync(path.join(OUT, TUR + m + ".ag.log"), ag); const h = await y.js(`(()=>{const d=document.body.cloneNode(true);d.querySelectorAll("script,style,svg,noscript,input[type=hidden]").forEach(e=>e.remove());return location.host+location.pathname+"\\n"+document.title+"\\n"+d.innerHTML.replace(/\\s+/g," ").slice(0,400000)})()`); y.kapat(); fs.writeFileSync(path.join(OUT, TUR + m + ".html.log"), h); } catch (e) { console.log("    sayfa okunamadı: " + e.message); }
     ok(m + ": akış", son[2] === "pay" || kutuda || son[2] === "cart" && /^(kutahyaporselen)$/.test(m), (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
     if (son[2]) {   // kod almak için başka uygulamaya geçip simgeden dönen kullanıcı mağaza sayfasını yerinde bulmalı
       tus("KEYCODE_HOME"); await bekle(1500); baslat(); await bekle(2000); foto(m + "-4-donus");
@@ -406,7 +434,7 @@ async function magaza(m) {
     for (const no of [...new Set([...tum.matchAll(/(?:eklenemedi|yanlis beden|sepette beden okunamadi) #(\d+)/g)].map(x => +x[1]))]) try {
       const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); await y.js(`void setTimeout(()=>{location.href=${JSON.stringify(urun[no].u)}},50)`).catch(() => {}); y.kapat(); await bekle(14000); const z = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url));
       const h = await z.js(`(()=>{const T=e=>(e.innerText||e.value||"").replace(/\\s+/g," ").trim(),l=[...document.querySelectorAll("select,button,a,label,li,span,div,input")].filter(e=>e.tagName==="SELECT"||(!e.closest("header,footer,nav")&&/^(\\d{2}([-\\/ x]\\d{2})?|XXS|XS|S|M|L|XL|XXL|\\d?XL|STD|TEK ?EBAT)$/i.test(T(e)))),K=new Set();l.forEach(e=>{let k=e;for(let i=0;i<4&&k.parentElement&&k.parentElement.outerHTML.length<9000;i++)k=k.parentElement;K.add(k)});const ic=[...K].filter(k=>![...K].some(o=>o!==k&&o.contains(k)));return location.pathname+" · "+document.title+"\\n"+ic.slice(0,6).map(k=>{const c=k.cloneNode(true);c.querySelectorAll("svg,script,style,img").forEach(e=>e.remove());return c.outerHTML.replace(/\\s+/g," ").slice(0,9000)}).join("\\n----\\n")})()`);
-      fs.writeFileSync(path.join(OUT, m + "-urun" + no + ".html.log"), h); foto(m + "-7-urun" + no); console.log("    beden bölümü #" + no + ": " + h.slice(0, 400)); z.kapat();
+      fs.writeFileSync(path.join(OUT, TUR + m + "-urun" + no + ".html.log"), h); foto(m + "-7-urun" + no); console.log("    beden bölümü #" + no + ": " + h.slice(0, 400)); z.kapat();
     } catch (e) { console.log("    beden bölümü okunamadı: " + e.message); }
     try { await sepetOku(m, urun, tum); } catch (e) { ok(m + ": mağazanın sepeti okundu", false, e.message); }
     // Dipbu listesinde olmayan tek ürünün mağaza sepetindeki tutarı (urun="ek>adres"): sayfada "Sepete ekle"ye kullanıcı gibi basılır, sepet okunur; ödemeye geçilmez

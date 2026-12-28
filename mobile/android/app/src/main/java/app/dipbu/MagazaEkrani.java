@@ -295,10 +295,16 @@ final class MagazaEkrani extends ComponentDialog {
     private void kapakSuresi() {
         int no = ++kapakNo;
         kapakDoldu = false;
-        sonra(i.cover * 1000L, () -> {
+        kapakBak(no, i.cover * 1000L, Math.min(i.cover, 480 - i.cover) * 1000L);
+    }
+
+    // Süre dolduğunda akış hâlâ ilerliyorsa (yavaş internet) yarıda kesilmez: en çok bir o kadar daha, toplam 480 saniyeyi geçmeden beklenir
+    private void kapakBak(int no, long sure, long uzatma) {
+        sonra(sure, () -> {
             if (no != kapakNo || !ortuAcik() || devamNo != 0) return;
             if (evre == 0) { kapakDoldu = true; if (!hataAcik()) hataGoster("Sayfa geç açılıyor", 0, null); return; }
             if (hataAcik()) return;
+            if (evre == 2 && uzatma >= 15000 && SystemClock.elapsedRealtime() - sonHareket < 30000) { kayit("sure uzatildi"); kapakBak(no, 15000, uzatma - 15000); return; }
             birak("Kalan adım sende");
         });
     }
@@ -496,6 +502,7 @@ final class MagazaEkrani extends ComponentDialog {
         public void onPageStarted(WebView v, String url, Bitmap b) {
             if (kapandi) return;
             sayfaNo++;
+            sonHareket = SystemClock.elapsedRealtime();
             yuklemeHata = false;
             v.setVisibility(View.VISIBLE);
             acikSayfa = url;
@@ -627,8 +634,8 @@ final class MagazaEkrani extends ComponentDialog {
                         hazirBak(no, ilk);
                     }
                 }
-                else if (evre == 2 && sure >= 12 && okunuyor && !yuklemeHata && yenidenAc < 2 && magazada(acikSayfa)) {
-                    // Belge 12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
+                else if (evre == 2 && sure >= (dolu ? 25 : 12) && okunuyor && !yuklemeHata && yenidenAc < 2 && magazada(acikSayfa)) {
+                    // Belge 12 saniyedir (gövdesi gelmeye başladıysa 25 saniyedir) okunamıyor: aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
                     yenidenAc++;
                     kayit("sayfa takildi, yeniden aciliyor");
                     web.loadUrl(acikSayfa);
@@ -708,11 +715,24 @@ final class MagazaEkrani extends ComponentDialog {
         });
     }
 
-    // Sürücüyü sayfada başlatır. Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 40 saniye sonra hâlâ bitmediyse ekran açılır
+    // Sürücüyü sayfada başlatır. Adımlar sürerken sayfa kapalı kalır; 40 saniye hiçbir ilerleme olmazsa ekran açılır
     private void surucuBaslat() {
         int gen = yuklemeNo;
+        sonHareket = SystemClock.elapsedRealtime();
         doldurmaBaslat();
-        sonra(40000, () -> { if (gen == yuklemeNo && evre == 2) birak("Kalan adım sende"); });
+        hareketBak(gen, devamNo, 40000);
+    }
+
+    // İlerleme: yeni sayfanın gelmesi ya da sürücünün yeni adıma geçmesi. Yavaş internette sayfa hâlâ yükleniyorsa 75 saniye beklenir
+    // (Colin's: süre önceki sayfadan sayıldığı için geç gelen tek sayfa bütün sepeti durduruyordu). Bütün akışın sınırı kapakSuresi'dir
+    private long sonHareket = 0;
+    private void hareketBak(int gen, int no, long sinir) {
+        sonra(2000, () -> {
+            if (gen != yuklemeNo || no != devamNo || evre != 2) return;
+            boolean yukleniyor = hazirNo != sayfaNo || web.getProgress() < 100;
+            if (SystemClock.elapsedRealtime() - sonHareket >= (yukleniyor ? Math.max(sinir, 75000) : sinir)) birak("Kalan adım sende");
+            else hareketBak(gen, no, sinir);
+        });
     }
 
     private void doldurmaBaslat() {
@@ -747,7 +767,8 @@ final class MagazaEkrani extends ComponentDialog {
             if (kapandi || evre != 2) return;
             doldurmaBaslat();
             int gen = yuklemeNo, no = devamNo;
-            sonra(60000, () -> { if (gen == yuklemeNo && no == devamNo && evre == 2) birak("Kalan adım sende"); });
+            sonHareket = SystemClock.elapsedRealtime();
+            hareketBak(gen, no, 60000);
         });
     }
 
@@ -768,6 +789,7 @@ final class MagazaEkrani extends ComponentDialog {
         if (kod.startsWith("res:")) { olay.gonder("cart", new JSObject().put("json", kod.substring(4))); return; }
         String once = sonKod;
         sonKod = kod;
+        if (!kod.equals(once) || "add".equals(kod)) sonHareket = SystemClock.elapsedRealtime();
         // "manual" her devirde ayrıca gönderilir; daha açıklayıcı bir ileti yazıldıysa onu ezmez
         if ("manual".equals(kod) && ACIKLAYAN.contains(once)) { sonKod = once; dur(); ac(); return; }
         switch (kod) {

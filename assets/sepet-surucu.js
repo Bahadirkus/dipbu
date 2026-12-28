@@ -72,7 +72,7 @@ window.DIPBU_DRV = function (CFG) {
   if (CFG.devam && S.devam !== CFG.devam) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
-    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.formBos = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
+    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.formBos = 0; S.formOde = 0; S.odeT = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
     if (dv === "kendin") { S.step = "add"; S.kendinDon = 1; } else if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
@@ -284,7 +284,7 @@ window.DIPBU_DRV = function (CFG) {
   }
 
   /* ---------- beden seçimi ---------- */
-  var SZ_NONE = /^(STD|STANDART|STANDARD|TEKEBAT|TEKBEDEN|ONESIZE|TEK|U|NS|-|)$/;
+  var SZ_NONE = /^(STD|STND|ST|STANDART|STANDARD|TEKEBAT|TEKBEDEN|ONESIZE|1SIZE|OSFA|OSFM|OSFW|TEK|U|NS|-|)$/;
   var nz = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, "").replace(",", ".").replace(/^(\d+)\.0$/, "$1").replace(/(BEDEN|NUMARA)$/, "").replace(/^(\d+(?:-\d+)?)(?:YAŞ|YAS|Y)$/, "$1Y").replace(/^(\d+-\d+)(?:AY|M)$/, "$1AY").replace(/(^|[\/-])([2-6])X(?=[SL](?:$|[\/-]))/g, function (m, b, n) { return b + Array(+n + 1).join("X"); }).replace(/(\d)[X*×](?=\d)/g, "$1X").replace(/^(\d+(?:\.\d+)?(?:X\d+(?:\.\d+)?)+)CM$/, "$1").replace(/^(KING|QUEEN)SIZE$/, "$1").replace(/^S[UÜ]PERKING(SIZE)?$/, "SÜPERKING"); };
   // "2XL" = "XXL": listemiz hepsini tek yazıma çevirir, Dagi, Columbia ve Sportive "2XL" yazar · "50x85 cm" = "50X85" (Linens sepeti cm yazmaz) · "3-4 Yaş" = "3-4Y" (Puma) · "6-12 Ay" = "6-12M" (GAP)
   var SZ_CTX = /beden|size|numara|varia|varya|option|swatch|attribute|ozellik|asorti/i, CARD = /product-?item|product-?card|productcard|product_card|product-?box|recommend|similar|benzer|carousel|related|cross|upsell|listing|list-item/i;
@@ -351,6 +351,11 @@ window.DIPBU_DRV = function (CFG) {
       return o;
     } catch (e) { return null; }
   }
+  // Linens'te ölçü düğmeleri ekranın altında ve sınıf adları anlamsız: kullanıcıya sorulurken ilk ölçü düğmesi ekrana getirilir
+  function olcuYeri() {
+    var ol = sayfaOlculeri() || [];
+    return ol.length > 1 && [].slice.call(document.querySelectorAll("button,label,li,a,span,p,div")).filter(function (e) { return !e.childElementCount && vis(e) && !e.closest("header,footer,nav") && ol.indexOf(nz(e.textContent)) >= 0; })[0] || null;
+  }
   function olcuBaslikta(want) {
     var w = want.replace(/CM$/, "");
     return [].slice.call(document.querySelectorAll("h1")).some(function (h) { return ((h.textContent || "").toLocaleUpperCase("tr").replace(/(\d)\s*X\s*(\d)/g, "$1X$2").match(/\d+(?:X\d+)+/g) || []).indexOf(w) >= 0; });
@@ -395,7 +400,7 @@ window.DIPBU_DRV = function (CFG) {
     var want = nz(sz), none = SZ_NONE.test(want);
     for (var round = 0; round < 2; round++) {
       var c = want ? sizeCands(want) : [];             // beden yoksa yazısız düğme "beden" sanılmasın
-      if (none && !(c.length && c[0].sc >= 4)) { c = []; ["STD", "STANDART", "STANDARD", "TEKEBAT", "TEKBEDEN", "ONESIZE", "O/S", "OS"].forEach(function (w) { if (!c.length || c[0].sc < 4) { var x = sizeCands(w); if (x.length && x[0].sc >= 4) c = x; } }); }      // tek ebatlı ürün: mağaza "STD" gibi tek bir seçenek gösteriyorsa onu seç
+      if (none && !(c.length && c[0].sc >= 4)) { c = []; ["STD", "STND", "STANDART", "STANDARD", "TEKEBAT", "TEKBEDEN", "ONESIZE", "1SIZE", "OSFA", "OSFM", "OSFW", "O/S", "OS"].forEach(function (w) { if (!c.length || c[0].sc < 4) { var x = sizeCands(w); if (x.length && x[0].sc >= 4) c = x; } }); }      // tek ebatlı ürün: mağaza "STD" gibi tek bir seçenek gösteriyorsa onu seç
       if (c.length && c[0].sc >= 4) {
         if (c[0].off) return { err: "Bu beden mağazada stokta kalmamış", yok: 1 };
         // Beden düğmesi sayfayı yeniden açıyorsa (Taç: ölçü düğmesi aynı sayfaya bağlantı) her açılışta yeniden basmak bitmez: mağaza "Beden: Tek Kişilik" diye seçili yazıyorsa basılmadan sürülür
@@ -405,7 +410,12 @@ window.DIPBU_DRV = function (CFG) {
         clickEl(c[0].el); note("beden secildi " + want + " (" + c[0].el.tagName + "," + c[0].sc + ")"); await sleep(700);
         return { el: c[0].el };
       }
-      if (none) return { el: null, none: true };
+      // Colin's aksesuar ve çantası (28 Aralık): tek seçenekli beden kutusu "seçiniz"de duruyor, seçilmeden "Sepete ekle" hiçbir şey yapmıyor
+      if (none) {
+        var dolu = function (o) { return !!o.value && !/^(0|-1)$/.test(o.value); }, tk = [].slice.call(document.querySelectorAll("select")).filter(function (s) { return vis(s) && !dolu({ value: s.value }) && !s.closest("header,footer,nav") && ctxScore(s).sc >= 4 && [].slice.call(s.options).filter(dolu).length === 1; })[0];
+        if (tk) { var to = [].slice.call(tk.options).filter(dolu)[0]; if (to.disabled) return { err: "Mağazada tükenmiş", yok: 1 }; clickEl(to); note("tek secenek secildi (kutu)"); await sleep(700); }
+        return { el: null, none: true };
+      }
       if (/^\d{2}$/.test(want)) {
         var by = boylar(want);
         if (by.boy.length > 1) return { boy: by.boy };
@@ -616,7 +626,7 @@ window.DIPBU_DRV = function (CFG) {
     for (var wm = 0; wm < 12000 && !findAdd(null) && mesgul(); wm += 400) await sleep(400);      // hâlâ yükleniyorsa en çok 12 sn daha
     await sleep(500); closeOverlays();
     var etk = !!it.sz && ETIKET.test(nz(it.sz));
-    var tekrar = false, sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? (tekrar ? "Ölçüye dokunup seç, sonra Devam et'e bas." : "Ölçünü seç") : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : "Bedenini seç"); try { sessionStorage.removeItem("dipbuDok"); } catch (e) {} var bk = bedenCok(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
+    var tekrar = false, sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? (tekrar ? "Ölçüye dokunup seç, sonra Devam et'e bas." : "Ölçünü seç") : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : "Bedenini seç"); try { sessionStorage.removeItem("dipbuDok"); } catch (e) {} var bk = bedenCok() || olcuYeri(); if (bk) try { bk.scrollIntoView({ block: "center" }); } catch (e) {} if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
     // Kullanıcı hiçbir ölçüye dokunmadan "Devam et"e bastı: mağazanın hazır seçtiği ölçü eklenmez, yeniden sorulur
     if (etk && CFG.dvm && S.elle === S.i && here() === pathOf(it.u)) { var dok = ""; try { dok = sessionStorage.getItem("dipbuDok"); } catch (e) {} if (!dok) { tekrar = true; note("olcu secilmedi"); return sec(); } }
@@ -1069,7 +1079,7 @@ window.DIPBU_DRV = function (CFG) {
       var b = toPayBtn();
       if (b) {
         if (!basBir(b, "odemeye-gec")) break;
-        S.step = "pay"; save(); note("odemeye gec: " + txt(b) + " [" + b.tagName + "]");
+        S.step = "pay"; S.odeT = Date.now(); save(); note("odemeye gec: " + txt(b) + " [" + b.tagName + "]");
         await sleep(700); await sakin(15000); return "";
       }
       await sleep(500);
@@ -1898,6 +1908,9 @@ window.DIPBU_DRV = function (CFG) {
         if (rz && (go ? rizaZorunlu(rz) || (basilan.has(go) && idle >= 12) : idle >= 12)) { dur("manual", rizaSoz(rz, "Bilgilerin yazıldı. ")); return; }
         if (go && basBir(go, "ilerle")) { basilan.add(go); acted = true; await sleep(600); await sakin(15000); }
       }
+      // Colin's (28 Aralık): mağazaya ilk girişte "Sepeti Onayla" bağlantısı basılınca hiçbir şey yapmıyor. 6 sn'de sayfa değişmediyse mağazanın kendi sepet formundaki gizli "ödemeye başla" düğmesi bir kez kullanılır
+      var fo = !acted && S.odeT && !S.formOde && Date.now() - S.odeT > 6000 && CART_RX.test(here()) && document.querySelector("form input[type=submit][name=startcheckout]");
+      if (fo && !fo.disabled) { S.formOde = 1; save(); note("sepet formuyla odemeye gecildi"); fo.click(); acted = true; await sleep(700); await sakin(15000); }
       // Hâlâ sepet sayfasındaysa (ödemeye geç tıklaması boşa gittiyse) düğmeye bir kez daha basılır
       if (!acted && idle > 14 && CART_RX.test(here())) { var tb = toPayBtn(); if (tb && basBir(tb, "odemeye-gec")) { acted = true; note("odemeye gec yeniden"); await sleep(700); await sakin(15000); } }
       idle = acted ? 0 : idle + 1;

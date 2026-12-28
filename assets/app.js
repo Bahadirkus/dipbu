@@ -3416,7 +3416,8 @@
     let o;
     if (aki) {
       const items = rows.map(r => ({ u: new URL(r.x.u).pathname, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(s === "madamecoco" ? { oz: 1 } : {}) }));
-      o = { url: base + "/", checkout: base + "/orders/checkout/", cover: 150,
+      // cover: ürün başına ~11 sn sürüyor (Colin's, 8 ürün 150 sn'yi aştı ve yarıda kaldı): 5'ten sonraki her ürün süreyi uzatır
+      o = { url: base + "/", checkout: base + "/orders/checkout/", cover: Math.min(480, 150 + 20 * Math.max(0, rows.length - 5)),
         // Servis hiç ürün ekleyemezse sürücüye düşülür: aynı ekranda ürünler tek tek açılıp eklenir.
         // Mağaza "bu beden tükendi" dediyse düşülmez: sürücü sayfada başka bir bedeni ekleyebilir (GAP'te 30X32 yerine 28X30 eklendi)
         cart: "try { window.__dipbuBek = Date.now(); } catch (e) {} sessionStorage.removeItem('dipbuCo'); sessionStorage.removeItem('dipbuUye'); var __r = await (" + INJ_CART.toString() + ")(" + JSON.stringify(items) + "); try { var __j = JSON.parse(__r); if (!__j.items.some(function (x) { return x.ok || x.err === 'Stokta kalmamış'; })) { sessionStorage.setItem('dipbuUseDrv', '1'); " + bos + " } if (typeof __j.total !== 'undefined' && __j.items.every(function (x) { return x.ok; })) { var __f = (" + SEPET_FARK.toString() + ")(+__j.total, " + dm + ", " + sepetInd(s, dm) + "); if (__f) { __j.fark = __f; __r = JSON.stringify(__j); } } } catch (e) {} sessionStorage.removeItem('dipbuUseDrv'); return __r;",
@@ -3431,7 +3432,7 @@
       if (sadece) { o.checkout = base + (SEPET_YOL[s] || "/baskets/basket/"); o.checkoutScript = "if (sessionStorage.getItem('dipbuUseDrv')) return JSON.stringify({ done: false, stop: 'drv' }); return JSON.stringify({ done: false, stop: 'cart' });";
         o.fill = "if (sessionStorage.getItem('dipbuUseDrv')) {" + drv + "} else { try { window.webkit.messageHandlers.dipbu.postMessage('cart'); } catch (e) {} }0"; }    } else {
       // Sürücünün ilk işi mağazanın sepetini boşaltmak: doğrudan sepet sayfası açılır, arada boşuna sayfa yüklenmez
-      o = { url: base + (SEPET_YOL[s] || "/").replace(/^https:\/\/[^/]+/, ""), checkout: rows[0].x.u, yerinde: 1, cover: 150, cart: bos, checkoutScript: "", fill: drv };
+      o = { url: base + (SEPET_YOL[s] || "/").replace(/^https:\/\/[^/]+/, ""), checkout: rows[0].x.u, yerinde: 1, cover: Math.min(480, 150 + 20 * Math.max(0, rows.length - 5)), cart: bos, checkoutScript: "", fill: drv };
     }
     // "Devam et" düğmesi (yeni uygulama): kullanıcı girişini, kodunu ya da beden seçimini bitirince sürücü kaldığı yerden sürer
     if (!sadece && cfg.addr) {

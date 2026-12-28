@@ -47,7 +47,7 @@ public class StoreCartPlugin extends Plugin {
         i.yerinde = call.getInt("yerinde", 0) == 1;
         i.adim = Math.min(Math.max(call.getInt("adim", 4), 1), 4);
         // cover: hazırlık ekranının en uzun kalacağı süre (saniye)
-        i.cover = Math.min(Math.max(call.getInt("cover", 45), 20), 180);
+        i.cover = Math.min(Math.max(call.getInt("cover", 45), 20), 480);
         // entry: mağazaya ortaklık bağlantısıyla girilecekse ilk açılacak adres (başka alan adı olabilir, mağazaya yönlenir)
         String e = call.getString("entry", "").replace("{", "%7B").replace("}", "%7D");
         if (e.startsWith("https://")) i.entry = e;
