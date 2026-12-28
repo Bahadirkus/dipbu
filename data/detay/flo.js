@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-28T00:27", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-28T06:13", base: "", items: {
   "https://www.flo.com.tr/urun/polaris-basteni-lacivert-erkek-cocuk-high-sneaker-102712632": {"d":"Çocuğunuzun bitmek bilmeyen enerjisine ayak uyduracak kusursuz bir tasarım arıyorsanız, Polaris güvencesiyle üretilen BASTEN.I Lacivert Erkek Çocuk High Sneaker tam size göre! Hakiki deri sayası ve yumuşak iç astarı gün boyu maksimum konfor sunar."},
   "https://www.flo.com.tr/urun/polaris-lunarp-siyah-kiz-cocuk-sneaker-102712674": {"d":"Polaris LUNAR P Siyah Kız Çocuk Spor Ayakkabı, ışıklı tasarımıyla günlük kullanıma eğlenceli bir dokunuş katar. Suni deri üst yüzeyi dayanıklılığı desteklerken, TERMO tabanı hareketli günlere eşlik eder."},
   "https://www.flo.com.tr/urun/lumberjack-esofman-ustu-erkek-siyah-me-hola-17id26-8-102705878": {"d":"Modern giyim modasının dinamik yüzü Lumberjack ile tanışın. Aktif spor yaşantınızda veya günlük stilinizde size eşlik edecek Eşofman Üstü Erkek Siyah ME HOLA 17ID26-8, örme dokusuyla maksimum konfor sunar."},
