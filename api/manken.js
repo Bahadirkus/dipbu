@@ -687,13 +687,16 @@ export async function gkYonetim(env, g) {
   return { kayit: await D.gkListe(), usd: await D.gkHarca(0), sinir: +(env.GK_DENETIM_USD || 0), bit: env.GK_DENETIM_BIT || "" };
 }
 
+// Görseli kombinle uyuşanlar (yalnız ürün adresleri)
+const uyanlar = l => l.filter(k => k.durum === "ok" && DEN.gecerli(k.s, /çanta/i.test(k.parcalar.map(p => p.n).join()) ? ["canta"] : [])).map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u) }));
+export const gkUyan = async env => uyanlar(await gkDen(env).gkListe());
 // Worker'dan çağrılır: GET /manken/gk.json, POST /manken, GET /manken/<anahtar>.jpg, GET /manken/taban/<cins>/<tohum>.jpg
 export async function mankenUcu(req, env, url, cevap, izinli, ctx) {
   if (!env.MANKEN || !env.IMAGES) return cevap({ hata: "Mankende gösterim şu an kapalı." }, 503, izinli);
   const resim = (veri, t) => new Response(aiIsaret(veri), { headers: { "content-type": t || "image/jpeg", "cache-control": "public, max-age=2592000, immutable", "access-control-allow-origin": "*" } });
   // Site yayını için: görseli uymayan kombinler (yeniden kurulmaz) ve hazır olanlar (yalnız ürün adresleri), son turun sonucu, kalan pay (%)
   if (url.pathname === "/manken/gk.json" && req.method === "GET") { const D = gkDen(env), l = await D.gkListe(), usd = await D.gkHarca(0), S = +(env.GK_DENETIM_USD || 0);
-    return new Response(JSON.stringify({ son: await D.gkSon(), kalan: S ? Math.max(0, Math.round(100 * (1 - usd / S))) : 0, ok: l.filter(k => k.durum === "ok" && DEN.gecerli(k.s, /çanta/i.test(k.parcalar.map(p => p.n).join()) ? ["canta"] : [])).map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u) })), red: l.filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
+    return new Response(JSON.stringify({ son: await D.gkSon(), kalan: S ? Math.max(0, Math.round(100 * (1 - usd / S))) : 0, ok: uyanlar(l), red: l.filter(k => k.durum === "red").map(k => ({ gun: k.gun, cins: k.cins, u: k.parcalar.map(p => p.u), kotu: k.fark.map(f => f.u).filter(Boolean) })) }),
     { headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*" } }); }
   const m = url.pathname.match(/^\/manken\/([0-9a-f]{32})\.jpg$/);
   if (m && req.method === "GET") {
