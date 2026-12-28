@@ -265,7 +265,7 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
         // Bağlantıdaki {…} yer tutucuları iOS 16'da adres sayılmıyor: tarayıcının yaptığı gibi kodlanır, başka bir şeyi değişmez
         if let e = call.getString("entry"), let u = URL(string: e.replacingOccurrences(of: "{", with: "%7B").replacingOccurrences(of: "}", with: "%7D")), u.scheme == "https" { entryURL = u }
         // cover: hazırlık ekranının en uzun kalacağı süre (saniye). Ürünleri tek tek açan mağazalarda uzun tutulur.
-        let coverMax = min(max(call.getDouble("cover") ?? 45, 20), 180)
+        let coverMax = min(max(call.getDouble("cover") ?? 45, 20), 480)
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let top = self.bridge?.viewController else { call.reject("Ekran açılamadı"); return }
             if self.shown != nil { call.reject("Mağaza ekranı zaten açık"); return }
