@@ -28,7 +28,7 @@ window.DIPBU_DRV = function (CFG) {
   if (!window.__dipbuElle) {
     window.__dipbuElle = 1;
     // Kullanıcı ölçüyü gerçekten seçti mi: ölçü yazan bir düğmeye ya da listeye dokunduysa işaretlenir (seçim beklenirken)
-    var olcuDok = function (e) { try { var x = e.target && e.target.closest && e.target.closest("select,button,a,li,label,[role=button],[role=radio],[role=option],span,div"), t = x ? String(x.textContent || "").trim() : ""; if (x && (x.tagName === "SELECT" || t.length < 60 && /\d+\s*[x*×]\s*\d+|kişilik|kisilik|king|queen|battal|standart/i.test(t))) sessionStorage.setItem("dipbuDok", "1"); } catch (z) {} };
+    var olcuDok = function (e) { try { var x = e.target && e.target.closest && e.target.closest("select,button,a,li,label,[role=button],[role=radio],[role=option],span,div"), t = x ? String(x.textContent || "").trim() : ""; if (x && (x.tagName === "SELECT" || t.length < 60 && /\d+\s*[x*×]\s*\d+|kişilik|kisilik|king|queen|battal|standart/i.test(t))) sessionStorage.setItem("dipbuDok", x.tagName === "SELECT" ? "1" : t); } catch (z) {} };
     var elle = function (e) { if (!e.isTrusted) return; olcuDok(e); window.__dipbuStop = 1; try { sessionStorage.setItem("dipbuStop", "1"); } catch (x) {} if (ORTAK) cYaz("dipbuDur", CFG.run + "/" + (CFG.devam || 0)); };
     ["pointerdown", "touchstart", "mousedown", "keydown"].forEach(function (t) { document.addEventListener(t, elle, true); });
     // Teslimat seçeneğini kullanıcı kendisi seçtiyse "Devam et"ten sonra değiştirilmez
@@ -356,6 +356,13 @@ window.DIPBU_DRV = function (CFG) {
     var ol = sayfaOlculeri() || [];
     return ol.length > 1 && [].slice.call(document.querySelectorAll("button,label,li,a,span,p,div")).filter(function (e) { return !e.childElementCount && vis(e) && !e.closest("header,footer,nav") && ol.indexOf(nz(e.textContent)) >= 0; })[0] || null;
   }
+  // Mağaza ürünü sepetine almadıysa (Linens, 29 Aralık: "eklendi" dedi, sepet boş kaldı) kullanıcının dokunduğu ölçü ikinci denemede yeniden seçilir; sayfada o ölçü yoksa ya da tükenmişse yeniden sorulur
+  function secilenOlcu(t) {
+    var w = nz(t); if (!w || (sayfaOlculeri() || []).indexOf(w) < 0) return null;
+    var e = [].slice.call(document.querySelectorAll("button,label,li,a,span,p,div")).filter(function (x) { return !x.childElementCount && vis(x) && !x.closest("header,footer,nav") && nz(x.textContent) === w; })[0];
+    return e && !ctxScore(e).off && !(e.closest("button") || {}).disabled ? e : null;
+  }
+  function yenidenHazirla(x) { if (x.elle) { x.yenSec = x.dok || ""; x.elle = 0; x.seg = ""; } x.dok = ""; }
   function olcuBaslikta(want) {
     var w = want.replace(/CM$/, "");
     return [].slice.call(document.querySelectorAll("h1")).some(function (h) { return ((h.textContent || "").toLocaleUpperCase("tr").replace(/(\d)\s*X\s*(\d)/g, "$1X$2").match(/\d+(?:X\d+)+/g) || []).indexOf(w) >= 0; });
@@ -633,8 +640,12 @@ window.DIPBU_DRV = function (CFG) {
     tekYer = null; var tekSoz = function () { return "Mağazada tek beden var: " + tekBeden + ". Uygunsa mağazada seç"; }; tekBeden = ""; var etk = !!it.sz && ETIKET.test(nz(it.sz));
     var tekrar = false, sec = function () { devamYeri("sec"); st.st = ""; st.ad = baslik(); S.step = "done"; save(); note("beden secimi kullanicida #" + S.i); banner(etk ? (tekrar ? "Ölçüye dokunup seç, sonra Devam et'e bas." : "Ölçünü seç") : st.boy ? "Bedenin " + it.sz + ". Boyunu seç." : tekBeden ? "Mağazada tek beden var: " + tekBeden + ". Uygunsa seç, sonra Devam et'e bas." : "Bedenini seç"); try { sessionStorage.removeItem("dipbuDok"); } catch (e) {} var bk = tekYer || bedenCok() || olcuYeri(); var kaydir = function () { try { bk.scrollIntoView({ block: "center" }); } catch (e) {} }; if (bk) { kaydir(); if (tekYer) setTimeout(function () { var r = bk.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight - 90) kaydir(); }, 1200); } if (etk) post("olcu"); post("sec"); post("manual"); return "end"; };
     if (CFG.dvm && !it.sz && S.elle !== S.i && bedenCok()) return sec();
+    if (etk && st.yenSec && S.elle !== S.i && here() === pathOf(it.u)) {
+      var ys = st.yenSec, ye = await gorene(function () { return secilenOlcu(ys); }, 5000); st.yenSec = "";
+      if (ye) { clickEl(ye); await sleep(900); S.elle = S.i; try { sessionStorage.setItem("dipbuDok", ys); } catch (e) {} note("kullanicinin olcusu yeniden secildi: " + ys); }
+    }
     // Kullanıcı hiçbir ölçüye dokunmadan "Devam et"e bastı: mağazanın hazır seçtiği ölçü eklenmez, yeniden sorulur
-    if (etk && CFG.dvm && S.elle === S.i && here() === pathOf(it.u)) { var dok = ""; try { dok = sessionStorage.getItem("dipbuDok"); } catch (e) {} if (!dok) { tekrar = true; note("olcu secilmedi"); return sec(); } }
+    if (etk && CFG.dvm && S.elle === S.i && here() === pathOf(it.u)) { var dok = ""; try { dok = sessionStorage.getItem("dipbuDok"); } catch (e) {} if (!dok) { tekrar = true; note("olcu secilmedi"); return sec(); } st.dok = dok; }
     /* Madame Coco'da her ölçü ve her model ayrı ürün, ayrı sayfadır; sayfadaki ölçü düğmesi başka ürüne geçirir ("KING", King Size Plus sayfasında Plus'sız eşine). Açılan sayfa
        zaten istenen ölçüdür: hiçbir düğmeye basılmaz. Sayfanın adı Dipbu'dakiyle tutmuyorsa ürün sepette ayrıca kanıtlanmalıdır */
     var h1 = function () { return ((document.querySelector("h1") || {}).textContent || "").replace(/\s+/g, " ").trim().slice(0, 120); }, h10 = h1(), kendi = CFG.store === "madamecoco" && S.elle !== S.i;
@@ -1023,9 +1034,9 @@ window.DIPBU_DRV = function (CFG) {
     var seen = es.map(function (x) { return x.v > 0; }), eklenen = S.it.map(function (x) { return /^ok/.test(x.st) || x.st === "var" || !!x.soft; }); any = seen.some(Boolean);
     // Sepet gerçekten boşsa sayfadaki "son incelediklerin" ürünü sepette göstermez. Ürünler mağazaya hiç girmemiş demektir: bir kez yeniden eklenir
     if (empty && !silDugmeleri().length) {
-      if (!S.yenidenEkle && !CFG.dry && S.it.some(function (x) { return x.st === "ok?" || x.st === "ok"; }) && !S.it.some(function (x) { return x.elle; })) {
+      if (!S.yenidenEkle && !CFG.dry && S.it.some(function (x) { return x.st === "ok?" || x.st === "ok"; }) && !S.it.some(function (x) { return x.kendin; })) {
         await sleep(2000); await sakin(6000);
-        if (EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.yenidenEkle = 1; S.it.forEach(function (x) { if (x.st !== "err") x.st = ""; x.nav = 0; x.went = 0; }); S.i = 0; S.step = "add"; S.cnav = 0; save(); note("sepet bos kaldi, bir kez yeniden eklenecek"); return ""; }
+        if (EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.yenidenEkle = 1; S.it.forEach(function (x) { if (x.st !== "err") x.st = ""; x.nav = 0; x.went = 0; yenidenHazirla(x); }); S.elle = null; S.i = 0; S.step = "add"; S.cnav = 0; save(); note("sepet bos kaldi, bir kez yeniden eklenecek"); return ""; }
         body = fold((document.body && document.body.innerText) || ""); empty = EMPTY.test(body);
       }
       if (empty) { seen = seen.map(function () { return false; }); any = false; }

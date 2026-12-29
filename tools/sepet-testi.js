@@ -771,6 +771,20 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.w.DIPBU_DRV({ run, store: "columbia", cart: "/basket", hold: 1, dvm: 1, items: [{ u: "https://magaza.test/urun-1", sz: "", n: "Çorap" }], addr: ADR }); for (let t = 0; t < 40 && !p.msj.includes("sec"); t++) await bekle(500);
     bak("beden seçilmeden devam: yeniden sorulur", yer === "L" && /Mağazada tek beden var: L/.test(p.w.document.documentElement.textContent) && p.msj.includes("sec") && /yeniden soruluyor/.test(kayit(p)) && !/bulunamad/.test(kayit(p)), p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
+  // Linens (29 Aralık): ölçüyü kullanıcı seçti, mağaza "eklendi" dedi, sepet boş kaldı. Bir kez yeniden eklenir; kullanıcının ölçüsü yeniden seçilir, sayfada yoksa sorulur, ikinci kez denenmez
+  for (const tur of [0, 1]) is.push((async () => {
+    const run = "bl" + tur, p = sayfa("https://magaza.test/sepetim", "<main><h2>Alışveriş sepetiniz boş!</h2></main>", yazi);
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 1, elle: 0, step: "cart", it: [{ st: "ok", err: "", nav: 1, elle: 1, dok: "260X270" }], yenidenEkle: tur, cnav: 1, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "linens", cart: "/sepetim", dvm: 1, hold: 1, items: [{ u: "https://magaza.test/carsaf-p-29", sz: "King size", n: "Çarşaf" }], addr: ADR }); for (let t = 0; t < 50 && !(tur ? p.msj.includes("bos") : p.w.__dipbuNext); t++) await bekle(500); const z = JSON.parse(p.w.sessionStorage.getItem("dipbuDrv"));
+    bak("sepet boş kaldı, ölçüyü kullanıcı seçmişti: tur " + tur, tur ? !p.w.__dipbuNext && z.it[0].st === "err" : /carsaf-p-29/.test(p.w.__dipbuNext || "") && z.it[0].yenSec === "260X270" && !z.it[0].elle, JSON.stringify(z).slice(0, 300) + kayit(p)); await son(p);
+  })());
+  for (const [ad, l, bek] of [["sayfada var", ["180X200", "260X270"], "260X270"], ["sayfada yok", ["180X200", "240X260"], ""]]) is.push((async () => {
+    const run = "yo" + ad, p = sayfa("https://magaza.test/carsaf-p-29", '<main><h1>Çarşaf</h1><div class="m1">' + l.map(b => "<button type=button>" + b + "</button>").join("") + '</div><button id="e">Sepete Ekle</button></main><script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { product: { variants: l.map(b => ({ specs: [{ specName: "ebat", specValueName: b }] })) } } } }) + "</script>", yazi), d = p.w.document; let sec = "", n = 0;
+    d.querySelectorAll(".m1 button").forEach(b => b.addEventListener("click", () => { sec = b.textContent; })); d.getElementById("e").addEventListener("click", () => { n++; d.querySelector("main").insertAdjacentHTML("beforeend", "<p>Ürün sepete eklendi</p>"); });
+    p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, elle: null, step: "add", it: [{ st: "", err: "", nav: 1, elle: 0, yenSec: "260X270" }], yenidenEkle: 1, cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.DIPBU_DRV({ run, store: "linens", cart: "/sepetim", dvm: 1, hold: 1, items: [{ u: "https://magaza.test/carsaf-p-29", sz: "King size", n: "Çarşaf" }], addr: ADR }); for (let t = 0; t < 40 && !n && !p.msj.includes("sec"); t++) await bekle(500);
+    bak("kullanıcının ölçüsü ikinci denemede: " + ad, sec === bek && n === (bek ? 1 : 0) && p.msj.includes("sec") === !bek, sec + " " + n + " " + p.msj.join() + " " + kayit(p)); await son(p);
+  })());
   // Colin's (28 Aralık): ilk girişte "Sepeti Onayla" boşa gidiyor; mağazanın kendi sepet formu bir kez gönderilir. Bağlantı çalışıyorsa forma dokunulmaz
   for (const calisir of [false, true]) is.push((async () => {
     const run = "fo" + Math.random(), p = sayfa("https://magaza.test/cart", '<main><form><div class="u"><a href="/bot">Bot</a><span>100 TL</span></div><a id="nextStep" class="nextStep btn" href="javascript:;">Sepeti Onayla</a><input type="submit" name="startcheckout" value="startcheckout"></form></main>', yazi), d = p.w.document; let form = 0, bag = 0;
