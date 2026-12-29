@@ -49,6 +49,8 @@ const bir = async x => {
   const av = await api("/avatar", { kisi: "ben", cins: x.cins, boy: x.boy, kilo: x.kilo, kareler: x.kareler.map(y => "data:image/jpeg;base64," + fs.readFileSync(y).toString("base64")) }, o, c);
   if (!av.adaylar) { console.log(x.ad, "avatar yok", JSON.stringify(av)); return; }
   await Promise.all(av.adaylar.map((u, i) => al(u, `${CIKTI}/${x.ad}_${"AB"[i]}.jpg`)));
+  // manken: aynı kombinler uygulamanın kendi mankeninde de çizilir (Mankende gör)
+  if (x.manken) for (const [i, urunler] of x.kombinler.entries()) { const r = await api("/manken", { cins: x.cins, urunler }, o, c); if (r.resim) await al(r.resim, `${CIKTI}/${x.ad}_M${i}.jpg`); else console.log(x.ad, "manken", i, JSON.stringify(r).slice(0, 200)); }
   await api("/avatar/sec", { kisi: "ben", aday: x.aday ?? 1 }, o, c);
   for (const [i, urunler] of x.kombinler.entries()) { const r = await api("/manken", { cins: x.cins, avatar: "ben", urunler }, o, c); if (r.resim) await al(r.resim, `${CIKTI}/${x.ad}_K${i}.jpg`); else console.log(x.ad, "kombin", i, JSON.stringify(r).slice(0, 200)); }
 };

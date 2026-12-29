@@ -1,22 +1,258 @@
 {
- "2026-12-29-erkek": [
+ "gomlek-kadin": [
   {
-   "img": "https://www.hatemoglu.com/bordo-desenli-v-yaka-triko-kazak-p-3400etc21a05-018-v-yaka-kazak-hatemoglu-3400etc21a05-545709-23-B.jpg",
-   "ad": "Tüylenme Yapmayan Yünlü V Yaka Regular Fit Bordo Kazak",
-   "k": "triko",
-   "rol": "ust"
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/07/3291820/5f34e39d-6f7b-44f9-823b-15ef1c960b81_size870x1142.jpg",
+   "ad": "Kadın Düğüm Detaylı Uzun Kollu Kaçık Yaka Dökümlü Saten Gömlek",
+   "k": "gomlek",
+   "rol": "ust",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/dugum-detayli-uzun-kollu-kacik-yaka-dokumlu-saten-gomlek-ekru-4207923/"
   },
   {
-   "img": "https://ktnimg2.mncdn.com/products/2026/09/03/3302761/2a50410b-242c-4a0e-b232-9fd71f36c9fc_size870x1142.jpg",
-   "ad": "Erkek Viskon Cepli Slim Fit Pileli Kumaş Pantolon",
-   "k": "pantolon",
-   "rol": "alt"
+   "img": "https://ktnimg2.mncdn.com/products/2026/12/08/3333790/78166ad4-0ecb-47dd-9e4d-7e98f6ce9c1d_size870x1142.jpg",
+   "ad": "Kadın Midi Saten Etek Balık Form Slim",
+   "k": "elbise",
+   "rol": "alt",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/midi-saten-etek-balik-form-slim-siyah-4248635/"
   },
   {
-   "img": "https://www.slazenger.com.tr/electro-erkek-gunluk-ayakkabi-siyah-/-siyah-416526-22-B.jpg",
-   "ad": "ELECTRO IN Erkek Siyah / Siyah Günlük Spor Ayakkabısı",
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-06/24/102704409_f2.jpg",
+   "ad": "Kadın Siyah Klasik Topuklu Ayakkabı 324055.Z 6PR",
    "k": "ayakkabi",
-   "rol": "ayak"
+   "rol": "ayak",
+   "o": "https://www.flo.com.tr",
+   "u": "https://www.flo.com.tr/urun/polaris-324055z-siyah-kadin-topuklu-ayakkabi-102704409"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH316720A780-1-260118195413444.jpg",
+   "ad": "Kadın Deri Bordo Fermuarlı Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/bordo-kadin-deri-bordo-fermuarli-omuz-cantasi-03cah316720a780-p-27119"
+  }
+ ],
+ "kahve-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/10/09/3320585/0d09a0e9-801f-4ead-a3c9-ba58aa95e926_size870x1142.jpg",
+   "ad": "Kadın Pamuklu Rahat Kalıp Bisiklet Yaka Uzun Kollu A Kesim Uzun Elbise",
+   "k": "elbise",
+   "rol": "tek",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/pamuklu-rahat-kalip-bisiklet-yaka-uzun-kollu-a-kesim-uzun-elbise-kahve-4156190-1/"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH335260A480-1-261022064107106.jpg",
+   "ad": "Kadın Süet Kahverengi Büzgülü İnce Topuklu Bot",
+   "k": "bot",
+   "rol": "ayak",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/kahverengi-kadin-suet-kahverengi-buzgulu-ince-topuklu-bot-01boh335260a480-p-38018"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH317160A370-1-251125062059746.jpg",
+   "ad": "Kadın Taba Kilit Detaylı Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/taba-kadin-taba-kilit-detayli-omuz-cantasi-03cah317160a370-p-26097"
+  }
+ ],
+ "mor-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/10/27/3328410/7ec77728-144b-444b-9074-7e6204f0aba7_size870x1142.jpg",
+   "ad": "Kadın Slim Fit Asimetrik Yaka Kolsuz Drapeli Uzun Slip Elbise",
+   "k": "elbise",
+   "rol": "tek",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/slim-fit-asimetrik-yaka-kolsuz-drapeli-uzun-slip-elbise-mor-4230087/"
+  },
+  {
+   "img": "https://floimages.mncdn.com/media/catalog/product/26-06/24/102704409_f2.jpg",
+   "ad": "Kadın Siyah Klasik Topuklu Ayakkabı 324055.Z 6PR",
+   "k": "ayakkabi",
+   "rol": "ayak",
+   "o": "https://www.flo.com.tr",
+   "u": "https://www.flo.com.tr/urun/polaris-324055z-siyah-kadin-topuklu-ayakkabi-102704409"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH317120A100-1-251224055719912.jpg",
+   "ad": "Kadın Süet Siyah Gold Zincir Detaylı Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/siyah-kadin-suet-siyah-gold-zincir-detayli-omuz-cantasi-03cah317120a100-p-26734"
+  }
+ ],
+ "taba-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/06/3255113/5a962964-a223-4d10-b707-68c24c4d1cc0_size870x1142.jpg",
+   "ad": "Kadın Düşük Omuz Uzun Kollu Yuvarlak Yaka Oversize Kazak",
+   "k": "triko",
+   "rol": "ust",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/dusuk-omuz-uzun-kollu-yuvarlak-yaka-oversize-kazak-taba-4144730/"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/10/16/3321644/b148186d-11d3-4786-962c-92a059cd8a44_size870x1142.jpg",
+   "ad": "Kadın Cepli Geniş Paça Pileli Kumaş Pantolon",
+   "k": "pantolon",
+   "rol": "alt",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/cepli-genis-paca-pileli-kumas-pantolon-tas-4239263-1/"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH329790A480-1-260930061604605.jpg",
+   "ad": "Kadın Deri Kahverengi Sivri Burunlu Bilekte Düz Bot",
+   "k": "bot",
+   "rol": "ayak",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/kahverengi-kadin-deri-kahverengi-sivri-burunlu-bilekte-duz-bot-01boh329790a480-p-36543"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH316920A480-1-260118195414130.jpg",
+   "ad": "Kadın Deri Kahverengi Bowling Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/kahverengi-kadin-deri-kahverengi-bowling-omuz-cantasi-03cah316920a480-p-27121"
+  }
+ ],
+ "vizon-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/07/22/3279030/1c3050eb-27ab-484e-90cf-4d02f5e3eb14_size870x1142.jpg",
+   "ad": "Kadın Uzun Kollu V Yaka Pullu Triko Kazak",
+   "k": "triko",
+   "rol": "ust",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/uzun-kollu-v-yaka-pullu-triko-kazak-vizon-4151987/"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/29/3309856/bf3a770b-3238-4f43-82b3-cf073c7cdbe3_size870x1142.jpg",
+   "ad": "Kadın Slim Fit Asimetrik Midi Etek",
+   "k": "elbise",
+   "rol": "alt",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/slim-fit-asimetrik-midi-etek-kahve-4214346-1/"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH335260A480-1-261022064107106.jpg",
+   "ad": "Kadın Süet Kahverengi Büzgülü İnce Topuklu Bot",
+   "k": "bot",
+   "rol": "ayak",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/kahverengi-kadin-suet-kahverengi-buzgulu-ince-topuklu-bot-01boh335260a480-p-38018"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH327250A370-1-260729064628905.jpg",
+   "ad": "Kadın Deri Taba Fermuar Detaylı Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/taba-kadin-deri-taba-fermuar-detayli-omuz-cantasi-03cah327250a370-p-34475"
+  }
+ ],
+ "kaban-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/11/10/3334217/1b86af25-bc7c-4ff4-a3b6-3ba8de45612e_size870x1142.jpg",
+   "ad": "Kadın Uzun Kollu Şal Yaka Cepli Kemerli Kaşe Kaban",
+   "k": "mont",
+   "rol": "dis",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/uzun-kollu-sal-yaka-cepli-kemerli-kase-kaban-bordo-4241833/"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/05/3274428/3edec2df-fe0e-4d71-b562-a9672751bf51_size870x1142.jpg",
+   "ad": "Kadın Uzun Kollu Balıkçı Yaka Triko Kazak",
+   "k": "triko",
+   "rol": "ust",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/uzun-kollu-balikci-yaka-triko-kazak-siyah-4144611/"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/12/3260588/59dcd297-af81-4bcd-a813-3941eec9f8c4_size870x1142.jpg",
+   "ad": "Kadın Yüksek Bel Regular Fit Düz Paça Barrel Balon Pantolon",
+   "k": "pantolon",
+   "rol": "alt",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/product/1570172/"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01BOH329790A480-1-260930061604605.jpg",
+   "ad": "Kadın Deri Kahverengi Sivri Burunlu Bilekte Düz Bot",
+   "k": "bot",
+   "rol": "ayak",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/kahverengi-kadin-deri-kahverengi-sivri-burunlu-bilekte-duz-bot-01boh329790a480-p-36543"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH316920A480-1-260118195414130.jpg",
+   "ad": "Kadın Deri Kahverengi Bowling Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/kahverengi-kadin-deri-kahverengi-bowling-omuz-cantasi-03cah316920a480-p-27121"
+  }
+ ],
+ "fular-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/10/23/3327848/86869dba-7c29-4fe7-ab54-2fe7ce54f77f_size870x1142.jpg",
+   "ad": "Kadın Uzun Kollu Fularlı Yaka Çizgili Gömlek Viskon",
+   "k": "gomlek",
+   "rol": "ust",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/uzun-kollu-fularli-yaka-cizgili-gomlek-viskon-4232304/"
+  },
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/08/21/3295338/dc2de155-e31c-4579-8885-d46f498f48c5_size870x1142.jpg",
+   "ad": "Kadın Kemerli Krep Kumaş Regular Fit Geniş Paça Pantolon",
+   "k": "pantolon",
+   "rol": "alt",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/kemerli-krep-kumas-regular-fit-genis-paca-pantolon-ekru-4205361/"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336610A780-1-261022064046102.jpg",
+   "ad": "Kadın Deri Bordo Dikiş Detaylı Yumuşak Dokulu Kalın Topuklu Ayakkabı",
+   "k": "ayakkabi",
+   "rol": "ayak",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/bordo-kadin-deri-bordo-dikis-detayli-yumusak-dokulu-kalin-topuklu-ayakkabi-01ayh336610a780-p-37808"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH327250A310-1-260729064628478.jpg",
+   "ad": "Kadın Deri Bej Fermuar Detaylı Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/bej-kadin-deri-bej-fermuar-detayli-omuz-cantasi-03cah327250a310-p-34474"
+  }
+ ],
+ "siyah-kadin": [
+  {
+   "img": "https://ktnimg2.mncdn.com/products/2026/09/01/3300367/ac0e25df-e6ea-4cef-a871-ac575f426f6f_size870x1142.jpg",
+   "ad": "Kadın Yırtmaçlı Büzgülü Slim Fit Uzun Kollu Asimetrik Kayık Yaka Midi Elbise",
+   "k": "elbise",
+   "rol": "tek",
+   "o": "https://www.koton.com",
+   "u": "https://www.koton.com/product/1606687/"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH336610A780-1-261022064046102.jpg",
+   "ad": "Kadın Deri Bordo Dikiş Detaylı Yumuşak Dokulu Kalın Topuklu Ayakkabı",
+   "k": "ayakkabi",
+   "rol": "ayak",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/bordo-kadin-deri-bordo-dikis-detayli-yumusak-dokulu-kalin-topuklu-ayakkabi-01ayh336610a780-p-37808"
+  },
+  {
+   "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/03CAH316720A780-1-260118195413444.jpg",
+   "ad": "Kadın Deri Bordo Fermuarlı Omuz Çantası",
+   "k": "canta",
+   "rol": "canta",
+   "o": "https://www.hotic.com.tr",
+   "u": "https://www.hotic.com.tr/bordo-kadin-deri-bordo-fermuarli-omuz-cantasi-03cah316720a780-p-27119"
   }
  ]
 }

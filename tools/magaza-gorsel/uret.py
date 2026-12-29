@@ -3,13 +3,12 @@ uygulamanın kullandığı model ve tarifle çizilir (../avatar-olcum/gercek.mjs
 import os,sys; os.environ["KISILER"]="yok"; B=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,B+"/../avatar-olcum")
 from ortak import *
 D="/tmp/mg"; os.makedirs(D,exist_ok=True); G=json.load(open(B+"/kombinler.json"))   # günün kombininden alınan ürünler (mnk alanı)
-KISI=[dict(ad="kadin",cins="kadin",boy=170,kilo=62,gun=["2026-12-25","2026-12-27"],t="a fictional woman in her early thirties with shoulder-length wavy dark brown hair, brown eyes, light olive skin and a few freckles"),
-      dict(ad="erkek",cins="erkek",boy=181,kilo=78,gun=["2026-12-26"],t="a fictional man in his mid thirties with short dark hair, trimmed short beard, brown eyes and light olive skin")]
+KISI=[dict(ad="kadin",cins="kadin",boy=172,kilo=59,t="a fictional woman in her early thirties with shoulder-length softly wavy dark brown hair, brown eyes, light olive skin and a friendly natural look")]
 def bastir(ad,y):
     b=base64.b64encode(open(y,"rb").read()).decode()
     for i in range(0,len(b),4000): print("@@"+ad+"@"+b[i:i+4000])
 TUR=int(os.environ.get("TUR") or 3)   # aynı kişiyle kaç ayrı avatar denemesi (her biri 2 aday, yaklaşık 0,035 $)
-IS=[]; Y=B+"/yuz"; H=sorted({f.split("_")[0] for f in os.listdir(Y)}) if os.path.isdir(Y) else []
+IS=[]; Y=B+"/yuz"; H=sorted({f.split("_")[0] for f in os.listdir(Y)}&{k["ad"] for k in KISI}) if os.path.isdir(Y) else []
 if H:   # hazır (üretilmiş) yüz varsa yeniden üretilmez: yalnız avatar ve bütün kombinler, yaklaşık 0,05 $
     for k in KISI:
         if k["ad"] in H:
@@ -29,7 +28,7 @@ for n,k in enumerate(KISI):
         b=bul(im)[1]; f=f"{D}/{k['ad']}_g{j}.jpg"; h=max(b[2]-b[0],b[3]-b[1])*1.9; h=min(h,*im.shape[:2]); cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2-(b[3]-b[1])*.12
         x0=int(max(0,min(im.shape[1]-h,cx-h/2))); y0=int(max(0,min(im.shape[0]-h,cy-h/2))); cv2.imwrite(f,cv2.resize(im[y0:y0+int(h),x0:x0+int(h)],(660,660),interpolation=cv2.INTER_AREA),[1,90]); y.append(f)
     f=f"{D}/{k['ad']}_g3.jpg"; cv2.imwrite(f,olcekle(on,378,504),[1,90]); y.append(f)
-    IS.append(dict(ad=k["ad"],cins=k["cins"],boy=k["boy"],kilo=k["kilo"],kareler=y,kombinler=[G[g+"-"+k["cins"]] for g in k["gun"]]))
+    for t in range(2): IS.append(dict(ad=k["ad"]+"%d"%t,aday=t,manken=t==0,cins=k["cins"],boy=k["boy"],kilo=k["kilo"],kareler=y,kombinler=[v for g,v in G.items() if g.endswith("-"+k["cins"])]))
 json.dump(IS,open(D+"/is.json","w")); r=subprocess.run(["node",B+"/../avatar-olcum/gercek.mjs",D+"/is.json",D+"/o"],capture_output=True,text=True); print(r.stdout[-3000:],r.stderr[-600:]); print("yüz üretimi $%.3f"%USD[0])
 for f in sorted(os.listdir(D))+["o/"+x for x in sorted(os.listdir(D+"/o"))]:
     if f.endswith(".jpg") and not f.startswith("o/i"): im=cv2.imread(D+"/"+f); e=kod(im)[0]; a=cv2.imread(D+"/"+f.split("/")[-1].split("_")[0].rstrip("0123456789")+"_g0.jpg"); print(f,im.shape,"benzerlik",benzer(kod(a)[0],e)); os.environ.get("SAHTE") or bastir(f.replace("/","-"),D+"/"+f)
