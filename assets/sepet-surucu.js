@@ -935,6 +935,8 @@ window.DIPBU_DRV = function (CFG) {
     note("eksik urun yazildi: " + l.length);
     return "Sepette " + l.length + " ürün eksik.\n" + l.slice(0, 3).map(function (x) { return String(x.n || "Ürün").slice(0, 46) + (x.sz ? " (" + x.sz + ")" : "") + ": " + (x.err || "eklenemedi"); }).join("\n");
   }
+  // Dipbu'daki ürün adında aynı beden birebir yazıyorsa ("Bornoz Seti L/XL Camel", Taç) kullanıcı onu görmüştür, sorulmaz. Tek harf ("M") ad içinde başka anlama gelebilir, sayılmaz
+  function addaBeden(ad, b) { var w = nz(b); return w.length > 1 && String(ad || "").toLocaleUpperCase("tr").split(/[\s,;()]+/).some(function (x) { return nz(x) === w; }); }
   // Hızlı sepetin (data/campaigns.js) bıraktığı kısa yazı: tutar farkı ya da Dipbu'da bedeni yazmayan ürünün mağazadaki tek bedeni
   function hizliSoz(k) { if (CFG.basla !== "pay") return ""; try { return String(sessionStorage.getItem(k) || "").slice(0, 200); } catch (e) { return ""; } }
   // Kart adımında yazılır: mağazanın sepetinde okunan tutar Dipbu'dakinden (CFG.dm; CFG.ind: beklenen sepet indirimi) farklıysa. Kural app.js SEPET_FARK
@@ -1103,7 +1105,7 @@ window.DIPBU_DRV = function (CFG) {
     /* Dipbu'da bedeni yazmayan ürün mağazanın sepetinde gerçek bir bedenle duruyorsa (Fitmoda çorap "43-46", 29 Aralık: sayfada hazır seçiliydi) kullanıcı
        görmeden ödemeye geçilmez: beden yazılır, "Devam et" derse sürer. Mağazanın sayfasında kendi seçtiyse sorulmaz */
     if (!CFG.sadeceSepet && !S.bedenTamam) {
-      var tb = []; CFG.items.forEach(function (it, i) { var x = S.it[i]; if (nz(it.sz) && !SZ_NONE.test(nz(it.sz)) || x.secti || x.elle || x.st !== "var") return; var b = sepetBedenleri(it, x); if (b.length === 1 && GERCEK.test(nz(b[0]))) tb.push(String(it.n || "Ürün").slice(0, 46) + ": " + b[0]); });
+      var tb = []; CFG.items.forEach(function (it, i) { var x = S.it[i]; if (nz(it.sz) && !SZ_NONE.test(nz(it.sz)) || x.secti || x.elle || x.st !== "var") return; var b = sepetBedenleri(it, x); if (b.length === 1 && GERCEK.test(nz(b[0])) && !addaBeden(it.n, b[0])) tb.push(String(it.n || "Ürün").slice(0, 46) + ": " + b[0]); });
       if (tb.length) { devamYeri("beden"); S.step = "done"; save(); note("bedeni bilinmeyen urun: " + tb.join(" | ")); banner("Mağazadaki beden\n" + tb.join("\n") + "\nUygunsa " + (CFG.dvm ? "Devam et'e bas." : "devam et."), ""); post("cart"); return "end"; }
     }
     // Tutar yalnızca ürün, beden ve adet doğrulandıysa ve kendi içinde tutuyorsa uygulamaya bildirilir; yoksa Dipbu'daki tutar kalır
