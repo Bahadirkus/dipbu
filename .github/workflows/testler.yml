@@ -167,3 +167,18 @@ jobs:
       - run: npm i --no-save --no-audit --no-fund playwright-core@1.63.0 && node tools/sepet-duzen-testi.js
       # Uygulamanın kodunun siteden güncellenmesi: yarım indirme, bozuk kod, internetsiz açılış, geri dönüş (mobile/acilis.js)
       - run: node tools/uygulama-guncelle-testi.js
+  # Kullanıcı yolculukları gerçek tarayıcıda: hesap, sepet, arama ve gezinme, Mankende ve Kendinde gör (Bahadır, 29 Aralık 2026).
+  # Kod değişen her yayında da zorunlu; yalnız ürün verisi değişen yayını bekletmez.
+  yolculuk:
+    name: Kullanıcı yolculukları
+    if: needs.hazirla.outputs.veri != '1'
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: paket, path: "${{ runner.temp }}" }
+      - run: tar -xzf "$RUNNER_TEMP/paket.tgz"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-audit --no-fund playwright-core@1.63.0 && node tools/yolculuk-testi.js
