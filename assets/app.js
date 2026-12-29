@@ -10382,6 +10382,7 @@
     if (gender === "all" || !listeRotaMi(h)) return h;
     const { parts, params } = parse(h);
     if (WHO.some(w => w[0] === params.k) || (parts[0] === "urun" && WHO.some(w => w[0] === parts[2]))) return h;
+    if (parts[0] === "marka" && !magazaKim(parts[1], gender)) return h;   // Çocuk hatırlanıyorken çocuk ürünü olmayan mağaza boş listeyle açılıyordu
     return h + (h.includes("?") ? "&" : "?") + "k=" + gender + (secCc() ? "&cc=" + secCc() : "");
   }
   // Açık sayfanın cinsiyeti (arama önerisinin bağlantısı aynı cinsiyette kalsın)
