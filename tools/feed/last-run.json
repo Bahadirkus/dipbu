@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T09:31:24.237Z",
+ "at": "2026-12-29T09:50:46.258Z",
  "stores": [
   {
    "store": "colins",
@@ -97,11 +97,11 @@
    "items": 19471,
    "products": 3905,
    "rows": 1031,
-   "kat": 6406,
+   "kat": 6382,
    "sayac": {
     "gercek": 1208,
     "sahte": 365,
-    "yeni": 4833,
+    "yeni": 4809,
     "toplu": 0
    },
    "kesik": {},
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1283,
     "feedBeden": 0,
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8960,
     "feedBeden": 8956,
@@ -614,7 +614,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 8,
+   "secs": 10,
    "beden": {
     "bedenli": 19909,
     "feedBeden": 19901,
@@ -765,7 +765,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 3594,
     "feedBeden": 3585,
@@ -973,7 +973,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 7620,
     "feedBeden": 7615,
@@ -1066,15 +1066,15 @@
    "items": 42475,
    "products": 6988,
    "rows": 900,
-   "kat": 9132,
+   "kat": 9130,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9125,
+    "yeni": 9123,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 8360,
     "feedBeden": 8354,
@@ -1303,7 +1303,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5779,
     "feedBeden": 5777,
@@ -1399,7 +1399,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5828,
     "feedBeden": 5828,
@@ -1543,7 +1543,7 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1317,
+  "gizlenen": 1316,
   "bedenIcinKalan": 1131,
   "yon": {
    "tac > linens": 95,
@@ -1551,7 +1551,7 @@
    "flo > sporthink": 114,
    "sporthink > sportive": 91,
    "sporthink > flo": 23,
-   "sportive > sporthink": 278,
+   "sportive > sporthink": 277,
    "puma > sporthink": 140,
    "sportive > puma": 61,
    "sporthink > puma": 31,
@@ -1598,13 +1598,12 @@
      5458,
      5458,
      5458,
-     5458,
+     5443,
      5443
     ]
    },
    "sportive": {
     "s": [
-     6726,
      6725,
      6725,
      6724,
@@ -1617,12 +1616,12 @@
      6722,
      6722,
      6709,
-     6406
+     6406,
+     6382
     ]
    },
    "columbia": {
     "s": [
-     1374,
      1371,
      1371,
      1371,
@@ -1631,6 +1630,7 @@
      1348,
      1348,
      1348,
+     1429,
      1429,
      1429,
      1429,
@@ -1644,7 +1644,6 @@
      3054,
      3054,
      3054,
-     3054,
      3089,
      3089,
      3089,
@@ -1653,6 +1652,7 @@
      3089,
      3089,
      3089,
+     3073,
      3073
     ]
    },
@@ -1662,7 +1662,6 @@
      10184,
      10184,
      10184,
-     10184,
      10255,
      10255,
      10255,
@@ -1671,12 +1670,12 @@
      10255,
      10255,
      10255,
+     10212,
      10212
     ]
    },
    "hatemoglu": {
     "s": [
-     2018,
      2016,
      2015,
      2014,
@@ -1689,12 +1688,12 @@
      2068,
      2068,
      2068,
+     2065,
      2065
     ]
    },
    "hotic": {
     "s": [
-     2559,
      2496,
      2497,
      2497,
@@ -1707,6 +1706,7 @@
      2560,
      2560,
      2560,
+     2561,
      2561
     ]
    },
@@ -1716,7 +1716,6 @@
      23270,
      23270,
      23270,
-     23270,
      22628,
      22628,
      22628,
@@ -1725,6 +1724,7 @@
      22628,
      22628,
      22628,
+     22766,
      22766
     ]
    },
@@ -1734,7 +1734,6 @@
      7346,
      7346,
      7346,
-     7346,
      7330,
      7330,
      7330,
@@ -1743,6 +1742,7 @@
      7330,
      7330,
      7330,
+     7348,
      7348
     ]
    },
@@ -1752,7 +1752,6 @@
      3896,
      3896,
      3896,
-     3896,
      3894,
      3894,
      3894,
@@ -1761,12 +1760,12 @@
      3894,
      3894,
      3894,
+     3868,
      3868
     ]
    },
    "jeanslab": {
     "s": [
-     4154,
      2108,
      1853,
      1425,
@@ -1779,6 +1778,7 @@
      4128,
      4129,
      4129,
+     4121,
      4121
     ]
    },
@@ -1788,7 +1788,6 @@
      8248,
      8248,
      8248,
-     8248,
      8184,
      8184,
      8184,
@@ -1797,12 +1796,12 @@
      8184,
      8184,
      8184,
+     8185,
      8185
     ]
    },
    "ms": {
     "s": [
-     9155,
      9155,
      9154,
      9154,
@@ -1815,12 +1814,12 @@
      9156,
      9156,
      9156,
-     9132
+     9132,
+     9130
     ]
    },
    "saatsaat": {
     "s": [
-     12603,
      12594,
      12594,
      12594,
@@ -1833,6 +1832,7 @@
      12583,
      12583,
      12582,
+     12586,
      12586
     ]
    },
@@ -1842,7 +1842,6 @@
      8440,
      8440,
      8440,
-     8440,
      8576,
      8576,
      8576,
@@ -1851,6 +1850,7 @@
      8576,
      8576,
      8576,
+     8570,
      8570
     ]
    },
@@ -1860,7 +1860,6 @@
      72,
      72,
      72,
-     72,
      70,
      70,
      70,
@@ -1869,6 +1868,7 @@
      70,
      70,
      70,
+     69,
      69
     ]
    },
@@ -1878,7 +1878,6 @@
      6160,
      6160,
      6160,
-     6160,
      6171,
      6171,
      6171,
@@ -1887,6 +1886,7 @@
      6166,
      6166,
      6166,
+     6200,
      6200
     ]
    },
@@ -1896,7 +1896,6 @@
      6138,
      6138,
      6138,
-     6138,
      6227,
      6227,
      6227,
@@ -1905,6 +1904,7 @@
      6227,
      6227,
      6227,
+     6258,
      6258
     ]
    },
@@ -1917,18 +1917,17 @@
      1162,
      1162,
      1162,
-     1162,
      1047,
      1047,
      1047,
      1047,
      1046,
+     1047,
      1047
     ]
    },
    "linens": {
     "s": [
-     1206,
      1204,
      1204,
      1204,
@@ -1937,6 +1936,7 @@
      1205,
      1205,
      1205,
+     1203,
      1203,
      1203,
      1203,
@@ -1950,7 +1950,6 @@
      3370,
      3370,
      3370,
-     3370,
      3430,
      3430,
      3430,
@@ -1959,12 +1958,12 @@
      3430,
      3430,
      3430,
+     3417,
      3417
     ]
    },
    "kutahyaporselen": {
     "s": [
-     512,
      505,
      505,
      505,
@@ -1977,6 +1976,7 @@
      502,
      502,
      503,
+     502,
      502
     ]
    }
@@ -2001,360 +2001,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-29T08:18:58.066Z",
+ "bedenAt": "2026-12-29T09:48:06.137Z",
  "bedenGizle": "true",
- "dusen": 143,
- "dusenler": [
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Montaire Halı - Ekru - 80x150 cm",
-   "u": "https://www.madamecoco.com/montaire-hali-ekru-80x150-cm-hali0000000203-107/",
-   "once": 2174.99,
-   "simdi": 629.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Montaire Halı - Bej - 80x150 cm",
-   "u": "https://www.madamecoco.com/montaire-hali-bej-80x150-cm-hali0000000203-149/",
-   "once": 1274.99,
-   "simdi": 629.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Straight Fit Geniş Paça Kumaş P",
-   "u": "https://www.koton.com/product/1612135/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Asimetrik Yaka Büzgülü Omzu Açık Uzun İspa",
-   "u": "https://www.koton.com/asimetrik-yaka-buzgulu-omzu-acik-uzun-ispanyol-kollu-dantel-tisort-siyah-4157310-1/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yüksek Bel Slim Fit İspanyol Paça Spor Tay",
-   "u": "https://www.koton.com/product/1617500/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Bağlamalı Büzgülü Fırfırlı Yaka Kolsuz Sat",
-   "u": "https://www.koton.com/baglama-detayli-buzgulu-firfirli-yaka-kolsuz-saten-bluz-siyah-4224301-1/",
-   "once": 1199.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Cepli Vintage Straight Fit Jean Pa",
-   "u": "https://www.koton.com/product/1616690/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Volanlı Bisiklet Yaka Uzun Kollu ",
-   "u": "https://www.koton.com/product/1641133/",
-   "once": 2499.99,
-   "simdi": 1249.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Düğmeli Kruvaze Yaka Kemerli Su",
-   "u": "https://www.koton.com/uzun-kollu-dugmeli-kruvaze-yaka-kemerli-suni-deri-trenckot-siyah-4144951-1/",
-   "once": 2999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08302.320 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08302320-kol-saati",
-   "once": 3974.4,
-   "simdi": 2542
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08295.300 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08295300-kol-saati",
-   "once": 3709.44,
-   "simdi": 2491
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08280.310 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08280310-kol-saati",
-   "once": 3414.53,
-   "simdi": 2358
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08274.330 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08274330-kol-saati",
-   "once": 4017.6,
-   "simdi": 2787
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08299.300 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08299300-kol-saati",
-   "once": 3276,
-   "simdi": 2288
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Tracerocker 2.0 GORE-TEX Trail Running Erkek O",
-   "u": "https://www.sporthink.com.tr/adidas-tracerocker-20-gore-tex-trail-running-erkek-outdoor-ayakkabi-ji1305",
-   "once": 4999.99,
-   "simdi": 3499.99
-  },
-  {
-   "s": "sporthink",
-   "n": "adidas adidas Terrex Slip-On Climacool Erkek Lacivert Outdoo",
-   "u": "https://www.sporthink.com.tr/adidas-terrex-slip-on-climacool-erkek-lacivert-outdoor-ayakkabi-ji3503",
-   "once": 2399.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08286.310 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08286310-kol-saati",
-   "once": 4020,
-   "simdi": 2854
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH KADIN DR MICRO WALLET CHARMS",
-   "u": "https://www.jeanslab.com/siyah-kadin-dr-micro-wallet-charms-p-389324",
-   "once": 6461,
-   "simdi": 4615
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH ERKEK HOLI-D BACKPACK M BACKPACK SIRT ÇANTASI",
-   "u": "https://www.jeanslab.com/siyah-erkek-holi-d-backpack-m-backpack-sirt-cantasi-p-389326",
-   "once": 12425,
-   "simdi": 8875
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL ANTRASİT ERKEK LOGOLU ŞAPKA",
-   "u": "https://www.jeanslab.com/antrasit-erkek-logolu-sapka-p-389794",
-   "once": 4487,
-   "simdi": 3205
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH KADIN 1973 D-PARTT BOOTCUT JEAN PANTOLON",
-   "u": "https://www.jeanslab.com/siyah-kadin-1973-d-partt-bootcut-jean-pantolon-p-389870",
-   "once": 9184,
-   "simdi": 6560
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH ERKEK LOGOLU KEMER",
-   "u": "https://www.jeanslab.com/siyah-erkek-logolu-kemer-p-390043",
-   "once": 5936,
-   "simdi": 4240
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH LOGOLU ERKEK REGULAR EŞOFMAN",
-   "u": "https://www.jeanslab.com/siyah-logolu-erkek-regular-esofman-p-394563",
-   "once": 11424,
-   "simdi": 8160
-  },
-  {
-   "s": "konyalisaat",
-   "n": "QUANTUM Quantum F1085.114 Fenerbahçe Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/quantum-f1085114-fenerbahce-kol-saati",
-   "once": 4599,
-   "simdi": 3389
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08290.330 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08290330-kol-saati",
-   "once": 4239.36,
-   "simdi": 3150
-  },
-  {
-   "s": "flo",
-   "n": "Lotto Lotto Erkek Gri Kısa Kollu Tişört M-PERLA TEE 5FX",
-   "u": "https://www.flo.com.tr/urun/lotto-m-perla-tee-5fx-gri-erkek-kisa-kol-t-shirt-102012716",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08289.350 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08289350-kol-saati",
-   "once": 4769.28,
-   "simdi": 3673.5
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08289.330 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08289330-kol-saati",
-   "once": 4769.28,
-   "simdi": 3673.5
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08289.300 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08289300-kol-saati",
-   "once": 4769.28,
-   "simdi": 3673.5
-  },
-  {
-   "s": "konyalisaat",
-   "n": "QUANTUM Quantum G1087.362 Taraftar Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/quantum-g1087362-taraftar-kol-saati",
-   "once": 9720,
-   "simdi": 7499
-  },
-  {
-   "s": "konyalisaat",
-   "n": "QUANTUM Quantum G1087.331 Taraftar Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/quantum-g1087331--taraftar-kol-saati",
-   "once": 9720,
-   "simdi": 7499
-  },
-  {
-   "s": "konyalisaat",
-   "n": "QUANTUM Quantum B1091.361 Taraftar Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/quantum-b1091361--taraftar-kol-saati",
-   "once": 9718,
-   "simdi": 7499
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08300.230 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08300230-kol-saati",
-   "once": 4276.22,
-   "simdi": 3303
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08260.375 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08260375-kol-saati",
-   "once": 4504,
-   "simdi": 3479
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08318.390-S Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08318390-s-kol-saati",
-   "once": 5612.54,
-   "simdi": 4344
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08318.300-S Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08318300-s-kol-saati",
-   "once": 5630,
-   "simdi": 4366
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08315.331 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08315331-kol-saati",
-   "once": 3414.53,
-   "simdi": 2650.5
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Dik Yaka Uzun Kollu Renk Bloklu Fermuarlı Polar ",
-   "u": "https://www.koton.com/dik-yaka-uzun-kollu-renk-bloklu-fermuarli-polar-sweatshirt-kahve-4087349/",
-   "once": 899.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08265.220 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08265220-kol-saati",
-   "once": 3808.51,
-   "simdi": 2976
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08256.350 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08256350-kol-saati",
-   "once": 4901.76,
-   "simdi": 3844
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08300.130 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08300130-kol-saati",
-   "once": 4276.22,
-   "simdi": 3409
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08286.230 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08286230-kol-saati",
-   "once": 4008.96,
-   "simdi": 3197
-  },
-  {
-   "s": "konyalisaat",
-   "n": "LEE COOPER Lee Cooper LC08286.520 Kol Saati",
-   "u": "https://www.konyalisaat.com.tr/lee-cooper-lc08286520-kol-saati",
-   "once": 4276.22,
-   "simdi": 3412
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma St Runner V4 Mesh Erkek Siyah Sneaker Ayakkabı 399",
-   "u": "https://www.sportive.com.tr/puma-st-runner-v4-mesh-erkek-siyah-sneaker-ayakkabi-39966601-4/",
-   "once": 3749.9,
-   "simdi": 2999.92
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Evostripe Erkek Siyah Günlük Stil Eşofman Altı 631",
-   "u": "https://www.sportive.com.tr/puma-evostripe-erkek-siyah-gunluk-stil-esofman-alti-63153301/",
-   "once": 2779.9,
-   "simdi": 2223.92
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Essential Graphic Animal Kadın Bej Günlük Stil T-S",
-   "u": "https://www.sportive.com.tr/puma-essential-graphic-animal-kadin-bej-gunluk-stil-t-shirt-69182187-1/",
-   "once": 1349.9,
-   "simdi": 1079.92
-  },
-  {
-   "s": "hatemoglu",
-   "n": "Hatemoğlu Tüylenme Yapmayan Yünlü Regular Fit Siyah Kazak",
-   "u": "https://www.hatemoglu.com/siyah-regular-fit-duz-polo-yaka-triko-kazak-p-3400etc0a011-002",
-   "once": 1498,
-   "simdi": 1198.4
-  },
-  {
-   "s": "hatemoglu",
-   "n": "Hatemoğlu Tüylenme Yapmayan Yünlü Regular Fit Haki Kazak",
-   "u": "https://www.hatemoglu.com/haki-regular-fit-duz-polo-yaka-triko-kazak-p-3400etc0a011-022",
-   "once": 1498,
-   "simdi": 1198.4
-  },
-  {
-   "s": "hatemoglu",
-   "n": "Hatemoğlu Tüylenme Yapmayan Yünlü Regular Fit Antrasit Kazak",
-   "u": "https://www.hatemoglu.com/antrasit-regular-fit-duz-polo-yaka-triko-kazak-p-3400etc0a011-003",
-   "once": 1498,
-   "simdi": 1198.4
-  },
-  {
-   "s": "hatemoglu",
-   "n": "Hatemoğlu Tüylenme Yapmayan Yünlü Regular Fit Bej Kazak",
-   "u": "https://www.hatemoglu.com/bej-regular-fit-duz-polo-yaka-triko-kazak-p-3400etc0a011-006",
-   "once": 1498,
-   "simdi": 1198.4
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
