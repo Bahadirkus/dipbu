@@ -96,11 +96,11 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
       let o = await bak("ilk"); for (let i = 1; i <= 3; i++) { await dokun(p, "[data-kskaristir]"); await bekle(2800); o = await bak("Karıştır " + i); }
     }
     // Kayıtlı beden (S, 38 numara) seçilince GAP'ten yalnız o bedene uyan giysi gelir
-    await p.js(`localStorage.setItem("ir-kisiler",JSON.stringify([{id:"dn1",ad:"Deneme",k:"kadin",g:["g:S"],a:["a:38"],c:[],m:[]}]));location.reload()`); await bekle(6000); await kadar(() => say(KART), 30000);
-    for (const t of ["GAP kombini öner", "kadın için kışlık kombin", "GAP kotlu günlük kombin"]) {
+    await p.js(`Object.keys(localStorage).filter(k=>/^ir-(ai|kombin|soh)/.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem("ir-kisiler",JSON.stringify([{id:"dn1",ad:"Deneme",k:"kadin",g:["g:S"],a:["a:38"],c:[],m:[]}]));location.reload()`); await bekle(6000); await kadar(() => say(KART), 30000);
+    for (const t of ["GAP kombini öner", "kışlık kombin kur", "GAP kotlu günlük kombin"]) {
       await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1500); } await dokun(p, kutu); await bekle(1000); await p.js(`document.querySelector(${J(kutu)}).focus()`); await p.gonder("Input.insertText", { text: t }); await bekle(400); await dokun(p, "[data-aiform] [type=submit]");
       await kadar(async () => await say("[data-kurkim]") || await say(".pano"), 30000, 100); const cipV = await p.js("[...document.querySelectorAll('[data-kurkim]')].map(e=>e.dataset.kurkim).join()"); if (await say("[data-kurkim=kisi-dn1]")) await dokun(p, "[data-kurkim=kisi-dn1]"); await bitti(); await bekle(4000); await klavyeKapat();
-      for (let i = 0; i <= 3; i++) { if (i) { await dokun(p, "[data-kskaristir]"); await bekle(2800); } const l = await parca(); await ekran("290k-" + t.slice(0, 14).replace(/\W+/g, "-") + "-" + i); console.log("    kayıtlı S/38 \"" + t + "\" " + i + " (seçenekler " + cipV + "): " + yazi(l)); }
+      for (let i = 0; i <= 3; i++) { if (i) { await dokun(p, "[data-kskaristir]"); await bekle(2800); } const l = await parca(); await ekran("290k-" + t.slice(0, 14).replace(/\W+/g, "-") + "-" + i); const ks = l.filter(x => /(^|,)S($|,|\/)|^STD|^$/.test(x.b) || /38/.test(x.b)).length; ok("290 kayıtlı S/38: \"" + t + "\" " + i + " parçaların hepsinde o beden var", l.length >= 3 && ks === l.length, yazi(l)); console.log("    kayıtlı S/38 \"" + t + "\" " + i + " (seçenekler " + cipV + "): " + yazi(l)); }
     }
     await p.js("localStorage.removeItem('ir-kisiler');location.reload()"); await bekle(5000);
     await git("#/", KART);
