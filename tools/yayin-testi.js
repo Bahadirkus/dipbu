@@ -602,7 +602,7 @@ const kizErkekVeri = () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "tek-")), url = f => require("url").pathToFileURL(path.join(d, f)).href, oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8");
     fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
     fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", "") + "\nexport { flux };\n");
-    fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
+    fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js")); for (const f of ["jpeg.js", "avatar-iz.js"]) fs.writeFileSync(path.join(d, f), oku(f));
     fs.writeFileSync(path.join(d, "avatar.js"), oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, "").replace("extends DurableObject", ""));
     const G = await import(url("giyilir.js")), M = await import(url("manken.js")), A = await import(url("avatar.js")), rol = G.giyilirRol, K = ["kadin"], E = ["erkek"];
     const al = t => { const i = t.indexOf("function giyilirRol"); return t.slice(i).split("\n").reduce((o, l) => { if (!o.bit) { o.l.push(l.trim()); if (/^ {0,2}}$/.test(l)) o.bit = 1; } return o; }, { l: [] }).l.join("\n"); };
@@ -855,7 +855,7 @@ const kizErkekVeri = () => {
      ya da okunamayan görsele dokunulmaz. Çizilmiş baş ile, gerçek JPEG açma/kapama dahil. */
   bolum(3, async () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "nkl-")); fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}');
-    for (const f of ["jpeg.js", "yuz-nakil.js"]) fs.copyFileSync(path.join(ROOT, "api", f), path.join(d, f));
+    for (const f of ["jpeg.js", "avatar-iz.js", "yuz-nakil.js"]) fs.copyFileSync(path.join(ROOT, "api", f), path.join(d, f));
     const yol = f => require("url").pathToFileURL(path.join(d, f)).href, N = await import(yol("yuz-nakil.js")), J = await import(yol("jpeg.js")), W = 480, H = 640;
     // baş boyu 80: düz zemin, gövde, yüz (gözler, kaş, ağız). k: gözlerin arası (kişiden kişiye değişir), dx/dy: başın yeri
     const ciz = (k, dx, dy, bas = true) => { const v = new Uint8ClampedArray(W * H * 4).fill(255), kutu = (x0, y0, x1, y1, r) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; v[i] = r[0]; v[i + 1] = r[1]; v[i + 2] = r[2]; } };
@@ -1030,7 +1030,7 @@ const kizErkekVeri = () => {
      Plus'ı biten de silebilir; yapay zekâ görselinde makineyle okunan işaret var. Bellekte sahte Durable Object ile, ağa çıkmaz. */
   bolum(12, async () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "av-")), oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8"), url = f => require("url").pathToFileURL(path.join(d, f)).href;
-    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js")); fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
+    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js")); fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js")); for (const f of ["jpeg.js", "avatar-iz.js"]) fs.writeFileSync(path.join(d, f), oku(f));
     const DO = "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }\n";
     fs.writeFileSync(path.join(d, "manken.js"), DO + oku("manken.js").replace(/^import .*$/gm, ""));
     fs.writeFileSync(path.join(d, "avatar.js"), DO + 'const kimlikBul = async (r, e) => e.K, defter = e => e.D, hakAl = async () => ({ izin: true, k: "u:1" }), hakTamam = async () => null, hakGeri = async () => {}, hakTuket = async () => {}, ucretliHak = () => true, frenSiniri = () => 1, avatarFreni = () => 1, dakikaAnahtari = async () => "x";\n' + oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, ""));

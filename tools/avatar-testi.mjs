@@ -31,7 +31,19 @@ const uret = (o, n, ek) => api("/manken", Object.assign({ cins: "kadin", urunler
 const kare = "data:image/jpeg;base64," + JPG.toString("base64"), olustur = (o, kisi, kilo) => api("/avatar", { kisi, cins: "kadin", boy: 170, kilo: kilo || 60, kareler: [kare, kare, kare] }, o), sec = (o, kisi) => api("/avatar/sec", { kisi, aday: 0 }, o);
 const durum = async o => (await api("/hak/durum", null, o, "GET")).j, dolu_ = r => r.st === 403 && r.j.plusGerek === true && /1 avatar/.test(r.j.hata), say = l => l.map(r => r.st).sort().join(), gun = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 const kim = ad => "h|u:google:" + ad;
+// Üstteki dikey iz (api/avatar-iz.js): gövde 120..., alt yarısında ortadan sağa koyulaşan basamak. Çizim: boya(x, y) → [r, g, b]
+const IZ = await import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(path.join(API, "avatar-iz.js"), "utf8").replace(/^import .*$/m, "const decode = 0, encode = 0;")).toString("base64"));
+const jp = await import("data:text/javascript;base64," + fs.readFileSync(path.join(API, "jpeg.js")).toString("base64"));
+const ciz = boya => { const width = 756, height = 1008, data = new Uint8ClampedArray(width * height * 4); for (let y = 0, i = 0; y < height; y++) for (let x = 0; x < width; x++, i += 4) { const d = (x * 7 + y * 13) % 5 - 2, c = y > 500 ? [60, 60, 64] : boya(x, y); for (let k = 0; k < 3; k++) data[i + k] = c[k] + d; data[i + 3] = 255; } return { width, height, data }; };
+const adim = (o, y) => { let l = 0, r = 0; for (let x = 1; x <= 6; x++) for (let j = 0; j < 10; j++) { l += o.data[((y + j) * o.width + 378 - x) * 4]; r += o.data[((y + j) * o.width + 377 + x) * 4]; } return Math.abs(l - r) / 60; }, ayni = b => { const o = ciz(b), e = o.data.slice(); return IZ.izSil(o) === 0 && Buffer.compare(Buffer.from(o.data), Buffer.from(e)) === 0; };
+const izli = (x, y) => y > 440 && x >= 378 ? [140, 140, 142] : [170, 170, 172];
 try {
+  const o1 = ciz(izli), e1 = adim(o1, 470), n1 = IZ.izSil(o1), uz = ciz(izli); let dis = 0; for (let y = 0; y < 1008; y++) for (let x = 0; x < 756; x++) if (y < 420 || y > 502 || Math.abs(x - 378) > 60) dis += Math.abs(o1.data[(y * 756 + x) * 4] - uz.data[(y * 756 + x) * 4]);
+  bak("dikey iz silinir, çevresine ve pantolona dokunulmaz", e1 > 25 && n1 > 40 && adim(o1, 470) < 6 && dis === 0, [e1, n1, adim(o1, 470), dis]);
+  bak("düz kumaş, yukarıdan başlayan çizgi, iki renkli üst ve etek ucu görünmeyen elbise aynen kalır", ayni(() => [170, 170, 172]) && ayni((x) => x >= 378 ? [140, 140, 142] : [170, 170, 172]) && ayni((x, y) => y > 440 && x >= 378 ? [170, 60, 60] : [60, 70, 170]) && (() => { const o = ciz(izli); for (let y = 501; y < 1008; y++) o.data.copyWithin(y * 756 * 4, 480 * 756 * 4, 481 * 756 * 4); return IZ.izSil(o) === 0; })());
+  const eski = "9".repeat(32), ham = jp.encode(ciz(izli), 92).data; await api("/__", { ns: "AVATAR", ad: "t|" + eski, is: "gorselYaz", veri: [...ham] });
+  const al = async () => jp.decode(new Uint8Array(await (await fetch(U + "/avatar/" + eski + ".jpg")).arrayBuffer())), g1 = await al(), g2 = await al();
+  bak("önceden oluşturulmuş avatar ilk okumada kendiliğinden düzelir, sonra aynı görsel gelir", adim(jp.decode(ham), 470) > 25 && adim(g1, 470) < 6 && Buffer.compare(Buffer.from(g1.data), Buffer.from(g2.data)) === 0, [adim(g1, 470)]);
   const P = await giris("ayse"), B = await giris("bora"), C = await giris("can"), D = await giris("derya"), E = await giris("elif");   // ayse: Plus, ötekiler ücretsiz üye
   bak("girişsiz: avatar ve Kendinde gör 401", (await olustur(null, "ben")).st === 401 && (await uret(null, "a", { avatar: "ben" })).st === 401);
   const a1 = await olustur(B, "ben"), d0 = await durum(B), a2 = await olustur(B, "ben"), s1 = await sec(B, "ben"), d1 = await durum(B);
