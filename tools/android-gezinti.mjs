@@ -488,6 +488,28 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
       await dokun(p, "[data-fopen='']"); await bekle(2500); await foto("g-102-filtrele-" + kat); const ft = await p.js("(document.querySelector('#sheet')||{}).innerText||''"); ok("tür süzgeci: Filtrele penceresi Yükleniyor'da kalmaz (" + ad + ")", ft.length > 40 && !/Yükleniyor/.test(ft), ft.replace(/\s+/g, " ").slice(0, 160)); await kap();
     }
   });
+  // Yana kaydırma teşhisi: gerçek parmak (adb input swipe), her adımda sayfanın cevap süresi ve en uzun kare arası. Erişilebilirlik okuması (uiautomator dump) ayrı evrede açılır
+  await bol("yana teshis", async () => {
+    const eski = await p.js("JSON.stringify(Object.assign({},localStorage))"), S = "#app .cserit[data-serit=puma]";
+    try {
+      await p.js(`(()=>{const l=(window.DEALS||[]).filter(x=>x.s==="puma"&&!x.tuk&&x.sz&&x.sz.length>1).slice(0,5).concat((window.DEALS||[]).filter(x=>x.s==="hotic"&&!x.tuk&&x.sz&&x.sz.length>1).slice(0,1));localStorage.setItem("ir-cart",JSON.stringify(l.map(x=>({u:x.u,sz:x.sz[0],n:x.n}))));["ir-siparis","ir-sip-bek"].forEach(k=>localStorage.removeItem(k))})()`);
+      await p.gonder("Page.reload"); await bekle(5000); await kadar(() => p.js("!!(window.DEALS&&DEALS.length)"), 40000); await kap(); await git("#/sepet", ".cserit"); await kadar(async () => !/Yükleniyor/.test(await yaz()), 25000); await bekle(6000);
+      await p.js(`(()=>{window.__kr=[];let z=performance.now();const c=t=>{__kr.push(t-z);z=t;requestAnimationFrame(c)};requestAnimationFrame(c)})()`);
+      const cevap = async f => { const t = Date.now(); let h = ""; try { await f(); } catch (e) { h = " HATA " + e.message.slice(0, 60); } return (Date.now() - t) + " ms" + h; }, sol = () => p.js(`Math.round(document.querySelector(${J(S)}).scrollLeft)`);
+      const evre = async (ad, once) => { const o = []; let kayan = 0, yavas = 0; for (let i = 0; i < 8; i++) { try {
+          let dmp = ""; if (once) { const t = Date.now(); await once(); dmp = "okuma " + (Date.now() - t) + " ms, "; }
+          await p.js(`(e=>{const r=e.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-160)scrollBy(0,r.top-120)})(document.querySelector(${J(S)}))`); await bekle(400);
+          const c1 = await cevap(() => p.js("1")), [x, y, w] = await p.js(`(()=>{const r=document.querySelector(${J(S)}).getBoundingClientRect(),d=devicePixelRatio;return [innerWidth/2*d,(r.y+r.height*0.35)*d,innerWidth*d]})()`), a = await sol(), yon = i < 4 ? -1 : 1; await p.js("__kr.length=0"); adbS("shell", "input", "swipe", String(x - yon * w * 0.3 | 0), String(y + 130 | 0), String(x + yon * w * 0.3 | 0), String(y + 130 | 0), "250");
+          const c2 = await cevap(() => p.js("1")); await bekle(1500); const b = await sol(), k = Math.round(await p.js("Math.max(0,...__kr)")); if (a !== b) kayan++; if (parseInt(c1) > 3000 || parseInt(c2) > 3000 || k > 3000) yavas++; o.push(dmp + "cevap " + c1 + "/" + c2 + ", " + a + "→" + b + ", kare " + k);
+        } catch (e) { yavas++; o.push("HATA " + e.message.slice(0, 90)); } } console.log("    " + ad + ":\n      " + o.join("\n      ")); return { kayan, yavas }; };
+      const e1 = await evre("yalnız parmak"); ok("yana teşhis: gerçek parmakla kayar, sayfa hep cevap verir", e1.kayan >= 6 && !e1.yavas, J(e1)); await ekran("yt-1");
+      const e2 = await evre("ekran okuma açılarak (uiautomator)", async () => { ekranXml(); }); ok("yana teşhis: ekran okuma araçları çalışırken de cevap verir", !e2.yavas, J(e2));
+      const e3 = await evre("ekran okumadan sonra, okumasız"); ok("yana teşhis: okuma bittikten sonra düzgün", e3.kayan >= 6 && !e3.yavas, J(e3));
+      await dokun(p, S + " .cad ~ * [target=_blank]," + S + " a[target=_blank]"); await bekle(7000); console.log("    Mağazada gör: " + onde()); for (let i = 0; i < 4 && !/app\.dipbu\/\.MainActivity/.test(onde()); i++) { if (!ekrandaDokun("Kapat")) tus("KEYCODE_BACK"); await bekle(2500); } console.log("    dönüş: " + onde());
+      const e4 = await evre("Mağazada gör'den dönünce"); ok("yana teşhis: mağaza sayfasından dönünce kayar, cevap verir", e4.kayan >= 6 && !e4.yavas, J(e4)); await ekran("yt-2");
+      console.log(adbS("logcat", "-d", "-v", "time", "-t", "4000").split("\n").filter(x => /ANR|not respond|Slow|unresponsive|low memory|lowmemory|killing/i.test(x)).slice(-12).map(x => "      " + x.slice(0, 200)).join("\n"));
+    } finally { await kap(); await p.js(`(()=>{const y=JSON.parse(${J(eski)});localStorage.clear();Object.keys(y).forEach(k=>localStorage.setItem(k,y[k]));location.hash='#/'})()`); await p.gonder("Page.reload"); await bekle(5000); await kadar(() => say(KART), 40000); }
+  });
   await bol("290 sepet", async () => { if (!await p.js("fetch('assets/app.js').then(r=>r.text()).then(t=>t.includes('data-sip-panel'))")) return; await sepet290({ p, ok, ekran, bekle, kadar, dokun, parmak, git, yaz, say, kap, tus, cevrim }); });
   // Sepette "… siparişini verdim" (276): yalnız o mağazanın ürünleri geçmişe geçer, Geri al döndürür
   await bol("siparişini verdim", async () => {
