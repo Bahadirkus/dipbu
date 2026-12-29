@@ -3239,6 +3239,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const ah1 = ah(); t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 4, manken: { kalan: 6, sinir: 3, ek: 4, yenilenme: 0 } }));
       const pill = t.d.querySelector(".ai-bar .jt-pill");
       bak("AI sayfası: üstte küçük jeton sayacı (simge + sayı), yerinde yenileniyor; üyeye ayrıca satır yok", !!pill && pill.textContent.trim() === "6" && !ah1 && !ah(), (pill ? pill.textContent : "yok") + " · " + ah1);
+      // Pazartesi hediyesinin sayısı yönetimden gelir (sunucudaki "hafta"); 0 ise yazılmaz, göndermeyen eski sunucuda 3 kalır
+      { const H = t.w.DIPBU_TEST.hak, bak3 = h => { H.kaydet(HAK0({ uye: true, hafta: h, manken: { kalan: 0, sinir: 3, ek: 0, yenilenme: 0 } })); const k = H.kalan("manken").replace(/<[^>]+>/g, ""); H.jeton({ bitti: true }); return k + " | " + t.d.querySelector("#sheet .jt-bitti").textContent; };
+        const l = [bak3(undefined), bak3({ simdi: 3, sonra: 5 }), bak3({ simdi: 5, sonra: 0 })]; H.kaydet(HAK0({ uye: true, hafta: { simdi: 3, sonra: 3 } })); await tikla(t, "#sheet [data-close-sheet]", 400);
+        bak("Pazartesi hediyesi: yazıdaki sayı sunucudan gelir, 0 ise yazı geçmez", l.join("\n") === ["Kalan jeton: 0. Pazartesi 3 ücretsiz jeton gelir. | Jetonun bitti. Pazartesi 3 jeton yenilenecek.", "Kalan jeton: 0. Pazartesi 5 ücretsiz jeton gelir. | Jetonun bitti. Pazartesi 5 jeton yenilenecek.", "Kalan jeton: 0. | Jetonun bitti."].join("\n"), l.join(" / ")); }
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 4, odeme: true, manken: { kalan: 6, sinir: 3, ek: 4, yenilenme: 0 } }));
       await tikla(t, ".ai-bar .jt-pill", 300);
       const jsh = t.d.getElementById("sheet");
@@ -4152,6 +4156,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Kendinde gör (girişsiz): yalnız kısa indirme ekranı, ücretsiz jeton vaat etmez", /^Dipbu'yu indirÇok yakında App Store ve Google Play'deTamam/.test(yazi(t)) && !/jeton/.test(yazi(t)) && !t.d.querySelector("#sheet [data-uye-giris]"), yazi(t));
     await tikla(t, "#sheet [data-av-giris]", 400);
     bak("Kendinde gör (girişsiz): giriş ekranı kısa: Plus istemez, haftalık jeton yazmaz", !!t.d.querySelector('#sheet [data-uye-giris="google"]') && /^Üye ol, ücretsiz jetonunu al/.test(yazi(t)) && !/pazartesi/i.test(yazi(t)) && !/Plus/.test(yazi(t)), yazi(t));
+    { const H = t.w.DIPBU_TEST.hak, h = n => H.kaydet(Object.assign({}, HAKU, { hafta: { simdi: n, sonra: n } })), ac2 = async () => { await tikla(t, "#sheet [data-close-sheet]", 400); H.uyeOl(); await bekle(100); return yazi(t); };
+      h(0); const y0 = await ac2(), a0 = H.uyeOlSatir(); h(4); const y4 = await ac2(), a4 = H.uyeOlSatir();
+      bak("Pazartesi hediyesi 0 iken üye olmayana ücretsiz jeton vaat edilmez", /^Üye olApple|^Üye olGoogle/.test(y0) && !/ücretsiz/.test(y0 + a0) && /mankende gör/.test(a0) && /^Üye ol, ücretsiz jetonunu al/.test(y4) && /mankende ücretsiz gör/.test(a4), [y0, a0, y4, a4].join(" / ")); }
     const depo = {}; for (let i = 0; i < t.w.localStorage.length; i++) { const k = t.w.localStorage.key(i); depo[k] = t.w.localStorage.getItem(k); }
     const oturum = {}; for (let i = 0; i < t.w.sessionStorage.length; i++) { const k = t.w.sessionStorage.key(i); oturum[k] = t.w.sessionStorage.getItem(k); } t.w.close();   // aynı sekme: açık sohbet oturumda durur
     const e = await ac("/profil?giris=kendinde-testi", w => { hazir(depo)(w); Object.entries(oturum).forEach(([k, v]) => w.sessionStorage.setItem(k, v)); w.sessionStorage.setItem("ir-giris", "kendinde-testi"); w.sessionStorage.setItem("ir-giris-yol", "#/ai"); w.sessionStorage.setItem("ir-giris-is", "kendinde"); });
