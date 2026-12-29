@@ -6545,7 +6545,7 @@
     if (S.mag === "tek" && !S.magS) return false;
     AI.bil.cins = K.cins; AI.bil.cc = K.cc; AI.bil.beden = K.beden; AI.bil.kim = S.kim; AI.bil.butce = S.butce || 0;
     AI.bil.mag = S.mag === "tek" ? "tek" : ""; AI.bil.magS = S.mag === "tek" || S.mag === "s" ? S.magS : "";
-    if (!sessiz || secti) AITER.kim = S.kim;   // yalnız dokunarak seçilen kişi hatırlanır; yazılan ("erkek kombini") o sohbetin isteğidir, sonraki sohbete geçmez
+    if (!sessiz || secti) { AITER.kim = S.kim; AITER.sec = 1; }   // yalnız dokunarak seçilen kişi hatırlanır; yazılan ("erkek kombini") o sohbetin isteğidir, sonraki sohbete geçmez
     if (K.kisi) AITER.beden[cinsAnahtar(K.cins, "")] = { t: K.beden, kisi: K.kisi }; aiTerKaydet();
     AI.stil = "fark"; AI.stilRnd = S.rnd;
     m.cevaplandi = true; AI.m.forEach(x => { if (x.soru) x.cevaplandi = true; });
@@ -6952,6 +6952,7 @@
   let AITER = load("ir-ai-tercih", { mag: "", beden: {} });
   if (!AITER || typeof AITER !== "object") AITER = { mag: "", beden: {} };
   if (!AITER.beden) AITER.beden = {};
+  if (AITER.kim && !AITER.sec) delete AITER.kim;   // 290 ve öncesi yazılan "erkek"i de saklıyordu; dokunularak mı seçildiği belli değil, bir kez yeniden sorulur
   const aiTerKaydet = () => save("ir-ai-tercih", AITER);
   const cinsAnahtar = (c, cc) => c === "cocuk" ? "cocuk-" + (cc || "") : c || "";
   const MAG_ROL = /^(ust|alt|tek|takim|ceket|dis)$/;   // "üst ve alt aynı mağazadan": giysiler

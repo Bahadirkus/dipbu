@@ -2491,6 +2491,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     { const R = y.w.DIPBU_TEST.ai.palet(), kot = []; let n = 0; for (const [c, kat, ad] of [["kadin", "elbise", "elbise"], ["kadin", "ayakkabi", "topuklu ayakkabı"], ["erkek", "elbise", "elbise"], ["erkek", "mont", "mont"], ["cocuk", "mont", "mont"]]) R.forEach((r, i) => { if (r === "cok") return;
         D().yuvaAday({ kategori: kat, arama: r + " " + ad, renk: r, renkYaz: 1, o: "gunluk" }, c).forEach(x => { n++; if (!(x.rk & (1 << i)) || /^(etek|tulum)$/.test(x.tur)) kot.push(c + " " + r + ": " + x.ad); }); });
       bak("AI kombin: rengi yazılan parçaya başka renk, elbiseye etek ve tulum, monta kayak tulumu gelmez", n > 300 && !kot.length, n + " aday · " + kot.slice(0, 4).join(" | ")); }
+    { const e = async (kim, sec) => { const z = await ac("/ai", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-ai-tercih", JSON.stringify({ mag: "", beden: {}, kim, sec })); w.fetch = async () => ({ ok: false, status: 502, json: async () => ({}) }); });
+        const ta = z.d.getElementById("aiq"); ta.value = "günlük kombin öner"; ta.closest("form").dispatchEvent(new z.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(1500); const r = !!z.d.querySelector(".kur [data-kurkim]"); z.w.close(); return r; };
+      const eski = await e("erkek"), yeni = await e("erkek", 1); bak("AI kombin: eski sürümün yazıdan sakladığı kişi kullanılmaz, dokunarak seçilen kullanılır", eski && !yeni, [eski, yeni].join()); }
     bak("AI kombin (kırmızı elbise): JS hatası yok", !y.hatalar.length, y.hatalar.join(" · ")); y.w.close();
   } });
   bolum(27, async () => { if (katVar) {
