@@ -3,13 +3,15 @@ name: Uygulama siteden güncelleniyor mu (telefon denemesi)
 # 287 paketinin üstüne kurulum, internetsiz açılış, yarım indirme, bozuk koddan dönüş, kapatma (tools/uygulama-guncelle-telefon.mjs). Paket üretmez.
 on:
   workflow_dispatch:
+    inputs:
+      canli: { description: "1: yayından sonra, kod gerçekten dipbu.app'ten iner (paket bir önceki numarayı taşır)", required: false, default: "" }
   pull_request:
     branches: [main]
     paths: ["mobile/acilis.js", "mobile/build-www.js", "mobile/canli.json", "tools/uygulama-*", ".github/workflows/uygulama-guncelle.yml"]
 permissions:
   contents: read
-concurrency: { group: "uygulama-guncelle-${{ github.ref }}", cancel-in-progress: true }
-env: { ESKI: 8b8a75a8c }   # 287: siteden güncelleme olmayan son paket
+concurrency: { group: "uygulama-guncelle-${{ github.ref }}-${{ inputs.canli }}", cancel-in-progress: true }
+env: { ESKI: 8b8a75a8c, CANLI: "${{ inputs.canli }}" }   # 287: siteden güncelleme olmayan son paket
 jobs:
   iphone:
     runs-on: macos-26
@@ -30,7 +32,7 @@ jobs:
           # Uydurma dosya: içi boş olursa bildirim eklentisi uygulamayı açılışta kapatır. Hiçbir yere gönderilmez
           node -e 'const d={API_KEY:"A"+"deneme0".repeat(5)+"abc",GCM_SENDER_ID:"123456789012",PLIST_VERSION:"1",BUNDLE_ID:"app.dipbu",PROJECT_ID:"deneme",STORAGE_BUCKET:"deneme",GOOGLE_APP_ID:"1:123456789012:ios:0123456789abcdef012345"};console.log("<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>"+Object.entries(d).map(([k,v])=>"<key>"+k+"</key><string>"+v+"</string>").join("")+"</dict></plist>")' > mobile/ios/App/App/GoogleService-Info.plist && plutil -lint mobile/ios/App/App/GoogleService-Info.plist
           (cd mobile && npx cap sync ios)
-          for w in mobile/www /tmp/eski/mobile/www; do node tools/uygulama-guncelle-telefon.mjs hazirla $w; done
+          if [ "$CANLI" = 1 ]; then node tools/uygulama-guncelle-telefon.mjs hazirla-canli mobile/www; else for w in mobile/www /tmp/eski/mobile/www; do node tools/uygulama-guncelle-telefon.mjs hazirla $w; done; fi
       - name: Derle
         working-directory: mobile/ios/App
         run: |
@@ -42,7 +44,7 @@ jobs:
           for x in eski yeni; do cp -R $A /tmp/p/$x/; rm -rf /tmp/p/$x/App.app/public; done
           cp -R /tmp/eski/mobile/www /tmp/p/eski/App.app/public; cp -R ../../www /tmp/p/yeni/App.app/public
       - name: Dene
-        run: date; xcrun simctl bootstatus booted | tail -2; date; node tools/uygulama-guncelle-telefon.mjs dene ios /tmp/p/eski/App.app /tmp/p/yeni/App.app cikti
+        run: date; xcrun simctl bootstatus booted | tail -2; date; if [ "$CANLI" = 1 ]; then node tools/uygulama-guncelle-telefon.mjs canli ios /tmp/p/yeni/App.app cikti; else node tools/uygulama-guncelle-telefon.mjs dene ios /tmp/p/eski/App.app /tmp/p/yeni/App.app cikti; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: guncelle-iphone, path: cikti, if-no-files-found: ignore }
@@ -68,7 +70,7 @@ jobs:
         run: |
           cd mobile && npm ci --no-audit --no-fund && node build-www.js && cd ..
           git worktree add -q /tmp/eski "$ESKI" && ln -s "$PWD/mobile/node_modules" /tmp/eski/mobile/node_modules && (cd /tmp/eski/mobile && node build-www.js)
-          for w in mobile/www /tmp/eski/mobile/www; do node tools/uygulama-guncelle-telefon.mjs hazirla $w; done
+          if [ "$CANLI" = 1 ]; then node tools/uygulama-guncelle-telefon.mjs hazirla-canli mobile/www; else for w in mobile/www /tmp/eski/mobile/www; do node tools/uygulama-guncelle-telefon.mjs hazirla $w; done; fi
           # Yalnız denemede: bu makinedeki sunucuya düz bağlantı
           sed -i 's/android:allowBackup="true"/android:allowBackup="true" android:usesCleartextTraffic="true"/' mobile/android/app/src/main/AndroidManifest.xml
           cd mobile; mkdir -p /tmp/p; mv www /tmp/yeni-www; chmod +x android/gradlew
@@ -85,7 +87,7 @@ jobs:
           for i in $(seq 10); do adb root && break; sleep 3; adb wait-for-device; done; sleep 3; adb wait-for-device; adb shell 'setprop ro.hw_timeout_multiplier 6; setprop sys.boot_completed 0; stop; start'
           timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; sleep 10
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
-          node tools/uygulama-guncelle-telefon.mjs dene android /tmp/p/eski.apk /tmp/p/yeni.apk cikti
+          if [ "$CANLI" = 1 ]; then node tools/uygulama-guncelle-telefon.mjs canli android /tmp/p/yeni.apk cikti; else node tools/uygulama-guncelle-telefon.mjs dene android /tmp/p/eski.apk /tmp/p/yeni.apk cikti; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: guncelle-android, path: cikti, if-no-files-found: ignore }

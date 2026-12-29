@@ -1,7 +1,9 @@
 /* Uygulamanın siteden güncellenmesi (mobile/acilis.js) gerçek uygulamada: iPhone simülatörü ve Android emülatörü (.github/workflows/uygulama-guncelle.yml).
    Site yerine bu makinedeki sunucu (8099) kullanılır; uygulama ekranı çizince 8098'e sürümünü ve saklı kayıtlarını yazar. Mağazaya ve dipbu.app'e istek gitmez.
      node tools/uygulama-guncelle-telefon.mjs hazirla <site klasörü> <www>      → www'yi deneme sunucusuna bağlar
-     node tools/uygulama-guncelle-telefon.mjs dene ios|android <eski paket> <yeni paket> <görüntü klasörü> */
+     node tools/uygulama-guncelle-telefon.mjs dene ios|android <eski paket> <yeni paket> <görüntü klasörü>
+   Canlı deneme (yayından sonra): paket bir önceki numarayı taşır, kod gerçekten dipbu.app'ten iner. 8099 kullanılmaz.
+     node tools/uygulama-guncelle-telefon.mjs hazirla-canli <www> · canli ios|android <paket> <görüntü klasörü> */
 import fs from "node:fs"; import path from "node:path"; import http from "node:http"; import crypto from "node:crypto"; import { execFileSync } from "node:child_process"; import { createRequire } from "node:module";
 const ROOT = path.join(import.meta.dirname, ".."), { icerik } = createRequire(import.meta.url)("./uygulama-paketi.js"), [is, ...arg] = process.argv.slice(2);
 const YEREL = "http://localhost:8099/", bagla = s => s.replaceAll("https://dipbu.app/", YEREL);
@@ -15,7 +17,11 @@ if (is === "hazirla") {
   for (const a of ["assets/app.js"]) fs.writeFileSync(path.join(www, a), bagla(fs.readFileSync(path.join(www, a), "utf8")));
   console.log("deneme paketi hazır: " + www); process.exit(0);
 }
-const [cihaz, eski, yeni, resim] = arg; fs.mkdirSync(resim, { recursive: true });
+if (is === "hazirla-canli") {
+  const f = path.join(arg[0], "index.html"); let s = fs.readFileSync(f, "utf8"); const v = /DIPBU_PAKET_V = (\d+)/.exec(s);
+  s = s.replace(v[0], "DIPBU_PAKET_V = " + (v[1] - 1)).replace("</head>", () => HABER + "</head>"); fs.writeFileSync(f, s); console.log("canlı deneme paketi: " + (v[1] - 1) + " numaralı, " + arg[0]); process.exit(0);
+}
+const [cihaz, eski, yeni, resim] = is === "canli" ? [arg[0], "", arg[1], arg[2]] : arg; fs.mkdirSync(resim, { recursive: true });
 const bekle = ms => new Promise(r => setTimeout(r, ms)), kos = (p, ...a) => execFileSync(p, a, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const C = cihaz === "ios" ? {
   kur: p => kos("xcrun", "simctl", "install", "booted", p), ac: () => kos("xcrun", "simctl", "launch", "booted", "app.dipbu"),
@@ -54,6 +60,14 @@ async function ac(ad, inis) {
   console.log("KALDI  " + ad + ": uygulama ekranı çizip haber vermedi"); process.exit(1);
 }
 let h;
+if (is === "canli") {
+  const j = async y => { const r = await fetch("https://dipbu.app/" + y + "?t=" + Date.now()); if (!r.ok) throw new Error(y + " " + r.status); return r; }, son = await (await j("data/uyg/son.json")).json(), b = Buffer.from(await (await j("data/uyg/" + son.sha + ".json")).arrayBuffer());
+  console.log("       yayındaki: " + JSON.stringify(son)); bak("yayındaki kodun boyu ve özeti tutar", b.length === son.boy && crypto.createHash("sha256").update(b).digest("hex") === son.sha, [b.length]); bak("kapatma düğmesi açık konumda", (await (await j("api/uygulama")).json()).kapali === 0);
+  C.kur(yeni); h = await ac("canli-ilk"); bak("ilk açılış paketteki kodla", h.v === son.v - 1 && !h.hata, h); await bekle(45000);
+  h = await ac("canli-ikinci"); bak("kod dipbu.app'ten indi, sonraki açılışta kullanıldı", h.v === son.v && !h.hata, h);
+  h = await ac("canli-ucuncu"); bak("sağlam sayıldı", h.v === son.v && JSON.parse(h.d).iyi === son.sha, h);
+  C.kapat(); console.log(kalan ? kalan + " deneme kaldı" : "hepsi geçti"); process.exit(kalan ? 1 : 0);
+}
 console.log(saat() + " kurulum"); C.kur(eski); h = await ac("eski"); bak("eski paket açılır, kayıt yazar", h.v === "eski", h);
 M.ag = false; C.kur(yeni); h = await ac("ustune-internetsiz"); bak("üstüne kurulum: internetsiz ilk açılış paketteki kodla, eski kayıtlar yerinde", h.v === V && h.kayit === "eski paketten" && h.n >= 1 && !h.hata, h);
 M.ag = true; koy(paket(V + 1, { govde: T.govde.replace("<span>Sepet</span>", "<span>Sepetim</span>"), css: T.css + "\n#tabbar{outline:0 solid rgb(1,2,3)}" })); M.yarim = true;
