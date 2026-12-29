@@ -40,9 +40,59 @@ on:
         description: "1 ise yalnızca mağazaların kargo sayfaları okunur (tools/feed/kargo.js); hiçbir şey kaydedilmez"
         required: false
         default: ""
+      td:
+        description: "Tradedoubler feed numaraları (boşlukla); doluysa yalnızca onların feed'i incelenir (tools/feed/td-tani.js), hiçbir şey kaydedilmez"
+        required: false
+        default: ""
 jobs:
+  tradedoubler:
+    if: ${{ inputs.td != '' && inputs.td != 'telefon' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env:
+          TRADEDOUBLER_TOKEN: ${{ secrets.TRADEDOUBLER_TOKEN }}
+          TD: ${{ inputs.td }}
+          DOKUM: ${{ inputs.dokum }}
+        run: (command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null 2>&1 || true); node tools/feed/td-tani.js $TD
+  telefon:   # "td": "telefon": Pull&Bear ürünü uygulamada mağaza bağlantısıyla açılıyor mu (Android emülatörü, tools/feed/td-telefon.mjs)
+    if: ${{ inputs.td == 'telefon' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { IMAJ: "system-images;android-36;google_apis;x86_64", ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Emülatör kurulumu (arkada)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1); AM=$(dirname "$SM")/avdmanager; mkdir -p "$ANDROID_AVD_HOME"
+          (yes | "$SM" "$IMAJ" emulator platform-tools > /tmp/sdk.log 2>&1; echo no | "$AM" create avd -n deneme -k "$IMAJ" -d pixel_6 >> /tmp/sdk.log 2>&1; echo $? > /tmp/avd.bitti) &
+      - name: Derle
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund && node build-www.js && npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
+      - name: Emülatörde dene
+        run: |
+          (command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null 2>&1)
+          for i in $(seq 120); do [ -f /tmp/avd.bitti ] && break; sleep 2; done; tail -c 200 /tmp/sdk.log
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          nohup emulator -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -40 /tmp/emu.log; exit 1; }
+          for i in $(seq 10); do adb root && break; sleep 3; adb wait-for-device; done; sleep 3; adb wait-for-device; adb shell 'setprop ro.hw_timeout_multiplier 6; setprop sys.boot_completed 0; stop; start'
+          timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; sleep 30
+          adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
+          adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          KIMLIK=1r5n4p8sg3m node tools/feed/td-telefon.mjs
   kargo:
-    if: ${{ inputs.kargo == '1' }}
+    if: ${{ inputs.kargo == '1' && inputs.td == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -51,7 +101,7 @@ jobs:
         with: { node-version: 22 }
       - run: cp data/products.js /tmp/p.js && node tools/feed/kargo.js /tmp/p.js && tail -n 1 /tmp/p.js
   tani:
-    if: ${{ inputs.kargo != '1' }}
+    if: ${{ inputs.kargo != '1' && inputs.td == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -65,6 +115,7 @@ jobs:
         if: ${{ inputs.deneme == '1' && inputs.stok != '1' }}
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
+          TRADEDOUBLER_TOKEN: ${{ secrets.TRADEDOUBLER_TOKEN }}
           HISTORY_FILE: /tmp/history.json
           BEDEN_FILE: /tmp/beden.json
           DUSEN_FILE: /tmp/dusenler.json

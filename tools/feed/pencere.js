@@ -6,9 +6,10 @@ const fs = require("fs"), path = require("path"), SAAT = 3600e3;
 // t anında geçerli dönemin başlangıcı (TR 00:00 ya da 12:00 = UTC 21:00 / 09:00)
 const donem = t => Math.floor((t - 9 * SAAT) / (12 * SAAT)) * 12 * SAAT + 9 * SAAT;
 const taze = (lm, d) => { const t = Date.parse(lm || ""); return !isNaN(t) && t >= d; };
+// Tradedoubler mağazaları ("ag") bu sıraya girmez: dosyaları başka saatte, başka yerde üretilir
 // Üretim sırasındaki son iki açık mağaza (sonuncu önce). İkincisi yedek: tek bir mağazanın dosyası bazen o dönem hiç üretilmiyor
 const nobetciler = (stores = JSON.parse(fs.readFileSync(path.join(__dirname, "stores.json"), "utf8"))) =>
-  stores.filter(s => !s.kapali).sort((a, b) => a.slug < b.slug ? 1 : -1).slice(0, 2);
+  stores.filter(s => !s.kapali && !s.ag).sort((a, b) => a.slug < b.slug ? 1 : -1).slice(0, 2);
 /* Okumanın özeti (data/yenileme.json; yönetim sayfası ve Worker okur). donem: bütün dosyaları yeni okunan son dönem;
    okuma erken ya da eksikse bir önceki değer kalır. eski: dosyası 36 saatten uzun süredir üretilmeyen mağazalar;
    gizli: bu yüzden ürünleri gösterilmeyenler, sayfa: fiyatı ürün sayfasından okunanlar (bayat.js); toplu: fiyatları topluca değişenler ve doğrulama sonucu (dogrula.js).

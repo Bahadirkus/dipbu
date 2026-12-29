@@ -167,7 +167,7 @@ window.BRANDS = {
   penti:      { name:"Penti",                kind:"icgiyim",  url:"https://www.penti.com",                color:"#db2777", src:SRC+"penti-indirim-kodu",        checked:"2026-12-10", sale:"https://www.penti.com/tr/c/indirimdekiler" },
   modanisa:   { name:"Modanisa",             kind:"tesettur", url:"https://www.modanisa.com",             color:"#a21caf", src:SRC+"modanisa-indirim-kodu",     checked:"2026-12-13", sale:"https://www.modanisa.com/outlet-12.list" },
   zara:       { name:"Zara",                 kind:"giyim",    url:"https://www.zara.com/tr/",             color:"#18181b", src:NEWS, checked:"2026-12-07" },
-  pullbear:   { name:"Pull&Bear",            kind:"giyim",    url:"https://www.pullandbear.com/tr/",      color:"#4b5563", src:NEWS, checked:"2026-12-07" },
+  pullbear:   { yeni:true, name:"Pull&Bear", kind:"giyim",    url:"https://www.pullandbear.com",          color:"#4b5563", checked:"2026-12-29" },
   bershka:    { name:"Bershka",              kind:"giyim",    url:"https://www.bershka.com/tr/",          color:"#525252", src:NEWS, checked:"2026-12-07" },
   stradivarius:{name:"Stradivarius",         kind:"giyim",    url:"https://www.stradivarius.com/tr/",     color:"#78716c", src:NEWS, checked:"2026-12-07" },
   massimo:    { name:"Massimo Dutti",        kind:"giyim",    url:"https://www.massimodutti.com/tr/",     color:"#44403c", src:NEWS, checked:"2026-12-07" },
@@ -220,16 +220,16 @@ const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL =
 
 /* KAMPANYA-BAŞ (tools/kampanya/yaz.js yazar, elle değiştirilmez) */
 window.CAMPAIGNS = [
-  {"brand":"hatemoglu","title":"Seçili ürünlerde ilk ürüne %20, sonrakilere %50 indirim","badge":"%20 + %50","pct":50,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/secili-urun-kampanyalari","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde sepette ilk ürüne %10, sonrakilere %15 indirim","badge":"%10 + %15","pct":15,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/yeni-sezon-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 gömlek alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["gomlek"],"channel":"belirsiz","src":"https://www.hatemoglu.com/gomlek-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 kazak alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["triko"],"channel":"belirsiz","src":"https://www.hatemoglu.com/kazak-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 pantolon alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["pantolon"],"channel":"belirsiz","src":"https://www.hatemoglu.com/pantolon-firsatlari-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 takım elbise alana 2.000 TL indirim","badge":"2.000 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["takim"],"channel":"belirsiz","src":"https://www.hatemoglu.com/takim-elbise-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"koton","title":"Axess kartlara 6 aya varan taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["axess"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"koton","title":"QNB kartlara peşin fiyatına 6 taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["qnb"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.000 TL ve üzeri alışverişe tutara göre 100 TL ile 1.000 TL arası indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"},
-  {"brand":"saatsaat","title":"World kartla 15.000 TL ve üzeri alışverişe 3.035 TL puan (karta ait uygulamadan katılım gerekir)","badge":"3.035 TL puan","pct":0,"type":"kart","perk":["world"],"gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","start":"2026-12-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T16:48:53.202Z"}
+  {"brand":"hatemoglu","title":"Seçili ürünlerde ilk ürüne %20, sonrakilere %50 indirim","badge":"%20 + %50","pct":50,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/secili-urun-kampanyalari","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde sepette ilk ürüne %10, sonrakilere %15 indirim","badge":"%10 + %15","pct":15,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/yeni-sezon-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 gömlek alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["gomlek"],"channel":"belirsiz","src":"https://www.hatemoglu.com/gomlek-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 kazak alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["triko"],"channel":"belirsiz","src":"https://www.hatemoglu.com/kazak-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 pantolon alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["pantolon"],"channel":"belirsiz","src":"https://www.hatemoglu.com/pantolon-firsatlari-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 takım elbise alana 2.000 TL indirim","badge":"2.000 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["takim"],"channel":"belirsiz","src":"https://www.hatemoglu.com/takim-elbise-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"koton","title":"Axess kartlara 6 aya varan taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["axess"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"koton","title":"QNB kartlara peşin fiyatına 6 taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["qnb"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.000 TL ve üzeri alışverişe tutara göre 100 TL ile 1.000 TL arası indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"},
+  {"brand":"saatsaat","title":"World kartla 15.000 TL ve üzeri alışverişe 3.035 TL puan (karta ait uygulamadan katılım gerekir)","badge":"3.035 TL puan","pct":0,"type":"kart","perk":["world"],"gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","start":"2026-12-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T18:27:33.481Z"}
 ];
 /* KAMPANYA-SON */
 
@@ -262,8 +262,14 @@ window.TEK_INDIRIM = { hatemoglu: 1, tac: 25 };
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
   koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61796,
-  modanisa: 580, fitmoda: 61275, slazenger: 61650, flo: 62376, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144 };
-Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { if (window.BRANDS[k]) window.BRANDS[k].aff = "https://ad.reklm.com/aff_c?offer_id=" + id + "&aff_id=44037"; });
+  modanisa: 580, fitmoda: 61275, slazenger: 61650, flo: 62376, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144, pullbear: 328076 };
+/* Tradedoubler mağazaları (tools/feed/tradedoubler.js): numara Tradedoubler program numarasıdır, bağlantı o ağın biçimindedir.
+   sale: 289 ve önceki uygulamalar bağlantıyı yalnız mağazaların url, aff ve sale alanlarındaki alan adlarına açar (app.js DIS_ALAN); ağın alan adı onlara böyle ulaşır.
+   Ekranda kullanılmaz (saleUrl yalnız ortaklığı olmayan mağazada). O sürümler kalmayınca silinir. */
+window.TD_MAGAZA = ["pullbear"];
+Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { const b = window.BRANDS[k]; if (!b) return;
+  if (window.TD_MAGAZA.includes(k)) { b.aff = "https://clk.tradedoubler.com/click?p=" + id + "&a=3513599&url=" + encodeURIComponent(b.url + "/tr/"); b.sale = "https://tradedoubler.com"; }
+  else b.aff = "https://ad.reklm.com/aff_c?offer_id=" + id + "&aff_id=44037"; });
 
 // ReklamStore feed'i ürün görsellerini yayıncıların kullanması için veriyor: feed mağazalarının görselleri gösterilir
 window.IMG_OK = Object.fromEntries(Object.keys(window.AFF_OFFERS).map(k => [k, true]));
