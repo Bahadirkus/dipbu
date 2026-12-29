@@ -68,7 +68,7 @@ try {
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
   const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
-  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 21 && sayfa.length === 19 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
+  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 23 && sayfa.length === 20 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
   bak("kombin videosu: parolasız 403, video yoksa 404", (await api("GET", "/hak/yonetim/kombinvideo/kadin.mp4")).st === 403 && (await yon("kombinvideo/kadin.mp4")).st === 404);
   const A = await uye("ayse", "ayse@ornek.com"), B = await uye("bora", "bora@ornek.com"), T = await uye("inceleme", "test@dipbu.app");
   bak("giriş: üç üye", A.o && B.o && T.o);
@@ -293,6 +293,10 @@ try {
     // Telefonların siteden güncellenmesi yönetimden kapanır; telefon parolasız okur (mobile/acilis.js)
     const uyg = async () => (await api("GET", "/uygulama", undefined, C)).j.kapali, u0 = [await uyg(), (await yon("ozet")).j.uygulama]; await yon("ayar", { uygulama: false }); const u1 = [await uyg(), (await yon("ozet")).j.uygulama]; await yon("ayar", { uygulama: true });
     bak("uygulamayı siteden güncelleme: başta açık, yönetimden kapanır ve açılır", JSON.stringify([u0, u1, await uyg()]) === "[[0,true],[1,false],0]", JSON.stringify([u0, u1]));
+    // Yasal metinler (api/metin.js): herkes okur, yalnız yönetim yazar; geçmiş silinmez
+    { const mo = async () => (await api("GET", "/metinler", undefined, C)).j, X = { yer: "İzin: mağazanın zorunlu kutuları", izin: "kutu", eski: "Eski metin burada." }, m0 = await mo();
+      const r1 = await yon("metin", { ...X, yeni: "Yeni metin burada." }), m1 = await mo(), r2 = await yon("metin", { ...X, yeni: "Yeni metin burada." }), r3 = await yon("metin", { ...X, yeni: "Kapsamı değişen metin.", yeniden: true }), m2 = await mo(), r4 = await yon("metin", { ...X, ilk: true }), m3 = await mo(), gm = (await yon("metin")).j.gecmis, k = Object.keys(m1.m)[0];
+      bak("yasal metin: kaydedilen metin herkese gider, izin yalnız istenince yeniden sorulur, ilk metne dönülür, geçmiş kalır", m0.n === 0 && r1.st === 200 && m1.n === 1 && m1.kutu === 0 && m1.m[k] === "Yeni metin burada." && r2.st === 400 && r3.st === 200 && m2.kutu === 2 && m2.m[k] === "Kapsamı değişen metin." && r4.st === 200 && m3.n === 3 && m3.kutu === 2 && !Object.keys(m3.m).length && gm.length === 3 && gm[2].eski === X.eski && gm[2].yeni === "Yeni metin burada.", [m0, r1, m1, r2, m2, m3, gm]); }
     await yon("ayar", { odeme: true }); await yon("ayar", { odeme: false }); O = (await yon("ozet")).j; const isl = O.islemler.map(i => i.tur + ":" + i.ayrinti);
     bak("işlem kaydı: yapılan her değişiklik yazılır, e-posta yazılmaz", O.odeme === false && ["odeme:Açıldı", "jeton:+10 jeton · görsel çıkmadı", "plus:30 gün Plus", "kod:AYSE durduruldu", "hesap:Kur 0 → 40,5, Apple payı 30 → 15"].every(x => isl.includes(x)) && !/@|u:google/.test(JSON.stringify(await sql("SELECT * FROM islem"))), isl);
     bak("yeni görsel sayısı, ücretsiz çıktı (atılan denemeler dahil, ücretliler hariç) ve acil durum freni", V.kapasite && V.kapasite.sinir === 150 && V.kapasite.n === 4 && [6, 7].includes(V.kapasite.ucretsiz) && V.kapasite.kotaDolu === false, V.kapasite);

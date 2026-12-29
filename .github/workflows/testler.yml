@@ -108,6 +108,9 @@ jobs:
           # Sipariş onayı: verilmemiş sipariş "alındı" sayılmaz (ağ yok)
           node tools/siparis-testi.js
           node tools/site/test.mjs
+          # Yönetimden değiştirilen yasal metinler: liste koddan kurulur (data/metinler.json), değişiklik ekrana ve izinlere yansır (ağ yok)
+          node tools/metin-listesi.js
+          node tools/metin-testi.js
           # Günün kombini (yalnız bugün, kadın ve erkek) uygulamanın kendi kurallarıyla, bütün katalogla: data/gunun-kombini.js.
           # Kurulamazsa boş dosya yazılır ve yayın sürer (ana sayfada o bölüm görünmez).
           # Paylaşılan gönderilerin kalıcı sayfaları (dipbu.app/k/<no>): kayıtlar "sosyal" dalında, fiyatları burada tazelenir.
