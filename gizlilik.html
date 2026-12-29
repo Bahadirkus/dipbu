@@ -22,12 +22,12 @@ h1{font-family:"Outfit",sans-serif;font-weight:600;font-size:34px;letter-spacing
 <h2 id="hesap">Giriş yaparsan (isteğe bağlı üyelik)</h2>
 <p>Girişi Google ya da Apple doğrular; Dipbu şifresi yoktur.</p>
 <p><strong>Aldığımız bilgiler:</strong> hesabının kimlik numarası, adın ve e-posta adresin (Apple'da “E-postamı gizle”yi seçersen gizli adres gelir). Apple ile girdiysen, hesabını sildiğinde Apple'daki Dipbu bağlantısını da kaldırabilmek için bir bağlantı anahtarını hesabında tutarız; hesabınla birlikte silinir. O an Apple'a ulaşılamazsa birkaç gün yeniden denenir, sonra anahtar silinir.</p>
-<p><strong>Hesabına yazılanlar:</strong> adın, e-posta adresin, giriş yöntemin, hesabın açılış ve son giriş zamanı; favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların, sepetin, geçmiş siparişlerin ve Dipbu AI sohbetlerin (en çok son 30; başka cihazda giriş yapınca da görmen için). Son aramaların hesaba yazılmaz, cihazında kalır. Çıkış yapınca cihazındaki bilgilerin silinir; hesabındakiler yeniden girince gelir.</p>
+<p><strong>Hesabına yazılanlar:</strong> adın, e-posta adresin, giriş yöntemin, hesabın açılış ve son giriş zamanı; favori ürünlerin, favori mağazaların, kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların, sepetin, geçmiş siparişlerin (mağaza, sipariş numarası, tarih ve ürünler) ve Dipbu AI sohbetlerin (en çok son 30; başka cihazda giriş yapınca da görmen için). Son aramaların hesaba yazılmaz, cihazında kalır. Çıkış yapınca cihazındaki bilgilerin silinir; hesabındakiler yeniden girince gelir.</p>
 <p><strong>Nerede tutulur:</strong> sunucumuzda, her hesap kendi ayrı kaydında. Cihazında 180 gün geçerli bir oturum anahtarı durur. Bu bilgileri yalnızca eşitleme ve aşağıda yazan bildirimler için kullanırız, satmayız.</p>
 <p id="hesap-silme"><strong>Silme:</strong> Profil &gt; Hesabımı sil ile hesabını ve hesaptaki bütün bilgileri hemen silebilirsin. Adımlar ve neyin silinip neyin kaldığı: <a href="hesap-silme.html">Hesap ve veri silme</a>.</p>
 
 <h2>Cihazında kalan bilgiler</h2>
-<p>Tercihlerin, favorilerin, kombinlerin, sepetin, geçmiş siparişlerin, kaydettiğin kampanyalar ve son aramaların cihazında saklanır; giriş yaptıysan yukarıda sayılanlar hesabına da yazılır. Seçtiğin kart yalnızca kart programının adıdır (örneğin “Bonus”), kart numarası istemiyoruz. Uygulamada verdiğin siparişi geçmiş siparişlerine eklemek için mağazanın onay sayfası cihazında okunur, bize gönderilmez.</p>
+<p>Tercihlerin, favorilerin, kombinlerin, sepetin, geçmiş siparişlerin, kaydettiğin kampanyalar ve son aramaların cihazında saklanır; giriş yaptıysan yukarıda sayılanlar hesabına da yazılır. Seçtiğin kart yalnızca kart programının adıdır (örneğin “Bonus”), kart numarası istemiyoruz. Uygulamada verdiğin siparişi geçmiş siparişlerine eklemek için mağazanın onay sayfası cihazında okunur, sayfa bize gönderilmez.</p>
 <p><strong>Teslimat adresi (uygulama):</strong> ad, soyad, cep telefonu, e-posta ve adresin yalnızca cihazında saklanır (telefonunun yedeği açıksa yedeğinde de bulunabilir) ve sepetini hazırlattığın mağazanın ödeme formuna yazılır. E-postanı doğrulamak için o adrese bir kod göndeririz; adresi saklamayız, kötüye kullanıma karşı geri çevrilemeyen bir özeti en çok bir gün durur. Adresi Profil &gt; Adreslerim'den istediğin an silersin. Sitede teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>
 
 <h2>Bildirimler (uygulama)</h2>
@@ -101,4 +101,9 @@ h1{font-family:"Outfit",sans-serif;font-weight:600;font-size:34px;letter-spacing
 <h2>İletişim</h2>
 <p><!--email_off--><a href="mailto:info@dipbu.app">info@dipbu.app</a><!--/email_off--></p>
 <p class="muted" style="margin-top:36px"><a href="./">dipbu.app</a> · <a href="gizlilik.html">Gizlilik</a> · <a href="hesap-silme.html">Hesap silme</a> · <a href="destek.html">Destek</a></p>
-</main></body></html>
+</main>
+<script>
+/* Yönetimden değiştirilen paragraflar (api/metin.js). Alınamazsa sayfadaki metin kalır */
+(function(){function no(x){var a=5381,b=52711;Array.from(x.replace(/\s+/g," ").trim()).forEach(function(c){var k=c.codePointAt(0);a=(Math.imul(a,33)^k)>>>0;b=(Math.imul(b,31)+k)>>>0});return a.toString(36)+b.toString(36)}
+fetch("https://dipbu.app/api/metinler").then(function(r){return r.json()}).then(function(j){if(!j.m)return;Array.prototype.forEach.call(document.querySelectorAll("main p,main li"),function(p){var y=j.m[no(p.textContent)];if(y){p.textContent=y;p.style.whiteSpace="pre-line"}})}).catch(function(){})})();
+</script></body></html>

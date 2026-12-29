@@ -354,12 +354,12 @@
     document.body.appendChild(el);
   }
   /* Verilen izinler verildiği kadar kolay geri alınır (Profil > İzinlerim). Kapatınca Google betiği durur, çerezleri silinir. */
-  const IZINLER = () => [["foto", "Fotoğraf çözümleme", "Kombin fotoğrafın için", !!load("ir-foto-izin", 0)]].concat(OLCUM ? [["olcum", "Çerezler", "Siteyi geliştirmek için", load("ir-consent", null) === "yes"]] : []);
+  const IZINLER = () => [["foto", "Fotoğraf çözümleme", "Kombin fotoğrafın için", fotoVar()]].concat(OLCUM ? [["olcum", "Çerezler", "Siteyi geliştirmek için", load("ir-consent", null) === "yes"]] : []);
   const kutuSatir = () => ADR && ADR.on !== undefined ? [["kutu", "Mağazanın zorunlu kutuları", "Ödemeye giderken senin adına işaretlenir", kutuVar()]] : [];
   const izinBolum = () => '<section class="section izin-bolum"><div class="p-card pr-grup">' + IZINLER().concat(kutuSatir()).map(x => '<button class="fsr tog' + (x[3] ? " on" : "") + '" data-izin="' + x[0] + '" role="switch" aria-checked="' + x[3] + '"><span class="fsr-l">' + x[1] + "<small>" + x[2] + '</small></span><i class="sw" aria-hidden="true"></i></button>').join("") + "</div>" + (kutuSatir().length ? '<div style="padding:0 var(--pad,16px)">' + izinDetay(MKUTU.detay) + "</div>" : "") + "</section>";
   function izinDegis(b) {
     const ac = b.getAttribute("aria-checked") !== "true";
-    if (b.dataset.izin === "foto") { save("ir-foto-izin", ac ? 1 : 0); izinYaz("foto", RIZA_SURUM, ac); }
+    if (b.dataset.izin === "foto") fotoYaz(ac);
     else if (b.dataset.izin === "kutu") { if (ADR) { kutuYaz(ac); adrKaydet(); } }
     else {
       save("ir-consent", ac ? "yes" : "no"); const el = document.getElementById("consent"); if (el) el.remove();
@@ -371,6 +371,9 @@
   }
   /* Aydınlatma (KVKK m.10, Aydınlatma Tebliği m.5): verinin alındığı yerde, rızadan ayrı. Veri sorumlusunun kimliği SITE.satici'dan gelir
      (data/campaigns.js, siteden canlı okunur); alan boşsa yazılmaz. */
+  const FOTO_SORU = "Kıyafetleri bulmak için seçtiğin fotoğraf yurt dışındaki yapay zekâ hizmetine gönderilir. Saklanmaz.";
+  const AVATAR_RIZA = "Yüz fotoğraflarımın, boyumun ve kilomun avatarım için işlenmesine ve yurt dışındaki yapay zekâ hizmetine aktarılmasına açık rıza veriyorum.";
+  const ADRES_IZIN = "Sepetini hazırlattığım mağazanın formuna adımı, e-postamı, telefonumu ve adresimi yaz.";
   const RIZA_SURUM = "2026-12-25";
   const saticiSatir = () => { const x = SITE.satici || {}; return [x.ad || SITE.name, x.adres, x.tel, x.vergi && "Vergi no: " + x.vergi, x.mersis && "MERSİS: " + x.mersis, x.kep && "KEP: " + x.kep, SITE.email].filter(Boolean); };
   const saticiHtml = () => saticiSatir().map(esc).join("<br>");
@@ -386,15 +389,36 @@
     "İşaretlediklerimiz: mağazanın ödeme adımlarındaki aydınlatma metni, kullanım koşulları, ön bilgilendirme formu ve satış sözleşmesi kutuları. Metinler mağazanın sayfasında durur.",
     "Bazı mağazalarda üyeliksiz giriş, form açılmadan yapılır. O formdaki bilgilendirme kutusu sana ayrıca gösterilmez.",
     "Sana bıraktıklarımız: kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza, üyelik, kampanya, SMS ve e-posta izinleri. Ödeme sayfasındaki son sözleşme onayı ve ödeme düğmesi de sende."],
+    soru: "Mağazaların zorunlu aydınlatma ve sözleşme kutularını senin adına işaretleriz. Siparişi sen onaylarsın.",
     geri: "Bu izni Profil > İzinlerim'den kapatabilirsin; o zaman kutuları sen işaretlersin." };
   const CEREZ_MAGAZA = "Uygulamada açılan mağazanın çerez penceresinde “reddet” ya da “yalnızca zorunlu” seçeneği varsa senin adına onu seçeriz. Analitik ve reklam çerezlerini kabul etmeyiz. Bu seçenek yoksa pencereye dokunmayız, karar senindir.";
-  const izinDetay = l => '<details class="jt-kupon ayd"><summary>Detay</summary>' + l.concat(CEREZ_MAGAZA).map(x => "<p>" + esc(x) + "</p>").join("") + "</details>";
+  /* Yönetimden değiştirilen yasal metinler (yonetim.html > Metinler, api/metin.js). Değişiklik paragrafın koddaki hâline bağlıdır (metinNo):
+     kodda o paragraf değişirse eski değişiklik kendiliğinden düşer, uygulamanın yaptığını anlatmayan metin ekranda kalmaz.
+     n: son değişikliğin numarası; kutu, foto: "yeniden izin iste" denilen son değişikliğin numarası */
+  let METIN = load("ir-metin", null) || {};
+  const duzYazi = x => String(x).replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (m, k) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[k]).replace(/\s+/g, " ").trim();
+  const metinNo = x => { let a = 5381, b = 52711; for (const c of duzYazi(x)) { const k = c.codePointAt(0); a = (Math.imul(a, 33) ^ k) >>> 0; b = (Math.imul(b, 31) + k) >>> 0; } return a.toString(36) + b.toString(36); };
+  const metinYeni = x => (METIN.m && METIN.m[metinNo(x)]) || "";
+  const mt = x => metinYeni(esc(x)) || x;                                       // düz yazı
+  const mtP = h => METIN.m ? h.replace(/<p>([\s\S]*?)<\/p>/g, (p, x) => { const y = metinYeni(x); return y ? y.split(/\n+/).map(z => "<p>" + esc(z) + "</p>").join("") : p; }) : h;
+  function metinOku() {
+    fetch(API + "/metinler").then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || typeof j.n !== "number" || !j.m || j.n === (METIN.n || 0)) return;
+      METIN = j; save("ir-metin", j); if (document.querySelector("#app .legal, #app .izin-bolum")) soft(); }).catch(() => {});
+  }
+  if (!/jsdom/i.test(navigator.userAgent || "") || window.DIPBU_TEST_METIN) setTimeout(metinOku, 2500);
+  // İzin kaydındaki sürüm: koddaki metnin tarihi, yönetimden değiştirildiyse son değişikliğin numarasıyla (geçmişi yönetimde durur)
+  const metinSurum = s => s + (METIN.n ? "-" + METIN.n : "");
+  const izinGecerli = (o, s, k) => typeof o === "string" && (o === s || o.startsWith(s + "-")) && +(o.slice(s.length + 1) || 0) >= (METIN[k] || 0);
+  const izinDetay = l => '<details class="jt-kupon ayd"><summary>Detay</summary>' + mtP(l.concat(CEREZ_MAGAZA).map(x => "<p>" + esc(x) + "</p>").join("")) + "</details>";
   // Verilen ve geri alınan izinler: hangi metne (s), ne zaman (t), verildi mi (a). Bu cihazda durur, metin değişince eski satırlar değişmez
   function izinYaz(k, s, a) { const l = load("ir-izin", []); save("ir-izin", (Array.isArray(l) ? l : []).concat({ k: k, s: s, t: new Date().toISOString(), a: a ? 1 : 0 }).slice(-50)); }
-  function kutuYaz(ac) { ADR.on = ac ? 1 : 0; if (ac) ADR.os = MKUTU.s; else delete ADR.os; izinYaz("kutu", MKUTU.s, ac); }
-  const kutuVar = () => !!ADR && ADR.on === 1 && (ADR.os === MKUTU.s || sepetOlcum());
+  function kutuYaz(ac) { ADR.on = ac ? 1 : 0; if (ac) ADR.os = metinSurum(MKUTU.s); else delete ADR.os; izinYaz("kutu", metinSurum(MKUTU.s), ac); }
+  function fotoYaz(ac) { save("ir-foto-izin", ac ? 1 : 0); save("ir-foto-n", METIN.n || 0); izinYaz("foto", metinSurum(RIZA_SURUM), ac); }
+  const fotoVar = () => !!load("ir-foto-izin", 0) && load("ir-foto-n", 0) >= (METIN.foto || 0);
+  const kutuVar = () => !!ADR && ADR.on === 1 && (izinGecerli(ADR.os, MKUTU.s, "kutu") || sepetOlcum());
   const kutuSorulsun = () => !!ADR && ADR.on !== 0 && !kutuVar();
-  const aydinlatma = k => '<details class="jt-kupon ayd"><summary>Aydınlatma metni</summary><p>Veri sorumlusu: ' + saticiSatir().map(esc).join(", ") + "</p>" + AYDINLATMA[k].map(x => "<p>" + esc(x) + "</p>").join("") + '<p>KVKK m.11\'deki haklarını kullanmak için bize yaz; en geç 30 günde yanıtlarız. <a href="#/gizlilik">Gizlilik</a></p></details>';
+  const aydinlatma = k => '<details class="jt-kupon ayd"><summary>Aydınlatma metni</summary><p>Veri sorumlusu: ' + saticiSatir().map(esc).join(", ") + "</p>" + mtP(AYDINLATMA[k].map(x => "<p>" + esc(x) + "</p>").join("")) + '<p>KVKK m.11\'deki haklarını kullanmak için bize yaz; en geç 30 günde yanıtlarız. <a href="#/gizlilik">Gizlilik</a></p></details>';
 
   /* ================= İkonlar ================= */
   // Çizgi ikonlar: Lucide (ISC lisansı), 24'lük ızgara
@@ -3406,7 +3430,7 @@
   /* Mağazanın zorunlu kutuları için izin, ilk "Ödemeye geç"te bir kez sorulur: yalnız izni boş kalmış eski adreslerde (kutu isteğe bağlıydı,
      görülmüyor, her mağazada ödemeden önce duruluyordu) ya da izin metninin kapsamı değişince. Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
   function kutuSor(s) {
-    openSheet('<h2 id="sheet-t">Doğrudan ödeme ekranına gidelim mi?</h2><p>' + (ADR && ADR.on === 1 ? "İzin metnini ayrıntılandırdık, bir kez daha soruyoruz. " : "") + "Mağazaların zorunlu aydınlatma ve sözleşme kutularını senin adına işaretleriz. Siparişi sen onaylarsın.</p>" + izinDetay(MKUTU.detay) +
+    openSheet('<h2 id="sheet-t">Doğrudan ödeme ekranına gidelim mi?</h2><p>' + (ADR && ADR.on === 1 ? "İzin metni değişti, bir kez daha soruyoruz. " : "") + esc(mt(MKUTU.soru)) + "</p>" + izinDetay(MKUTU.detay) +
       '<button class="btn accent block" data-kutu="1" data-kutu-s="' + esc(s) + '">İzin ver ve ödemeye geç</button><button class="btn line block" data-kutu="0" data-kutu-s="' + esc(s) + '">Kutuları ben işaretlerim</button>' +
       '<p class="cnote">Profil > İzinlerim\'den değiştirebilirsin.</p>');
   }
@@ -3455,7 +3479,7 @@
     // Mağazanın zorunlu kutuları: yalnız kullanıcı izin verdiyse (kutuSor) onun adına işaretlenir, vermediyse sürücü durup söyler
     const onayVar = kutuVar() ? 1 : 0;
     // Misafir formunda açık rıza kutusu olan mağaza: servis formu atlardı, kutu kullanıcıya gösterilsin diye giriş sayfada yapılır (data/campaigns.js rizaForm)
-    const rizaForm = (SITE.rizaForm || ["gap", "ms", "sportive"]).indexOf(s) >= 0 ? 1 : 0;
+    const rizaForm = (SITE.rizaForm || ["gap", "ms", "sportive", "madamecoco"]).indexOf(s) >= 0 ? 1 : 0;
     const cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
       addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
@@ -3636,13 +3660,13 @@
      İzin verilmezse fotoğraf cihazdan çıkmaz. İzin cihazda (ir-foto-izin) durur, "Bu cihazdaki tüm bilgilerimi sil" onu da siler. */
   let FOTO_BEKLER = null;
   const fotoIzinPencere = r => { FOTO_BEKLER = r;
-    openSheet('<h2 id="sheet-t">Fotoğrafın incelensin mi?</h2><p>Kıyafetleri bulmak için seçtiğin fotoğraf yurt dışındaki yapay zekâ hizmetine gönderilir. Saklanmaz.</p>' + aydinlatma("foto") +
+    openSheet('<h2 id="sheet-t">Fotoğrafın incelensin mi?</h2>' + mtP("<p>" + FOTO_SORU + "</p>") + aydinlatma("foto") +
       '<button class="btn accent block" data-foto-izin>İzin ver</button><button class="btn block ghost" data-close-sheet>Vazgeç</button>'); };
   async function kombinBaslat(file) {
     if (!file) return;
     // Fotoğraf seçilir seçilmez cihazda okunur: Android, pencere açıkken bekletilen dosyayı sonradan okutmuyor
     let resim; try { resim = await fotoKucult(file); } catch (e) { toast("Bu fotoğraf açılamadı. Başka bir fotoğraf dene."); return; }
-    if (load("ir-foto-izin", 0)) kombinGonder(resim); else fotoIzinPencere(resim);
+    if (fotoVar()) kombinGonder(resim); else fotoIzinPencere(resim);
   }
   function kombinGonder(resim) {
     KOMBIN = { resim, durum: "yukleniyor", t0: Date.now() };
@@ -8995,7 +9019,7 @@
       (avPlus() ? "" : madde(I.spark, "1 avatar hakkın var", "Silersen yenisi için Dipbu Plus gerekir.")) + "</ul>" +
       aydinlatma("avatar") +
       '<label class="fld-chk"><input type="checkbox" id="av-ayd"><span>18 yaşından büyüğüm. Aydınlatma metnini okudum ve anladım.</span></label>' +
-      '<label class="fld-chk"><input type="checkbox" id="av-riza"><span>Yüz fotoğraflarımın, boyumun ve kilomun avatarım için işlenmesine ve yurt dışındaki yapay zekâ hizmetine aktarılmasına açık rıza veriyorum.</span></label>' +
+      '<label class="fld-chk"><input type="checkbox" id="av-riza"><span>' + esc(mt(AVATAR_RIZA)) + '</span></label>' +
       '<button class="btn accent block" data-av-tara>Taramayı başlat</button><button class="btn block ghost" data-close-sheet>Vazgeç</button></div>');
   }
 
@@ -9330,7 +9354,7 @@
     AVT = W; W.yol = () => avTaraDur(W); window.addEventListener(PATHS ? "popstate" : "hashchange", W.yol); W.boyut = () => trCerceve(W); window.addEventListener("resize", W.boyut);
     trYaz("Avatarın oluşturuluyor"); document.getElementById("av-acik").textContent = "Yaklaşık 20 sn sürer";
     el.querySelectorAll(".tr-adim li").forEach(li => li.classList.add("ok"));
-    const j = await avCagir("", { kisi: K.id, cins: K.k, boy: K.boy, kilo: K.kilo, kareler, riza: RIZA_SURUM }, 90000);
+    const j = await avCagir("", { kisi: K.id, cins: K.k, boy: K.boy, kilo: K.kilo, kareler, riza: metinSurum(RIZA_SURUM) }, 90000);
     avTaraDur(W); if (TASLAK !== K) return;
     if (j.plusGerek) { hakDurum(true); avPlusPencere(); return; }
     if (j.giris) { closeSheet(true); if (uyelikAcik()) uyeOlPencere(); return; }
@@ -9772,8 +9796,8 @@
       inp("pk", "Posta kodu <i>isteğe bağlı</i>", "text", "postal-code", a.pk, ' inputmode="numeric" maxlength="5"') +
       inp("etk", "Adres adı <i>isteğe bağlı</i>", "text", "off", a.etk, ' maxlength="20" placeholder="Ev, İş…"') +
       (cok ? '<label class="fld-chk"><input type="checkbox" name="vars"' + ((a.vars === undefined ? id && ADR.v === id : a.vars) ? " checked" : "") + (id && ADR.v === id ? " disabled" : "") + "><span>Varsayılan adresim olsun</span></label>" : "") +
-      '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazanın formuna adımı, e-postamı, telefonumu ve adresimi yaz.</span></label>' + aydinlatma("adres") +
-      '<label class="fld-chk"><input type="checkbox" name="onay"' + ((ADRES.t ? a.onay : id && kutuVar()) ? " checked" : "") + "><span>" + esc(MKUTU.kisa) + "</span></label>" + izinDetay(MKUTU.detay.concat(MKUTU.geri)) +
+      '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>' + esc(mt(ADRES_IZIN)) + '</span></label>' + aydinlatma("adres") +
+      '<label class="fld-chk"><input type="checkbox" name="onay"' + ((ADRES.t ? a.onay : id && kutuVar()) ? " checked" : "") + "><span>" + esc(mt(MKUTU.kisa)) + "</span></label>" + izinDetay(MKUTU.detay.concat(MKUTU.geri)) +
       '<p class="fld-err" id="addr-err" role="alert" hidden></p></form>' +
       (id ? '<section class="section"><div class="p-card pr-grup"><button class="p-row danger" data-addr-del="' + esc(id) + '"><span>Adresi sil</span></button></div></section>' : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
@@ -9955,8 +9979,8 @@
         "<p>Son güncelleme: 29 Aralık 2026</p>" +
         "<h3>Veri sorumlusu</h3><p>" + saticiHtml() + "</p>" +
         (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresin yalnızca bu cihazda saklanır (telefonunun yedeği açıksa yedeğinde de bulunabilir), sepetini hazırlattığın mağazanın formuna yazılır ve istediğin an silersin. E-postanı doğrulamak için o adrese bir kod göndeririz; adresi saklamayız, kötüye kullanıma karşı geri çevrilemeyen bir özeti en çok bir gün durur.</p>" : "Teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
-        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini iletir (Apple'da gizli e-posta olabilir). Hesabında bunlar, giriş yöntemin, açılış ve son giriş zamanın ile favorilerin, kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların, sepetin, geçmiş siparişlerin ve son 30 Dipbu AI sohbetin durur; başka cihazda giriş yapınca da görürsün. Son aramaların hesaba yazılmaz. Bunları yalnızca eşitleme ve bildirimler için kullanırız.</p>" : "") +
-        "<h3>Cihazında kalanlar</h3><p>Tercihlerin, favorilerin, kombinlerin, sepetin, geçmiş siparişlerin, kaydettiğin kampanyalar ve son aramaların cihazında saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan yukarıda sayılanlar hesabına da yazılır." : ".") + " Seçtiğin kart yalnızca kart programının adıdır, kart bilgisi değildir. Uygulamada verdiğin siparişi geçmiş siparişlerine eklemek için mağazanın onay sayfası cihazında okunur, bize gönderilmez.</p>" +
+        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini iletir (Apple'da gizli e-posta olabilir). Hesabında bunlar, giriş yöntemin, açılış ve son giriş zamanın ile favorilerin, kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların, sepetin, geçmiş siparişlerin (mağaza, sipariş numarası, tarih ve ürünler) ve son 30 Dipbu AI sohbetin durur; başka cihazda giriş yapınca da görürsün. Son aramaların hesaba yazılmaz. Bunları yalnızca eşitleme ve bildirimler için kullanırız.</p>" : "") +
+        "<h3>Cihazında kalanlar</h3><p>Tercihlerin, favorilerin, kombinlerin, sepetin, geçmiş siparişlerin, kaydettiğin kampanyalar ve son aramaların cihazında saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan yukarıda sayılanlar hesabına da yazılır." : ".") + " Seçtiğin kart yalnızca kart programının adıdır, kart bilgisi değildir. Uygulamada verdiğin siparişi geçmiş siparişlerine eklemek için mağazanın onay sayfası cihazında okunur, sayfa bize gönderilmez.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "İzin verirsen siteyi geliştirmek için çerez kullanırız: hangi sayfaların açıldığını ve mağaza bağlantılarına kaç kez tıklandığını sayarız. Kararını Profil &gt; İzinlerim'den değiştirirsin." : "Uygulamada çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Logolar Google'dan yüklenir; bu sırada Google IP adresini görür, kimliğin ve tercihlerin gönderilmez.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>Seçtiğin fotoğraf, izin verirsen, içindeki kıyafetleri bulmak için yapay zekâ hizmetine gönderilir; saklanmaz. İznini Profil &gt; İzinlerim'den geri alırsın. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
@@ -9987,9 +10011,16 @@
         "<h3>Uyuşmazlık</h3><p>Tüketici olarak kanundan doğan hakların saklıdır. Oturduğun yerdeki tüketici hakem heyetine ya da tüketici mahkemesine başvurabilirsin.</p>" +
         "<h3>Değişiklikler</h3><p>Koşullar değişirse güncel metin bu sayfada yeni tarihiyle yayınlanır. Değişiklik, satın aldığın jetonları ve içinde bulunduğun abonelik dönemini etkilemez.</p>"]
     };
+    if (page === "metin-listesi") {   // yalnız tools/metin-listesi.js okur: yönetimdeki listenin kaynağı
+      const l = [], ek = (yer, izin, a) => a.forEach(x => l.push({ yer, izin, metin: x }));
+      ek("İzin: mağazanın zorunlu kutuları", "kutu", [MKUTU.kisa, MKUTU.soru].concat(MKUTU.detay, MKUTU.geri, CEREZ_MAGAZA));
+      ek("İzin: fotoğraf", "foto", [FOTO_SORU].concat(AYDINLATMA.foto)); ek("İzin: avatar", "", [AVATAR_RIZA].concat(AYDINLATMA.avatar)); ek("İzin: teslimat adresi", "", [ADRES_IZIN].concat(AYDINLATMA.adres));
+      for (const k of ["gizlilik", "kosullar", "iletisim", "hakkinda"]) { let b = ""; pages[k][1].replace(/<h3>([\s\S]*?)<\/h3>|<p>([\s\S]*?)<\/p>/g, (m, h, p) => { if (h !== undefined) b = duzYazi(h); else if (b && !p.includes(saticiHtml()) && !/@/.test(p)) l.push({ yer: pages[k][0] + ": " + b, izin: "", metin: duzYazi(p) }); }); }
+      return l.map(x => Object.assign(x, { no: metinNo(esc(x.metin)) }));
+    }
     if (page === "izinler") return { tab: "", html: appbarBack("İzinlerim", "#/profil") + izinBolum() };
     const p = pages[page]; if (!p) return scrNotFound();
-    return { tab: "", html: appbarBack(p[0], "#/profil") + '<article class="legal">' + p[1] + "</article>" + footerLinks() };
+    return { tab: "", html: appbarBack(p[0], "#/profil") + '<article class="legal">' + mtP(p[1]) + "</article>" + footerLinks() };
   }
 
   function scrNotFound(msg) {
@@ -10506,6 +10537,7 @@
   document.addEventListener("focusout", () => { if (YAZ.bek) yazBitti(); });
   function aiqBoy(el) { el.style.height = "auto"; el.style.height = Math.min(140, el.scrollHeight) + "px"; }
   // aynı ekranı yenile, konumu koru
+  if (window.DIPBU_TEST) window.DIPBU_TEST.metin = () => scrInfo("metin-listesi");
   function soft() {
     if (!YAZ.eylem && yaziyor()) { YAZ.bek = true; return; }
     const y = window.scrollY, eski = YAZ.eylem ? [] : ["davet-k"].map(k => [k, (document.getElementById(k) || {}).value]);
@@ -10706,7 +10738,7 @@
     if (d.mnkkaydet !== undefined) { mnkKaydet(); return; }
     if (d.bildirAc !== undefined || d.bildirNeden) { bildirDokun(t, d.bildirNeden); return; }
     if (d.izin !== undefined) { izinDegis(t); return; }
-    if (d.fotoIzin !== undefined) { const f = FOTO_BEKLER; FOTO_BEKLER = null; save("ir-foto-izin", 1); izinYaz("foto", RIZA_SURUM, 1); closeSheet(); if (f) kombinGonder(f); return; }
+    if (d.fotoIzin !== undefined) { const f = FOTO_BEKLER; FOTO_BEKLER = null; fotoYaz(1); closeSheet(); if (f) kombinGonder(f); return; }
     if (d.gkac) { e.preventDefault(); track("gunun_kombini", { cins: d.gkac, eylem: "ac" }); go("#/gunun-kombini/" + d.gkac); return; }
     if (d.gkkaydet) { gkKaydet(d.gkkaydet); if (KOMBINLER.some(k => String(k.id).startsWith("gk-"))) pushAsk(); return; }
     if (d.gkpaylas) { gkPaylas(d.gkpaylas); return; }
