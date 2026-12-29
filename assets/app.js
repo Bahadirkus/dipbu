@@ -4407,7 +4407,6 @@
       (load("ir-davet", "") ? '<p class="note davet-not">Kuponun: <b>' + esc([load("ir-davet", ""), load("ir-davet2", "")].filter(Boolean).join(", ")) + "</b>. Üye olunca hesabına eklenir.</p>" : "") + kuponForm() +
       (SATIN ? '<div class="p-card hak-kart"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
   }
-  const HAFTA_HAK = 3;
   // Profilde "Hesap" grubu (yalnızca girişliyken): kupon, eşitleme. Çıkış, silme satırlarının üstünde kendi kartında (scrProfile)
   function hesapBolum() {
     if (!UYE) return "";
@@ -4516,7 +4515,7 @@
   const uyeOlGerek = () => !UYE && uyelikAcik() && !(HAK && (HAK.plus || HAK.jeton > 0 || HAK.hediye > 0));
   function uyeOlPencere(is) {
     GIRIS_IS = is || null;
-    openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">Üye ol, ücretsiz jetonunu al</h2>' + girisDugmeleri() +
+    openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + uyeOlYazi() + "</h2>" + girisDugmeleri() +
       '<button class="btn block ghost" data-close-sheet>Şimdi değil</button></div>');
     requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
     track("signup_prompt", {});
@@ -4560,9 +4559,18 @@
   let HAK = load("ir-hak", null); if (HAK && HAK.uye && !UYE) HAK = null;   // çıkış yapılmış: hesabın jetonu gösterilmez. { plus, plusBitis, odeme, jeton, hediye, kod, davet, manken: { kalan, sinir, ek, yenilenme }, foto: {...}, at }
   /* Hesabın jetonu yalnızca girişliyken gösterilir: çıkış yapan cihaz sunucuda hesaba bağlı kalır (çıkış-giriş ile jeton
      çoğalmasın diye), ama arayüz girişsiz hâle döner. Girişsiz cihazın kendi satın aldığı jeton ya da Plus görünür. */
-  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; if (!UYE && d.uye) { HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} aiHakYenile(); return; }
+  /* Üyeye her Pazartesi verilen jeton: sayıyı yönetim belirler, sunucudan gelir (api/hak.js _hafta). simdi: bu hafta, sonra: gelecek Pazartesi.
+     Hediye 0 ise yazılarda ücretsiz jeton geçmez. Buradaki 3 yalnız sunucuya hiç ulaşılamadıysa kullanılır. */
+  let HAFTA = { simdi: 3, sonra: 3 };
+  const haftaAl = h => { if (h && Number.isInteger(h.simdi) && Number.isInteger(h.sonra)) HAFTA = { simdi: h.simdi, sonra: h.sonra }; };
+  haftaAl(HAK && HAK.hafta);
+  const pazartesiYazi = son => HAFTA.sonra > 0 ? " Pazartesi " + HAFTA.sonra + son : "";
+  const uyeOlYazi = () => HAFTA.simdi > 0 ? "Üye ol, ücretsiz jetonunu al" : "Üye ol";
+  // Girişsizde "Üye ol" yazıları için: kimlik gönderilmez
+  const haftaSor = () => { if (typeof fetch === "function") fetch(HAK_API + "/hafta").then(r => r.ok ? r.json() : null).then(h => { haftaAl(h); aiHakYenile(); }).catch(() => {}); };
+  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; haftaAl(d.hafta); if (!UYE && d.uye) { HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} aiHakYenile(); return; }
     HAK = Object.assign({}, d, { at: Date.now() }); save("ir-hak", HAK); aiHakYenile(); };
-  /* Jeton: Mankende gör'ün tek birimi (1 jeton = 1 görsel). Bakiye = haftalık hediye (üyeye 3, Pazartesi yenilenir) ya da
+  /* Jeton: Mankende gör'ün tek birimi (1 jeton = 1 görsel). Bakiye = haftalık hediye (HAFTA, Pazartesi yenilenir) ya da
      Plus'ın aylık 100'ü + eski davet hediyesi + satın alınan jeton. Arayüzde "hak" yazmaz; yalnızca jeton sayısı. */
   const jetonSay = H => H && H.manken && typeof H.manken.kalan === "number" ? Math.max(0, H.manken.kalan) : 0;
   const jetonYaz = H => H && H.sinirsiz ? "Sınırsız" : String(jetonSay(H));   // deneme hesabı
@@ -4585,7 +4593,7 @@
   function aiHakHtml() {
     const H = HAK && HAK.manken ? HAK : null;
     if (UYE || (H && (H.uye || H.plus || jetonSay(H)))) return "";
-    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol, kombini mankende ücretsiz gör</span></button>" : "";
+    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol, kombini mankende " + (HAFTA.simdi > 0 ? "ücretsiz " : "") + "gör</span></button>" : "";
   }
 
   /* ===== Jeton ekranı (alttan açılan tek sayfa; ayrı jeton sayfası yok) =====
@@ -4614,7 +4622,7 @@
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
     const yakinda = acik && !NATIVE && magazaYok();   // sitede mağaza adresi yokken "Uygulamadan satın al" çıkmaz: fiyat listesi yerine tek satır
     const fy = fiyatHtml, not = (u, ...l) => fiyatGelir(u) ? (l.length ? FIYAT_ALT : "") : [indirimNot(u), ...l].filter(Boolean).join(" · ");
-    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti." + (UYE || (H && H.uye) ? " Pazartesi " + HAFTA_HAK + " jeton yenilenecek." : ""))) + "</p>" : "") +
+    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti." + (UYE || (H && H.uye) ? pazartesiYazi(" jeton yenilenecek.") : ""))) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
       (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>" +
       '<p class="jt-ne">1 jeton = 1 Mankende gör, Kendinde gör ' + KENDINDE_JETON + " jeton</p>" +
@@ -4695,7 +4703,7 @@
   // Günde bir "geldi" işareti: 7. gün geri dönüşü ölçmek için
   function hakAktif() { if (!olcumIzin() || load("ir-aktif", "") === gunTR()) return; save("ir-aktif", gunTR()); hakOlay("aktif"); }
   if (!/jsdom/i.test(navigator.userAgent || "")) {
-    setTimeout(() => { hakAktif(); if (UYE || HAK) hakDurum(); satinBekleyenler(); }, 4000);
+    setTimeout(() => { hakAktif(); if (UYE || HAK) hakDurum(); else haftaSor(); satinBekleyenler(); }, 4000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { hakAktif(); jetonTazele(); } });
   }
   // Limite takılınca: kalan, istenen jetondan azdır. Kendinde gör 2 jeton ister, 1 jetonu olanın sayısı sıfırlanmaz
@@ -4704,7 +4712,7 @@
   function hakKalanHtml(tur) {
     const x = HAK && HAK[tur]; if (tur !== "manken" || !x || typeof x.kalan !== "number") return "";
     if (HAK.sinirsiz) return '<p class="note hak-kalan">Deneme hesabı: sınırsız jeton.</p>';
-    const m = "Kalan jeton: " + x.kalan + "." + (!x.kalan && !HAK.plus && (UYE || HAK.uye) ? " Pazartesi " + HAFTA_HAK + " ücretsiz jeton gelir." : "");
+    const m = "Kalan jeton: " + x.kalan + "." + (!x.kalan && !HAK.plus && (UYE || HAK.uye) ? pazartesiYazi(" ücretsiz jeton gelir.") : "");
     return '<p class="note hak-kalan">' + esc(m) + "</p>";
   }
   /* Limit ekranı. Ödeme anahtarı kapalıyken (teklif yok) yalnızca ne zaman yenileneceği; açıkken Dipbu Plus ve
@@ -5058,7 +5066,7 @@
     if (!pushSt.ok) { try { const r = await PUSH.requestPermissions(); if (!(r && r.receive === "granted")) { toast("Alarm kaydedildi. Haber gelmesi için bildirimleri aç."); closeSheet(); soft(); return; } await PUSH.getToken(); pushSt.ok = 1; save("ir-push", pushSt); bilIzinYok = false; bilKayitZamanla(); } catch (e) { toast("Bildirim açılamadı."); return; } }
     await pushSync(); closeSheet(); toast("Alarm kuruldu: " + alarmAd(ALARM[ALARM.length - 1])); soft();
   }
-  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { uye: u => { UYE = u; }, jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
+  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { uye: u => { UYE = u; }, uyeOl: () => uyeOlPencere(), uyeOlSatir: aiHakHtml, jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
     foto: async resim => { KOMBIN = { resim, durum: "yukleniyor", t0: Date.now() }; go("#/kombin"); await kombinSor(KOMBIN); return KOMBIN; },
     manken: (kb, hazir) => mankenGoster(kb, hazir), uygulama: n => uygulamaPencere(n), acilis: () => uygAcilis() };   // fotoğraf küçültme (canvas) jsdom'da yok: çözümleme isteği doğrudan
   // Kombinin parçaları ve o an seçili ürünleri (kayıt ve Görsellerim)
@@ -9928,7 +9936,7 @@
 
   // --- Bilgi sayfaları ---
   function scrInfo(page) {
-    const upd = "27 Aralık 2026";
+    const upd = "29 Aralık 2026";
     const pages = {
       iletisim: ["İletişim",
         "<p>" + saticiHtml().replace(esc(SITE.email), '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a>") + "</p>" +
@@ -9973,7 +9981,7 @@
         "<h3>Bilgilendirme amaçlıdır</h3><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır ve kamuya açık kaynaklardan derlenir. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" +
         "<h3>Garanti yoktur</h3><p>Bilgilerin doğru ve güncel olması için özen gösteririz, ancak eksiksiz ya da hatasız olduğunu garanti etmeyiz. Kampanyanın mağazanın tüm şubelerinde geçerli olması ya da ürünün stokta bulunması garanti edilmez.</p>" +
         "<h3>Alışveriş mağaza ile yapılır</h3><p>Satın alma, iade, değişim ve teslimat dahil tüm işlemler ilgili mağaza ile senin aranda gerçekleşir. Bu işlemlerden doğan uyuşmazlıklarda taraf değiliz.</p>" +
-        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için jetonla çalışır (1 jeton = 1 görsel); Kendinde gör (ürünü ya da kombini kendi avatarında görme) her görselde " + KENDINDE_JETON + " jeton harcar. Üye olan herkese her pazartesi 3 ücretsiz jeton. Ücretsiz jeton her pazartesi 00:00'da (Türkiye saati) 3'e tamamlanır, üstüne eklenmez; Dipbu Plus'ta her abonelik döneminde 100'e tamamlanır. Satın alınan jeton kalıcıdır ve en son harcanır; daha önce oluşturulmuş bir manken görselini açmak jeton harcamaz. Avatar oluşturmak jeton harcamaz: ücretsiz üyelikte toplam 1, Dipbu Plus'ta ayda 10 avatar oluşturulabilir. Avatarını silmek yeni hak vermez.</p>" +
+        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için jetonla çalışır (1 jeton = 1 görsel); Kendinde gör (ürünü ya da kombini kendi avatarında görme) her görselde " + KENDINDE_JETON + " jeton harcar. Üyelere her pazartesi ücretsiz jeton verilebilir; sayısı değişebilir. Ücretsiz jeton her pazartesi 00:00'da (Türkiye saati) o haftanın sayısına tamamlanır, üstüne eklenmez; Dipbu Plus'ta her abonelik döneminde 100'e tamamlanır. Satın alınan jeton kalıcıdır ve en son harcanır; daha önce oluşturulmuş bir manken görselini açmak jeton harcamaz. Avatar oluşturmak jeton harcamaz: ücretsiz üyelikte toplam 1, Dipbu Plus'ta ayda 10 avatar oluşturulabilir. Avatarını silmek yeni hak vermez.</p>" +
         "<p>Dipbu Plus aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir. Fiyatlara vergiler dahildir ve satın almadan önce ekranda yazar. İçeriği: her ay 100 jeton, kişilerin için ayda en çok 10 avatar ve özel alarm (seçtiğin markada bedenindeki ürün dip fiyata inince bildirim). Ücret, satın almayı onayladığında App Store ya da Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; iptal ve iade App Store ya da Google Play hesap ayarlarından yapılır. Ek jeton paketleri (20, 40 ve 60 jeton) tek seferliktir ve süresi dolmaz; hesabına anında yüklendiği için cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-ğ). Hatalı satın almada iadeyi App Store ya da Google Play'den isteyebilir, bize de yazabilirsin. 18 yaşından küçüksen satın almayı velinin izniyle yap. Satın aldıkların, giriş yaptıysan hesabına, yapmadıysan o cihaza yazılır. Manken görselleri yapay zekâyla oluşturulan temsili görsellerdir.</p>" +
         "<h3>Satıcı</h3><p>Dipbu Plus ve jetonu sunan: " + saticiHtml() + "</p>" +
         "<h3>Uyuşmazlık</h3><p>Tüketici olarak kanundan doğan hakların saklıdır. Oturduğun yerdeki tüketici hakem heyetine ya da tüketici mahkemesine başvurabilirsin.</p>" +
