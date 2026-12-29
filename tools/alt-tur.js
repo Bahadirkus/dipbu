@@ -20,7 +20,7 @@ const ALT = {
   // v165'te var olan üç kategori (sabit: sıra ve desenler değişmedi)
   taki: { sabit: true, l: [["saat", "Saat", { test: t => /\bkol saati\b/.test(t) || (/\bsaat(i)?\b/.test(t) && !/\b(kordon|kayis)/.test(t)) ||
     (/\b[2-5]\d ?mm\b/.test(t) && !/\b(kordon|kayis|strap|yuzuk|ring|kolye|kupe|bileklik|bilezik|bracelet|zincir|charm|taki)/.test(t)) }], ["kolye", "Kolye", /\bkolye\b/], ["kupe", "Küpe", /\bkupe\b/], ["bileklik", "Bileklik", /\b(bileklik|bilezik)\b/], ["yuzuk", "Yüzük", /\byuzuk\b/]] },
-  ayakkabi: { sabit: true, l: [["krampon", "Krampon & halı saha", /\b(krampon|hali saha)\b/], ["terlik", "Terlik & sandalet", /\b(terlik|terligi|terlikler|sandalet|sandaleti|sandaletler|parmak arasi)\b/], ["topuklu", "Topuklu", /\b(topuklu|stiletto)\b/],
+  ayakkabi: { sabit: true, l: [["krampon", "Krampon & halı saha", /\b(krampon|hali saha)\b/], ["terlik", "Terlik & sandalet", /\b(terlik|terligi|terlikler|sandalet|sandaleti|sandaletler|sabo|parmak arasi)\b/], ["topuklu", "Topuklu", /\b(topuklu|stiletto)\b/],
     ["babet", "Babet", /\b(babet|babeti|babetler)\b(?! gorunumlu)/], ["loafer", "Loafer & klasik", /\b(loafer|makosen|oxford|klasik ayakkabi)/], ["outdoor", "Outdoor", /\b(outdoor|trekking)\b/],
     ["sneaker", "Sneaker & spor", /\b(sneaker|spor ayakkabi|kosu ayakkabi|yuruyus ayakkabi|basketbol ayakkabi|tenis ayakkabi)/]] },
   pantolon: { sabit: true, l: [["sort", "Şort", /\b(sort|bermuda)\b/], ["jean", "Jean", /\b(jean|kot|denim)\b(?! gorunumlu)/], ["esofman", "Eşofman altı", /\besofman\b/], ["tayt", "Tayt", /\btayt\b/], ["kargo", "Kargo", /\bkargo\b/], ["chino", "Chino", /\bchino\b/]] },

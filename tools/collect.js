@@ -31,7 +31,7 @@
     ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|(deniz|yüzücü|yüzme) gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|(?<![a-zçğıöşü])bone(si)?(?![a-zçğıöşü])|şnorkel seti|matara|suluk|dizlik|dirseklik|bilek ağırlığı|buğu giderici|antrenman çanağı|(spor|antrenman|mikrofiber) havlu(su)?(?! kumaş)(?![a-zçğıöşü]))/],
     // "Baby Boot", "Mid Rise Boot", "Boot Cut" pantolonun paça kesimidir, bot değil; "Baby Boots" bottur
     ["bot", /(?<![a-zçğıöşü])(bot|botu|botlar|botları|çizme|çizmesi|çizmeler|çizmeleri|postal|(?<!(baby|rise|rise universal) )boot(?![ -]?(cut|leg|fit)(?![a-zçğıöşü]))|boots)(?![a-zçğıöşü])/],
-    ["ayakkabi", /(ayakkabı|ayakkbı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$|slip[- ]on)/],
+    ["ayakkabi", /((?<![a-zçğıöşü])sabo(?![a-zçğıöşü])|ayakkabı|ayakkbı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$|slip[- ]on)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
     ["mont", /((?<![a-zçğıöşü])mont(u|lar|ları)?(?![a-zçğıöşü])|kaban|parka|trençkot|trenckot|yağmurluk( tulum)?|palto|manto|pardösü|pardesü|puffer|anorak|rüzgarlı[kğ]|softshell|şişme yelek|kürk(?!l[üu])|\bcoat\b|peacoat|\bpuffa\b)/],
@@ -43,7 +43,7 @@
     /* "top" Türkçede top demektir, bluz değil: sadece "crop top", "halter top" gibi kalıplarda alınır.
        "Jean Top", "Kot Üst" kot kumaştan üsttür, pantolon değil (Jeanslab, 29 Aralık 2026).
        "body" bodysuit'tir; "cross body"/"xbody" çantadır. "crop fit" bir kalıp adıdır, ürünün kendisi değil. */
-    ["bluz", /(bluz|ete[kğ] uçlu üst(?![a-zçğıöşü])|crop(?!\s*fit)|(?<!cross )(?<!x)body(?!\s*(bag|çanta))\b|tunik|\bblouse\b|(crop|halter|askılı|kolsuz|straplez)\s*top\b|(?<![a-zçğıöşü])(jean|denim|kot)\s*(top|üstü?)(?![a-zçğıöşü])|büstiyer|bustier|bodysuit)/],
+    ["bluz", /(bluz|ete[kğ] uçlu üst(?![a-zçğıöşü])|crop(?!\s*fit)|(?<!cross )(?<!x)body(?!\s*(bag|çanta))\b|tunik|\bblouse\b|(crop|halter|askılı|kolsuz|straplez|kürk|bandana|slip)\s*top\b|korse(?![a-zçğıöşü]).* top$|(?<![a-zçğıöşü])(jean|denim|kot)\s*(top|üstü?)(?![a-zçğıöşü])|büstiyer|bustier|bodysuit)/],
     ["tisort", /(tişört|tişort|t-shirt|tshirt|polo yaka)/],
     ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger|trousers|\bpants\b|\bshorts?\b|cargo)/]
   ];
