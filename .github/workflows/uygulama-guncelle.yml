@@ -27,7 +27,8 @@ jobs:
         run: |
           cd mobile && npm ci --no-audit --no-fund && node build-www.js && cd ..
           git worktree add -q /tmp/eski "$ESKI" && ln -s "$PWD/mobile/node_modules" /tmp/eski/mobile/node_modules && (cd /tmp/eski/mobile && node build-www.js)
-          echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > mobile/ios/App/App/GoogleService-Info.plist
+          # Uydurma dosya: içi boş olursa bildirim eklentisi uygulamayı açılışta kapatır. Hiçbir yere gönderilmez
+          node -e 'const d={API_KEY:"A"+"deneme0".repeat(5)+"abc",GCM_SENDER_ID:"123456789012",PLIST_VERSION:"1",BUNDLE_ID:"app.dipbu",PROJECT_ID:"deneme",STORAGE_BUCKET:"deneme",GOOGLE_APP_ID:"1:123456789012:ios:0123456789abcdef012345"};console.log("<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>"+Object.entries(d).map(([k,v])=>"<key>"+k+"</key><string>"+v+"</string>").join("")+"</dict></plist>")' > mobile/ios/App/App/GoogleService-Info.plist && plutil -lint mobile/ios/App/App/GoogleService-Info.plist
           (cd mobile && npx cap sync ios)
           for w in mobile/www /tmp/eski/mobile/www; do node tools/uygulama-guncelle-telefon.mjs hazirla $w; done
       - name: Derle

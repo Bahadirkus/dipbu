@@ -50,7 +50,7 @@ async function ac(ad, inis) {
   await bekle(7000); C.cek(path.join(resim, String(++no).padStart(2, "0") + "-" + ad + ".png")); const h = haber[haber.length - 1]; console.log("       " + saat() + " " + ad + ": " + JSON.stringify(h || istek.slice(-12))); if (h) return h;
   // Uygulama hiç haber vermedi: gerisi anlamsız. Nedeni günlükten okunsun: küçük ekran görüntüsü ve uygulamanın kendi kayıtları
   if (cihaz === "ios") { const f = path.join(resim, "neden.jpg"); try { kos("sips", "-Z", "700", "-s", "format", "jpeg", "-s", "formatOptions", "40", path.join(resim, fs.readdirSync(resim).sort().pop()), "--out", f); console.log("GORUNTU " + fs.readFileSync(f).toString("base64")); } catch (e) { console.log(e.message); }
-    try { console.log(execFileSync("xcrun", ["simctl", "spawn", "booted", "log", "show", "--last", "3m", "--style", "compact", "--predicate", 'process == "App" OR process BEGINSWITH "com.apple.WebKit"'], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(x => /error|fail|denied|JS|capacitor|localhost|ATS|crash/i.test(x)).slice(-60).map(x => x.slice(0, 300)).join("\n")); } catch (e) { console.log(e.message); } }
+    try { console.log(execFileSync("xcrun", ["simctl", "spawn", "booted", "log", "show", "--last", "3m", "--style", "compact", "--predicate", 'process == "App" OR process BEGINSWITH "com.apple.WebKit"'], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(x => /error|fail|denied|JS|capacitor|localhost|ATS|crash|exception|terminat/i.test(x)).slice(-60).map(x => x.slice(0, 300)).join("\n")); } catch (e) { console.log(e.message); } }
   console.log("KALDI  " + ad + ": uygulama ekranı çizip haber vermedi"); process.exit(1);
 }
 let h;
