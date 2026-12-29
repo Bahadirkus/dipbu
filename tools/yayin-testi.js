@@ -3097,14 +3097,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   } });
   // 5c3) Çıkış: cihaz ilk açılıştaki hâline döner; hesap bozulmaz, yeniden girince gelir, başka hesaba karışmaz (24 Aralık 2026)
   bolum(30, async () => { {
-    const HESAP = {}, cagri = []; let ag = true, dusuk = false, gec = null;
+    const HESAP = {}, cagri = []; let ag = true, dusuk = false, gec = null, eskiApi = false;
     const bos = () => ({ veri: {}, surum: 0, soh: [] }), AD = { ali: "Ali Yılmaz", ece: "Ece Kaya" };
     const sahte = w => { w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null, kim = ((o && o.headers && o.headers.authorization) || "").slice(7), H = HESAP[kim], J = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
       if (!ag) throw new Error("ağ yok"); if (!/dipbu\.app\/api\/|dipbu-api\./.test(String(u))) return J({}, 404);
       cagri.push([y, yol, g, kim]);
       if (yol === "/uye/giris") { HESAP[g.token] = HESAP[g.token] || bos(); return J({ oturum: g.token, uye: { ad: AD[g.token], eposta: g.token + "@ornek.com", saglayici: "google" } }); }
       if (/^\/uye\//.test(yol) && (dusuk || !H)) return J({ oturum: false }, 401);
-      if (yol === "/uye/veri") { if (y === "GET") return J({ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }); if (g.taban !== H.surum) return J({ cakisma: true, veri: H.veri, surum: H.surum }, 409); H.veri = g.veri; H.surum++; return J({ surum: H.surum }); }
+      if (yol === "/uye/veri") { if (y === "GET") return J({ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }); if (g.taban !== H.surum) return J({ cakisma: true, veri: H.veri, surum: H.surum }, 409); H.veri = g.veri; H.surum++; if (eskiApi) { delete H.veri.sepet; return J({ surum: H.surum }); } return J({ surum: H.surum, sepet: 1 }); }
       if (yol === "/uye/sohbet") { g.yaz.forEach(s => { H.soh = H.soh.filter(x => x.id !== s.id).concat(s); }); return J({ surum: 1, yaz: g.surum ? [] : H.soh.filter(s => !g.yaz.some(x => x.id === s.id)), sil: [] }); }
       if (yol === "/uye/sil") { delete HESAP[kim]; return J({ ok: true }); }
       if (yol === "/bildirim/liste") { if (gec) await gec; return J({ l: [{ id: 5, t: Date.now(), b: "Alinin bildirimi", m: "x" }] }); }
@@ -3214,6 +3214,16 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         // Başka cihaz: aynı hesapla açılınca aynı sepet; eski sunucu alanı bilmezse sepet silinmez
         const m = await kur({ "ir-uye": UYE }); hata.push(m); await ses(m, true); await bekle(300); bak("sepet hesapta: başka cihazda da aynı sepet", ls(m, "ir-cart") === ls(g, "ir-cart"));
         delete HESAP.ali.veri.sepet; await ses(m, true); bak("sepet hesapta: alanı bilmeyen sunucu cihazdaki sepeti sildirmez", JSON.parse(ls(m, "ir-cart")).length === 5 && HESAP.ali.veri.sepet.length === 5);
+        // Sepet uyarısız kaybolmaz: internet yoksa ya da sunucu sepeti yazmadıysa çıkış sorulur, Vazgeç'te sepet durur
+        for (const [ad, ac_, kapa] of [["internet yokken", () => { ag = false; }, () => { ag = true; }], ["sunucu sepeti yazmayınca", () => { eskiApi = true; delete HESAP.ali.veri.sepet; }, () => { eskiApi = false; }]]) {
+          HESAP.ali = bos(); const n = await kur({ "ir-uye": UYE }); hata.push(n); await ses(n, true); ac_(); const b = n.d.createElement("button"); b.dataset.cartPut = U[0].u; b.dataset.sz = U[0].sz[0]; n.d.body.appendChild(b); b.click(); b.remove(); await bekle(200);
+          await git(n, "/profil"); await tik(n, "#app [data-uye-cikis]", 900); const y = pencere(n); await tik(n, "#sheet .btn.line[data-close-sheet]"); kapa(); const c1 = ls(n, "ir-cart");
+          bak("sepet hesapta: " + ad + " çıkış sorulur, Vazgeç sepeti silmez", /kaydedilemedi, çıkarsan silinir/.test(y) && !!c1 && JSON.parse(c1).length === 1 && !!ls(n, "ir-uye"), y);
+          await ses(n, true); await cik(n); const bosaldi = !ls(n, "ir-cart"); await gir(n, "ali"); bak("sepet hesapta: " + ad + " eklenen ürün sonra yazılır, çıkıp girince gelir", bosaldi && ls(n, "ir-cart") === c1, ls(n, "ir-cart")); }
+        // 289'dan gelen: telefondaki sepet, hesap kaydında alan yokken ilk açılışta kendiliğinden hesaba yazılır
+        { HESAP.ali = { veri: { like: ["https://www.koton.com/eski"] }, surum: 4, soh: [] }; const n = await kur({ "ir-uye": Object.assign({}, UYE, { surum: 4, taban: { like: ["https://www.koton.com/eski"], fav: [], saved: [], kombinler: [], kisiler: [], alarm: [] }, at: Date.now() }), "ir-like": ["https://www.koton.com/eski"], "ir-cart": L }); hata.push(n);
+          for (let i = 0; i < 40 && !HESAP.ali.veri.sepet; i++) await bekle(200); bak("sepet hesapta: 289'daki sepet güncellemeden sonraki ilk açılışta hesaba yazılır, cihazda aynen durur", (HESAP.ali.veri.sepet || []).map(x => x.u + x.sz).join() === L.map(x => x.u + x.sz).join() && ls(n, "ir-cart") === JSON.stringify(L) && HESAP.ali.veri.like.length === 1, JSON.stringify(HESAP.ali.veri)); }
+        HESAP.ali = bos(); await gir(g, "ali");
         await git(g, "/profil"); await tik(g, "[data-uye-sil]", 900); bak("hesap silme: sepetin de silineceği yazar", /sepetin/.test(pencere(g)), pencere(g)); await tik(g, "#sheet [data-uye-sil-onay]", 900); await gir(g, "ali"); await git(g, "/sepet");
         bak("sepet hesapta: hesap silinince sepet de silinir, yeniden açılan hesapta yoktur", /Sepetin boş/.test(metin(g)) && !(HESAP.ali.veri.sepet || []).length, JSON.stringify(HESAP.ali)); } }
     bak("çıkış: JS hatası yok", !hata.some(t => t.hatalar.length), hata.flatMap(t => t.hatalar).join(" · ")); hata.forEach(t => t.w.close());

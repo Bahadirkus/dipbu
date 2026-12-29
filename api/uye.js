@@ -11,7 +11,7 @@
    Uç noktalar (hepsi JSON):
      POST /uye/giris  { saglayici: "google" | "apple", token, ad? }  → { oturum, uye }
      GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye, oturum? }
-     PUT  /uye/veri   { veri, taban }                              → { surum }  ya da 409 { veri, surum } (başka cihaz yazmış)
+     PUT  /uye/veri   { veri, taban }                              → { surum, sepet }  ya da 409 { veri, surum } (başka cihaz yazmış)
      POST /uye/sohbet { surum, yaz, sil, hepsi }                   → { surum, yaz, sil }  (Dipbu AI sohbetleri; aşağıda Uye.sohbet)
      GET  /uye/galeri, POST /uye/galeri/sil                       → Görsellerim (api/galeri.js)
      POST /uye/sil                                                 → { ok: true, apple? }  (hesap ve bütün veri silinir)
@@ -168,7 +168,7 @@ export class Uye extends DurableObject {
     const once = new Set(eski.like || []), an = (await this.ctx.storage.get("likeAn")) || {}, yeniAn = {};
     for (const u of veri.like || []) { if (!once.has(u)) yeniAn[u] = Date.now(); else if (an[u]) yeniAn[u] = an[u]; }
     await this.ctx.storage.put({ veri, surum: surum + 1, likeAn: yeniAn });
-    return { surum: surum + 1, kombin: JSON.stringify(eski.kombinler || []) !== JSON.stringify(veri.kombinler || []) };
+    return { surum: surum + 1, sepet: veri.sepet ? 1 : 0, kombin: JSON.stringify(eski.kombinler || []) !== JSON.stringify(veri.kombinler || []) };
   }
   /* Sohbet eşitleme, tek istekte iki yön: cihazın değişiklikleri yazılır, cihazın gördüğü son sürümden (surum) sonrakiler döner.
      Aynı sohbette değişiklik anı (g) yeni olan geçerli; silinen sohbet iz bırakır (d boş) ve geri yazılmaz. hepsi: "Tümünü temizle"
@@ -300,7 +300,7 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
       if (r.yok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
       if (r.cakisma) return cevap({ cakisma: true, veri: r.veri, surum: r.surum }, 409, izinli);
       if (r.kombin && kanca && kanca.kombin) try { await kanca.kombin(env, o.k, await stub.bildirimVeri()); } catch (e) {}   // favori kombin fiyat alarmı; hatası eşitlemeyi bozmaz
-      return cevap({ surum: r.surum }, 200, izinli);
+      return cevap({ surum: r.surum, sepet: r.sepet }, 200, izinli);   // sepet: hesaba yazıldı (uygulama çıkışta buna bakar)
     }
     if (yol === "/uye/sohbet" && req.method === "POST") {
       const ham = await req.text(); if (ham.length > SOHBET_ISTEK) return cevap({ hata: "Veri çok büyük." }, 413, izinli);

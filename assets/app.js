@@ -4218,7 +4218,7 @@
     try {
       let srv = !cekmek && typeof UYE.surum === "number" ? { veri: UYE.taban || {}, surum: UYE.surum } : null;
       for (let d = 0; d < 4; d++) {
-        if (!srv) { const ot = UYE.oturum, r = await uyeCagir("GET", "/uye/veri"); if (r.hata || UYE !== kim) return false; srv = r;
+        if (!srv) { const ot = UYE.oturum, r = await uyeCagir("GET", "/uye/veri"); if (r.hata || UYE !== kim) return false; srv = r; UYE.sp = Array.isArray((r.veri || {}).sepet) ? 1 : 0;
           if (r.oturum && UYE.oturum === ot) { UYE.oturum = r.oturum; uyeKaydet(); }   // giriş süresi kullandıkça uzar
           if (r.uye) Object.assign(UYE, { ad: r.uye.ad || UYE.ad, eposta: r.uye.eposta || UYE.eposta }); }
         const taban = UYE.taban || {}, sv = srv.veri || {}, bir = {}, yer = {};
@@ -4229,7 +4229,7 @@
           const r = await uyeCagir("PUT", "/uye/veri", { veri: bir, taban: srv.surum }); if (UYE !== kim) return false;
           if (r.cakisma) { srv = { veri: r.veri, surum: r.surum }; continue; }
           if (r.hata) return false;
-          surum = r.surum;
+          surum = r.surum; UYE.sp = r.sepet ? 1 : 0;      // sepetin hesaba yazıldığını sunucu söyler; sepeti bilmeyen sunucuda çıkış uyarır
         }
         // Bu cihaza da uygula (başka cihazdan gelenler)
         esUyguluyor = true; let degisti = false;
@@ -4343,7 +4343,7 @@
     if (!UYE && onay !== "2" || cikiyor) return;   // "2": oturum sunucuda düşmüşse kayıt denemesi UYE'yi kapatır, onaylanan temizlik yine yapılır
     cikiyor = true; if (dugme) dugme.disabled = true;
     try {
-      const yazildi = !!UYE && await sonKayit(), giden = [ADR && (ADR.l.length > 1 ? "adreslerin" : "adresin"), SIP.length && "geçmiş siparişlerin"].filter(Boolean);
+      const yazildi = !!UYE && await sonKayit() && !!UYE && !(cart.length && !UYE.sp), giden = [ADR && (ADR.l.length > 1 ? "adreslerin" : "adresin"), SIP.length && "geçmiş siparişlerin"].filter(Boolean);
       if (yazildi ? giden.length && !onay : onay !== "2") {
         const l = giden.join(", ").replace(/, ([^,]*)$/, " ve $1");
         openSheet('<div class="uyesil-s"><h2 id="sheet-t">Çıkış yapılsın mı?</h2><p>' + (yazildi ? "Hesabındakiler yeniden girince gelir. " : "Son değişikliklerin hesabına kaydedilemedi, çıkarsan silinir. ") +
