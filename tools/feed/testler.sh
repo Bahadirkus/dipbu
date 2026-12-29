@@ -15,4 +15,3 @@ node tools/feed/sepette-test.js
 node tools/feed/gecmis-bol-test.js
 node tools/feed/supheli-test.js
 node tools/feed/duz-fiyat-test.js
-node tools/feed/foto-test.js

@@ -50,13 +50,10 @@ const cocukCins = ({ n, pt, gen, u }) => {
 
 /* Tek tür müşterisi olan mağazalar (veride cinsiyet yazmadığında) */
 const DEF_G = { flormar: ["kadin"], kip: ["erkek"], penti: ["kadin"], suwen: ["kadin"], damattween: ["erkek"], dsdamat: ["erkek"], tudors: ["erkek"], altinyildiz: ["erkek"], hatemoglu: ["erkek"] };
-const KADIN_IC = new RegExp(`(?<![${HARF}])(sütyen|sutyen|bralet|büstiyer|bustiyer|jartiyer|tanga(?![${HARF}]))`);
 function genderOf(gr, name, store) {
   const t = kucuk(gr) + " ", n = kucuk(name), men = new RegExp(`(erkek|${MEN}|(?<![${HARF}])bay(?![${HARF}]))`);
   const kid = new RegExp(`(çocuk|cocuk|bebek|kız(?![${HARF}])|kiz(?![${HARF}])|genç(?![${HARF}])|junior(?! varsity)|kids|infant|toddler|boys|girls)`);
   if (kid.test(t)) return ["cocuk"];
-  // Sütyen, bralet, büstiyer, jartiyer, tanga kadın ürünüdür: mağaza cinsiyet yazmamışsa ya da "erkek" yazdıysa da erkek listesine girmez (M&S, 30 Aralık 2026)
-  if (KADIN_IC.test(n) && !kid.test(n) && !/erkek/.test(n)) return ["kadin"];
   if (/unisex/.test(t)) return kid.test(n) ? ["cocuk"] : ["kadin", "erkek"];
   const k = /(kadın|kadin|women|bayan)/.test(t), e = men.test(t);
   if (k) return ["kadin"];
@@ -142,6 +139,7 @@ function adDuzelt(catOf, n, pt, p, bd) {
   return p === "malzeme" && /^kaleci eldiveni$/.test(kucuk(son)) && giysi(catOf(s)) && eldivenNo(bd) ? n.slice(0, i) + son + n.slice(i + s.length) : n;
 }
 const ZAYIF = new RegExp(`(?<![${HARF}])(knit|denim)(?![${HARF}])`, "gi");
+const DIS_TULUM = /^(?=.*(?<![a-zçğıöşü])(tulum|salopet|bunting))(?!.*(uyku|pijama|mayo|elbise)).*(?<![a-zçğıöşü])(kar(?! tane)|kayak|ski|snow\w*|yağmur|yağmurluk|(su|rüzgar) geçirmez|şişme|puffer|softshell|kışlık|kaz tüyü|shell)(?![a-zçğıöşü])/;
 const KOT_UST = new RegExp(`${S0}(jean|denim|kot) (top|üstü?)$`);
 function kategori(catOf, cfg, n, pt, bd) {
   const son = pt[pt.length - 1] || "", yol = kucuk(pt.join(" > "));
@@ -164,6 +162,8 @@ function kategori(catOf, cfg, n, pt, bd) {
   if (!p) return null;
   /* Yolun son adımı tek türü açıkça söylüyorsa iki yerde ad değil yol geçerlidir: çanta ya da atkı diye duran ürün giysi değildir
      ("PUFFER REPORTER" [Çanta], "Atkı Uzun Suni Kürk" [Atkı]); takımda sonda yazan parça ürünün kendisi değildir ("Elbise ve Külotlu Çorap Seti" [Elbise]). */
+  /* Kar, kayak, yağmur ve şişme tulum dış giyimdir, elbise değil: "Erkek Kayak Tulumu" kırmızı elbise isteyene gösterilmişti (30 Aralık 2026) */
+  if ((p === "elbise" || p === "spor") && DIS_TULUM.test(kucuk(n))) return "mont";
   const ky = kesinYol(catOf, n, son, p, bd); if (ky) return ky;
   /* Spor mağazasındaki bileklik havlu bilekliktir, takı değil (adidas "Beyaz Bileklik HT3911" saatlerin arasında duruyordu, 27 Aralık 2026);
      ayak bilekliği koruyucudur. Takı satan mağazanın bilekliği takı kalır. */

@@ -70,8 +70,6 @@ jobs:
         run: |
           for i in 1 2 3; do git fetch -q --depth 1 origin beden-sayfa && git show FETCH_HEAD:beden.json > /tmp/beden.json && break; echo "Beden okuma kaydı alınamadı ($i)"; sleep 10; done
           mkdir -p data/katalog && (git fetch -q --depth 1 origin katalog && git show FETCH_HEAD:beden-aday.json > data/katalog/beden-aday.json) || echo "Aday listesi yok"
-      - name: Açılmayan fotoğrafların listesini al ("foto-kontrol" dalı, foto.yml)
-        run: (git fetch -q --depth 1 origin foto-kontrol && git show FETCH_HEAD:foto.json > /tmp/foto.json) || echo "Açılmayan fotoğraf listesi yok"
       # Son okunan feed dosyalarının kopyası (tools/feed/sakli.js). Her okumada alınır: dosyası o an okunamayan mağaza kopyasından kurulur, ürünleri
       # kaybolmaz (en çok 36 saat). "sakli" çalışmasında bütün mağazalar kopyadan okunur; kopya kaybolduysa ve günlük istek sınırına yer varsa feed yeniden okunur;
       # yer yoksa hiçbir şey değişmez, sayfa okuması bir sonraki güncellemede uygulanır.
@@ -94,7 +92,6 @@ jobs:
           FEED_BASE: ${{ secrets.FEED_BASE }}
           TRADEDOUBLER_TOKEN: ${{ secrets.TRADEDOUBLER_TOKEN }}
           BEDEN_FILE: /tmp/beden.json
-          FOTO_FILE: /tmp/foto.json
           HISTORY_FILE: /tmp/history.json
           DUSEN_FILE: /tmp/dusenler.json
           FEED_YAZ: /tmp/feed-kopya

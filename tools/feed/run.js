@@ -29,8 +29,6 @@ const AYIR = require("./ayir.js");   // aynı grupta ve renkte duran ayrı model
 const IZLE = require("./izle.js");     // bozulan mağaza ve tanınmayan ürün türü sayımı
 const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
-const { adRenkTemiz } = require("../renk.js"), FOTO = require("./foto-oku.js");   // adındaki renk yanlış olan ürün; fotoğrafı açılmayan ürün
-let KOTU = new Set();   // açılmadığı iki kez görülen fotoğraf adresleri ("foto-kontrol" dalı, FOTO_FILE)
 const DUZ = require("./duz-fiyat.js");
 const SEPETTE = require("./sepette.js");
 const SUPHELI = require("./supheli.js");
@@ -316,9 +314,8 @@ async function readStore(cfg, kopyadan) {
     // Bazı feed'ler açıklamanın başına kendi başlığını koyuyor; sayfada "Ürün açıklaması" başlığı zaten var
     // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
-    const ana = https(one(b, "image_link")); if (!ana) continue;   // fotoğrafı olmayan ürün listeye alınmaz (Konyalı Saat'in birkaç Oris saati)
-    const foto = [ana].concat(all(b, "additional_image_link").map(https)).filter(x => x && !KOTU.has(x)), img = foto[0]; if (!img) continue;   // açılmayan fotoğraf yerine ürünün sıradaki fotoğrafı (foto-oku.js)
-    rows.push({ d: true, kid: one(b, "id"), gt: one(b, "gtin"), mdG, n, now, old, p, gr, kc, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: foto,
+    const img = https(one(b, "image_link")); if (!img) continue;   // fotoğrafı olmayan ürün listeye alınmaz (Konyalı Saat'in birkaç Oris saati)
+    rows.push({ d: true, kid: one(b, "id"), gt: one(b, "gtin"), mdG, n, now, old, p, gr, kc, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
       sza: [...new Set(vs.map(sizeOf))].filter(Boolean), sz: [...new Set(inS.filter(x => x.now === now).map(sizeOf))].filter(Boolean),
       // Aynı ürün eşleşmesi (tools/feed/ayni.js): bütün barkodlar, stoktaki bedenlerin barkodları, üreticinin model kodu
       bk: [...new Set(vs.map(x => x.gt).filter(Boolean))], bs: inS.filter(x => x.now === now && x.gt).map(x => [sizeOf(x), x.gt]), kd: AYNI.modelKodu(cfg, brand, t => one(b, t)),
@@ -357,7 +354,6 @@ async function readStore(cfg, kopyadan) {
      yine bedeni olmayan ürün "gizli" işaretlenir. Fiyat geçmişi her ürün için eskisi gibi tutulur (gizlenen de ölçülür). */
   const BZ = cfg.bolum === "ev" ? null : BEDEN.uygula(cfg, rows, BDURUM, Math.floor(Date.now() / 60000));
   if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed etiketi vermiş, sepette daha ucuz " + z.sepetUcuz + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen + ", mağazadaki adresi ürünü açmayan " + z.acilmayan); }
-  { let n = 0; rows.forEach(r => { const a = adRenkTemiz(r.n, r.rk, r.u); if (a !== r.n) { r.n = a; n++; } }); if (n) console.log("     adındaki renk mağazanın renk alanı ve adresiyle çelişen: " + n + " üründe renk addan çıkarıldı"); }
   rows.forEach(r => { delete r.gt; });
   /* Adı "MONT" gibi yalnız tür olan ürün (stores.json "kisaAd": Jeanslab): feed'de renk yok, renk her gece okunan ürün sayfasından gelir
      (beden-oku.js, durum.r); ad renk ve kimin için olduğuyla tamamlanır (kisa-ad.js). Renk birleştirmeden (modelKur) SONRA yazılır:
@@ -603,7 +599,6 @@ function ayniAyikla(okunan, stores, report) {
   const HF = process.env.HISTORY_FILE || path.join(os.tmpdir(), "dipbu-history.json");
   H = hYukle(HF);
   if (process.env.BEDEN_FILE) { try { const x = JSON.parse(fs.readFileSync(process.env.BEDEN_FILE, "utf8")); if (x && x.v === 1 && x.u) BDURUM = x; } catch (e) { console.log("beden okuma kaydı yok: sayfa bedeni kullanılmayacak"); } }
-  KOTU = FOTO.kotuOku(process.env.FOTO_FILE); if (KOTU.size) console.log("açılmayan fotoğraf: " + KOTU.size);
   console.log("beden okuma kaydı: " + Object.keys(BDURUM.u || {}).length + " ürün" + (BDURUM.at ? " (" + BDURUM.at + ")" : "") + " · gizleme: " + BEDEN.gizleAyar());
   const OKUNAN = [];   // önce bütün mağazalar okunur: aynı ürün mağazalar arasında karşılaştırılır
   for (const cfg of stores) {
