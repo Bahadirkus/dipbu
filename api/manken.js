@@ -30,6 +30,7 @@ import { mankenUsd, manken9Usd, metinUsd } from "./maliyet.js";
 import * as DEN from "./denetim.js"; import { cagir, yanit } from "./yapay.js";
 import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
+import { izsiz } from "./avatar-iz.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
 import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi, ayakKaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
@@ -614,6 +615,7 @@ export class Manken extends DurableObject {
             await sayac.say({ ucretsiz: fren ? deneme : 0 }); return { ok: false, durum: 503, usd, uymadi: 1, hata: UYMADI(istek.tek) }; }
         }
         if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
+        else if (istek.taban) veri = izsiz(veri);
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
         await sayac.say({ gorsel: 1, ucretsiz: fren ? deneme : 0 });
