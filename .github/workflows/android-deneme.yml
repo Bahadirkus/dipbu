@@ -89,6 +89,7 @@ jobs:
             for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; done; export ESKI=/tmp/eski.apk YENI=/tmp/yeni.apk
           fi
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          case "$BOLUM" in *"290 sunucu"*) npm i --no-save --no-audit --no-fund miniflare@4 > /dev/null;; esac
           K=0; node tools/android-deneme.mjs cikti $MAGAZALAR || K=1
           # Yayın derlemesi (küçültülmüş kod) da açılıyor mu
           if [ "$YALNIZ_MAGAZA" != 1 ] && [ "$YALNIZ_MAGAZA" != guncelleme ]; then

@@ -21,7 +21,7 @@ const U = String(await mf.ready).replace(/\/$/, "");
 const api = async (yol, g, o, y) => { const r = await fetch(U + yol, { method: y || "POST", headers: Object.assign({ origin: "https://dipbu.app", "content-type": "application/json" }, o ? { authorization: "Bearer " + o } : {}), body: g ? JSON.stringify(g) : undefined }); return { st: r.status, j: await r.json().catch(() => ({})) }; };
 const giris = async ad => { const s = Date.now() / 1000 | 0, g = b64({ alg: "RS256", kid: "k1" }) + "." + b64({ iss: "https://accounts.google.com", aud: "gaud", sub: ad, email: ad + "@ornek.com", email_verified: true, name: ad, iat: s, exp: s + 3000 });
   return (await api("/uye/giris", { saglayici: "google", token: g + "." + crypto.createSign("RSA-SHA256").update(g).sign(rsa.privateKey, "base64url") })).j.oturum; };
-if (process.env.SUNUCU) { console.log(JSON.stringify({ url: U, a: await giris("ayse") })); await new Promise(() => {}); }
+if (process.env.SUNUCU) { console.log(JSON.stringify({ url: U, a: await giris("ayse"), b: await giris("bora") })); await new Promise(() => {}); }
 const S = (id, at, t, g) => ({ id: "sohbet-" + id, t: t || "Soru " + id, at, g: g || at, m: [{ r: "k", t: t || "Soru " + id }], bil: {}, kb: null, ist: "" });
 const es = async (o, g) => (await api("/uye/sohbet", Object.assign({ surum: 0, yaz: [], sil: [], hepsi: 0 }, g), o)).j, no = l => (l || []).map(s => s.id.replace("sohbet-", "")).sort().join();
 try {

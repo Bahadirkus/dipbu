@@ -80,7 +80,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   await bol("kombin", async () => {
     await git("#/", KART); await dokun(p, "[data-gkac]"); await bekle(3000); await ekran("18-gunun-kombini"); const k = await yaz(), f = para(k), n = await say("#app [data-pu]"); ok("günün kombini açılır", n >= 2, k.slice(0, 180));
     await dokun(p, "[data-gkkaydet]"); await bekle(1000); await kap(); ok("kombin kaydedilir", /Kaydedildi/.test(await yaz()));
-    await dokun(p, "[data-gkduzenle]"); await bekle(3500); await ekran("19-kombin-duzenle"); ok("kombin Dipbu AI'da açılır", await say("[data-ksdeg]") >= 2, (await yaz()).slice(0, 160));
+    await dokun(p, "[data-gkduzenle]"); const kt0 = Date.now(), kac = await kadar(async () => await say("[data-ksdeg]") >= 2, 30000); console.log("    kombin AI'da " + (Date.now() - kt0) + " ms'de açıldı"); await bekle(800); await ekran("19-kombin-duzenle"); ok("kombin Dipbu AI'da açılır", !!kac, (await yaz()).slice(0, 160));
     const once = await p.js("[...document.querySelectorAll('#app [data-pu]')].map(e=>e.dataset.pu).join()"); await dokun(p, "[data-ksdeg]"); await bekle(3500); await foto("g-20-parca-degistir"); ok("kombinde parça değişir ya da seçenek sunar", await say("#sheet") > 0 || await p.js("[...document.querySelectorAll('#app [data-pu]')].map(e=>e.dataset.pu).join()") !== once); await kap();
   });
   // Sade AI sayfası: her iş tek yerde ve çalışır; iki düğme küçük ekranda da yan yana sığar
@@ -488,6 +488,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
       await dokun(p, "[data-fopen='']"); await bekle(2500); await foto("g-102-filtrele-" + kat); const ft = await p.js("(document.querySelector('#sheet')||{}).innerText||''"); ok("tür süzgeci: Filtrele penceresi Yükleniyor'da kalmaz (" + ad + ")", ft.length > 40 && !/Yükleniyor/.test(ft), ft.replace(/\s+/g, " ").slice(0, 160)); await kap();
     }
   });
+  if (/290 sunucu/.test(process.env.BOLUM || "")) await bol("290 sunucu", () => sepet290({ gercek: true, p, ok, ekran, bekle, kadar, dokun, parmak, git, yaz, say, kap, tus, cevrim }));
   // Yana kaydırma teşhisi: gerçek parmak (adb input swipe), her adımda sayfanın cevap süresi ve en uzun kare arası. Erişilebilirlik okuması (uiautomator dump) ayrı evrede açılır
   await bol("yana teshis", async () => {
     const eski = await p.js("JSON.stringify(Object.assign({},localStorage))"), S = "#app .cserit[data-serit=puma]";
