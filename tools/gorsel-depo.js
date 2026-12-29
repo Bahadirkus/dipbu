@@ -91,7 +91,7 @@ function kucult(b, hedef) {
   }
   if (mod !== "esitle" || !depo) { console.log("kullanım: olc <katalog> [adet] | esitle <katalog> <depo>"); process.exit(2); }
   fs.mkdirSync(depo, { recursive: true });
-  for (const f of fs.readdirSync(depo)) if (!f.startsWith(".") && !MAGAZALAR.includes(f) && f !== require("./kucuk-foto.js").MAGAZA && fs.statSync(path.join(depo, f)).isDirectory()) fs.rmSync(path.join(depo, f), { recursive: true });   // listeden çıkan mağaza
+  for (const f of fs.readdirSync(depo)) if (!f.startsWith(".") && !MAGAZALAR.includes(f) && fs.statSync(path.join(depo, f)).isDirectory()) fs.rmSync(path.join(depo, f), { recursive: true });   // listeden çıkan mağaza
   for (const MAGAZA of MAGAZALAR) await esitle(katalog || "data/katalog", depo, MAGAZA);
 })().catch(e => { console.error(e); process.exit(1); });
 async function esitle(katalog, depo, MAGAZA) {
