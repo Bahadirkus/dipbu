@@ -798,6 +798,7 @@
   const PUSH = NATIVE ? (NP.FirebaseMessaging || null) : null;
   const BIL_API = API + "/bildirim";
   // ok: fiyat alarmları açık · kam: kampanya izni · ilk: ilk açılış ekranı gösterildi · sor: izin favoride soruldu · t: abone olunan konular · g: sunucuya son yazılan kayıt (özet, an)
+  // kap: tercih kişinin kendi kararı (kapattıysa da) · bek: hesaptaki tercih { f, k }, telefonun izni açılınca uygulanır
   let pushSt = Object.assign({ ok: 0, kam: 0, sor: 0, t: [] }, load("ir-push", {}));
   /* Favoriye ne zaman eklendi (üye olmayanda): listede yalnızca ondan sonraki düşüşler görünür. Bu kayıttan önceki
      favorilerde an bilinmez (0). Üyede bunu hesap tutar (api/uye.js). */
@@ -808,8 +809,19 @@
     if (likeAn && Object.keys(likeAn).length !== likes.size) d = true;
     likeAn = o; if (d) save("ir-like-an", likeAn);
   }
-  async function pushSync() {
-    likeAnGuncel();
+  // Konular ve cihaz kaydı tek sırada yazılır: çıkışın silmesi bitmeden giriş abone olursa alarmlar sessizce kayboluyordu
+  let bilYaz = Promise.resolve();
+  function pushSync() { likeAnGuncel(); return bilYaz = bilYaz.then(pushSyncHam).catch(() => {}); }
+  /* Hesaptaki bildirim tercihi (29 Aralık 2026, Bahadır: "bildirimi açıyorum, giriş çıkış yapınca kapanıyor"): telefonun izni açıksa sormadan uygulanır,
+     kapalıysa zorlanmaz, izin açılınca kendiliğinden uygulanır (bilIzinBak). */
+  function bilBekAl(b) { pushSt.ok = b.f ? 1 : 0; pushSt.kam = b.k ? 1 : 0; pushSt.kap = 1; delete pushSt.bek; save("ir-push", pushSt); }
+  async function bilBek() {
+    const P = pushSt; if (!PUSH || !P.bek || !PUSH.checkPermissions) return;
+    try { const r = await PUSH.checkPermissions(); if (!r || r.receive !== "granted" || pushSt !== P || !P.bek) return; } catch (e) { return; }
+    bilIzinYok = false; bilBekAl(P.bek); bilProfilCiz(); if (routeNow().indexOf("#/profil") === 0 && !document.getElementById("sheet")) soft();
+    pushSync(); await bilKayit();
+  }
+  async function pushSyncHam() {
     if (!PUSH || (!pushSt.ok && !pushSt.t.length)) return;
     const P = pushSt;   // beklerken çıkış yapılırsa eski hesabın konuları yeni kayda yazılmaz
     let ek = []; try { ek = HAK && HAK.plus ? ALARM.map(alarmKonu) : []; } catch (e) {}   // özel alarm (Dipbu Plus) konuları; açılışta henüz tanımlı olmayabilir
@@ -860,7 +872,7 @@
     const n = await pushIzin();
     if (n === "izin") { pushSt.sor = Date.now(); save("ir-push", pushSt); toast("Bildirim izni verilmedi"); return; }   // telefon bir daha sormaz: hatırlatma da çıkmaz
     if (n) { toast("Bildirim açılamadı"); return; }   // kurulamadı: ilk favoride yeniden sorulur
-    if (S.fiyat) pushSt.ok = 1; if (S.kampanya) pushSt.kam = 1;
+    pushSt.ok = S.fiyat ? 1 : 0; pushSt.kam = S.kampanya ? 1 : 0; pushSt.kap = 1;
     save("ir-push", pushSt); bilProfilCiz(); toast("Bildirimler açıldı"); await pushSync(); await bilKayit();
   }
   async function bilIlk() {
@@ -877,7 +889,7 @@
     try {
       const r = await PUSH.requestPermissions();
       if (!(r && r.receive === "granted")) { bilIzinYok = true; return "izin"; }
-      bilIzinYok = false; await PUSH.getToken(); return "";
+      bilIzinYok = false; await PUSH.getToken(); if (pushSt.bek) bilBekAl(pushSt.bek); return "";
     } catch (e) { return "hata"; }
   }
   async function pushAllow() {
@@ -889,7 +901,7 @@
   }
   /* Cihaz kaydı: bildirim adresi, iki izin; kampanya izni açıksa kimin için baktığı ve favori ürünlerinin marka ve kategorileri
      (haftalık özet ve hedef için). Kombinler üyede hesaptan okunur, üye değilse buradan gider. Aynı kayıt günde bir yazılır. */
-  let bilIzinYok = false, bilSaat = 0, bilYaz = Promise.resolve();
+  let bilIzinYok = false, bilSaat = 0;
   const bilKayitZamanla = () => { if (!PUSH) return; clearTimeout(bilSaat); bilSaat = setTimeout(bilKayit, 4000); };
   function bilIlgi() {
     const mar = new Set(), kat = new Set([...watch].filter(k => PMAP[k])), byU = {};
@@ -928,6 +940,7 @@
   async function bilAnahtar(tur) {
     if (!PUSH) return;
     if (bilAcik(tur)) {
+      pushSt.kap = 1;
       if (tur === "fiyat") { pushSt.ok = 0; save("ir-push", pushSt); bilProfilCiz(); toast("Fiyat alarmları kapatıldı"); await pushSync(); }   // konulardan çıkılamazsa (internet yok) sonraki açılışta yeniden denenir
       else { pushSt.kam = 0; save("ir-push", pushSt); bilProfilCiz(); toast("Kampanya bildirimleri kapatıldı"); }
       await bilKayit(); return;
@@ -1069,7 +1082,7 @@
   }
   pushSync();
   // Telefon ayarlarından izin kapatıldıysa anahtarlar açık görünmez; açılınca kendiliğinden döner
-  const bilIzinBak = async () => { if (!PUSH || !PUSH.checkPermissions || (!pushSt.ok && !pushSt.kam)) return; try { const r = await PUSH.checkPermissions(), y = !!r && r.receive !== "granted"; if (y !== bilIzinYok) { bilIzinYok = y; bilProfilCiz(); } } catch (e) {} };
+  const bilIzinBak = async () => { await bilBek(); if (!PUSH || !PUSH.checkPermissions || (!pushSt.ok && !pushSt.kam)) return; try { const r = await PUSH.checkPermissions(), y = !!r && r.receive !== "granted"; if (y !== bilIzinYok) { bilIzinYok = y; bilProfilCiz(); } } catch (e) {} };
   if (!/jsdom/i.test(navigator.userAgent || "")) {
     setTimeout(() => { bilIzinBak(); bilCek(true); }, 2500);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { bilIzinBak(); bilCek(false); } });
@@ -4223,6 +4236,9 @@
     // Kadın, Erkek, Çocuk seçimi: yalnızca girişte hesaptan gelir (UYE.at 0). Sonrasında bu cihazın seçimi geçerlidir, başka cihazdaki sekme değişince buradaki liste değişmez; her dokunuşta yazılmaz
     cins: { tur: "nesne", yeni: 1, al: () => gender === "all" ? [] : [{ id: "k", k: gender, c: cocukCc }], tekle: (l, taban, sunucu) => { const y = ES.cins.al(); return y.length || (UYE && UYE.at) ? y : sunucu || []; },
       ver: v => { const x = v[0] || {}; gender = GENDER_LABEL[x.k] ? x.k : "all"; save("ir-gender", gender); ccSec(x.c === "kiz" || x.c === "erkek" ? x.c : ""); } },
+    // Bildirim tercihi: fiyat alarmları (f) ve kampanya (k). Yalnız uygulamada ve kişi karar verdiyse yazılır; kapatan girişte kapalı bulur
+    bil: { tur: "nesne", yeni: 1, acik: () => !!PUSH, al: () => { const b = pushSt.bek || (pushSt.ok || pushSt.kam || pushSt.kap ? { f: pushSt.ok, k: pushSt.kam } : null); return b ? [{ id: "b", f: b.f ? 1 : 0, k: b.k ? 1 : 0 }] : []; },
+      ver: v => { const x = v[0]; if (!x) return; if (x.f || x.k) { pushSt.bek = { f: x.f ? 1 : 0, k: x.k ? 1 : 0 }; save("ir-push", pushSt); bilBek(); } else { bilBekAl({}); bilProfilCiz(); pushSync(); bilKayit(); } } },
     /* Adreslerim (29 Aralık 2026): çıkışta cihazdan silinir, aynı hesapla girince hepsi gelir. Yalnızca uygulamada; site ne ister ne gönderir. Üç tür satır:
        adresler, "e:" doğrulanmış e-postalar, "_" varsayılan adres ve kutu izni (ayrı satır: bir telefonda varsayılan değişince ötekinde silinen adres geri gelmesin) */
     adres: { tur: "nesne", yeni: 1, duz: 1, acik: () => ADRES_ACIK(), tekle: adrTekle,
@@ -4243,7 +4259,7 @@
     return out.map(x => { if (x.id !== "_") return x; const v = ilk && s && s.v || x.v; return adrMeta({ v: yerine[v] || v, on: x.on === undefined && s && ilk ? s.on : x.on, os: x.on === undefined && s && ilk ? s.os : x.os }); });
   }
   const esAlan = () => Object.keys(ES).filter(k => !ES[k].acik || ES[k].acik());
-  const ES_ANAHTAR = { "ir-like": 1, "ir-fav": 1, "ir-saved": 1, "ir-kombinler": 1, "ir-kisiler": 1, "ir-alarm": 1, "ir-cart": 1, "ir-siparis": 1, "ir-addr": 1, "ir-likep": 1 };
+  const ES_ANAHTAR = { "ir-like": 1, "ir-fav": 1, "ir-saved": 1, "ir-kombinler": 1, "ir-kisiler": 1, "ir-alarm": 1, "ir-cart": 1, "ir-siparis": 1, "ir-addr": 1, "ir-likep": 1, "ir-push": 1 };
   /* Üç yönlü birleştirme. Küme (favoriler): hesaptakiler − bu cihazda silinenler + bu cihazda eklenenler.
      Nesne (kombin, beden profili; kimliğiyle): bu cihazda değişen ya da yeni olan bu cihazdaki hâliyle, bu cihazda
      silinen silinmiş, öteki hesaptaki hâliyle kalır. */
@@ -4386,11 +4402,11 @@
     favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); userPerks = new Set(); cart = []; SIP = []; SIPB = {}; SIPA = null; recent = []; gender = "all"; cocukCc = ""; onboarded = true; save("ir-onb", true); seen = null;
     ADR = null; adrSecili = ""; addr = null; ADRES.t = null; EP.e = ""; AI = aiBos(); trackSeen();
     // Bildirim: izinler kapanır, konulardan çıkılır, sunucudaki kayıt silinir. İnternet yoksa t ve g durur, sonraki açılışta tamamlanır
-    pushSt = { ok: 0, kam: 0, sor: 0, t: P.t || [] }; if (P.g) pushSt.g = P.g;
+    // Bildirim ekranı daha önce gösterildiyse çıkıştan sonra yeniden çıkmaz: tercih hesapta durur, girince döner
+    pushSt = { ok: 0, kam: 0, sor: 0, t: P.t || [] }; if (P.g) pushSt.g = P.g; if (sorulmustu) pushSt.ilk = 1;
     if (PUSH) {
-      if (pushSt.g || pushSt.t.length) save("ir-push", pushSt);
+      if (pushSt.g || pushSt.t.length || pushSt.ilk) save("ir-push", pushSt);
       pushSync(); bilKayit();
-      if (sorulmustu && !/jsdom/i.test(navigator.userAgent || "")) setTimeout(bilIlk, 3000);
     }
     const dene = is => { try { const s = is(); if (s && s.catch) s.catch(() => {}); } catch (e) {} };
     if (NP.LocalNotifications) dene(async () => { const LN = NP.LocalNotifications, l = ((await LN.getPending()) || {}).notifications || []; if (l.length) await LN.cancel({ notifications: l.map(n => ({ id: n.id })) }); await LN.removeAllDeliveredNotifications(); });
@@ -5135,7 +5151,7 @@
     const d = alarmTaslak; if (!d || !d.s || !d.b || !(HAK && HAK.plus)) return;
     if (!ALARM.some(a => alarmKonu(a) === alarmKonu(d))) ALARM.push({ s: d.s, b: d.b, k: d.k, t: Date.now() });
     alarmKaydet(); alarmTaslak = null;
-    if (!pushSt.ok) { try { const r = await PUSH.requestPermissions(); if (!(r && r.receive === "granted")) { toast("Alarm kaydedildi. Haber gelmesi için bildirimleri aç."); closeSheet(); soft(); return; } await PUSH.getToken(); pushSt.ok = 1; save("ir-push", pushSt); bilIzinYok = false; bilKayitZamanla(); } catch (e) { toast("Bildirim açılamadı."); return; } }
+    if (!pushSt.ok) { try { const r = await PUSH.requestPermissions(); if (!(r && r.receive === "granted")) { toast("Alarm kaydedildi. Haber gelmesi için bildirimleri aç."); closeSheet(); soft(); return; } await PUSH.getToken(); pushSt.ok = 1; save("ir-push", pushSt); bilIzinYok = false; if (pushSt.bek) bilBekAl(Object.assign({}, pushSt.bek, { f: 1 })); bilKayitZamanla(); } catch (e) { toast("Bildirim açılamadı."); return; } }
     await pushSync(); closeSheet(); toast("Alarm kuruldu: " + alarmAd(ALARM[ALARM.length - 1])); soft();
   }
   if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { uye: u => { UYE = u; }, uyeOl: () => uyeOlPencere(), uyeOlSatir: aiHakHtml, jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
@@ -8691,9 +8707,9 @@
   const KAT_ODAK = {mont:"30% 52%",triko:"57% 58%",sweat:"60% 55%",tisort:"54% 48%",gomlek:"52% 45%",bluz:"55% 45%",pantolon:"68% 42%",elbise:"41% 0%",ceket:"50% 47%",takim:"56% 50%",altust:"56% 55%",tesettur:"62% 52%",ayakkabi:"62% 58%",bot:"55% 55%",canta:"68% 50%",icgiyim:"62% 48%",corap:"55% 62%",pijama:"58% 58%",spor:"55% 60%",malzeme:"62% 58%",taki:"50% 57%",aksesuar:"47% 52%",kozmetik:"47% 60%",evyatak:"58% 55%",evbanyo:"58% 60%",evsofra:"62% 62%",evmutfak:"62% 60%",evtekstil:"62% 58%",evdekor:"64% 58%"};
   function katKarolar(keys) {
     return '<div class="kt-izgara">' + keys.map((k, i) => {
-      const c = i % 6, sinif = c === 0 ? " uzun" : c === 3 ? " uzun sag" : c === 4 || c === 5 ? " sol" : "", g = katGorsel(k);
-      return '<a class="kt' + sinif + '" href="#/urun/' + k + '">' + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async"' + (KAT_ODAK[k] ? ' style="object-position:' + KAT_ODAK[k] + '"' : "") + ">" : "") +
-        '<span class="kt-ust"><span class="kt-ad"' + (k === "sweat" ? ' lang="en"' : "") + ">" + esc(PMAP[k].name) + '</span><span class="kt-ok" aria-hidden="true">' + I.ok + "</span></span></a>";
+      const c = i % 6, sinif = c === 0 ? " uzun" : c === 3 ? " uzun sag" : c === 4 || c === 5 ? " sol" : "", home = k === "ev", kg = home ? "evdekor" : k, g = katGorsel(kg);   // "ev": bütün ev ürünlerine giden Home karosu
+      return '<a class="kt' + sinif + '" href="' + (home ? "#/ev" : "#/urun/" + k) + '">' + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async"' + (KAT_ODAK[kg] ? ' style="object-position:' + KAT_ODAK[kg] + '"' : "") + ">" : "") +
+        '<span class="kt-ust"><span class="kt-ad"' + (k === "sweat" || home ? ' lang="en"' : "") + ">" + esc(home ? "Home" : PMAP[k].name) + '</span><span class="kt-ok" aria-hidden="true">' + I.ok + "</span></span></a>";
     }).join("") + "</div>";
   }
   function scrCategories() {
@@ -8706,6 +8722,7 @@
     const foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     // Dipbu Home: ev kategorileri ayrı bölümde (cinsiyetten bağımsız)
     const KI = katIndex().ki || {}, evKeys = [...EVK].filter(k => kat[k] > 0);
+    if (evKeys.length && keys.length) keys.splice(4, 0, "ev");   // ilk ekranda görünsün: ayrıntılı ev bölümü sayfanın sonunda kalıyor (Bahadır, 30 Aralık: "kategoriler sayfasında home yok")
     const evBolum = evKeys.length ? '<section class="section kt-bolum"><div class="kt-bas"><h2>Dipbu Home</h2><a class="kt-hep" href="#/ev">Bütün ev ürünleri' + I.chev + "</a></div>" + katKarolar(evKeys) + "</section>" : "";
     return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("kat") + kimSekmeGlobal() +
       (gender === "cocuk" && ccVar() ? '<nav class="falt fcc" aria-label="Kız ya da erkek çocuk">' + CC.map(c => '<button class="ac' + (cc === c[0] ? " on" : "") + '" data-set-cc="' + c[0] + '" aria-pressed="' + (cc === c[0]) + '">' + c[1] + "</button>").join("") + "</nav>" : "") +
@@ -10125,7 +10142,7 @@
         "<p>Son güncelleme: 30 Aralık 2026</p>" +
         "<h3>Veri sorumlusu</h3><p>" + saticiHtml() + "</p>" +
         (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresin bu cihazda (telefonunun yedeği açıksa yedeğinde de), giriş yaptıysan şifreli olarak hesabında da saklanır; sepetini hazırlattığın mağazanın formuna yazılır ve istediğin an silersin. E-postanı doğrulamak için o adrese bir kod göndeririz; kötüye kullanıma karşı geri çevrilemeyen bir özeti en çok bir gün durur.</p>" : "Teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
-        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini iletir (Apple'da gizli e-posta olabilir). Hesabında bunlar, giriş yöntemin, açılış ve son giriş zamanın ile Kadın/Erkek/Çocuk seçimin, favorilerin (eklediğin andaki fiyatıyla), kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların, sepetin, geçmiş siparişlerin (mağaza, sipariş numarası, tarih ve ürünler), uygulamada eklediğin teslimat adreslerin (ad, soyad, telefon, e-posta ve adres) ve son 30 Dipbu AI sohbetin durur; başka cihazda giriş yapınca da görürsün. Son aramaların hesaba yazılmaz. Bunları yalnızca eşitleme, bildirimler ve sepetini hazırlamak için kullanırız.</p>" : "") +
+        (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini iletir (Apple'da gizli e-posta olabilir). Hesabında bunlar, giriş yöntemin, açılış ve son giriş zamanın ile Kadın/Erkek/Çocuk seçimin, bildirim tercihin, favorilerin (eklediğin andaki fiyatıyla), kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların, sepetin, geçmiş siparişlerin (mağaza, sipariş numarası, tarih ve ürünler), uygulamada eklediğin teslimat adreslerin (ad, soyad, telefon, e-posta ve adres) ve son 30 Dipbu AI sohbetin durur; başka cihazda giriş yapınca da görürsün. Son aramaların hesaba yazılmaz. Bunları yalnızca eşitleme, bildirimler ve sepetini hazırlamak için kullanırız.</p>" : "") +
         "<h3>Cihazında kalanlar</h3><p>Tercihlerin, favorilerin, kombinlerin, sepetin, geçmiş siparişlerin, kaydettiğin kampanyalar ve son aramaların cihazında saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan yukarıda sayılanlar hesabına da yazılır." : ".") + " Seçtiğin kart yalnızca kart programının adıdır, kart bilgisi değildir. Uygulamada verdiğin siparişi geçmiş siparişlerine eklemek için mağazanın onay sayfası cihazında okunur, sayfa bize gönderilmez.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "İzin verirsen siteyi geliştirmek için çerez kullanırız: hangi sayfaların açıldığını ve mağaza bağlantılarına kaç kez tıklandığını sayarız. Kararını Profil &gt; İzinlerim'den değiştirirsin." : "Uygulamada çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Logolar Google'dan yüklenir; bu sırada Google IP adresini görür, kimliğin ve tercihlerin gönderilmez.</p>" : "") +

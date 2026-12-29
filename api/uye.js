@@ -120,7 +120,7 @@ export async function appleOzet(env, D) { const e = appleHazir(env) && D ? await
 const IPTAL_ARA = [10 * 60e3, 3600e3, 6 * 3600e3, GUN, 2 * GUN];   // iptal olmazsa yeniden deneme araları; sonra belirteç de silinir
 
 /* Eşitlenen veri: yalnızca bilinen alanlar, makul boyutlarda. Sunucu içeriğe bakmaz; yalnızca biçimi ve boyutu denetler. */
-const ALAN = { like: 2000, likep: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20, alarm: 30, sepet: 300, siparis: 200, cins: 1 };
+const ALAN = { like: 2000, likep: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20, alarm: 30, sepet: 300, siparis: 200, cins: 1, bil: 1 };
 function veriTemizle(v) {
   const o = {};
   for (const [k, n] of Object.entries(ALAN)) if (Array.isArray(v && v[k])) o[k] = v[k].slice(0, n);
@@ -194,6 +194,7 @@ export class Uye extends DurableObject {
     if (!veri.sepet && eski.sepet) veri.sepet = eski.sepet;   // sepeti bilmeyen eski sürüm (289 ve öncesi) için aynısı
     if (!veri.siparis && eski.siparis) veri.siparis = eski.siparis;
     if (!veri.cins && eski.cins) veri.cins = eski.cins;
+    if (!veri.bil && eski.bil) veri.bil = eski.bil;   // bildirim tercihi: site ve eski sürüm göndermez
     // Favoriye eklendiği andaki fiyat ({ id: ürünün kısa kimliği, p }): bilmeyen sürüm (290 ve öncesi) yazınca durur; favoriden çıkanınki gider, yeniden eklenirse eski fiyatla karşılaştırılmasın
     if (!veri.likep && eski.likep) { const l = new Set((veri.like || []).map(u => pidOf(String(u)))); veri.likep = eski.likep.filter(x => x && l.has(x.id)); }
     /* Bildirimler listesi (api/bildirim.js): ürünün favoriye ne zaman girdiği. Yalnızca yeni eklenenin zamanı yazılır; bu kayıttan
