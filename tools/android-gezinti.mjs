@@ -55,6 +55,27 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     }
     await git("#/", KART);
   });
+  // Liste aşağıdayken süzgeç seçilir, değiştirilir, kaldırılır: her seferinde liste baştan görünür (Bahadır, 29 Aralık)
+  await bol("290 süzgeç", async () => {
+    const olc = () => p.js(`(()=>{const c=[...document.querySelectorAll("#app .pcard")].find(e=>e.getClientRects().length),b=document.querySelector(".lbar");return {y:Math.round(scrollY),ilk:c?Math.round(c.getBoundingClientRect().top):null,cubuk:b?Math.round(b.getBoundingClientRect().bottom):0,h:innerHeight,n:document.querySelectorAll("#app .pcard").length,u:decodeURIComponent(location.hash)}})()`);
+    const tik = async sec => { const ust = +((String(ekranXml()).match(/class="android\.webkit\.WebView"[^>]*bounds="\[\d+,(\d+)\]/) || [0, 0])[1]), k = await p.js(`(()=>{const e=[...document.querySelectorAll(${J(sec)})].find(e=>e.getClientRects().length);if(!e)return null;const r=e.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`); if (!k) throw new Error("öğe yok: " + sec); adbS("shell", "input", "tap", String(k[0] | 0), String((k[1] + ust) | 0)); await bekle(300); };   // sayfayı kaydırmadan gerçek dokunuş
+    const asagi = async () => { for (let i = 0; i < 6; i++) { adbS("shell", "input", "swipe", "540", "1700", "540", "500", "120"); await bekle(350); if (await p.js("scrollY") > 1800) break; } return p.js("Math.round(scrollY)"); };
+    const cip = async s => { await p.js(`(()=>{const e=[...document.querySelectorAll(${J(s)})].find(e=>e.getClientRects().length),b=e&&e.closest(".lbar");if(b)b.scrollLeft=Math.max(0,e.offsetLeft-60)})()`); await bekle(250); return tik(s); };
+    const uygula = async () => { await bekle(500); await tik("#fs-apply"); }, ac = async v => { await cip(`.lbar [data-fopen=${v}]`); await kadar(() => say("#sheet #fs-apply"), 8000); await bekle(500); };
+    const renk = async i => { await p.js(`(()=>{const l=[...document.querySelectorAll("#sheet [data-f=r]")];document.querySelectorAll("[data-dn]").forEach(e=>e.removeAttribute("data-dn"));l[${i}].setAttribute("data-dn","1");l[${i}].scrollIntoView({block:"nearest"})})()`); await bekle(300); await tik("[data-dn]"); };
+    for (const [h, ad] of [["#/?k=kadin", "ana sayfa"], ["#/urun/elbise?k=kadin", "kategori"], ["#/marka/koton", "mağaza"], ["#/ev", "ev"], ["#/?k=kadin&q=siyah", "arama"]]) {
+      const adimlar = [["renk seç", async () => { await ac("r"); await renk(0); await uygula(); }], ["renk değiştir", async () => { await ac("r"); await renk(0); await bekle(300); await renk(1); await uygula(); }], ["renge sırala ekle", async () => { await cip(".lbar [data-fsrt]"); await kadar(() => say("#sheet [data-fsort=ucuz]"), 8000); await bekle(500); await tik("#sheet [data-fsort=ucuz]"); }],
+        ["rengi kaldır", async () => { await ac("r"); await tik("#sheet [data-fclear]"); await uygula(); }], ["indirim seç", async () => { await ac("i"); await p.js(`(()=>{const e=[...document.querySelectorAll("#sheet [data-f=i]")].find(e=>/50/.test(e.innerText))||document.querySelectorAll("#sheet [data-f=i]")[1];document.querySelectorAll("[data-dn]").forEach(e=>e.removeAttribute("data-dn"));e.setAttribute("data-dn","1")})()`); await tik("[data-dn]"); await uygula(); }], ["onaylı aç", () => cip(".lbar a.tg[href*='d=1']")], ["onaylı kapat", () => cip(".lbar a.tg.on")]];
+      await git("#/favoriler"); await git(h, KART); await bekle(2000);
+      for (const [a, f] of adimlar) {
+        const u0 = await p.js("location.hash"), y0 = await asagi(); if (/onaylı/.test(a) && !await say(a === "onaylı aç" ? ".lbar a.tg[href*='d=1']" : ".lbar a.tg.on")) { console.log("    " + ad + ": " + a + " düğmesi yok, atlandı"); continue; }
+        await f(); await kadar(async () => await p.js("location.hash") !== u0, 6000, 150); await bekle(1500); const o1 = await olc(); await bekle(2500); const o = await olc(); await ekran("290f-" + (ad + "-" + a).replace(/\W+/g, "-"));
+        if (y0 < 300) console.log("    " + ad + ": " + a + " öncesi liste kısa, " + y0 + " px kaydırıldı"); const bos = o.n === 0 && /uyan ürün yok/.test(await yaz());
+        ok("290 süzgeç (" + ad + "): " + a + ", liste başa döner", o.u !== decodeURIComponent(u0) && (bos ? o.y < 5 : o.ilk !== null && o.ilk >= o.cubuk - 2 && o.ilk < o.h && o.y < 5), y0 + " → " + o1.y + " → " + o.y + " · ilk ürün " + o.ilk + " / çubuk " + o.cubuk + " · " + o.n + " ürün · " + o.u);
+      }
+    }
+    await git("#/", KART);
+  });
   await bol("290 bedenler", async () => {
     // Deneme kancası yalnız ölçmek için alınır, hemen bırakılır: uygulama gerçekteki gibi rastgele seçer ve yapay zekâya sorar
     await p.gonder("Page.enable"); const kanca = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: "window.DIPBU_TEST={};" }); await p.gonder("Page.reload"); await bekle(6000); await kadar(() => say(KART), 30000); await p.js("window.__T=window.DIPBU_TEST;delete window.DIPBU_TEST;0"); await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier });
