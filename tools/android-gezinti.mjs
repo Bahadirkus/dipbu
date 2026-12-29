@@ -20,8 +20,8 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   const KART = "#app .pcard", kartlar = () => p.js(`[...document.querySelectorAll("#app .pcard")].map(e=>e.innerText.replace(/\\s+/g," "))`), tas = () => p.js("document.documentElement.scrollWidth-innerWidth");
   const tasma = []; const ekran = async ad => { const t = await tas(); if (t > 1) tasma.push(ad + " +" + t); await foto("g-" + ad); };
   const bol = async (ad, f) => { if (process.env.BOLUM && !new RegExp(process.env.BOLUM, "i").test(ad)) return; try { await f(); } catch (e) { ok(ad + ": beklenmeyen hata", false, e.message); try { await foto("g-hata-" + ad.replace(/\W+/g, "-")); } catch (x) {} try { await kap(); } catch (x) {} } };
-  // AI gönder düğmesi: klavye açıkken araç dokunuşu sayfaya hiç ulaşmayabiliyor (Android 16). Sayfa olayı görmediyse gerçek parmakla basılır; gördüyse sonuç uygulamanındır
-  const gonderBas = async () => { const g = "[data-aiform] [type=submit]"; await p.js(IZLE); await p.js("window.__iz.length=0"); await dokun(p, g); const olay = await p.js("window.__iz.join(' | ')"), ulasti = /mousedown|touchstart|click/.test(olay); console.log("    gönder dokunuşu: " + (ulasti ? olay : "sayfaya ulaşmadı, parmakla basılıyor · " + olay).slice(0, 300)); if (!ulasti && parmak) await parmak(p, g); };
+  // AI gönder düğmesine parmakla basılır. Araç dokunuşunda basma ve bırakma ayrı gider: basınca klavye kapanır, düğme kayar, bırakma boşa düşer (29 Aralık 2026). Parmakta ikisi birlikte işlenir
+  const gonderBas = async () => { const g = "[data-aiform] [type=submit]"; await p.js(IZLE); await p.js("window.__iz.length=0"); await (parmak || dokun)(p, g); console.log("    gönder dokunuşu: " + (await p.js("window.__iz.join(' | ')")).slice(0, 300)); };
   const klavyeKapat = async () => { await p.js("document.activeElement&&document.activeElement.blur()"); await bekle(700); };
   const kucuk = x => String(x).toLocaleLowerCase("tr"), araYaz = async t => { await dokun(p, "#pq"); await p.js("document.getElementById('pq').select()"); await p.gonder("Input.insertText", { text: t }); };
   await kap();
