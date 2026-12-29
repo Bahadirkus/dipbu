@@ -7,13 +7,13 @@ KISI=[dict(ad="kadin",cins="kadin",boy=172,kilo=59,t="a fictional woman in her e
 def bastir(ad,y):
     b=base64.b64encode(open(y,"rb").read()).decode()
     for i in range(0,len(b),4000): print("@@"+ad+"@"+b[i:i+4000])
-TUR=int(os.environ.get("TUR") or 3)   # aynı kişiyle kaç ayrı avatar denemesi (her biri 2 aday, yaklaşık 0,035 $)
+TUR=int(os.environ.get("TUR") or 2)   # aynı kişiyle kaç ayrı avatar denemesi (her biri 2 aday, yaklaşık 0,035 $)
 IS=[]; Y=B+"/yuz"; H=sorted({f.split("_")[0] for f in os.listdir(Y)}&{k["ad"] for k in KISI}) if os.path.isdir(Y) else []
 if H:   # hazır (üretilmiş) yüz varsa yeniden üretilmez: yalnız avatar ve bütün kombinler, yaklaşık 0,05 $
     for k in KISI:
         if k["ad"] in H:
             for j in range(4): cv2.imwrite(f"{D}/{k['ad']}_g{j}.jpg",cv2.imread(f"{Y}/{k['ad']}_g{j}.jpg"),[1,95])
-            for t in range(TUR): IS.append(dict(ad=k["ad"]+"%d"%t,aday=t%2,cins=k["cins"],boy=k["boy"],kilo=k["kilo"],kareler=[f"{D}/{k['ad']}_g{j}.jpg" for j in range(4)],kombinler=[v for g,v in G.items() if "-"+k["cins"] in g]))
+            for t in range(TUR): IS.append(dict(ad=k["ad"]+"%d"%t,aday=t%2,manken=t==0,cins=k["cins"],boy=k["boy"],kilo=k["kilo"],kareler=[f"{D}/{k['ad']}_g{j}.jpg" for j in range(4)],kombinler=[v for g,v in G.items() if "-"+k["cins"] in g]))
     KISI=[]
 for n,k in enumerate(KISI):
     ist="Casual front-camera phone photograph of "+k["t"]+". Head and shoulders, looking straight at the camera, neutral relaxed face, eyes open, mouth closed. Plain light grey t-shirt, plain light wall, soft even daylight, natural skin texture. One person only."
