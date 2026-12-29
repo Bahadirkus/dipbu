@@ -4,7 +4,7 @@ name: Uygulama siteden güncelleniyor mu (telefon denemesi)
 on:
   workflow_dispatch:
     inputs:
-      canli: { description: "1: yayından sonra, kod gerçekten dipbu.app'ten iner (paket bir önceki numarayı taşır)", required: false, default: "" }
+      canli: { description: "1: yayından sonra, kod gerçekten dipbu.app'ten iner (paket yayındakinden eski numara taşır)", required: false, default: "" }
   pull_request:
     branches: [main]
     paths: ["mobile/acilis.js", "mobile/build-www.js", "mobile/canli.json", "tools/uygulama-*", ".github/workflows/uygulama-guncelle.yml"]
