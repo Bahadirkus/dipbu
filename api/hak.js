@@ -3,8 +3,8 @@
    Uygulama ücretsizdir; para yalnızca Mankende gör'den alınır (görsel başına yapay zekâ maliyeti). Fotoğraftan kombin ücretsizdir.
    Alışverişe götüren her şey (ürünler, favori, bildirim, sepet, kendi algoritmamızla kombin) burada sayılmaz.
 
-   Kotalar (hesap başına; giriş yoksa cihaz başına, o da yoksa adresin özeti): Mankende gör üyeye haftada 3 (hafta Pazartesi
-   00:00 TR başlar; Dipbu Plus: ayda 100). Fotoğraf özellikleri (görselden ürün + fotoğraftan kombin) herkese ücretsiz; yalnızca
+   Kotalar (hesap başına; giriş yoksa cihaz başına, o da yoksa adresin özeti): Mankende gör üyeye haftada 3 (yönetimden
+   değişir, _hafta; hafta Pazartesi 00:00 TR başlar; Dipbu Plus: ayda 100). Fotoğraf özellikleri (görselden ürün + fotoğraftan kombin) herkese ücretsiz; yalnızca
    kötüye kullanıma karşı görünmeyen günlük sınır var (FOTO_GUN, gece 00:00 TR yenilenir).
    Sıra: haftalık/aylık hak → davet hediyesi (artık verilmiyor; eski hesaplarda kalan) → jeton (satın alınan, süresi dolmaz). Önbellekten gelen
    (daha önce üretilmiş) manken görseli hak harcamaz. İstemciye güvenilmez: sayılar burada tutulur.
@@ -14,6 +14,7 @@
 
    Uç noktalar (JSON; kimlik: Authorization: Bearer <oturum> ya da x-dipbu-cihaz):
      GET  /hak/durum                       → kalan haklar, Plus, jeton, ödeme anahtarı
+     GET  /hak/hafta                       → { simdi, sonra }: üyeye bu hafta ve gelecek Pazartesi verilen jeton (kimlik istemez)
      POST /hak/olay   { ad, deger?, magaza? }       → istemci olayı (aktif, magaza_git, odeme_ekrani, davet_tik)
      POST /hak/davet  { kod }              → kupon / davet kodu (giriş gerekir; yeni ve eski her hesapta, bir kez; hesabı koda bağlar)
                                              ya da mağaza inceleme kodu (girişsiz de olur: bu cihaza ya da hesaba 30 gün Dipbu Plus;
@@ -24,7 +25,7 @@
      POST /hak/geriyukle { islemler: [{ platform, urun, islem, belirtec }], sor? }   → satın alımları geri yükle; abonelik başka Dipbu hesabındaysa buraya taşınır (sor: taşınmaz, { baska, hesap } döner)
      POST /hak/bildirim/apple, /hak/bildirim/google            → mağaza bildirimleri (yenileme, iade)
      GET  /hak/yonetim/genel (toplamlar ve üye başına gelir/tüketim/maliyet), POST /hak/yonetim/genelayar { kur?, apple?, google?, kdv? }
-     GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar   (x-dipbu-yonetim: yönetim parolası)
+     GET  /hak/yonetim/ozet, GET /hak/yonetim/uyeler, POST /hak/yonetim/kod, POST /hak/yonetim/ayar { odeme? , pazartesi? }   (x-dipbu-yonetim: yönetim parolası)
      POST /hak/yonetim/uye { no }, uyejeton { no, adet, neden? }, uyeplus { no, gun }, koddurum { kod, kapali }, fiyat { urun, islem, … }   (yonetim.html; no: üyenin geri çevrilemeyen numarası) */
 import { fiyatIstek, fiyatAnahtar } from "./magaza-fiyat.js";
 import { geriIstek, geriDeneOku } from "./geri.js";
@@ -41,7 +42,9 @@ import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
 import { googleIade, googleUye, googleSatisOku } from "./google-satis.js";
 
+// manken.hafta yalnız başlangıç değeridir: yönetimden girilen sayı "hafta_hediye" ayarında (Defter _hafta)
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
+export const HAFTA_EN_COK = 50;   // yönetimden girilebilecek en büyük Pazartesi hediyesi
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
 export const AVATAR_DENEME = 3;   // ücretsiz üye ayda en çok kaç kez avatar ürettirir (birini seçene kadar; avatarAl)
 export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
@@ -148,7 +151,20 @@ export class Defter extends DurableObject {
   _bir(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray()[0] || null; }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
   // Girişsiz (cihaz) haftalık hak: GIRISSIZ_HAFTA (wrangler.toml); 0 ise haklar yalnızca üyeye ("Üye ol, her hafta 3 hak hediye")
-  _misafir(tur) { const v = parseInt(String(this.env.GIRISSIZ_HAFTA ?? ""), 10); return isNaN(v) ? KOTA[tur].hafta : Math.max(0, Math.min(v, KOTA[tur].hafta)); }
+  _misafir(hafta) { const v = parseInt(String(this.env.GIRISSIZ_HAFTA ?? ""), 10); return isNaN(v) ? hafta : Math.max(0, Math.min(v, hafta)); }
+  /* Üyeye her Pazartesi verilen jeton (yonetim.html, Ayarlar). Yeni sayı gelecek Pazartesi 00:00'da başlar: hafta ortasında kimsenin
+     jetonu eksilmez ya da artmaz. simdi: bu haftanın sayısı, sonra: gelecek Pazartesi verilecek ("Pazartesi 5 jeton yenilenecek"). */
+  _hafta(t) {
+    const k = this._json("hafta_hediye"), ilk = KOTA.manken.hafta; if (!k.bas) return { simdi: ilk, sonra: ilk };
+    return { simdi: haftaAnahtari(t) >= k.bas ? k.yeni : k.once, sonra: k.yeni };
+  }
+  hafta() { return this._hafta(Date.now()); }
+  haftaYaz(n) {
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > HAFTA_EN_COK) return { hata: "Jeton 0 ile " + HAFTA_EN_COK + " arasında tam sayı olmalı." };
+    const t = Date.now(), h = this._hafta(t); if (n === h.sonra) return h;
+    this.ayarYaz("hafta_hediye", JSON.stringify({ once: h.simdi, yeni: n, bas: haftaAnahtari(t + 7 * GUN) }));
+    this._islem("jeton", "Pazartesi hediyesi " + h.sonra + " → " + n); return this._hafta(t);
+  }
   _ayar(ad) { const r = this._bir("SELECT deger FROM ayar WHERE ad = ?", ad); return r ? r.deger : ""; }
   // Satır yoksa varsayılan (okurken satır açılmaz; ilk kullanımda açılır)
   // (satırı olmayan üye bu özellikten önce açılmış hesaptır: oluşturma zamanı bilinmez, davet kodu açılmaz)
@@ -184,7 +200,7 @@ export class Defter extends DurableObject {
     this._q("UPDATE satin SET kim = ? WHERE kim = ?", uye, cihaz);
   }
   _durum(kim, t) {
-    const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, sinirsiz: !!h.sinirsiz, tur: {} };
+    const h = this._h(kim), plus = h.plus_bitis > t, o = { plus, plusBitis: h.plus_bitis || 0, jeton: h.jeton, hediye: h.hediye, kod: h.kod || "", uye: !!h.uye, sinirsiz: !!h.sinirsiz, hafta: this._hafta(t), tur: {} };
     // Ödenen paket ve alındığı mağaza (jeton ekranında "Mevcut paket"); hediye ve inceleme Plus'ında boş
     if (plus && URUN[h.plus_urun]) { const y = this._bir("SELECT platform FROM satin WHERE kim = ? AND urun = ? ORDER BY bitis DESC LIMIT 1", kim, h.plus_urun); if (y) { o.plusUrun = h.plus_urun; o.plusYer = y.platform || ""; } }
     for (const tur of Object.keys(KOTA)) {
@@ -193,7 +209,7 @@ export class Defter extends DurableObject {
          eklenmez. Dönem sonu, abonelik bitişinden takvim ayı ayı geriye sayılarak bulunur; abonelik yenilenince yeni dönem başlar. */
       const pSon = plus ? plusDonemSonu(h.plus_bitis, t) : 0;
       const donem = gunluk ? "g:" + gunAnahtari(t) : plus ? "p:" + pSon : "h:" + haftaAnahtari(t);
-      const sinir = gunluk ? FOTO_GUN : plus ? KOTA[tur].plusAy : h.uye ? KOTA[tur].hafta : this._misafir(tur);
+      const sinir = gunluk ? FOTO_GUN : plus ? KOTA[tur].plusAy : h.uye ? o.hafta.simdi : this._misafir(o.hafta.simdi);
       const k = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = ? AND donem = ?", kim, tur, donem), kul = k ? k.sayi : 0, ek = tur === "manken" ? h.hediye + h.jeton : 0;
       o.tur[tur] = { sinir, kullanilan: kul, kalan: Math.max(0, sinir - kul) + ek, ek, yenilenme: gunluk ? sonrakiGun(t) : plus ? pSon : sonrakiPazartesi(t), donem, ucretsiz: gunluk };
       if (h.sinirsiz && tur === "manken") Object.assign(o.tur[tur], { sinir: SINIRSIZ, kalan: SINIRSIZ });   // deneme hesabı
@@ -695,6 +711,8 @@ export class Defter extends DurableObject {
   }
   // Ödeme ekranı anahtarı (yönetimden)
   odemeYaz(acik) { const v = this.ayarYaz("odeme", acik ? "1" : "0") === "1"; this._islem("odeme", v ? "Açıldı" : "Kapatıldı"); return v; }
+  // Telefon uygulaması siteden güncellensin mi (mobile/acilis.js okur). Kapalıyken bütün telefonlar sonraki açılışta paketteki koda döner
+  uygulamaYaz(acik) { const k = this.ayarYaz("uygKapali", acik ? "0" : "1") === "1"; this._islem("uygulama", k ? "Siteden güncelleme kapatıldı" : "Siteden güncelleme açıldı"); return !k; }
   /* Üye numarası: hesap kimliğinin (Apple/Google numarası) geri çevrilemeyen özeti. Sayfaya kimlik yerine bu verilir. */
   async numaraVer(liste) { for (const r of liste) r.no = (await sha256("yonetim|" + r.kim)).slice(0, 20); return liste; }
   async _numaradan(no) {
@@ -959,7 +977,7 @@ export class Defter extends DurableObject {
     return {
       kohort, magazaBas: +this._ayar("magaza_bas") || t, magaza: { bugun: magaza(g(0)), hafta: magaza(g(6)), ay: magaza(g(29)) },
       islemler: this._q("SELECT t, tur, no, ayrinti FROM islem ORDER BY t DESC LIMIT 100"),
-      at: t, odeme: this._ayar("odeme") === "1",
+      at: t, odeme: this._ayar("odeme") === "1", uygulama: this._ayar("uygKapali") !== "1", pazartesi: Object.assign(this._hafta(t), { bas: sonrakiPazartesi(t), enCok: HAFTA_EN_COK }),
       bugun: blok(g(0), g(0)), dun: blok(g(1), g(1)), hafta: blok(g(6), g(0)), gecenHafta: blok(g(13), g(7)), ay: blok(g(29), g(0)), gecenAy: blok(g(59), g(30)),
       gunler: Array.from({ length: 30 }, (_, i) => g(29 - i)).map(d => Object.assign({ gun: d, aktif: aktifGun[d] || 0 }, hafta[d] || {})),
       d7: { tum: d7(""), son: d7("AND h.olusturma > ?", t - 14 * GUN) },
@@ -999,18 +1017,18 @@ export const avatarFreni = env => Math.max(1, +(env.AVATAR_GUNLUK || 300) || 300
 export function limitCevabi(tur, d) {
   const x = d.tur[tur], ad = tur === "manken" ? "Mankende gör" : "fotoğraf";
   if (x.ucretsiz) return { limit: true, tur, hata: "Bugün çok fotoğraf denendi. Yarın yeniden dene.", uyeOl: false, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme, teklif: null };
-  const uyeOl = !d.plus && !d.uye && x.sinir < KOTA[tur].hafta;   // girişsiz: üye olunca haftalık hak
-  // Arayüzde Mankende gör'ün birimi jeton (1 jeton = 1 görsel): üyeye haftada 3, Plus'a ayda 100, ek paketler satın alınır
+  const uyeOl = !d.plus && !d.uye && x.sinir < d.hafta.simdi;   // girişsiz: üye olunca haftalık hak
+  // Arayüzde Mankende gör'ün birimi jeton (1 jeton = 1 görsel): üyeye her Pazartesi d.hafta, Plus'a ayda 100, ek paketler satın alınır
   const ne = uyeOl ? "Üye ol, ücretsiz jetonunu al."
     : d.plus ? "Jetonun bitti. " + x.sinir + " jeton " + gunAyEkli(x.yenilenme) + " yenilenecek."
-    : "Jetonun bitti. Pazartesi " + x.sinir + " jeton yenilenecek.";
+    : "Jetonun bitti." + (d.uye && d.hafta.sonra ? " Pazartesi " + d.hafta.sonra + " jeton yenilenecek." : "");
   const fy = u => tlYaz(((d.fiyat || {})[u] || URUN[u]).fiyat);
   return { limit: true, tur, hata: ne, uyeOl, yenilenme: x.yenilenme, plus: d.plus, odeme: d.odeme,
     teklif: d.odeme ? { plus: d.plus ? null : [{ urun: "plus_aylik", fiyat: fy("plus_aylik") + " / ay" }, { urun: "plus_yillik", fiyat: fy("plus_yillik") + " / yıl" }],
       jeton: tur === "manken" ? ["jeton_20", "jeton_40", "jeton_60"].map(u => ({ urun: u, fiyat: fy(u), adet: URUN[u].adet })) : null } : null };
 }
 // İstemciye giden kısa durum (kalan haklar)
-export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, plusUrun: d.plusUrun || "", plusYer: d.plusYer || "", odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye, sinirsiz: !!d.sinirsiz, avatarDolu: d.avatarDolu ? true : undefined, fiyat: d.fiyat || undefined,
+export const durumKisa = d => ({ plus: d.plus, plusBitis: d.plusBitis, plusUrun: d.plusUrun || "", plusYer: d.plusYer || "", odeme: d.odeme, jeton: d.jeton, hediye: d.hediye, kod: d.kod, davet: !!d.davetAcik, uye: !!d.uye, sinirsiz: !!d.sinirsiz, avatarDolu: d.avatarDolu ? true : undefined, hafta: d.hafta, fiyat: d.fiyat || undefined,
   manken: { kalan: d.tur.manken.kalan, sinir: d.tur.manken.sinir, ek: d.tur.manken.ek, yenilenme: d.tur.manken.yenilenme },
   foto: { kalan: d.tur.foto.kalan, sinir: d.tur.foto.sinir, yenilenme: d.tur.foto.yenilenme } });
 
@@ -1167,7 +1185,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (yol === "/hak/yonetim/genelayar" && req.method === "POST") { const r = await D.genelAyarYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/fiyat" && req.method === "POST") { const r = await fiyatIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
-      if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: await D.odemeYaz(!!g.odeme) }, 200, izinli); }
+      if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.uygulama !== undefined) return cevap({ uygulama: await D.uygulamaYaz(!!g.uygulama) }, 200, izinli); if (g.pazartesi !== undefined) { const r = await D.haftaYaz(g.pazartesi); return cevap(r, r.hata ? 400 : 200, izinli); } if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: await D.odemeYaz(!!g.odeme) }, 200, izinli); }
       if (yol === "/hak/yonetim/uye" && req.method === "POST") { const r = await D.uyeBak(g.no); return cevap(r, r.hata ? 404 : 200, izinli); }
       if (yol === "/hak/yonetim/uyejeton" && req.method === "POST") { const r = await D.uyeJeton(g.no, g.adet, g.neden); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/uyeplus" && req.method === "POST") { const r = await D.uyePlus(g.no, g.gun); return cevap(r, r.hata ? 400 : 200, izinli); }
@@ -1183,6 +1201,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (env.RL) { const { success } = await env.RL.limit({ key: "takip|" + (req.headers.get("cf-connecting-ip") || "x") }); if (!success) return cevap({ hata: "Çok sık açıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
       const r = await D.takip(String(g.a || "")); return cevap(r || { hata: "Bu bağlantı geçerli değil." }, r ? 200 : 404, izinli);
     }
+    if (yol === "/hak/hafta" && req.method === "GET") return cevap(await D.hafta(), 200, izinli);
     const K = await kimlikBul(req, env, g);
     if (yol === "/hak/durum" && req.method === "GET") {
       const d = await D.durum(K.kim, K.uye ? K.cihaz : ""); if (d.plus || !(await googleUye(env, D, K.kim).catch(() => false))) return cevap(d, 200, izinli);

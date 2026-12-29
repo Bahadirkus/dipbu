@@ -376,7 +376,7 @@ const kizErkekVeri = () => {
           const ss = {}, yanit = (j, s) => ({ status: s || 200, text: async () => JSON.stringify(j) });
           const f = async (u, o) => o && o.method === "POST" ? yanit({ errors: { non_field_errors: [hata] } }, 400) : yanit({ context_list: [{ page_name: "IndexPage", page_context: {} }] });
           const AF = Object.getPrototypeOf(async function () {}).constructor;
-          await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript.replace(/"onay":0/, '"onay":1'))(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null });
+          await new AF("fetch", "document", "sessionStorage", k.acilan[0].checkoutScript.replace(/"onay":0/, '"onay":1').replace(/"riza":1/, '"riza":0'))(f, { cookie: "" }, { setItem: (a, b) => { ss[a] = b; }, removeItem: a => { delete ss[a]; }, getItem: a => ss[a] || null });
           return ss.dipbuUye || "";
         };
         bak("sepet: 'telefon kayıtlı' yanıtı tanınır, başka hata karışmaz", (await misafir("Bu telefon numarası sistemimizde kayıtlıdır")) === "1" && (await misafir("Geçersiz istek")) === "");
@@ -391,7 +391,13 @@ const kizErkekVeri = () => {
             bak("kutu izni: ilk ödemede sorulur, " + ad + ", bir daha sorulmaz", sordu && h.acilan.length === 2 && L(h).on === +y && new RegExp("^(\"onay\":" + y + ",?)+$").test(c) && cf(h.acilan[1]) === c && !SOR.test(sh(h)) && h.t.hatalar.length === 0, [sordu, h.acilan.length, L(h).on, c, sh(h).slice(0, 80), h.t.hatalar.join()].join(" | ")); 
             if (y === "1") { h.t.w.location.hash = "#/izinler"; await bekle(700); await h.bas('[data-izin="kutu"]'); bak("kutu izni: İzinlerim'den geri alınır", L(h).on === 0); }
             h.t.w.close(); }
-          const e = await kur(true, [ak], { sor: 1, adr: { onay: 1 } }); await e.bas("[data-cart-auto]"); bak("kutu izni: adres formunda önceden verilmiş izin geçerli, yeniden sorulmaz", e.acilan.length === 1 && /"onay":1/.test(cf(e.acilan[0])) && !/"onay":0/.test(cf(e.acilan[0]))); e.t.w.close();
+          // İzin, verildiği metnin sürümüyle geçerlidir: kapsam değişince (ya da sürümsüz eski izinde) yeniden sorulur, kaydı ayrı satıra yazılır
+          const izinK = h => JSON.parse(h.t.w.localStorage.getItem("ir-izin") || "[]");
+          for (const [ad, kay] of [["sürümsüz eski", { onay: 1 }], ["eski metne verilmiş", null]]) {
+            const e = await kur(true, [ak], kay ? { sor: 1, adr: kay } : { kayit: a => ({ s: 2, l: [a], v: "a1", ep: [a.eposta], on: 1, os: "2026-01-01" }), sor: 1 }); await e.bas("[data-cart-auto]"); const e0 = SOR.test(sh(e)) && /bir kez daha soruyoruz/.test(sh(e)) && e.acilan.length === 0, dt = e.t.d.querySelector("#sheet details");
+            bak("kutu izni: " + ad + " izin yeni metin için sayılmaz, Detay'da yapılanlar tek tek yazar", e0 && dt && !dt.open && ["aydınlatma metni", "satış sözleşmesi", "yurt dışına aktarılmasına açık rıza", "çerezlerini kabul etmeyiz", "ödeme düğmesi de sende"].every(x => dt.textContent.includes(x)), sh(e).slice(0, 300));
+            await e.bas('[data-kutu="1"]'); await bekle(500); const kl = izinK(e); bak("kutu izni: " + ad + " izin yenilenince metnin sürümü ve zamanı kaydedilir", e.acilan.length === 1 && /"onay":1/.test(cf(e.acilan[0])) && kl.length === 1 && kl[0].k === "kutu" && kl[0].a === 1 && kl[0].s === L(e).os && !isNaN(Date.parse(kl[0].t)), JSON.stringify(kl)); e.t.w.close(); }
+          { const g = await kur(true, [ak], { kayit: a => ({ s: 2, l: [a], v: "a1", ep: [a.eposta], on: 0 }) }), rz = ["gap", "ms", "sportive"].includes(ak.s); await g.bas("[data-cart-auto]"); bak("rıza kutusu olan misafir formu atlanmaz, öteki mağazada servis sürer", g.acilan.length === 1 && g.acilan[0].checkoutScript.includes('"riza":' + (rz ? 1 : 0)) && /a\.onay === 0 \|\| a\.riza/.test(g.acilan[0].checkoutScript), ak.s); g.t.w.close(); }
           const v = await kur(true, uc, { sor: 1, adr: { onay: 0 } }); await v.bas("[data-sira-basla]"); const v0 = SOR.test(sh(v)) && v.acilan.length === 0; v.t.d.querySelector("[data-close-sheet]") ? await v.bas("[data-close-sheet]") : v.t.w.history.back(); await bekle(500); const v1 = v.acilan.length === 0 && L(v).on === undefined;
           await v.bas("[data-sira-basla]"); await v.bas('[data-kutu="1"]'); await bekle(500); bak("kutu izni: sırayla ödede de bir kez sorulur, kapatılırsa izin sayılmaz", v0 && v1 && v.acilan.length === 1 && /"onay":1/.test(cf(v.acilan[0])), [v0, v1, v.acilan.length].join()); v.t.w.close();
           // Bahadır, 26 Aralık: kutu işaretlenmeden adres kaydedilmez; kendiliğinden işaretli gelmez, nedeni yazar
@@ -1070,7 +1076,7 @@ const kizErkekVeri = () => {
     // Teknik ayrıntı yazılmaz (Bahadır, 25 Aralık): hizmet şirketlerinin adı yalnızca gizlilikte "Kimlere aktarılır" bölümünde geçer
     const fazla = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").replace(/^\s*\/\*[\s\S]*?\*\//gm, "").split("\n").map(x => x.replace(/(^|\s)\/\/ .*$/, "")).filter(x => /Cloudflare|Google Analytics|Firebase Cloud/.test(x) && !/<h3>Kimlere aktarılır<\/h3>/.test(x));
     const gsade = g.replace(/<h2>Kimlere aktarılır<\/h2>[\s\S]*?<h2>/, "<h2>"), hs = fs.readFileSync(path.join(ROOT, "hesap-silme.html"), "utf8");
-    bak("teknik ayrıntı yok: hizmet şirketleri yalnızca “Kimlere aktarılır”da, yurt dışı bilgisiyle", !fazla.length && !/Cloudflare|Google Analytics|Firebase/.test(gsade + hs) && [yz, g].every(x => /Cloudflare \(sunucu/.test(x) && /Google Analytics çerezleri/.test(x) && /Türkiye dışında olabilir/.test(x)), fazla.map(x => x.trim().slice(0, 120)).join(" · "));
+    bak("teknik ayrıntı yok: hizmet şirketleri yalnızca “Kimlere aktarılır”da, yurt dışı bilgisiyle", !fazla.length && !/Cloudflare|Google Analytics|Firebase/.test(gsade + hs) && [yz, g].every(x => /Cloudflare \(sunucu/.test(x) && /Google Analytics çerezleri/.test(x) && /Türkiye dışındaki sunucularına aktarılır/.test(x) && /çerez penceresinde/.test(x) && /satış sözleşmesi kutuları/.test(x)), fazla.map(x => x.trim().slice(0, 120)).join(" · "));
     // 27 Aralık (Bahadır): bilgilendirmeler kısa; nasıl hesaplandığı, nereden okunduğu, ne yüklendiği yazılmaz
     const uzun = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").split("\n").filter(x => /ölçümümüzle doğrulanmış|beri ölçüyoruz\.|ürün listelerinden gün içinde|simgelerden otomatik|Yüz algılama yükleniyor|Bildirimden sonra fiyatlar değişti|Son indirilen ürünler gösteriliyor|açıkça yazdığı kampanyaları|Bu liste yalnızca bu cihazda durur|Açarsan telefonuna|aynı anahtardan|ürün" : "Mağazalarımızın ürünleri|birbirine uyan parçaları seçiyorum|yani bütün cihazlarından|İndirimleri cebinde takip/.test(x));
     bak("bilgilendirmeler kısa: iç işleyişi anlatan yazılar geri gelmez", !uzun.length, uzun.map(x => x.trim().slice(0, 120)).join(" · "));
@@ -3263,6 +3269,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const ah1 = ah(); t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 4, manken: { kalan: 6, sinir: 3, ek: 4, yenilenme: 0 } }));
       const pill = t.d.querySelector(".ai-bar .jt-pill");
       bak("AI sayfası: üstte küçük jeton sayacı (simge + sayı), yerinde yenileniyor; üyeye ayrıca satır yok", !!pill && pill.textContent.trim() === "6" && !ah1 && !ah(), (pill ? pill.textContent : "yok") + " · " + ah1);
+      // Pazartesi hediyesinin sayısı yönetimden gelir (sunucudaki "hafta"); 0 ise yazılmaz, göndermeyen eski sunucuda 3 kalır
+      { const H = t.w.DIPBU_TEST.hak, bak3 = h => { H.kaydet(HAK0({ uye: true, hafta: h, manken: { kalan: 0, sinir: 3, ek: 0, yenilenme: 0 } })); const k = H.kalan("manken").replace(/<[^>]+>/g, ""); H.jeton({ bitti: true }); return k + " | " + t.d.querySelector("#sheet .jt-bitti").textContent; };
+        const l = [bak3(undefined), bak3({ simdi: 3, sonra: 5 }), bak3({ simdi: 5, sonra: 0 })]; H.kaydet(HAK0({ uye: true, hafta: { simdi: 3, sonra: 3 } })); await tikla(t, "#sheet [data-close-sheet]", 400);
+        bak("Pazartesi hediyesi: yazıdaki sayı sunucudan gelir, 0 ise yazı geçmez", l.join("\n") === ["Kalan jeton: 0. Pazartesi 3 ücretsiz jeton gelir. | Jetonun bitti. Pazartesi 3 jeton yenilenecek.", "Kalan jeton: 0. Pazartesi 5 ücretsiz jeton gelir. | Jetonun bitti. Pazartesi 5 jeton yenilenecek.", "Kalan jeton: 0. | Jetonun bitti."].join("\n"), l.join(" / ")); }
       t.w.DIPBU_TEST.hak.kaydet(HAK0({ uye: true, jeton: 4, odeme: true, manken: { kalan: 6, sinir: 3, ek: 4, yenilenme: 0 } }));
       await tikla(t, ".ai-bar .jt-pill", 300);
       const jsh = t.d.getElementById("sheet");
@@ -4176,6 +4186,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Kendinde gör (girişsiz): yalnız kısa indirme ekranı, ücretsiz jeton vaat etmez", /^Dipbu'yu indirÇok yakında App Store ve Google Play'deTamam/.test(yazi(t)) && !/jeton/.test(yazi(t)) && !t.d.querySelector("#sheet [data-uye-giris]"), yazi(t));
     await tikla(t, "#sheet [data-av-giris]", 400);
     bak("Kendinde gör (girişsiz): giriş ekranı kısa: Plus istemez, haftalık jeton yazmaz", !!t.d.querySelector('#sheet [data-uye-giris="google"]') && /^Üye ol, ücretsiz jetonunu al/.test(yazi(t)) && !/pazartesi/i.test(yazi(t)) && !/Plus/.test(yazi(t)), yazi(t));
+    { const H = t.w.DIPBU_TEST.hak, h = n => H.kaydet(Object.assign({}, HAKU, { hafta: { simdi: n, sonra: n } })), ac2 = async () => { await tikla(t, "#sheet [data-close-sheet]", 400); H.uyeOl(); await bekle(100); return yazi(t); };
+      h(0); const y0 = await ac2(), a0 = H.uyeOlSatir(); h(4); const y4 = await ac2(), a4 = H.uyeOlSatir();
+      bak("Pazartesi hediyesi 0 iken üye olmayana ücretsiz jeton vaat edilmez", /^Üye olApple|^Üye olGoogle/.test(y0) && !/ücretsiz/.test(y0 + a0) && /mankende gör/.test(a0) && /^Üye ol, ücretsiz jetonunu al/.test(y4) && /mankende ücretsiz gör/.test(a4), [y0, a0, y4, a4].join(" / ")); }
     const depo = {}; for (let i = 0; i < t.w.localStorage.length; i++) { const k = t.w.localStorage.key(i); depo[k] = t.w.localStorage.getItem(k); }
     const oturum = {}; for (let i = 0; i < t.w.sessionStorage.length; i++) { const k = t.w.sessionStorage.key(i); oturum[k] = t.w.sessionStorage.getItem(k); } t.w.close();   // aynı sekme: açık sohbet oturumda durur
     const e = await ac("/profil?giris=kendinde-testi", w => { hazir(depo)(w); Object.entries(oturum).forEach(([k, v]) => w.sessionStorage.setItem(k, v)); w.sessionStorage.setItem("ir-giris", "kendinde-testi"); w.sessionStorage.setItem("ir-giris-yol", "#/ai"); w.sessionStorage.setItem("ir-giris-is", "kendinde"); });

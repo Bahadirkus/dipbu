@@ -69,6 +69,8 @@
   // Uygulama (iOS/Android) içinde mi çalışıyoruz? Sitede bu değer false olur, davranış değişmez.
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const NP = NATIVE ? (window.Capacitor.Plugins || {}) : {};
+  // Telefon paketinin numarası (mobile/canli.json). Yeni özellik uygulamada ancak onu getiren paketle görünür: if (KABUK < 2) gizle. Sitede sınır yok
+  const KABUK = NATIVE ? +window.DIPBU_KABUK || 0 : 1e9;
   /* Adresler: sitede her sayfanın gerçek adresi var (dipbu.app/kuponlar). Uygulamada ve dosyadan açılınca # kullanılır.
      İçeride rota her iki durumda da "#/kuponlar?x=1" biçiminde tutulur; routeNow / urlOf çevirir. */
   const PATHS = !NATIVE && /^https?:$/.test(location.protocol);
@@ -140,6 +142,7 @@
   let ADR = load("ir-addr", null), adrSecili = "";
   if (!ADR || ADR.s !== 2 || !Array.isArray(ADR.l)) { if (ADR) try { localStorage.removeItem("ir-addr"); } catch (e) {} ADR = null; }
   // ADR.on: mağazaların zorunlu kutularını kullanıcı adına işaretleme izni (1 verdi, 0 vermedi, yok: hiç sorulmadı, ilk ödemede sorulur). Adres formunda zorunludur (Bahadır, 26 Aralık)
+  // ADR.os: iznin verildiği metnin sürümü (MKUTU.s). Metnin kapsamı değişince eski izin sayılmaz, sonraki ödemede yeniden sorulur
   if (ADR && ADR.on === undefined && ADR.l.some(a => a.onay === 1)) ADR.on = 1;
   const adrBul = id => (ADR && ADR.l.find(a => a.id === id)) || null;
   let addr = null;
@@ -352,12 +355,12 @@
   }
   /* Verilen izinler verildiği kadar kolay geri alınır (Profil > İzinlerim). Kapatınca Google betiği durur, çerezleri silinir. */
   const IZINLER = () => [["foto", "Fotoğraf çözümleme", "Kombin fotoğrafın için", !!load("ir-foto-izin", 0)]].concat(OLCUM ? [["olcum", "Çerezler", "Siteyi geliştirmek için", load("ir-consent", null) === "yes"]] : []);
-  const kutuSatir = () => ADR && ADR.on !== undefined ? [["kutu", "Mağazanın zorunlu kutuları", "Ödemeye giderken senin adına işaretlenir", ADR.on === 1]] : [];
-  const izinBolum = () => '<section class="section izin-bolum"><div class="p-card pr-grup">' + IZINLER().concat(kutuSatir()).map(x => '<button class="fsr tog' + (x[3] ? " on" : "") + '" data-izin="' + x[0] + '" role="switch" aria-checked="' + x[3] + '"><span class="fsr-l">' + x[1] + "<small>" + x[2] + '</small></span><i class="sw" aria-hidden="true"></i></button>').join("") + "</div></section>";
+  const kutuSatir = () => ADR && ADR.on !== undefined ? [["kutu", "Mağazanın zorunlu kutuları", "Ödemeye giderken senin adına işaretlenir", kutuVar()]] : [];
+  const izinBolum = () => '<section class="section izin-bolum"><div class="p-card pr-grup">' + IZINLER().concat(kutuSatir()).map(x => '<button class="fsr tog' + (x[3] ? " on" : "") + '" data-izin="' + x[0] + '" role="switch" aria-checked="' + x[3] + '"><span class="fsr-l">' + x[1] + "<small>" + x[2] + '</small></span><i class="sw" aria-hidden="true"></i></button>').join("") + "</div>" + (kutuSatir().length ? '<div style="padding:0 var(--pad,16px)">' + izinDetay(MKUTU.detay) + "</div>" : "") + "</section>";
   function izinDegis(b) {
     const ac = b.getAttribute("aria-checked") !== "true";
-    if (b.dataset.izin === "foto") save("ir-foto-izin", ac ? 1 : 0);
-    else if (b.dataset.izin === "kutu") { if (ADR) { ADR.on = ac ? 1 : 0; adrKaydet(); } }
+    if (b.dataset.izin === "foto") { save("ir-foto-izin", ac ? 1 : 0); izinYaz("foto", RIZA_SURUM, ac); }
+    else if (b.dataset.izin === "kutu") { if (ADR) { kutuYaz(ac); adrKaydet(); } }
     else {
       save("ir-consent", ac ? "yes" : "no"); const el = document.getElementById("consent"); if (el) el.remove();
       window["ga-disable-" + SITE.ga4] = !ac;
@@ -377,6 +380,20 @@
     foto: ["Fotoğraf senin seçiminle alınır.", "Amaç yalnızca içindeki kıyafetleri bulmak. Hukuki dayanak açık rızandır (KVKK m.5/1, m.9/6-a).", "Fotoğraf yurt dışındaki yapay zekâ hizmetine gönderilir, saklanmaz. " + YURTDISI, "İznini Profil > İzinlerim'den geri alabilirsin."],
     adres: ["Bilgiler bu formdan alınır ve bu cihazda saklanır; telefonunun yedeği açıksa yedeğinde de bulunabilir.", "Amaç, sepetini hazırlattığın mağazanın ödeme formunu doldurmak. Hukuki dayanak istediğin hizmetin verilmesidir (KVKK m.5/2-c). Bilgiler yalnızca o mağazaya yazılır; orada mağazanın kendi aydınlatma metni geçerlidir.", "Kod istenirse e-postan, kodu göndermek için bir kez sunucumuza iletilir; adresin saklanmaz. " + YURTDISI, "Kart bilgisi istemiyoruz."]
   };
+  /* Mağazaya geçişte ne yapıldığı: metin sürücünün (assets/sepet-surucu.js: consents, rizaMi) ve INJ_PREP'in gerçekte yaptığıyla aynı olmalı.
+     Kapsam değişirse s artırılır: eski izin geçersiz olur, yeniden sorulur. Yalnız yazım düzeltmesinde s değişmez. */
+  const MKUTU = { s: "2026-12-29", kisa: "Mağazanın zorunlu aydınlatma ve sözleşme kutularını benim adıma işaretle.", detay: [
+    "İşaretlediklerimiz: mağazanın ödeme adımlarındaki aydınlatma metni, kullanım koşulları, ön bilgilendirme formu ve satış sözleşmesi kutuları. Metinler mağazanın sayfasında durur.",
+    "Bazı mağazalarda üyeliksiz giriş, form açılmadan yapılır. O formdaki bilgilendirme kutusu sana ayrıca gösterilmez.",
+    "Sana bıraktıklarımız: kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza, üyelik, kampanya, SMS ve e-posta izinleri. Ödeme sayfasındaki son sözleşme onayı ve ödeme düğmesi de sende."],
+    geri: "Bu izni Profil > İzinlerim'den kapatabilirsin; o zaman kutuları sen işaretlersin." };
+  const CEREZ_MAGAZA = "Uygulamada açılan mağazanın çerez penceresinde “reddet” ya da “yalnızca zorunlu” seçeneği varsa senin adına onu seçeriz. Analitik ve reklam çerezlerini kabul etmeyiz. Bu seçenek yoksa pencereye dokunmayız, karar senindir.";
+  const izinDetay = l => '<details class="jt-kupon ayd"><summary>Detay</summary>' + l.concat(CEREZ_MAGAZA).map(x => "<p>" + esc(x) + "</p>").join("") + "</details>";
+  // Verilen ve geri alınan izinler: hangi metne (s), ne zaman (t), verildi mi (a). Bu cihazda durur, metin değişince eski satırlar değişmez
+  function izinYaz(k, s, a) { const l = load("ir-izin", []); save("ir-izin", (Array.isArray(l) ? l : []).concat({ k: k, s: s, t: new Date().toISOString(), a: a ? 1 : 0 }).slice(-50)); }
+  function kutuYaz(ac) { ADR.on = ac ? 1 : 0; if (ac) ADR.os = MKUTU.s; else delete ADR.os; izinYaz("kutu", MKUTU.s, ac); }
+  const kutuVar = () => !!ADR && ADR.on === 1 && (ADR.os === MKUTU.s || sepetOlcum());
+  const kutuSorulsun = () => !!ADR && ADR.on !== 0 && !kutuVar();
   const aydinlatma = k => '<details class="jt-kupon ayd"><summary>Aydınlatma metni</summary><p>Veri sorumlusu: ' + saticiSatir().map(esc).join(", ") + "</p>" + AYDINLATMA[k].map(x => "<p>" + esc(x) + "</p>").join("") + '<p>KVKK m.11\'deki haklarını kullanmak için bize yaz; en geç 30 günde yanıtlarız. <a href="#/gizlilik">Gizlilik</a></p></details>';
 
   /* ================= İkonlar ================= */
@@ -3189,7 +3206,7 @@
           const x = ctx(c, "IndexPage");
           if (x && x.is_user_logged_in) { c = await J(P + "/orders/checkout/"); note("member", c); if (pages(c).indexOf("IndexPage") >= 0) return out(false, "read"); continue; }
           if (x && x.can_guest_purchase === false) return out(false, "noguest");
-          if (a.onay === 0) return out(false, "onay");      // misafir formundaki zorunlu kutular kullanıcının: servis onları atlardı, sayfada sorulur
+          if (a.onay === 0 || a.riza) return out(false, "onay");      // misafir formundaki zorunlu kutular kullanıcının: servis onları atlardı, sayfada sorulur
           let r = null, uye = false;      // "kayıtlı" yanıtı ilk denemede gelir; ikinci biçim yalnızca biçim hatası döndürür
           for (let i = 0; i < tels.length; i++) { r = await post("/orders/checkout/?page=IndexPage", { user_email: a.eposta, phone_number: tels[i], phone: tels[i] }); note("guest" + i, r); if (!bad(r)) break; if (/(telefon numarası|e-?posta adresi) sistemimizde kayıtlı/i.test(JSON.stringify((r.j && (r.j.errors || r.j)) || ""))) { uye = true; break; } }
           if (bad(r)) return out(false, uye ? "uye" : "guest");
@@ -3373,18 +3390,18 @@
       adresIste(false, '<button class="btn block ghost" data-cart-only="' + esc(s) + '">Yalnızca sepeti doldur</button>');
       return;
     }
-    if (!sadece && ADR.on === undefined) { kutuSor(s); return; }
+    if (!sadece && kutuSorulsun()) { kutuSor(s); return; }
     Promise.all([drvSrc(), izleSrc()]).then(([src, izle]) => cartAutoGo(s, rows, src, !!sadece || !addrOk(addr), izle), () => toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."));
   }
   /* Mağazanın zorunlu kutuları için izin, ilk "Ödemeye geç"te bir kez sorulur: yalnız izni boş kalmış eski adreslerde (kutu isteğe bağlıydı,
-     görülmüyor, her mağazada ödemeden önce duruluyordu). Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
+     görülmüyor, her mağazada ödemeden önce duruluyordu) ya da izin metninin kapsamı değişince. Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
   function kutuSor(s) {
-    openSheet('<h2 id="sheet-t">Doğrudan ödeme ekranına gidelim mi?</h2><p>Mağazaların zorunlu aydınlatma ve sözleşme kutularını senin adına işaretleriz. Siparişi sen onaylarsın.</p>' +
+    openSheet('<h2 id="sheet-t">Doğrudan ödeme ekranına gidelim mi?</h2><p>' + (ADR && ADR.on === 1 ? "İzin metnini ayrıntılandırdık, bir kez daha soruyoruz. " : "") + "Mağazaların zorunlu aydınlatma ve sözleşme kutularını senin adına işaretleriz. Siparişi sen onaylarsın.</p>" + izinDetay(MKUTU.detay) +
       '<button class="btn accent block" data-kutu="1" data-kutu-s="' + esc(s) + '">İzin ver ve ödemeye geç</button><button class="btn line block" data-kutu="0" data-kutu-s="' + esc(s) + '">Kutuları ben işaretlerim</button>' +
       '<p class="cnote">Profil > İzinlerim\'den değiştirebilirsin.</p>');
   }
   function kutuYanit(d) {
-    if (!ADR) return; ADR.on = d.kutu === "1" ? 1 : 0; adrKaydet(); closeSheet(true);
+    if (!ADR) return; kutuYaz(d.kutu === "1"); adrKaydet(); closeSheet(true);
     if (d.kutuS) { sira = null; cartAuto(d.kutuS); } else siraBasla();
   }
   /* Ayrı ayrı öde (sırayla): sepetteki mağazalar tek düğmeyle arka arkaya açılır. Biri kapanınca sonucu ve "Sıradaki" düğmesi gelir.
@@ -3401,7 +3418,7 @@
       adresIste(true, '<button class="btn block ghost" data-sira-sepet>Yalnızca sepetleri doldur</button>');
       return;
     }
-    if (!sadece && ADR && ADR.on === undefined && l.some(s => !SEPET_YALNIZ[s])) { kutuSor(""); return; }
+    if (!sadece && kutuSorulsun() && l.some(s => !SEPET_YALNIZ[s])) { kutuSor(""); return; }
     sira = { l: l, i: 0, sadece: !!sadece }; cartAuto(l[0], sira.sadece);
   }
   function siraAlt() {       // mağaza ekranı kapanınca sonuç penceresinin altı
@@ -3421,13 +3438,16 @@
     if (i >= sira.l.length) { sira = null; toast("Sırada başka mağaza kalmadı"); return; }
     sira.i = i; cartAuto(sira.l[i], sira.sadece);
   }
+  let MAG_ACIK = 0;   // mağaza ekranı açıkken Infinity, kapanınca kapandığı an (DIPBU_BOS)
   function cartAutoGo(s, rows, src, sadece, izle) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
     const dm = Math.round(rows.reduce((t, r) => t + r.f, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
     // Mağazanın zorunlu kutuları: yalnız kullanıcı izin verdiyse (kutuSor) onun adına işaretlenir, vermediyse sürücü durup söyler
-    const onayVar = ADR && ADR.on === 1 ? 1 : 0;
+    const onayVar = kutuVar() ? 1 : 0;
+    // Misafir formunda açık rıza kutusu olan mağaza: servis formu atlardı, kutu kullanıcıya gösterilsin diye giriş sayfada yapılır (data/campaigns.js rizaForm)
+    const rizaForm = (SITE.rizaForm || ["gap", "ms", "sportive"]).indexOf(s) >= 0 ? 1 : 0;
     const cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
-      addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar } : null };
+      addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
     const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
@@ -3462,7 +3482,7 @@
     if (aki && entry) o.checkoutScript = "try { await (" + INJ_TAKIP.toString() + ")(); } catch (e) {} " + o.checkoutScript;
     o.title = BRANDS[s].name; o.prep = prep; o.adim = sadece ? 2 : 4; if (entry) o.entry = entry;
     o.izle = izleBetik(izle); sipAc(s, rows);
-    NP.StoreCart.open(o).catch(() => toast("Mağaza sayfası açılamadı"));
+    MAG_ACIK = Infinity; NP.StoreCart.open(o).catch(() => { MAG_ACIK = 0; toast("Mağaza sayfası açılamadı"); });
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   // Bağlantıyla sepet kuran mağaza (Shopify): uygulamada ödeme sayfası yine uygulama içinde açılır
@@ -3470,10 +3490,10 @@
     const rows = cartRows().filter(r => r.ok && r.x.s === s);
     if (!rows.length || !NATIVE || !NP.StoreCart) return;
     autoRes = null; autoStore = "";     // sepete ekleme mağazanın bağlantısıyla olur; sonuç raporu yazmayız
-    izleSrc().then(izle => { sipAc(s, rows); return NP.StoreCart.open({ izle: izleBetik(izle), url: new URL(rows[0].x.u).origin + "/", checkout: link, title: BRANDS[s].name, ...(/^https:/.test(rows[0].x.aff || "") ? { entry: rows[0].x.aff } : {}),
+    izleSrc().then(izle => { sipAc(s, rows); MAG_ACIK = Infinity; return NP.StoreCart.open({ izle: izleBetik(izle), url: new URL(rows[0].x.u).origin + "/", checkout: link, title: BRANDS[s].name, ...(/^https:/.test(rows[0].x.aff || "") ? { entry: rows[0].x.aff } : {}),
       cart: "return JSON.stringify({ items: [{ ok: true }], count: " + rows.length + ", total: null });",
       prep: "(" + INJ_PREP.toString() + ")();0", fill: "" }); })
-      .catch(() => toast("Mağaza sayfası açılamadı"));
+      .catch(() => { MAG_ACIK = 0; toast("Mağaza sayfası açılamadı"); });
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   /* Sipariş verildi. Sırayla ödemede mağaza kaldıysa akıştan çıkılmaz: soruya cevap verildiyse (gec) sıradaki açılır, onay kendiliğinden
@@ -3511,6 +3531,7 @@
       (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
+    NP.StoreCart.addListener("closed", () => { MAG_ACIK = Date.now(); });
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
     NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; gorYaz(autoStore, gorTaze(autoStore, autoKey), j); });
     NP.StoreCart.addListener("siparis", sipOlay);
@@ -4362,7 +4383,6 @@
       (load("ir-davet", "") ? '<p class="note davet-not">Kuponun: <b>' + esc([load("ir-davet", ""), load("ir-davet2", "")].filter(Boolean).join(", ")) + "</b>. Üye olunca hesabına eklenir.</p>" : "") + kuponForm() +
       (SATIN ? '<div class="p-card hak-kart"><button class="p-row" data-satin-geri><span>Satın alımları geri yükle</span></button></div>' : "") + "</section>";
   }
-  const HAFTA_HAK = 3;
   // Profilde "Hesap" grubu (yalnızca girişliyken): kupon, eşitleme. Çıkış, silme satırlarının üstünde kendi kartında (scrProfile)
   function hesapBolum() {
     if (!UYE) return "";
@@ -4471,7 +4491,7 @@
   const uyeOlGerek = () => !UYE && uyelikAcik() && !(HAK && (HAK.plus || HAK.jeton > 0 || HAK.hediye > 0));
   function uyeOlPencere(is) {
     GIRIS_IS = is || null;
-    openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">Üye ol, ücretsiz jetonunu al</h2>' + girisDugmeleri() +
+    openSheet('<div class="uyg-s uyeol-s"><img class="uyg-ikon" src="/assets/favicon.svg" alt="" width="56" height="56"><h2 id="sheet-t">' + uyeOlYazi() + "</h2>" + girisDugmeleri() +
       '<button class="btn block ghost" data-close-sheet>Şimdi değil</button></div>');
     requestAnimationFrame(() => { const sh = document.querySelector("#sheet .sheet"); if (sh) { sh.tabIndex = -1; sh.focus(); } });   // ilk düğmede odak halkası olmasın
     track("signup_prompt", {});
@@ -4515,9 +4535,18 @@
   let HAK = load("ir-hak", null); if (HAK && HAK.uye && !UYE) HAK = null;   // çıkış yapılmış: hesabın jetonu gösterilmez. { plus, plusBitis, odeme, jeton, hediye, kod, davet, manken: { kalan, sinir, ek, yenilenme }, foto: {...}, at }
   /* Hesabın jetonu yalnızca girişliyken gösterilir: çıkış yapan cihaz sunucuda hesaba bağlı kalır (çıkış-giriş ile jeton
      çoğalmasın diye), ama arayüz girişsiz hâle döner. Girişsiz cihazın kendi satın aldığı jeton ya da Plus görünür. */
-  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; if (!UYE && d.uye) { HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} aiHakYenile(); return; }
+  /* Üyeye her Pazartesi verilen jeton: sayıyı yönetim belirler, sunucudan gelir (api/hak.js _hafta). simdi: bu hafta, sonra: gelecek Pazartesi.
+     Hediye 0 ise yazılarda ücretsiz jeton geçmez. Buradaki 3 yalnız sunucuya hiç ulaşılamadıysa kullanılır. */
+  let HAFTA = { simdi: 3, sonra: 3 };
+  const haftaAl = h => { if (h && Number.isInteger(h.simdi) && Number.isInteger(h.sonra)) HAFTA = { simdi: h.simdi, sonra: h.sonra }; };
+  haftaAl(HAK && HAK.hafta);
+  const pazartesiYazi = son => HAFTA.sonra > 0 ? " Pazartesi " + HAFTA.sonra + son : "";
+  const uyeOlYazi = () => HAFTA.simdi > 0 ? "Üye ol, ücretsiz jetonunu al" : "Üye ol";
+  // Girişsizde "Üye ol" yazıları için: kimlik gönderilmez
+  const haftaSor = () => { if (typeof fetch === "function") fetch(HAK_API + "/hafta").then(r => r.ok ? r.json() : null).then(h => { haftaAl(h); aiHakYenile(); }).catch(() => {}); };
+  const hakKaydet = d => { if (!d || !d.manken || !d.foto) return; haftaAl(d.hafta); if (!UYE && d.uye) { HAK = null; try { localStorage.removeItem("ir-hak"); } catch (e) {} aiHakYenile(); return; }
     HAK = Object.assign({}, d, { at: Date.now() }); save("ir-hak", HAK); aiHakYenile(); };
-  /* Jeton: Mankende gör'ün tek birimi (1 jeton = 1 görsel). Bakiye = haftalık hediye (üyeye 3, Pazartesi yenilenir) ya da
+  /* Jeton: Mankende gör'ün tek birimi (1 jeton = 1 görsel). Bakiye = haftalık hediye (HAFTA, Pazartesi yenilenir) ya da
      Plus'ın aylık 100'ü + eski davet hediyesi + satın alınan jeton. Arayüzde "hak" yazmaz; yalnızca jeton sayısı. */
   const jetonSay = H => H && H.manken && typeof H.manken.kalan === "number" ? Math.max(0, H.manken.kalan) : 0;
   const jetonYaz = H => H && H.sinirsiz ? "Sınırsız" : String(jetonSay(H));   // deneme hesabı
@@ -4540,7 +4569,7 @@
   function aiHakHtml() {
     const H = HAK && HAK.manken ? HAK : null;
     if (UYE || (H && (H.uye || H.plus || jetonSay(H)))) return "";
-    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol, kombini mankende ücretsiz gör</span></button>" : "";
+    return uyelikAcik() ? '<button class="ai-hak" data-uye-ol>' + I.spark + "<span>Üye ol, kombini mankende " + (HAFTA.simdi > 0 ? "ücretsiz " : "") + "gör</span></button>" : "";
   }
 
   /* ===== Jeton ekranı (alttan açılan tek sayfa; ayrı jeton sayfası yok) =====
@@ -4569,7 +4598,7 @@
     const H = HAK && HAK.manken ? HAK : null, plus = !!(H && H.plus), acik = !!((H && H.odeme) || o.odeme), uyg = !!SATIN;
     const yakinda = acik && !NATIVE && magazaYok();   // sitede mağaza adresi yokken "Uygulamadan satın al" çıkmaz: fiyat listesi yerine tek satır
     const fy = fiyatHtml, not = (u, ...l) => fiyatGelir(u) ? (l.length ? FIYAT_ALT : "") : [indirimNot(u), ...l].filter(Boolean).join(" · ");
-    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti." + (UYE || (H && H.uye) ? " Pazartesi " + HAFTA_HAK + " jeton yenilenecek." : ""))) + "</p>" : "") +
+    let h = '<div class="jt-s">' + (o.bitti ? '<p class="jt-bitti" role="status">' + esc(o.mesaj || (plus ? "Jetonun bitti." + (H.manken && H.manken.yenilenme ? " 100 jeton " + tarihEkli(H.manken.yenilenme) + " yenilenecek." : "") : "Jetonun bitti." + (UYE || (H && H.uye) ? pazartesiYazi(" jeton yenilenecek.") : ""))) + "</p>" : "") +
       '<div class="jt-bak"><h2 id="sheet-t">' + I.spark + "<span>" + esc(jetonYaz(H)) + " jeton</span></h2>" +
       (H && H.sinirsiz ? "<p>Deneme hesabı: jeton düşmez.</p>" : jetonKaynak(H) ? '<p class="jt-kaynak">' + esc(jetonKaynak(H)) + "</p>" : "") + "</div>" +
       '<p class="jt-ne">1 jeton = 1 Mankende gör, Kendinde gör ' + KENDINDE_JETON + " jeton</p>" +
@@ -4650,7 +4679,7 @@
   // Günde bir "geldi" işareti: 7. gün geri dönüşü ölçmek için
   function hakAktif() { if (!olcumIzin() || load("ir-aktif", "") === gunTR()) return; save("ir-aktif", gunTR()); hakOlay("aktif"); }
   if (!/jsdom/i.test(navigator.userAgent || "")) {
-    setTimeout(() => { hakAktif(); if (UYE || HAK) hakDurum(); satinBekleyenler(); }, 4000);
+    setTimeout(() => { hakAktif(); if (UYE || HAK) hakDurum(); else haftaSor(); satinBekleyenler(); }, 4000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { hakAktif(); jetonTazele(); } });
   }
   // Limite takılınca: kalan, istenen jetondan azdır. Kendinde gör 2 jeton ister, 1 jetonu olanın sayısı sıfırlanmaz
@@ -4659,7 +4688,7 @@
   function hakKalanHtml(tur) {
     const x = HAK && HAK[tur]; if (tur !== "manken" || !x || typeof x.kalan !== "number") return "";
     if (HAK.sinirsiz) return '<p class="note hak-kalan">Deneme hesabı: sınırsız jeton.</p>';
-    const m = "Kalan jeton: " + x.kalan + "." + (!x.kalan && !HAK.plus && (UYE || HAK.uye) ? " Pazartesi " + HAFTA_HAK + " ücretsiz jeton gelir." : "");
+    const m = "Kalan jeton: " + x.kalan + "." + (!x.kalan && !HAK.plus && (UYE || HAK.uye) ? pazartesiYazi(" ücretsiz jeton gelir.") : "");
     return '<p class="note hak-kalan">' + esc(m) + "</p>";
   }
   /* Limit ekranı. Ödeme anahtarı kapalıyken (teklif yok) yalnızca ne zaman yenileneceği; açıkken Dipbu Plus ve
@@ -5013,7 +5042,7 @@
     if (!pushSt.ok) { try { const r = await PUSH.requestPermissions(); if (!(r && r.receive === "granted")) { toast("Alarm kaydedildi. Haber gelmesi için bildirimleri aç."); closeSheet(); soft(); return; } await PUSH.getToken(); pushSt.ok = 1; save("ir-push", pushSt); bilIzinYok = false; bilKayitZamanla(); } catch (e) { toast("Bildirim açılamadı."); return; } }
     await pushSync(); closeSheet(); toast("Alarm kuruldu: " + alarmAd(ALARM[ALARM.length - 1])); soft();
   }
-  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { uye: u => { UYE = u; }, jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
+  if (window.DIPBU_TEST) window.DIPBU_TEST.hak = { uye: u => { UYE = u; }, uyeOl: () => uyeOlPencere(), uyeOlSatir: aiHakHtml, jeton: o => jetonPencere(o), durum: () => HAK, kaydet: hakKaydet, limitHtml: hakLimitHtml, kalan: hakKalanHtml, davet: davetYakala, olay: hakOlay, aktif: hakAktif, cihaz: () => CIHAZ, alarmKonu, alarmlar: () => ALARM, alarmAc, bekleyenler: satinBekleyenler,
     foto: async resim => { KOMBIN = { resim, durum: "yukleniyor", t0: Date.now() }; go("#/kombin"); await kombinSor(KOMBIN); return KOMBIN; },
     manken: (kb, hazir) => mankenGoster(kb, hazir), uygulama: n => uygulamaPencere(n), acilis: () => uygAcilis() };   // fotoğraf küçültme (canvas) jsdom'da yok: çözümleme isteği doğrudan
   // Kombinin parçaları ve o an seçili ürünleri (kayıt ve Görsellerim)
@@ -9719,9 +9748,9 @@
       inp("pk", "Posta kodu <i>isteğe bağlı</i>", "text", "postal-code", a.pk, ' inputmode="numeric" maxlength="5"') +
       inp("etk", "Adres adı <i>isteğe bağlı</i>", "text", "off", a.etk, ' maxlength="20" placeholder="Ev, İş…"') +
       (cok ? '<label class="fld-chk"><input type="checkbox" name="vars"' + ((a.vars === undefined ? id && ADR.v === id : a.vars) ? " checked" : "") + (id && ADR.v === id ? " disabled" : "") + "><span>Varsayılan adresim olsun</span></label>" : "") +
-      '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazanın formuna adımı, e-postamı, telefonumu ve adresimi yaz.</span></label>' +
-      '<label class="fld-chk"><input type="checkbox" name="onay"' + ((ADRES.t ? a.onay : id && ADR.on === 1) ? " checked" : "") + '><span>Doğrudan ödeme ekranına geçmek için mağazanın zorunlu aydınlatma ve sözleşme kutularını benim adıma işaretle.</span></label>' +
-      '<p class="fld-err" id="addr-err" role="alert" hidden></p>' + aydinlatma("adres") + "</form>" +
+      '<label class="fld-chk"><input type="checkbox" name="izin"' + (a.izin ? " checked" : "") + '><span>Sepetini hazırlattığım mağazanın formuna adımı, e-postamı, telefonumu ve adresimi yaz.</span></label>' + aydinlatma("adres") +
+      '<label class="fld-chk"><input type="checkbox" name="onay"' + ((ADRES.t ? a.onay : id && kutuVar()) ? " checked" : "") + "><span>" + esc(MKUTU.kisa) + "</span></label>" + izinDetay(MKUTU.detay.concat(MKUTU.geri)) +
+      '<p class="fld-err" id="addr-err" role="alert" hidden></p></form>' +
       (id ? '<section class="section"><div class="p-card pr-grup"><button class="p-row danger" data-addr-del="' + esc(id) + '"><span>Adresi sil</span></button></div></section>' : "") +
       '<div class="actionbar"><div class="actionbar-in"><button class="btn accent block" data-addr-save>Kaydet</button></div></div>' };
   }
@@ -9782,7 +9811,7 @@
     if (box) box.hidden = true;
     v.izin = 1; v.ilk = il[0];
     const eski = adrBul(ADRES.id); if (!ADR) ADR = { s: 2, l: [], v: "", ep: [] };
-    v.id = eski ? eski.id : "a" + Date.now().toString(36); v.onay = ADR.on = 1;
+    v.id = eski ? eski.id : "a" + Date.now().toString(36); v.onay = 1; if (!kutuVar()) kutuYaz(1);
     if (eski) ADR.l[ADR.l.indexOf(eski)] = v; else ADR.l.push(v);
     if (f.elements.vars && f.elements.vars.checked) { ADR.v = v.id; adrSecili = ""; }
     if (ADRES.sec) { adrSecili = v.id; ADRES.sec = 0; }
@@ -9883,7 +9912,7 @@
 
   // --- Bilgi sayfaları ---
   function scrInfo(page) {
-    const upd = "27 Aralık 2026";
+    const upd = "29 Aralık 2026";
     const pages = {
       iletisim: ["İletişim",
         "<p>" + saticiHtml().replace(esc(SITE.email), '<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a>") + "</p>" +
@@ -9899,7 +9928,7 @@
         "<h3>Markalar ve logolar</h3><p>Marka adları ve logolar sahiplerine aittir; Dipbu’nun bu markalarla resmî bir bağı yoktur. Logosunu, ürününü ya da kampanyasını listede istemeyen marka bize yazarsa kaldırırız.</p>" +
         (SITE.email ? '<h3>İletişim</h3><p>Öneri ve hata bildirimi için: <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a></p>" : "")],
       gizlilik: ["Gizlilik ve çerezler",
-        "<p>Son güncelleme: " + upd + "</p>" +
+        "<p>Son güncelleme: 29 Aralık 2026</p>" +
         "<h3>Veri sorumlusu</h3><p>" + saticiHtml() + "</p>" +
         (uyelikAcik() || UYE ? "<h3>Hesap zorunlu değil</h3><p>Dipbu'yu hesap açmadan kullanırsın. " : "<h3>Hesap gerekmez</h3><p>" + (NATIVE ? "Uygulamada" : "Sitede") + " hesap ya da giriş yoktur; adını ve e-posta adresini istemiyoruz. ") + "Kart numaranı istemiyoruz. " + (ADRES_ACIK() ? "Teslimat adresin yalnızca bu cihazda saklanır (telefonunun yedeği açıksa yedeğinde de bulunabilir), sepetini hazırlattığın mağazanın formuna yazılır ve istediğin an silersin. E-postanı doğrulamak için o adrese bir kod göndeririz; adresi saklamayız, kötüye kullanıma karşı geri çevrilemeyen bir özeti en çok bir gün durur.</p>" : "Teslimat ve ödeme bilgilerini mağazanın kendi sayfasında girersin.</p>") +
         (uyelikAcik() || UYE ? "<h3>Üyelik (isteğe bağlı)</h3><p>Girişte Google ya da Apple bize hesabının kimliğini, adını ve e-posta adresini iletir (Apple'da gizli e-posta olabilir). Hesabında bunlar, giriş yöntemin, açılış ve son giriş zamanın ile favorilerin, kaydettiğin kampanyalar, kombinlerin, beden profillerin, özel alarmların ve son 30 Dipbu AI sohbetin durur; başka cihazda giriş yapınca da görürsün. Sepetin ve son aramaların hesaba yazılmaz. Bunları yalnızca eşitleme ve bildirimler için kullanırız.</p>" : "") +
@@ -9913,13 +9942,14 @@
         "<h3>Kendinde gör ve avatar</h3><p>Avatarı yalnızca uygulamada, açık rızanla oluşturursun. Kamera yüzünü önden ve iki yandan üç kez çeker, önden çekimde tam görüntüyü de alır; gerçek kişi kontrolü cihazında yapılır. Bu dört fotoğraf, boyun ve kilonla birlikte yapay zekâ hizmetine gönderilir, avatar oluşunca silinir ve yapay zekâ eğitiminde kullanılmaz.</p><p>Hesabında avatarın, boyun, kilon ve Mankende gör ile Kendinde gör görsellerin (en çok son 300) durur; yalnızca sen görürsün. Görselleri Profil &gt; Görsellerim'den, avatarı Kişilerim'den silersin. Avatarı, kişiyi ya da hesabını silince avatar ve Kendinde gör görselleri birlikte silinir. Rızanı hangi metne ve ne zaman verdiğin, ispat için hesabını silene kadar saklanır. Çocuk profillerinde avatar yoktur.</p>" +
         "<h3>Kullanım ölçümü</h3><p>Dipbu'yu geliştirmek için aynı kimlikle şunları sayarız: kayıt, Dipbu'yu açtığın günler, Mankende gör ve fotoğraf özelliğinin kullanılması, hakkın dolması, mağazaya gitme, ödeme ekranının açılması ve satın alma" + (NATIVE ? "" : ", sitede uygulama penceresinin gösterilmesi ve “indir”e dokunulması") + ". Reklam için kullanılmaz, 400 günden eskiler silinir." + (NATIVE ? "" : " Sitede yalnızca çerezlere izin verirsen sayılır.") + " Influencer bağlantısını açtıysan ya da kuponunu yazdıysan, satın alman ona yazılabilsin diye hangi kuponla ve ne zaman geldiğin üye olana kadar cihazının kimliğiyle, sonra hesabınla tutulur." + "</p>" +
         "<h3>Güvenlik kayıtları</h3><p>Güvenlik ve hata bulmak için IP adresi gibi teknik kayıtlar kısa süre tutulabilir.</p>" +
-        "<h3>Başka sitelere geçiş</h3><p>“Mağazaya git” bağlantısıyla başka bir siteye geçtiğinde o sitenin gizlilik politikası geçerli olur.</p>" +
+        "<h3>Mağazaya geçiş</h3><p>Mağazanın sayfasında o mağazanın gizlilik politikası geçerlidir. Bazı bağlantılar satış ortaklığı bağlantısıdır; mağaza, alışverişin bizim üzerimizden geldiğini anlamak için kendi sitesinde çerez kullanabilir.</p>" +
+        "<p>" + CEREZ_MAGAZA + "</p><p>Uygulamada sepetini hazırlatırken izin verdiysen mağazanın zorunlu kutularını senin adına işaretleriz:</p>" + MKUTU.detay.concat(MKUTU.geri).map(x => "<p>" + esc(x) + "</p>").join("") + "<p>Hangi izni hangi metne ve ne zaman verdiğin yalnızca bu cihazda tutulur.</p>" +
         "<h3>Hatırlatmalar ve bildirimler</h3><p>Kampanya hatırlatmaların yalnızca cihazında tutulur; biz göremeyiz.</p>" +
         "<p>Son 30 günün bildirimleri Profil &gt; Bildirimler'de listelenir. Üye değilsen favori ürünlerin o an sorulur, saklanmaz.</p>" +
         (PUSH ? "<p>Fiyat alarmlarını açarsan telefonun Apple ve Google'dan bir bildirim adresi alır; favori ürünlerin ve özel alarmların bu adresle bildirilir, kimin hangi ürünü favorilediğinin listesini tutmayız. Favori kombinlerin için bildirim adresin, kombindeki ürünler ve o günkü toplam sunucumuzda tutulur.</p><p>Kampanya bildirimleri ayrı bir izindir ve kapalı gelir: açarsan kimin için baktığın ile favori marka ve kategorilerin de yalnızca bunun için tutulur. Haftalık özet ve seçtiğimiz kampanyalar gelir; sayı sınırı yoktur, aynı gün birden çok bildirim gelebilir. İki izin de Profil'den kapanır; ikisi de kapanınca bildirim adresin silinir. Gönderilen bildirimlerin kaydı 31 gün sonra silinir.</p>" : "") +
         "<h3>Hesap ve veri silme</h3><p>" + (uyelikAcik() || UYE ? "Hesabını Profil &gt; Hesabımı sil ile hemen silebilirsin. " : "") + "Çıkış yapınca ve hesabını silince bu cihazdaki bilgilerin de silinir. Hesap açmadıysan Profil &gt; “Bu cihazdaki tüm bilgilerimi sil” ile silersin. Neyin silinip neyin kaldığı ve e-postayla silme isteği: <a href=\"https://dipbu.app/hesap-silme.html\" target=\"_blank\" rel=\"noopener\">dipbu.app/hesap-silme</a>.</p>" +
         "<h3>Hangi hukuki dayanakla</h3><p>Verin, sen forma yazınca, giriş yapınca, kamera ya da galeriden fotoğraf seçince ve uygulamayı kullanırken otomatik yolla alınır.</p><p><b>Sözleşme</b> (KVKK m.5/2-c): üyelik, eşitleme, adres ve e-posta doğrulaması, Dipbu AI, jeton ve satın almalar, senin açtığın fiyat alarmları.</p><p><b>Yasal yükümlülük</b> (m.5/2-ç): satın alma kayıtları.</p><p><b>Meşru menfaat</b> (m.5/2-f): güvenlik, kötüye kullanımı önleyen sayımlar ve kendi kullanım sayacımız.</p><p><b>Açık rıza</b> (m.5/1; yüz verisi için m.6/3-a): avatar, fotoğraf çözümleme, kampanya bildirimleri ve çerezler. Rızanı istediğin an geri alabilirsin; avatarı silmek de rızanı geri alır.</p>" +
-        "<h3>Kimlere aktarılır</h3><p>Verini satmayız. Yalnızca hizmeti çalıştıran şu şirketlere, o işin gerektirdiği kadar aktarılır: Cloudflare (sunucu, yapay zekâ, e-posta kodu), Google (giriş, bildirim, mağaza logoları, sitede izin verirsen Google Analytics çerezleri), Apple (giriş, bildirim, satın alma) ve sepetini hazırlattığın mağaza.</p><p>Cloudflare, Google ve Apple'ın sunucuları Türkiye dışında olabilir. Oradaki koruma Türkiye'dekinden farklı olabilir ve haklarını orada aramak zorlaşabilir.</p><p>Sildiğin bilgiler kurtarma kopyasında en çok 30 gün daha kalabilir, sonra kendiliğinden yok olur.</p>" +
+        "<h3>Kimlere aktarılır</h3><p>Verini satmayız. Yalnızca hizmeti çalıştıran şu şirketlere, o işin gerektirdiği kadar aktarılır: Cloudflare (sunucu, yapay zekâ, e-posta kodu), Google (giriş, bildirim, satın alma, mağaza logoları, sitede izin verirsen Google Analytics çerezleri), Apple (giriş, bildirim, satın alma) ve sepetini hazırlattığın mağaza.</p><p>Cloudflare, Google ve Apple yurt dışındaki şirketlerdir; bilgilerin onların Türkiye dışındaki sunucularına aktarılır. Oradaki koruma Türkiye'dekinden farklı olabilir ve haklarını orada aramak zorlaşabilir.</p><p>Sildiğin bilgiler kurtarma kopyasında en çok 30 gün daha kalabilir, sonra kendiliğinden yok olur.</p>" +
         "<h3>Çocuklar</h3><p>Dipbu çocuklara yönelik değildir. 18 yaşından küçüklerin avatarı oluşturulmaz; satın almayı velinin izniyle yap.</p>" +
         "<h3>Hakların</h3><p>KVKK m.11'e göre verinin işlenip işlenmediğini, amacını ve amacına uygun kullanılıp kullanılmadığını, kimlere aktarıldığını öğrenebilir; bilgi, düzeltme ve silme isteyebilir, bunların aktarılan yerlere bildirilmesini isteyebilir, yalnızca otomatik analizle aleyhine çıkan sonuca itiraz edebilir, zarara uğrarsan giderilmesini isteyebilirsin. " + (SITE.email ? 'İsteğini <a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + "</a> adresine yaz: en geç 30 günde ücretsiz yanıtlarız. " : "") + "Yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu'na şikâyet edebilirsin.</p>"],
       kosullar: ["Kullanım koşulları",
@@ -9927,7 +9957,7 @@
         "<h3>Bilgilendirme amaçlıdır</h3><p>Dipbu'daki kampanya bilgileri bilgilendirme amaçlıdır ve kamuya açık kaynaklardan derlenir. Kampanyaların süresi, kapsamı, fiyatları ve stokları mağazalar tarafından belirlenir ve değişebilir.</p>" +
         "<h3>Garanti yoktur</h3><p>Bilgilerin doğru ve güncel olması için özen gösteririz, ancak eksiksiz ya da hatasız olduğunu garanti etmeyiz. Kampanyanın mağazanın tüm şubelerinde geçerli olması ya da ürünün stokta bulunması garanti edilmez.</p>" +
         "<h3>Alışveriş mağaza ile yapılır</h3><p>Satın alma, iade, değişim ve teslimat dahil tüm işlemler ilgili mağaza ile senin aranda gerçekleşir. Bu işlemlerden doğan uyuşmazlıklarda taraf değiliz.</p>" +
-        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için jetonla çalışır (1 jeton = 1 görsel); Kendinde gör (ürünü ya da kombini kendi avatarında görme) her görselde " + KENDINDE_JETON + " jeton harcar. Üye olan herkese her pazartesi 3 ücretsiz jeton. Ücretsiz jeton her pazartesi 00:00'da (Türkiye saati) 3'e tamamlanır, üstüne eklenmez; Dipbu Plus'ta her abonelik döneminde 100'e tamamlanır. Satın alınan jeton kalıcıdır ve en son harcanır; daha önce oluşturulmuş bir manken görselini açmak jeton harcamaz. Avatar oluşturmak jeton harcamaz: ücretsiz üyelikte toplam 1, Dipbu Plus'ta ayda 10 avatar oluşturulabilir. Avatarını silmek yeni hak vermez.</p>" +
+        "<h3>Yapay zekâ özellikleri ve Dipbu Plus</h3><p>Dipbu ücretsizdir. Fotoğraf özellikleri (görselden ürün bulma ve fotoğraftan kombin) ücretsizdir; kötüye kullanımı önlemek için günlük bir üst sınır vardır. Mankende gör her görselde yapay zekâ maliyeti çıkardığı için jetonla çalışır (1 jeton = 1 görsel); Kendinde gör (ürünü ya da kombini kendi avatarında görme) her görselde " + KENDINDE_JETON + " jeton harcar. Üyelere her pazartesi ücretsiz jeton verilebilir; sayısı değişebilir. Ücretsiz jeton her pazartesi 00:00'da (Türkiye saati) o haftanın sayısına tamamlanır, üstüne eklenmez; Dipbu Plus'ta her abonelik döneminde 100'e tamamlanır. Satın alınan jeton kalıcıdır ve en son harcanır; daha önce oluşturulmuş bir manken görselini açmak jeton harcamaz. Avatar oluşturmak jeton harcamaz: ücretsiz üyelikte toplam 1, Dipbu Plus'ta ayda 10 avatar oluşturulabilir. Avatarını silmek yeni hak vermez.</p>" +
         "<p>Dipbu Plus aylık ya da yıllık, kendiliğinden yenilenen bir aboneliktir. Fiyatlara vergiler dahildir ve satın almadan önce ekranda yazar. İçeriği: her ay 100 jeton, kişilerin için ayda en çok 10 avatar ve özel alarm (seçtiğin markada bedenindeki ürün dip fiyata inince bildirim). Ücret, satın almayı onayladığında App Store ya da Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla yenilenir; iptal ve iade App Store ya da Google Play hesap ayarlarından yapılır. Ek jeton paketleri (20, 40 ve 60 jeton) tek seferliktir ve süresi dolmaz; hesabına anında yüklendiği için cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-ğ). Hatalı satın almada iadeyi App Store ya da Google Play'den isteyebilir, bize de yazabilirsin. 18 yaşından küçüksen satın almayı velinin izniyle yap. Satın aldıkların, giriş yaptıysan hesabına, yapmadıysan o cihaza yazılır. Manken görselleri yapay zekâyla oluşturulan temsili görsellerdir.</p>" +
         "<h3>Satıcı</h3><p>Dipbu Plus ve jetonu sunan: " + saticiHtml() + "</p>" +
         "<h3>Uyuşmazlık</h3><p>Tüketici olarak kanundan doğan hakların saklıdır. Oturduğun yerdeki tüketici hakem heyetine ya da tüketici mahkemesine başvurabilirsin.</p>" +
@@ -10150,7 +10180,7 @@
   let HATA_SAYI = 0;
   function hataBildir(yer, e) {
     if (HATA_SAYI++ > 4) return;                 // aynı oturumda en çok 5 bildirim
-    try { track("js_error", { where: yer, message: String((e && e.message) || e).slice(0, 140), route: String(location.pathname + location.hash).split("?")[0].slice(0, 60), v: (document.querySelector('script[src*="app.js"]') || { src: "" }).src.split("v=")[1] || "" }); } catch (e2) {}
+    try { track("js_error", { where: yer, message: String((e && e.message) || e).slice(0, 140), route: String(location.pathname + location.hash).split("?")[0].slice(0, 60), v: (document.querySelector('script[src*="app.js"]') || { src: "" }).src.split("v=")[1] || String((window.DIPBU_PAKET || {}).v || "") }); } catch (e2) {}
   }
   window.addEventListener("error", ev => { if (ev && ev.message && !/Script error/i.test(ev.message)) hataBildir("window", ev.error || ev.message); });
   window.addEventListener("unhandledrejection", ev => hataBildir("promise", ev && ev.reason));
@@ -10652,7 +10682,7 @@
     if (d.mnkkaydet !== undefined) { mnkKaydet(); return; }
     if (d.bildirAc !== undefined || d.bildirNeden) { bildirDokun(t, d.bildirNeden); return; }
     if (d.izin !== undefined) { izinDegis(t); return; }
-    if (d.fotoIzin !== undefined) { const f = FOTO_BEKLER; FOTO_BEKLER = null; save("ir-foto-izin", 1); closeSheet(); if (f) kombinGonder(f); return; }
+    if (d.fotoIzin !== undefined) { const f = FOTO_BEKLER; FOTO_BEKLER = null; save("ir-foto-izin", 1); izinYaz("foto", RIZA_SURUM, 1); closeSheet(); if (f) kombinGonder(f); return; }
     if (d.gkac) { e.preventDefault(); track("gunun_kombini", { cins: d.gkac, eylem: "ac" }); go("#/gunun-kombini/" + d.gkac); return; }
     if (d.gkkaydet) { gkKaydet(d.gkkaydet); if (KOMBINLER.some(k => String(k.id).startsWith("gk-"))) pushAsk(); return; }
     if (d.gkpaylas) { gkPaylas(d.gkpaylas); return; }
@@ -11288,4 +11318,9 @@
     if (/^#\/(hosgeldin|ara)/.test(routeNow())) return;
     soft();
   }, 60000);
+  /* Uygulama uzun aradan sonra öne geldi ve siteden yeni kod inmiş (mobile/acilis.js): şimdi yeniden açılsa bir şey yarım kalır mı?
+     Yalnız gezinme sayfalarında, pencere, mağaza ekranı, giriş, AI cevabı ya da yazı yokken evet denir */
+  window.DIPBU_BOS = () => !document.getElementById("sheet") && !(Date.now() - MAG_ACIK < 12e4) && !sira && !GIRIS_BEK && !AI_BEKLEYEN &&
+    !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") && /^#\/((dipbu|kategoriler|urun|marka|markalar|magazalar|indirim|favoriler|sepet)([/?]|$)|\?|$)/.test(routeNow());
+  if (window.DIPBU_ACILDI) window.DIPBU_ACILDI();   // son satır: uygulama açıldı (mobile/acilis.js)
 })();
