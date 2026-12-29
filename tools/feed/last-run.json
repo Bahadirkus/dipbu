@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T21:28:47.714Z",
+ "at": "2026-12-29T22:20:48.161Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4690,
     "feedBeden": 4684,
@@ -97,15 +97,15 @@
    "items": 19038,
    "products": 3864,
    "rows": 900,
-   "kat": 6297,
+   "kat": 6298,
    "sayac": {
-    "gercek": 1025,
+    "gercek": 1026,
     "sahte": 80,
     "yeni": 5192,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 5251,
     "feedBeden": 5251,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1283,
     "feedBeden": 0,
@@ -266,13 +266,6 @@
       "gizli": 3
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "uyuyor",
-    "art": 0,
-    "az": 494,
-    "ort": 1430,
-    "kayip": 0
    }
   },
   {
@@ -387,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 8961,
     "feedBeden": 8957,
@@ -621,7 +614,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 8,
+   "secs": 9,
    "beden": {
     "bedenli": 20013,
     "feedBeden": 20005,
@@ -1073,11 +1066,11 @@
    "items": 42538,
    "products": 6990,
    "rows": 900,
-   "kat": 9132,
+   "kat": 9129,
    "sayac": {
     "gercek": 6,
     "sahte": 0,
-    "yeni": 9126,
+    "yeni": 9123,
     "toplu": 0
    },
    "kesik": {},
@@ -1310,7 +1303,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5752,
     "feedBeden": 5750,
@@ -1492,7 +1485,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1501,7 +1494,7 @@
    "lm": "Tue, 29 Dec 2026 21:22:20 GMT",
    "items": 1209,
    "products": 1209,
-   "rows": 559,
+   "rows": 562,
    "kat": 1200,
    "sayac": {
     "gercek": 20,
@@ -1694,7 +1687,7 @@
   "m": {
    "colins": {
     "s": [
-     5458,
+     5443,
      5443,
      5443,
      5443,
@@ -1712,7 +1705,6 @@
    },
    "sportive": {
     "s": [
-     6709,
      6406,
      6382,
      6382,
@@ -1725,7 +1717,8 @@
      6379,
      6379,
      6378,
-     6297
+     6297,
+     6298
     ]
    },
    "columbia": {
@@ -1735,7 +1728,7 @@
      1429,
      1429,
      1429,
-     1429,
+     1369,
      1369,
      1369,
      1369,
@@ -1748,7 +1741,6 @@
    },
    "puma": {
     "s": [
-     3089,
      3073,
      3073,
      3073,
@@ -1761,12 +1753,12 @@
      3073,
      3073,
      3073,
+     3080,
      3080
     ]
    },
    "sporthink": {
     "s": [
-     10255,
      10212,
      10212,
      10212,
@@ -1779,12 +1771,12 @@
      10212,
      10212,
      10212,
+     10209,
      10209
     ]
    },
    "hatemoglu": {
     "s": [
-     2068,
      2065,
      2065,
      2063,
@@ -1797,12 +1789,12 @@
      2059,
      2059,
      2059,
+     2050,
      2050
     ]
    },
    "hotic": {
     "s": [
-     2560,
      2561,
      2561,
      2561,
@@ -1815,12 +1807,12 @@
      2554,
      2553,
      2553,
+     2543,
      2543
     ]
    },
    "koton": {
     "s": [
-     22628,
      22766,
      22766,
      22766,
@@ -1833,12 +1825,12 @@
      22766,
      22766,
      22766,
+     22848,
      22848
     ]
    },
    "ayakkabidunyasi": {
     "s": [
-     7330,
      7348,
      7348,
      7348,
@@ -1851,12 +1843,12 @@
      7348,
      7348,
      7348,
+     7340,
      7340
     ]
    },
    "dagi": {
     "s": [
-     3894,
      3868,
      3868,
      3868,
@@ -1869,12 +1861,12 @@
      3868,
      3868,
      3868,
+     3834,
      3834
     ]
    },
    "jeanslab": {
     "s": [
-     4129,
      4121,
      4121,
      4121,
@@ -1887,12 +1879,12 @@
      4125,
      4125,
      4125,
+     4130,
      4130
     ]
    },
    "gap": {
     "s": [
-     8184,
      8185,
      8185,
      8185,
@@ -1905,12 +1897,12 @@
      8185,
      8185,
      8185,
+     8555,
      8555
     ]
    },
    "ms": {
     "s": [
-     9156,
      9132,
      9130,
      9130,
@@ -1923,12 +1915,12 @@
      9128,
      9128,
      9127,
-     9132
+     9132,
+     9129
     ]
    },
    "saatsaat": {
     "s": [
-     12582,
      12586,
      12586,
      12586,
@@ -1941,12 +1933,12 @@
      12582,
      12582,
      12582,
+     12594,
      12594
     ]
    },
    "konyalisaat": {
     "s": [
-     8576,
      8570,
      8570,
      8570,
@@ -1959,12 +1951,12 @@
      8570,
      8570,
      8570,
+     8634,
      8634
     ]
    },
    "fitmoda": {
     "s": [
-     70,
      69,
      69,
      69,
@@ -1977,12 +1969,12 @@
      69,
      69,
      69,
+     68,
      68
     ]
    },
    "slazenger": {
     "s": [
-     6166,
      6200,
      6200,
      6200,
@@ -1995,12 +1987,12 @@
      6197,
      6197,
      6197,
+     6171,
      6171
     ]
    },
    "flo": {
     "s": [
-     6227,
      6258,
      6258,
      6258,
@@ -2013,12 +2005,12 @@
      6258,
      6258,
      6258,
+     6559,
      6559
     ]
    },
    "tac": {
     "s": [
-     1046,
      1047,
      1047,
      1047,
@@ -2031,12 +2023,12 @@
      1039,
      1039,
      1039,
+     1037,
      1037
     ]
    },
    "linens": {
     "s": [
-     1203,
      1203,
      1203,
      1203,
@@ -2049,12 +2041,12 @@
      1198,
      1198,
      1197,
+     1200,
      1200
     ]
    },
    "madamecoco": {
     "s": [
-     3430,
      3417,
      3417,
      3417,
@@ -2067,12 +2059,12 @@
      3417,
      3417,
      3417,
+     3431,
      3431
     ]
    },
    "kutahyaporselen": {
     "s": [
-     503,
      502,
      502,
      502,
@@ -2085,11 +2077,13 @@
      499,
      499,
      499,
+     498,
      498
     ]
    },
    "pullbear": {
     "s": [
+     3332,
      3332,
      3332,
      3332,
@@ -2124,359 +2118,16 @@
    ]
   }
  },
- "bedenAt": "2026-12-29T19:42:53.256Z",
+ "bedenAt": "2026-12-29T22:18:39.780Z",
  "bedenGizle": "true",
- "dusen": 527,
+ "dusen": 1,
  "dusenler": [
   {
-   "s": "koton",
-   "n": "Koton Koton Kadın File Dokulu Uzun Kollu Kayık Yaka Oversize",
-   "u": "https://www.koton.com/product/1604600/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Zebra Desenli Midi Tül Kalem Etek",
-   "u": "https://www.koton.com/zebra-desenli-midi-tul-kalem-etek-yesil-desenli-4157178-3/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yırtmaçlı Büzgülü Slim Fit Uzun Kollu Asim",
-   "u": "https://www.koton.com/product/1606688/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın A Kesim Kemerli Midi Boy Etek",
-   "u": "https://www.koton.com/product/1558637/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Bisiklet Yaka Fırfırlı Uzun Kollu",
-   "u": "https://www.koton.com/slim-fit-bisiklet-yaka-firfirli-uzun-kollu-mucevher-dugmeli-pariltili-hirka-mor-4223079-1/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Normal Bel Beş Cepli Pamuklu İspan",
-   "u": "https://www.koton.com/product/1605143/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel 5 Cepli Pamuklu Vintage Straigh",
-   "u": "https://www.koton.com/product/1637428/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Cepli Normal Bel Vintage Straight ",
-   "u": "https://www.koton.com/product/1625488/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Regular Fit Cepli Tapered Jean Pan",
-   "u": "https://www.koton.com/product/1589240/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın İki Farklı Kumaş Kullanımlı Slim Fit Kısa ",
-   "u": "https://www.koton.com/product/1583464/",
-   "once": 1699.99,
-   "simdi": 849.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Cepli Düğmeli Stoperli Kısa Pa",
-   "u": "https://www.koton.com/product/1593852/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Yarım Fermuarlı Triko Kazak",
-   "u": "https://www.koton.com/uzun-kollu-yarim-fermuarli-triko-kazak-koyu-yesil-4238683-1/",
-   "once": 2299.99,
-   "simdi": 1149.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Vatkalı Asimetrik Crop Kadife Ceket Mücevh",
-   "u": "https://www.koton.com/vatkali-asimetrik-crop-kadife-ceket-mucevher-dugmeli-bisiklet-yaka-uzun-kollu-siyah-4231337-1/",
-   "once": 3599.99,
-   "simdi": 1899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dik Yaka Simli Mini Elbise Kısa Kollu Dar ",
-   "u": "https://www.koton.com/product/1647802/",
-   "once": 1699.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Hebert %100 Pamuk Yüz Havlusu - Kırmızı",
-   "u": "https://www.madamecoco.com/hebert-100-pamuk-yuz-havlusu-kirmizi-hvlu0000000290-375/",
-   "once": 299.99,
-   "simdi": 209.99
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Erkek Çocuk Lacivert Yağmur Çizmesi CC335 MENDI BO",
-   "u": "https://www.flo.com.tr/urun/igor-cc335-mendi-borreguito-lacivert-erkek-cocuk-yagmur-cizmesi-102278379",
-   "once": 2799.9,
-   "simdi": 2099.93
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Erkek Çocuk Sarı Yağmur Çizmesi CC335 MENDI BORREG",
-   "u": "https://www.flo.com.tr/urun/igor-cc335-mendi-borreguito-sari-erkek-cocuk-yagmur-cizmesi-102722095",
-   "once": 2749.9,
-   "simdi": 2062.43
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Kız Çocuk Kırmızı Yağmur Çizmesi SPLASH NAUTICO BO",
-   "u": "https://www.flo.com.tr/urun/igor-splash-nautico-borreguito-kirmizi-kiz-cocuk-yagmur-cizmesi-100518768",
-   "once": 2449.9,
-   "simdi": 1837.43
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Erkek Çocuk Mavi Yağmur Çizmesi SPLASH NAUTICO BOR",
-   "u": "https://www.flo.com.tr/urun/igor-splash-nautico-borreguito-mavi-erkek-cocuk-yagmur-cizmesi-100518773",
-   "once": 2449.9,
-   "simdi": 1837.43
-  },
-  {
-   "s": "flo",
-   "n": "Igor Igor Kız Çocuk Pembe Yağmur Çizmesi W10306 YOGI BORREGU",
-   "u": "https://www.flo.com.tr/urun/igor-w10306-yogi-borreguito-pembe-kiz-cocuk-yagmur-cizmesi-102055885",
-   "once": 2399.9,
-   "simdi": 1799.93
-  },
-  {
    "s": "sportive",
-   "n": "Nike Nike Strike24 Dri-Fit Erkek Kırmızı Spor Ceket FD7579-6",
-   "u": "https://www.sportive.com.tr/nike-strike24-dri-fit-erkek-kirmizi-spor-ceket-fd7579-657-1/",
-   "once": 2677.42,
-   "simdi": 2071.92
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Egyptian Cotton Yorgan Kılıfı",
-   "u": "https://www.marksandspencer.com.tr/ev-gri-saf-egyptian-cotton-yorgan-kilifi-10000001202855/",
-   "once": 3699.95,
-   "simdi": 2899.95
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Bebek Renk Bloklu Cepli Fermuarlı Kolsuz Ş",
-   "u": "https://www.koton.com/renk-bloklu-cepli-fermuarli-kolsuz-sisme-yelek-antrasit-4150416-1/",
-   "once": 999.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Messi House Of Tiro Erkek Beyaz Futbol Forma K",
-   "u": "https://www.sportive.com.tr/adidas-messi-house-of-tiro-erkek-beyaz-futbol-forma-kh0334-1/",
-   "once": 2749,
-   "simdi": 2199.2
-  },
-  {
-   "s": "sportive",
-   "n": "Columbia Columbia Basic Crew Erkek Siyah Outdoor Sweatshirt ",
-   "u": "https://www.sportive.com.tr/columbia-basic-crew-erkek-siyah-outdoor-sweatshirt-cs0204-010-1/",
-   "once": 3709.9,
-   "simdi": 2967.92
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Dri-Fit Academy 23 Erkek Siyah Futbol Forma DR1346",
-   "u": "https://www.sportive.com.tr/nike-dri-fit-academy-23-erkek-siyah-futbol-forma-dr1346-010/",
-   "once": 1899,
-   "simdi": 1519.2
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Dri-Fit Flex 9\" Erkek Siyah Antrenman Şort IF2182-",
-   "u": "https://www.sportive.com.tr/nike-dri-fit-flex-9-erkek-siyah-antrenman-sort-if2182-010/",
-   "once": 2299,
-   "simdi": 1839.2
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Z.N.E. Puffer Dolgulu Kadın Siyah Günlük Stil ",
-   "u": "https://www.sportive.com.tr/adidas-z-n-e-puffer-dolgulu-kadin-siyah-gunluk-stil-mont-kf7568-1/",
-   "once": 17699,
-   "simdi": 14159.2
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Long Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-amaze-puff-long-kapusonlu-kadin-kaz-tuyu-mont-p-52612",
-   "once": 24999,
-   "simdi": 21249.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/acik-pembe-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59854",
-   "once": 19999,
-   "simdi": 16999.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/yesil-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59856",
-   "once": 19999,
-   "simdi": 16999.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/koyu-pembe-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59873",
-   "once": 19999,
-   "simdi": 16999.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/kahve-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59880",
-   "once": 19999,
-   "simdi": 16999.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Heat Seal Mid Kapüşonlu Kadın Kaz Tüyü M",
-   "u": "https://www.columbia.com.tr/safari-amaze-puff-heat-seal-mid-kapusonlu-kadin-kaz-tuyu-mont-p-60346",
-   "once": 24999,
-   "simdi": 21249.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Sauvie Sky Quad Ic Erkek Parka",
-   "u": "https://www.columbia.com.tr/kahverengi-sauvie-sky-quad-ic-erkek-parka-p-60434",
-   "once": 59999.9,
-   "simdi": 50999.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Winter District II Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-winter-district-ii-erkek-3-in-1-mont-p-44911",
-   "once": 53999.9,
-   "simdi": 45899.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Winter District II Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/beton-gri-winter-district-ii-erkek-3-in-1-mont-p-59720",
-   "once": 53999.9,
-   "simdi": 45899.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Street Heights Erkek Kaz Tüyü Parka",
-   "u": "https://www.columbia.com.tr/siyah-street-heights-erkek-kaz-tuyu-parka-p-50447",
-   "once": 49999.9,
-   "simdi": 42499.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Roffe Ridge Down Heat Seal Kadın Kayak Montu",
-   "u": "https://www.columbia.com.tr/siyah-roffe-ridge-down-heat-seal-kadin-kayak-montu-p-60272",
-   "once": 49999.9,
-   "simdi": 42499.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Endevour Mountain Down Erkek Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-endevour-mountain-down-erkek-kaz-tuyu-mont-p-59939",
-   "once": 48999.9,
-   "simdi": 41649.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Endevour Mountain Down Erkek Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/bej-endevour-mountain-down-erkek-kaz-tuyu-mont-p-59949",
-   "once": 48999.9,
-   "simdi": 41649.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Roffe Ridge Down Kadın Kayak Montu",
-   "u": "https://www.columbia.com.tr/siyah-roffe-ridge-down-kadin-kayak-montu-p-61491",
-   "once": 47999.9,
-   "simdi": 40799.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Endevour Mountain Down Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-endevour-mountain-down-kadin-kaz-tuyu-mont-p-61647",
-   "once": 45999.9,
-   "simdi": 39099.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Arctic Crest Down Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-arctic-crest-down-kapusonlu-kadin-kaz-tuyu-mont-p-42148",
-   "once": 44999.9,
-   "simdi": 38249.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Cloudview Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/bej-cloudview-kapusonlu-kadin-kaz-tuyu-mont-p-52535",
-   "once": 44999.9,
-   "simdi": 38249.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Payton Pass II Kadın 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-payton-pass-ii-kadin-3-in-1-mont-p-51211",
-   "once": 43999.9,
-   "simdi": 37399.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Payton Pass II Kadın 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/koyu-yesil-payton-pass-ii-kadin-3-in-1-mont-p-60380",
-   "once": 43999.9,
-   "simdi": 37399.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Little Si II Insulated Kadın Parka",
-   "u": "https://www.columbia.com.tr/kahverengi-little-si-ii-insulated-kadin-parka-p-60976",
-   "once": 43999.9,
-   "simdi": 37399.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Mountain Croo III Mid Down Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-mountain-croo-iii-mid-down-kadin-kaz-tuyu-mont-p-59168",
-   "once": 42999.9,
-   "simdi": 36549.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Powder Keg Heat Seal Down Puffer Erkek Kaz Tüyü Mon",
-   "u": "https://www.columbia.com.tr/bej-powder-keg-heat-seal-down-puffer-erkek-kaz-tuyu-mont-p-61662",
-   "once": 39999.9,
-   "simdi": 33999.92
+   "n": "Nike Nike Academy Dri-Fit Erkek Mavi Spor Ceket DR1681-452",
+   "u": "https://www.sportive.com.tr/nike-academy-dri-fit-erkek-mavi-spor-ceket-dr1681-452/",
+   "once": 1599.2,
+   "simdi": 1119.92
   }
  ],
  "feedDegisti": true

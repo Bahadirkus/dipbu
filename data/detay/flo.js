@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-30T00:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-30T00:29", base: "", items: {
   "https://www.flo.com.tr/urun/igor-cc335-mendi-borreguito-sari-erkek-cocuk-yagmur-cizmesi-102722095": {"d":"Igor Mendi Borreguito Çocuk Kürklü Bot Igor Mendi Borreguito Çocuk Kürklü Bot, çocukların kış ve açık hava kullanımına uygun koruyucu ve konforlu detayları bir araya getirir. Kış, Yağmur, Günlük gibi kullanım alanlarına uyum sağlayan model, malzeme ve taban yapısıyla günlük kullanıma uyum sağlar."},
   "https://www.flo.com.tr/urun/igor-splash-nautico-borreguito-kirmizi-kiz-cocuk-yagmur-cizmesi-100518768": {"d":"Igor Splash Nautico Borreguito Çocuk Yağmur Çizmesi Igor Splash Nautico Borreguito Çocuk Yağmur Çizmesi, çocukların kış ve açık hava kullanımına uygun koruyucu ve konforlu detayları bir araya getirir."},
   "https://www.flo.com.tr/urun/igor-splash-nautico-borreguito-mavi-erkek-cocuk-yagmur-cizmesi-100518773": {"d":"Igor Splash Nautico Borreguito Çocuk Yağmur Çizmesi Igor Splash Nautico Borreguito Çocuk Yağmur Çizmesi, çocukların kış ve açık hava kullanımına uygun koruyucu ve konforlu detayları bir araya getirir."},
