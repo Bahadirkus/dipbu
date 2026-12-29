@@ -91,6 +91,17 @@ export function sepetFiyati(m, h, now) {
   return tekliMi(y, s[0], s[1], m) ? [s[0], s[1]] : [s[1], s[1]];
 }
 const yaz = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+/* Linens bazı ürünlerde "Sepette" yazmadan indirimli tutarı, ardından üstü çizili etiketi yazar: "… Yüz Havlusu Ekru 559,00 TL 1.129,00 TL" (yapılandırılmış fiyat 1.129'dur; tek ürünlük
+   sepet 1.129'dan 570 düşer; 29 Aralık 2026: sepet tutarı bulunmayan 129 sayfanın 38'i). Yalnız ürünün kendi adının hemen ardındaysa alınır: öneri kartı karışmaz. */
+function cizili(h, y, now, f) {
+  const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/), duz = v => v.replace(/&(?:#x27|#39|apos);/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " "); if (!m) return null;
+  let ad = ""; try { ad = duz(String(JSON.parse(m[1]).props.pageProps.product.productName || "")).trim(); } catch (e) { return null; }
+  const t = duz(y); for (let i = ad ? t.indexOf(ad) : -1; i >= 0; i = t.indexOf(ad, i + 1)) {
+    const x = new RegExp("^ " + TLY + " " + TLY + "(?! \\d)").exec(t.slice(i + ad.length, i + ad.length + 60)), b = x && f(x[1]);
+    if (x && Math.abs(f(x[2]) - now) < 0.01 && b > now * 0.2 && b < now) return [b, now, { t, i }];
+  }
+  return null;
+}
 function sepetOku(m, h, now) {
   if (!(now > 0)) return null;
   if (m === "saatsaat") {
@@ -101,7 +112,7 @@ function sepetOku(m, h, now) {
   const t = yaz(h);
   if (SONRA.has(m)) {   // sayfada etiket fiyatının ilk geçtiği yerin hemen ardında "Sepette" yazmalı: aynı fiyatlı öneri kartı karışmaz
     const y = t.replace(/(\d) , (\d{2}) TL/g, "$1,$2 TL"), f = v => +v.replace(/\./g, "").replace(",", "."), P = [...y.matchAll(new RegExp(TLY + "(?: Sepette " + TLY + ")?", "g"))].find(x => Math.abs(f(x[1]) - now) < 0.01), b = P && P[2] ? f(P[2]) : 0;
-    return b > now * 0.2 && b < now ? [b, now, { t: y, i: P.index }] : null;
+    return b > now * 0.2 && b < now ? [b, now, { t: y, i: P.index }] : m === "linens" ? cizili(h, y, now, f) : null;
   }
   const tl = v => m === "ms" ? +v : +v.replace(/\./g, "").replace(",", ".");
   if (K === 1) { const x = new RegExp(TLY + " Fiyat Alarmı Sepette %(\\d+) İndirim " + TLY).exec(t), b = x && Math.round(now * (100 - x[2])) / 100; return x && Math.abs(tl(x[1]) - now) < 1 && Math.abs(b - tl(x[3])) < 1 && b < now ? [b, now, { t, i: x.index }] : null; }
