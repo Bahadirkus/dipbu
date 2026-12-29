@@ -3,6 +3,7 @@
    (assets/app.js niyetUygula). Cevap gelmez ya da bozuk gelirse uygulama mesajı kendi kurallarıyla okur. Yazı saklanmaz. */
 import { cagir, yapay, yanit } from "./yapay.js";
 import { metinUsd } from "./maliyet.js";
+import { HIZMET_ISTEM, hizmetCevap } from "./hizmet.js";
 export const MODEL_ANLA = "@cf/deepseek-ai/deepseek-v4.1-flash-1214", anlaModeli = env => (env && env.MODEL_ANLA) || MODEL_ANLA;
 const RENK = ["siyah", "beyaz", "gri", "lacivert", "mavi", "yesil", "kahve", "bej", "krem", "kirmizi", "bordo", "pembe", "mor", "sari", "turuncu"];
 const IS = ["yeni", "degistir", "urun", "diger"], KISI = ["kadin", "erkek", "kiz", "oglan", "cocuk", "belirsiz"], ISLEM = ["degistir", "ekle", "cikar", "kalsin"];
@@ -13,7 +14,7 @@ is:
 - yeni: baştan bir kombin istiyor (kombin yap, ne giysem, bir yere/güne/kişiye giyim). Panelde kombin varken başka kişi, başka yer ya da "kombin bul/yap" diyorsa da yeni.
 - degistir: paneldeki kombini değiştiriyor (parça, renk, fiyat, beden, stil) ya da beğenmedi.
 - urun: kombin değil, tek bir ürün türüne bakmak istiyor ("3000 tl altı siyah bot", "siyah topuklu bakıyorum"). Panelde kombin varken "ayakkabı siyah olsun" urun değil degistir'dir.
-- diger: alışverişle ilgisiz.
+- diger: kombin ya da ürün istemiyor: selam, sohbet ya da soru (iade, kargo ücreti, sipariş, ödeme, üyelik, Dipbu Plus, jeton). "Kargo pantolon" üründür.
 kisi: kıyafeti giyecek kişi. Son mesajda yazıyorsa: kadin, erkek, kiz (kız çocuk), oglan (erkek çocuk), cocuk (cinsiyeti yazılmamış). 16 yaş ve üstü çocuk yetişkindir. Yazmıyorsa belirsiz. "Sevgilimle, arkadaşlarla gidiyorum" diyen kendisi giyer: belirsiz. "Eşime/eşim için": paneldeki kişinin karşı cinsi.
 yer, butce, beden, yas, magaza, mevsim: YALNIZ son mesajda yazıyorsa doldur; panelde ya da önceki mesajlarda olanı tekrarlama.
 yer: kombinin yeri ya da günü, en yakın olan: iş görüşmesi, toplantı, ofis, düğün, nişan, kına, mezuniyet, cenaze, akşam yemeği, randevu, doğum günü, bayram, konser, parti, yılbaşı, okul, günlük, hafta sonu, seyahat, tatil, plaj, spor, koşu, yoga, maç, kamp, kayak, evde rahat, hediye (yalnız hediye alacaksa). Yazmıyorsa boş. Mevlit, taziye: cenaze. Sinema, buluşma: randevu. Gezi: seyahat. Yalnız şehir, ülke, ada, bölge adı yazdıysa ("Roma kombini", "erkek Bali kombini yap"; Bali bir adadır): tatil; kayak merkezi: kayak.
@@ -36,7 +37,7 @@ parcalar: yalnız son mesajda değişmesi, kalması, eklenmesi ya da çıkması 
 - istenmeyen: o parçada istenmeyen özellik, renk ya da tür: "çok büyük olmasın": büyük; "siyah olmasın": siyah; "jean olmasın": jean; "çok kalın olmuş": kalın; "çok pahalı": pahalı.
 Özellik ya da renk istenmiyorsa islem cikar DEĞİL degistir'dir. "X istemem Y olsun": parca X, islem degistir, tur Y.
 arama: is urun ise kısa arama ("siyah bot 3000 TL altı").
-cevap: is diger ise bir kısa cümle; değilse boş.
+${HIZMET_ISTEM}
 
 Örnek. Panel: Kadın; üst: siyah kazak; ayakkabı: topuklu; çanta. Mesaj: "topuklu giyemem cantada cok büyük birde renkli olsun ayakkabı 39 numra"
 {"is":"degistir","kisi":"belirsiz","yer":"","gidilen":"","derece":0,"stil":[],"mevsim":"","renkli":true,"renk":"","ucuz":false,"butce":0,"beden":["39 numara"],"yas":0,"magaza":"","istemez":["topuklu"],"hepsi":false,"parcalar":[{"parca":"çanta","islem":"degistir","tur":"","renk":"","ton":"","ozellik":[],"istenmeyen":["büyük"]}],"arama":"","cevap":""}
@@ -88,7 +89,8 @@ export const anlaGovde = yazi => ({ messages: [{ role: "system", content: ANLA_I
 export async function anlaSor(env, g, D, olcu, sinav) {
   const o = anlaGovde(anlaYazi(g)), { r, model } = sinav ? { r: await cagir(env, sinav, o), model: sinav } : await yapay(env, "anla", anlaModeli(env), o, D);
   if (olcu) olcu.usd = metinUsd(model, r);
-  return anlaCevap(yanit(r), g.metin, g.ay);
+  const j = anlaCevap(yanit(r), g.metin, g.ay); if (j && j.is === "diger") j.cevap = await hizmetCevap(D, j, g.metin);   // işleyiş sorusunda modelin cümlesi değil, doğrulanmış metin
+  return j;
 }
 // Sınav (api/izleme.js): açık kadın kombini varken kız çocuk için renkli ve ucuz kombin isteği (iPhone'da yanlış anlaşılan mesaj)
 export async function anlaSina(env, m) {
