@@ -40,9 +40,25 @@ on:
         description: "1 ise yalnızca mağazaların kargo sayfaları okunur (tools/feed/kargo.js); hiçbir şey kaydedilmez"
         required: false
         default: ""
+      td:
+        description: "Tradedoubler program numaraları (boşlukla); doluysa yalnızca onların feed'i incelenir (tools/feed/td-tani.js), hiçbir şey kaydedilmez"
+        required: false
+        default: ""
 jobs:
+  tradedoubler:
+    if: ${{ inputs.td != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env:
+          TRADEDOUBLER_TOKEN: ${{ secrets.TRADEDOUBLER_TOKEN }}
+          TD: ${{ inputs.td }}
+        run: node tools/feed/td-tani.js $TD
   kargo:
-    if: ${{ inputs.kargo == '1' }}
+    if: ${{ inputs.kargo == '1' && inputs.td == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -51,7 +67,7 @@ jobs:
         with: { node-version: 22 }
       - run: cp data/products.js /tmp/p.js && node tools/feed/kargo.js /tmp/p.js && tail -n 1 /tmp/p.js
   tani:
-    if: ${{ inputs.kargo != '1' }}
+    if: ${{ inputs.kargo != '1' && inputs.td == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
