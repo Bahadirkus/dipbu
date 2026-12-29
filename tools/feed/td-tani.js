@@ -40,10 +40,12 @@ async function dokum(id, P) {
 (async () => {
   let hata = 0;
   try { const j = await al("productFeeds.json"); for (const f of j.feeds || []) if ((f.programs || []).length && f.active) yaz("FEED " + f.feedId + " " + f.name + " · " + f.numberOfProducts + " · " + new Date(f.lastModifiedTime).toISOString() + " · " + (f.programs || []).map(p => p.programId + " " + p.name).join(", ").slice(0, 80)); } catch (e) { yaz("feed listesi: " + e.message); }
-  for (const id of process.argv.slice(2).filter(x => /^\d+$/.test(x))) {
+  for (const ham of process.argv.slice(2).filter(x => /^\d+t?$/.test(x))) {
+    const id = ham.replace("t", ""), TEK = ham !== id;   // "44712t": yalnız 3 örnek teklif, tam dosya indirilmez (sürüm başına 3 indirme hakkı harcanmasın)
     yaz("\n=== feed " + id + " ===");
     try {
       const u = await al("products.json;fid=" + id + ";page=1;pageSize=3;limit=3;sourceproducturl=true"); for (const x of u.products || []) yaz("teklif: " + JSON.stringify((x.offers || [])[0]).slice(0, 1200));
+      if (TEK) continue;
       let P = null;
       for (let i = 0; i < 4 && !P; i++) { try { P = (await al("productsUnlimited.json;fid=" + id + ";sourceproducturl=true")).products; } catch (e) { yaz("tam dosya " + (i + 1) + ". deneme: " + e.message); if (/HTTP (403|429|400)/.test(e.message)) break; await bekle(20000); } }
       if (!P) { P = []; for (let s = 1; s <= 30; s++) { const x = await al("products.json;fid=" + id + ";page=" + s + ";pageSize=1000;limit=" + (s + 1) * 1000 + ";sourceproducturl=true").catch(e => { yaz("sayfa " + s + ": " + e.message); return {}; }), l = x.products || []; P.push(...l); if (l.length < 1000) break; } yaz("sayfa sayfa okunan: " + P.length + ", ayrı satır " + new Set(P.map(x => x.offers[0].sourceProductId)).size); }
