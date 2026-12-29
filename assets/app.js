@@ -4370,16 +4370,11 @@
      yazılamayan bir şey silinecekse önce söylenir. onay: pencerede kabul edilen ("1": cihazdakiler, "2": yazılamayanlar da). */
   let cikiyor = false;
   function cikisCiz() {   // açık pencere kapanır, sayfa baştan çizilir (pencerenin geçmiş kaydı geri alınınca tarayıcı eski kaydırma yerine dönüyordu)
-    if (document.getElementById("sheet")) { basaTut(); closeSheet(true); }
+    if (document.getElementById("sheet")) {
+      const basa = () => { if (window.scrollY) window.scrollTo(0, 0); }, birak = () => { window.removeEventListener("scroll", basa); window.removeEventListener("touchstart", birak); };
+      window.addEventListener("scroll", basa); window.addEventListener("touchstart", birak, { passive: true }); setTimeout(birak, 700); closeSheet(true);
+    }
     render({ scroll: 0 });
-  }
-  /* Sayfa başa (yer verildiyse oraya) alınır ve 0,7 sn orada tutulur: iPhone, kapanan pencerenin geçmiş kaydını geri alırken sayfayı
-     0,1-0,3 sn sonra eski yerine götürüyor (Filtrele > Beden > "ürünü göster"). Parmak, tekerlek ya da yeni sayfa hemen bırakır. */
-  let basaBirak = () => {};
-  function basaTut(yer) {
-    basaBirak(); const basa = () => { const y = yer ? yer() : 0; if (window.scrollY > y + 1) window.scrollTo(0, y); }, E = ["touchstart", "pointerdown", "wheel", "keydown"]; let s = 0;
-    basaBirak = () => { clearTimeout(s); window.removeEventListener("scroll", basa); E.forEach(e => window.removeEventListener(e, basaBirak)); basaBirak = () => {}; };
-    window.addEventListener("scroll", basa); E.forEach(e => window.addEventListener(e, basaBirak, { passive: true })); s = setTimeout(basaBirak, 700); basa();
   }
   async function uyeCikis(onay, dugme) {
     if (!UYE && onay !== "2" || cikiyor) return;   // "2": oturum sunucuda düşmüşse kayıt denemesi UYE'yi kapatır, onaylanan temizlik yine yapılır
@@ -10508,7 +10503,7 @@
   function onRoute() {
     const pen = acikPencere(), yerinde = AI_YERINDE; AI_YERINDE = false;
     if (pen) { const sh = pen.querySelector(".sheet"); PG.kay = sh ? sh.scrollTop : 0; PG.odak = document.activeElement; }
-    closeSheet(true); basaBirak();
+    closeSheet(true);
     let h = routeNow();
     /* Uygulamada (# adresleri) bağlantılar go()'dan geçmeden açılır: cinsiyetsiz liste adresine yeni gelindiyse (geri değil)
        hatırlanan cinsiyet burada adrese yazılır (sitede go() yazar) */
@@ -10539,11 +10534,12 @@
     const eskiYer = back && YER[no] != null ? YER[no] : back || onceki2 || (yerinde && h === "#/ai") ? scrollPos[h] : null;
     render({ scroll: eskiYer != null && (back || !ayniEkran) ? eskiYer : ayniEkran ? window.scrollY : 0, keepChips: ayniEkran, geri: back });
     if (back) { pencereDon(h); if (NATIVE && NP.DipbuGeri) requestAnimationFrame(() => requestAnimationFrame(() => { try { window.webkit.messageHandlers.dipbuGeri.postMessage({ y: "hazir" }); } catch (e) {} })); }   // geri gelinen sayfa çizildi
-    if (suzgecDegisti) basaTut(listeBasi);
+    if (suzgecDegisti) listeBasinaDon();
   }
-  function listeBasi() {      // ürün listesinin üst çubuğun hemen altına geldiği kaydırma yeri
-    const kutu = document.getElementById("pres"), bar = document.querySelector(".lbar"); if (!kutu) return window.scrollY;
-    const ust = bar ? parseFloat(getComputedStyle(bar).top) || 0 : 0; return Math.max(0, Math.round(kutu.getBoundingClientRect().top + window.scrollY - ust));
+  function listeBasinaDon() {
+    const kutu = document.getElementById("pres"), bar = document.querySelector(".lbar"); if (!kutu) return;
+    const ust = bar ? parseFloat(getComputedStyle(bar).top) || 0 : 0, hedef = Math.max(0, Math.round(kutu.getBoundingClientRect().top + window.scrollY - ust));
+    if (window.scrollY > hedef) window.scrollTo(0, hedef);
   }
   window.addEventListener("popstate", () => { if (!gecmisGeldi() && PATHS) { onRoute(); if (PG.ust) pencereBirak(); } });
   if (!PATHS) window.addEventListener("hashchange", () => { if (routeNow() !== current) onRoute(); if (PG.ust) pencereBirak(); });
