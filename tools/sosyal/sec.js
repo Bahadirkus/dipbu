@@ -1,6 +1,7 @@
 /* Günün kombini paylaşılabilir mi, açıklaması ne: yayındaki veriden (data/gunun-kombini.js, data/katalog). Uydurma yok: fiyatı, ürünü ya da
    mankeni doğrulanamayan kombin paylaşılmaz; sebebi yazılır. */
 "use strict";
+const tekIndirim = require("../tek-indirim");
 const AYAR = require("./ayar");
 const TR = 3 * 3600e3;
 const gunTR = (t = Date.now()) => new Date(t + TR).toISOString().slice(0, 10);
@@ -40,13 +41,13 @@ async function kombinGonderi(W, gun, cins, durum, satir, manken, simdi = Date.no
   if (G.parcalar.some(p => !G.mnk.some(m => m.img === p.img))) return red("mankende görünmeyen parça var");
   const M = (manken || []).filter(x => x.gun === gun && x.cins === cins && ozdes(x.u, u)).pop();
   if (!M) return red("mankenin görseli hazır değil ya da kombinle tam uyuşmuyor");
-  const parca = [];
+  const parca = [], tek = tekIndirim(G.parcalar);   // tek: mağaza sepet indirimini bu ürünlerden yalnız birine yapıyor, etiket fiyatı yazılır
   for (const p of G.parcalar) {   // kombindeki fiyat tam liraya yuvarlıdır; katalogdaki kuruşlu fiyat onu vermiyorsa iki veri uyuşmuyordur
     const r = await satir(p), ad = p.b + " " + temizAd(p.n);
     if (!r) return red("satışta bulunamayan ürün: " + ad);
     if (!(saat(Date.parse(r.at + ":00+03:00")) <= AYAR.enEskiSaat)) return red("fiyatı eski: " + ad);
     if (!(r.f > 0) || Math.round(r.f) !== p.f) return red("fiyatı doğrulanamadı: " + ad + " (" + p.f + " / " + r.f + ")");
-    parca.push({ ...p, tam: Math.ceil(r.f - 1e-6) });   // kuruş yazılmaz, yukarı yuvarlanır: gerçek fiyattan düşük görünmez
+    parca.push({ ...p, tam: tek.has(p) ? Math.ceil(p.et) : Math.ceil(r.f - 1e-6) });   // kuruş yazılmaz, yukarı yuvarlanır: gerçek fiyattan düşük görünmez
   }
   const toplam = parca.reduce((t, p) => t + p.tam, 0); if (toplam > AYAR.kombin.enCokTL) return red("toplam " + tl(toplam) + ", sınır " + tl(AYAR.kombin.enCokTL));
   const E = ((durum || {}).paket || {})[gun + "|" + cins], no = E && ozdes(E.u || [], u) ? E.no : ((durum || {}).no || 0) + 1;   // yarım kalan paylaşım aynı numarayla tamamlanır

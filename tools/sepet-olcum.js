@@ -54,11 +54,11 @@ const adres = { id: "a1", ad: "Deneme", soyad: "Test", eposta: "deneme@example.c
 if (/^[01]$/.test(process.env.ONAY || "")) adres.onay = +process.env.ONAY;   // mağazanın zorunlu kutuları kullanıcı adına işaretlensin mi; boşsa izin yok (275'ten önceki paketlerde eski kayıt gibi)
 // Siteden gelen sepet düzeltmesi (data/campaigns.js sonu): depodaki hâli denenir, uygulamanın siteden indirdiğinin yerine geçer
 const kp = fs.readFileSync(path.join(__dirname, "..", "data", "campaigns.js"), "utf8"), yama = kp.slice(kp.indexOf("(function () {\n  const W = typeof window !== \"undefined\" ? window : globalThis, C ="));
-const js = `(function(){var K={"ir-cart":${JSON.stringify(sepet)},${cs.length ? `"ir-katsnap":${JSON.stringify(kopya)},` : ""}${process.env.KENDI_ADRES ? "" : `"ir-addr":${JSON.stringify({ s: 2, l: [adres], v: "a1", ep: [adres.eposta], on: process.env.ONAY === "1" ? 1 : 0 })},`}"ir-kayit":1,"ir-tam":${process.env.TAM ? 1 : 0},"ir-ortak":${process.env.ORTAK ? 1 : 0},"ir-onb":1};
+const js = `(function(){window.TEK_INDIRIM=window.TEK_INDIRIM||{hatemoglu:1,tac:25};var K={"ir-cart":${JSON.stringify(sepet)},${cs.length ? `"ir-katsnap":${JSON.stringify(kopya)},` : ""}${process.env.KENDI_ADRES ? "" : `"ir-addr":${JSON.stringify({ s: 2, l: [adres], v: "a1", ep: [adres.eposta], on: process.env.ONAY === "1" ? 1 : 0 })},`}"ir-kayit":1,"ir-tam":${process.env.TAM ? 1 : 0},"ir-ortak":${process.env.ORTAK ? 1 : 0},"ir-onb":1};
 if(!sessionStorage.getItem("olcum")){sessionStorage.setItem("olcum","1");for(var k in K)localStorage.setItem(k,JSON.stringify(K[k]));location.reload();return}
 if(window.__olcum)return;window.__olcum=1;
 ${yama}
-location.hash="#/sepet";var i=0,t=setInterval(function(){var b=document.querySelector('[data-cart-auto="${s}"]');if(b){clearInterval(t);b.click()}else if(++i>120)clearInterval(t);else if(i%16===0){location.hash="#/";setTimeout(function(){location.hash="#/sepet"},250)}},500)})();0`;
+location.hash="#/sepet";var i=0,t=setInterval(function(){var b=document.querySelector('[data-cart-auto="${s}"]');if(b){clearInterval(t);setTimeout(function(){window.__once=(document.getElementById("app")||{}).innerText||"";(document.querySelector('[data-cart-auto="${s}"]')||b).click()},4000)}else if(++i>120)clearInterval(t);else if(i%16===0){location.hash="#/";setTimeout(function(){location.hash="#/sepet"},250)}},500)})();0`;
 console.error(process.env.CESIT ? "URUN " + JSON.stringify(sec.map(x => ({ u: x.u, sz: x.sec != null ? x.sec : "", n: x.n, f: x.now }))) : sepet.map(x => x.sz + " " + x.u).join("\n"));
 process.stdout.write(Buffer.from(js).toString("base64"));
 })().catch(e => { console.error(e.message); process.exit(2); });
