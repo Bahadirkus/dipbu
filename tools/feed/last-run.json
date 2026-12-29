@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T16:34:07.271Z",
+ "at": "2026-12-29T16:47:08.134Z",
  "stores": [
   {
    "store": "colins",
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 5349,
     "feedBeden": 5349,
@@ -187,12 +187,12 @@
    "lm": "Mon, 28 Dec 2026 21:05:49 GMT",
    "items": 1430,
    "products": 1430,
-   "rows": 521,
+   "rows": 556,
    "kat": 1369,
    "sayac": {
-    "gercek": 228,
+    "gercek": 277,
     "sahte": 0,
-    "yeni": 1202,
+    "yeni": 1153,
     "toplu": 0
    },
    "kesik": {},
@@ -266,13 +266,6 @@
       "gizli": 3
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "uyuyor",
-    "art": 505,
-    "az": 228,
-    "ort": 1430,
-    "kayip": 34
    }
   },
   {
@@ -387,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 8960,
     "feedBeden": 8956,
@@ -576,7 +569,7 @@
     "toplu": 2313
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 2233,
     "feedBeden": 0,
@@ -621,7 +614,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 8,
    "beden": {
     "bedenli": 19909,
     "feedBeden": 19901,
@@ -724,7 +717,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 5530,
     "feedBeden": 0,
@@ -862,7 +855,7 @@
    "items": 4195,
    "products": 4195,
    "rows": 900,
-   "kat": 4123,
+   "kat": 4124,
    "sayac": {
     "gercek": 686,
     "sahte": 0,
@@ -877,11 +870,11 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 3401,
-    "dolu": 3141,
+    "dolu": 3142,
     "sayfaTek": 0,
-    "gizli": 71,
+    "gizli": 70,
     "neden": {
-     "okuma-eski": 49,
+     "okuma-eski": 48,
      "henuz-okunmadi": 22
     },
     "kat": {
@@ -927,8 +920,8 @@
      },
      "bot": {
       "toplam": 69,
-      "dolu": 67,
-      "gizli": 2
+      "dolu": 68,
+      "gizli": 1
      },
      "ceket": {
       "toplam": 161,
@@ -980,7 +973,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 7620,
     "feedBeden": 7615,
@@ -1073,15 +1066,15 @@
    "items": 42475,
    "products": 6988,
    "rows": 900,
-   "kat": 9129,
+   "kat": 9128,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9122,
+    "yeni": 9121,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 8360,
     "feedBeden": 8354,
@@ -1187,7 +1180,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1217,7 +1210,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1310,7 +1303,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5779,
     "feedBeden": 5777,
@@ -1406,7 +1399,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
     "bedenli": 5828,
     "feedBeden": 5828,
@@ -1528,7 +1521,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "kutahyaporselen",
@@ -1599,7 +1592,7 @@
      5458,
      5458,
      5458,
-     5458,
+     5443,
      5443,
      5443,
      5443,
@@ -1613,7 +1606,6 @@
     "s": [
      6723,
      6723,
-     6723,
      6722,
      6722,
      6722,
@@ -1624,12 +1616,12 @@
      6382,
      6382,
      6380,
+     6380,
      6380
     ]
    },
    "columbia": {
     "s": [
-     1348,
      1348,
      1348,
      1429,
@@ -1642,6 +1634,7 @@
      1429,
      1429,
      1369,
+     1369,
      1369
     ]
    },
@@ -1653,7 +1646,7 @@
      3089,
      3089,
      3089,
-     3089,
+     3073,
      3073,
      3073,
      3073,
@@ -1671,7 +1664,7 @@
      10255,
      10255,
      10255,
-     10255,
+     10212,
      10212,
      10212,
      10212,
@@ -1689,19 +1682,18 @@
      2068,
      2068,
      2068,
-     2068,
      2065,
      2065,
      2063,
      2063,
      2063,
      2059,
+     2059,
      2059
     ]
    },
    "hotic": {
     "s": [
-     2553,
      2553,
      2553,
      2560,
@@ -1714,6 +1706,7 @@
      2561,
      2561,
      2554,
+     2554,
      2554
     ]
    },
@@ -1725,7 +1718,7 @@
      22628,
      22628,
      22628,
-     22628,
+     22766,
      22766,
      22766,
      22766,
@@ -1743,7 +1736,7 @@
      7330,
      7330,
      7330,
-     7330,
+     7348,
      7348,
      7348,
      7348,
@@ -1761,7 +1754,7 @@
      3894,
      3894,
      3894,
-     3894,
+     3868,
      3868,
      3868,
      3868,
@@ -1773,7 +1766,6 @@
    },
    "jeanslab": {
     "s": [
-     1365,
      1387,
      1360,
      4129,
@@ -1786,7 +1778,8 @@
      4122,
      4122,
      4122,
-     4123
+     4123,
+     4124
     ]
    },
    "gap": {
@@ -1797,7 +1790,7 @@
      8184,
      8184,
      8184,
-     8184,
+     8185,
      8185,
      8185,
      8185,
@@ -1811,7 +1804,6 @@
     "s": [
      9176,
      9176,
-     9176,
      9156,
      9156,
      9156,
@@ -1822,12 +1814,12 @@
      9129,
      9129,
      9129,
-     9129
+     9129,
+     9128
     ]
    },
    "saatsaat": {
     "s": [
-     12583,
      12583,
      12583,
      12583,
@@ -1839,6 +1831,7 @@
      12586,
      12586,
      12586,
+     12582,
      12582,
      12582
     ]
@@ -1851,7 +1844,7 @@
      8576,
      8576,
      8576,
-     8576,
+     8570,
      8570,
      8570,
      8570,
@@ -1869,7 +1862,7 @@
      70,
      70,
      70,
-     70,
+     69,
      69,
      69,
      69,
@@ -1883,7 +1876,6 @@
     "s": [
      6171,
      6171,
-     6171,
      6166,
      6166,
      6166,
@@ -1893,6 +1885,7 @@
      6200,
      6200,
      6200,
+     6197,
      6197,
      6197
     ]
@@ -1905,7 +1898,7 @@
      6227,
      6227,
      6227,
-     6227,
+     6258,
      6258,
      6258,
      6258,
@@ -1918,7 +1911,6 @@
    "tac": {
     "s": [
      1162,
-     1162,
      1047,
      1047,
      1047,
@@ -1930,12 +1922,12 @@
      1046,
      1046,
      1039,
+     1039,
      1039
     ]
    },
    "linens": {
     "s": [
-     1205,
      1205,
      1205,
      1203,
@@ -1948,6 +1940,7 @@
      1203,
      1203,
      1198,
+     1198,
      1198
     ]
    },
@@ -1959,7 +1952,7 @@
      3430,
      3430,
      3430,
-     3430,
+     3417,
      3417,
      3417,
      3417,
@@ -1973,7 +1966,6 @@
     "s": [
      504,
      504,
-     504,
      502,
      502,
      502,
@@ -1983,6 +1975,7 @@
      502,
      502,
      501,
+     499,
      499,
      499
     ]
@@ -2008,359 +2001,352 @@
    ]
   }
  },
- "bedenAt": "2026-12-29T16:32:03.585Z",
+ "bedenAt": "2026-12-29T16:45:03.298Z",
  "bedenGizle": "true",
- "dusen": 228,
+ "dusen": 49,
  "dusenler": [
   {
    "s": "columbia",
-   "n": "Columbia Amazesweats Heavyweight Crew Kadın Sweatshirt",
-   "u": "https://www.columbia.com.tr/bej-amazesweats-heavyweight-crew-kadin-sweatshirt-p-60900",
+   "n": "Columbia Mighty Mogul III Çocuk Kayak Montu",
+   "u": "https://www.columbia.com.tr/antrasit-melanj-mighty-mogul-iii-cocuk-kayak-montu-p-52857",
+   "once": 15999.9,
+   "simdi": 13599.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Amazesweats Heavyweight Kadın Eşofman Altı",
+   "u": "https://www.columbia.com.tr/bej-amazesweats-heavyweight-kadin-esofman-alti-p-61023",
    "once": 6299.1,
    "simdi": 5949.15
   },
   {
    "s": "columbia",
-   "n": "Columbia Amazetrench Kadın Yağmurluk",
-   "u": "https://www.columbia.com.tr/kahverengi-amazetrench-kadin-yagmurluk-p-60059",
-   "once": 14399.1,
-   "simdi": 13599.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Heat Seal Mid Kapüşonlu Kadın Kaz Tüyü M",
-   "u": "https://www.columbia.com.tr/siyah-amaze-puff-heat-seal-mid-kapusonlu-kadin-kaz-tuyu-mont-p-60330",
-   "once": 22499.1,
-   "simdi": 21249.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Heat Seal Mid Kapüşonlu Kadın Kaz Tüyü M",
-   "u": "https://www.columbia.com.tr/bej-amaze-puff-heat-seal-mid-kapusonlu-kadin-kaz-tuyu-mont-p-60338",
-   "once": 22499.1,
-   "simdi": 21249.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Amaze Puff Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/bej-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59864",
-   "once": 17999.1,
-   "simdi": 16999.15
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Citadell Mountain Erkek Yağmurluk",
-   "u": "https://www.columbia.com.tr/yesil-citadell-mountain-erkek-yagmurluk-p-60739",
-   "once": 58499.91,
-   "simdi": 55249.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Citadell Mountain Kadın Yağmurluk",
-   "u": "https://www.columbia.com.tr/yesil-citadell-mountain-kadin-yagmurluk-p-61482",
-   "once": 53999.91,
-   "simdi": 50999.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Cascade Peak Vı Interchange Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/bej-cascade-peak-vi-interchange-erkek-3-in-1-mont-p-45014",
-   "once": 49499.91,
-   "simdi": 46749.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Cascade Peak Vı Interchange Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-cascade-peak-vi-interchange-erkek-3-in-1-mont-p-45018",
-   "once": 49499.91,
-   "simdi": 46749.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Citadell Mountain Shell Erkek Kayak Tulumu",
-   "u": "https://www.columbia.com.tr/siyah-citadell-mountain-shell-erkek-kayak-tulumu-p-59257",
-   "once": 49499.91,
-   "simdi": 46749.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Arctic Crest Down Kapüşonlu Erkek Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-arctic-crest-down-kapusonlu-erkek-kaz-tuyu-mont-p-44567",
-   "once": 44999.91,
-   "simdi": 42499.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Roffe Ridge Down Heat Seal Kadın Kayak Montu",
-   "u": "https://www.columbia.com.tr/yesil-roffe-ridge-down-heat-seal-kadin-kayak-montu-p-60283",
-   "once": 44999.91,
-   "simdi": 42499.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Cloudview Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-cloudview-kapusonlu-kadin-kaz-tuyu-mont-p-60228",
+   "n": "Columbia Harmony Falls Kadın Kaz Tüyü Parka",
+   "u": "https://www.columbia.com.tr/bej-harmony-falls-kadin-kaz-tuyu-parka-p-53184",
    "once": 40499.91,
    "simdi": 38249.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Mountain Croo III Mid Down Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/ekru-mountain-croo-iii-mid-down-kadin-kaz-tuyu-mont-p-59167",
-   "once": 38699.91,
-   "simdi": 36549.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Bugaboo II 1986 Erkek 3 In 1 Mont",
-   "u": "https://www.columbia.com.tr/yesil-bugaboo-ii-1986-erkek-3-in-1-mont-p-61188",
-   "once": 35999.91,
-   "simdi": 33999.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Whirlibird V Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-whirlibird-v-erkek-3-in-1-mont-p-44242",
-   "once": 33299.91,
-   "simdi": 31449.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Whirlibird V Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/hazar-mavisi-whirlibird-v-erkek-3-in-1-mont-p-60689",
-   "once": 33299.91,
-   "simdi": 31449.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Whirlibird V Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/beton-gri-whirlibird-v-erkek-3-in-1-mont-p-60691",
-   "once": 33299.91,
-   "simdi": 31449.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Whirlibird V Erkek 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/kirmizi-whirlibird-v-erkek-3-in-1-mont-p-60696",
-   "once": 33299.91,
-   "simdi": 31449.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Whirlibird V Printed Erkek 3 In 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-whirlibird-v-printed-erkek-3-in-1-mont-p-62911",
-   "once": 33299.91,
-   "simdi": 31449.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Whirlibird V Kadın 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-whirlibird-v-kadin-3-in-1-mont-p-42818",
-   "once": 31499.91,
-   "simdi": 29749.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Payton Pass II Insulated Kadın Mont",
-   "u": "https://www.columbia.com.tr/siyah-payton-pass-ii-insulated-kadin-mont-p-52426",
-   "once": 31499.91,
-   "simdi": 29749.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Bomb Point Erkek Softshell",
-   "u": "https://www.columbia.com.tr/metal-yesil-bomb-point-erkek-softshell-p-59656",
-   "once": 31499.91,
-   "simdi": 29749.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Trailborne Insulated Kadın Mont",
-   "u": "https://www.columbia.com.tr/siyah-trailborne-insulated-kadin-mont-p-61499",
-   "once": 31499.91,
-   "simdi": 29749.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Whirlibird V Kadın 3 İn 1 Mont",
-   "u": "https://www.columbia.com.tr/acik-pembe-whirlibird-v-kadin-3-in-1-mont-p-61790",
-   "once": 31499.91,
-   "simdi": 29749.92
-  },
-  {
-   "s": "columbia",
    "n": "Columbia Bugaboo IV Fleece Erkek 3 In 1 Mont",
-   "u": "https://www.columbia.com.tr/hazar-mavisi-bugaboo-iv-fleece-erkek-3-in-1-mont-p-60119",
+   "u": "https://www.columbia.com.tr/cagla-yesili-bugaboo-iv-fleece-erkek-3-in-1-mont-p-60105",
    "once": 30149.91,
    "simdi": 28474.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Landroamer Puffer Erkek Mont",
-   "u": "https://www.columbia.com.tr/siyah-landroamer-puffer-erkek-mont-p-45846",
-   "once": 29699.91,
-   "simdi": 28049.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Corelite Kapüşonlu Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/siyah-corelite-kapusonlu-kadin-kaz-tuyu-mont-p-61732",
-   "once": 29249.91,
-   "simdi": 27624.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Bugaboo IV Fleece Kadın 3 In 1 Mont",
-   "u": "https://www.columbia.com.tr/yesil-bugaboo-iv-fleece-kadin-3-in-1-mont-p-60916",
+   "n": "Columbia Grand Trek IV Down Kapüşonlu Erkek Kaz Tüyü Mont",
+   "u": "https://www.columbia.com.tr/siyah-grand-trek-iv-down-kapusonlu-erkek-kaz-tuyu-mont-p-62755",
    "once": 28799.91,
    "simdi": 27199.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Bugaboo IV Fleece Kadın 3 In 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-bugaboo-iv-fleece-kadin-3-in-1-mont-p-60934",
-   "once": 28799.91,
-   "simdi": 27199.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Street Heights Erkek Mont",
-   "u": "https://www.columbia.com.tr/yesil-street-heights-erkek-mont-p-61205",
-   "once": 28349.91,
-   "simdi": 26774.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Terwilliger Trail Heat Seal Hdd Kadın Mont",
-   "u": "https://www.columbia.com.tr/hazar-mavisi-terwilliger-trail-heat-seal-hdd-kadin-mont-p-63203",
+   "n": "Columbia Grand Trek III Down Kadın Kaz Tüyü Mont",
+   "u": "https://www.columbia.com.tr/yesil-grand-trek-iii-down-kadin-kaz-tuyu-mont-p-59208",
    "once": 26999.91,
    "simdi": 25499.92
   },
   {
    "s": "columbia",
    "n": "Columbia Oak Harbor II Insulated Erkek Mont",
-   "u": "https://www.columbia.com.tr/pfg-lacivert-oak-harbor-ii-insulated-erkek-mont-p-46024",
+   "u": "https://www.columbia.com.tr/cagla-yesili-oak-harbor-ii-insulated-erkek-mont-p-46019",
    "once": 25199.91,
    "simdi": 23799.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Delta Ridge II Long Down Kadın Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/cagla-yesili-delta-ridge-ii-long-down-kadin-kaz-tuyu-mont-p-41928",
+   "n": "Columbia Last Tracks III Erkek Kayak Montu",
+   "u": "https://www.columbia.com.tr/siyah-last-tracks-iii-erkek-kayak-montu-p-61138",
    "once": 24299.91,
    "simdi": 22949.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Sauvie Sky Bomber Kadın Mont",
-   "u": "https://www.columbia.com.tr/parlak-turuncu-sauvie-sky-bomber-kadin-mont-p-61117",
-   "once": 24299.91,
-   "simdi": 22949.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Peakfreak Titanium Outdry Mid Erkek Kısa Bot",
-   "u": "https://www.columbia.com.tr/siyah-peakfreak-titanium-outdry-mid-erkek-kisa-bot-p-61945",
-   "once": 23399.91,
-   "simdi": 22099.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Hikebound II Insulated Erkek Mont",
-   "u": "https://www.columbia.com.tr/siyah-hikebound-ii-insulated-erkek-mont-p-44622",
-   "once": 22499.91,
-   "simdi": 21249.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Labyrinth Loop II Kapüşonlu Erkek Mont",
-   "u": "https://www.columbia.com.tr/pfg-lacivert-labyrinth-loop-ii-kapusonlu-erkek-mont-p-45318",
-   "once": 22499.91,
-   "simdi": 21249.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Peakfreak Titanium Outdry Erkek Ayakkabı",
-   "u": "https://www.columbia.com.tr/siyah-peakfreak-titanium-outdry-erkek-ayakkabi-p-59086",
-   "once": 22499.91,
-   "simdi": 21249.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Watertight Erkek 3 In 1 Mont",
-   "u": "https://www.columbia.com.tr/siyah-watertight-erkek-3-in-1-mont-p-59901",
-   "once": 22499.91,
-   "simdi": 21249.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Hikebound II Insulated Erkek Mont",
-   "u": "https://www.columbia.com.tr/cagla-yesili-hikebound-ii-insulated-erkek-mont-p-60360",
-   "once": 22499.91,
-   "simdi": 21249.92
   },
   {
    "s": "columbia",
    "n": "Columbia Hikebound II Long Insulated Kadın Mont",
-   "u": "https://www.columbia.com.tr/siyah-hikebound-ii-long-insulated-kadin-mont-p-41858",
-   "once": 22049.91,
-   "simdi": 20824.92
-  },
-  {
-   "s": "columbia",
-   "n": "Columbia Joy Peak II Mid Kadın Mont",
-   "u": "https://www.columbia.com.tr/bej-joy-peak-ii-mid-kadin-mont-p-46050",
+   "u": "https://www.columbia.com.tr/koyu-bordo-hikebound-ii-long-insulated-kadin-mont-p-62963",
    "once": 22049.91,
    "simdi": 20824.92
   },
   {
    "s": "columbia",
    "n": "Columbia Peakfreak Titanium Outdry Kadın Ayakkabı",
-   "u": "https://www.columbia.com.tr/siyah-peakfreak-titanium-outdry-kadin-ayakkabi-p-60490",
+   "u": "https://www.columbia.com.tr/antrasit-melanj-peakfreak-titanium-outdry-kadin-ayakkabi-p-60500",
    "once": 21599.91,
    "simdi": 20399.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Winter District Erkek Kayak Pantolonu",
-   "u": "https://www.columbia.com.tr/siyah-winter-district-erkek-kayak-pantolonu-p-50453",
-   "once": 21149.91,
-   "simdi": 19974.92
+   "n": "Columbia Tellurix Titanium Outdry Mid Erkek Kısa Bot",
+   "u": "https://www.columbia.com.tr/siyah-tellurix-titanium-outdry-mid-erkek-kisa-bot-p-62045",
+   "once": 21599.91,
+   "simdi": 20399.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Delta Ridge II Down Kapüşonlu Erkek Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/cagla-yesili-delta-ridge-ii-down-kapusonlu-erkek-kaz-tuyu-mont-p-44526",
+   "n": "Columbia Tennent Mountain Softshell Erkek Pantolon",
+   "u": "https://www.columbia.com.tr/cagla-yesili-tennent-mountain-softshell-erkek-pantolon-p-60202",
    "once": 20699.91,
    "simdi": 19549.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Delta Ridge II Down Kapüşonlu Erkek Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/pfg-lacivert-delta-ridge-ii-down-kapusonlu-erkek-kaz-tuyu-mont-p-44539",
-   "once": 20699.91,
-   "simdi": 19549.92
+   "n": "Columbia Konos Speed Trail Atr Erkek Ayakkabı",
+   "u": "https://www.columbia.com.tr/pembe-konos-speed-trail-atr-erkek-ayakkabi-p-61967",
+   "once": 20249.91,
+   "simdi": 19124.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Delta Ridge II Down Kapüşonlu Erkek Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/bej-delta-ridge-ii-down-kapusonlu-erkek-kaz-tuyu-mont-p-44566",
-   "once": 20699.91,
-   "simdi": 19549.92
+   "n": "Columbia Delta Ridge II Down Kapüşonlu Kadın Kaz Tüyü Mont",
+   "u": "https://www.columbia.com.tr/cagla-yesili-delta-ridge-ii-down-kapusonlu-kadin-kaz-tuyu-mont-p-51000",
+   "once": 18899.91,
+   "simdi": 17849.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Delta Ridge II Down Kapüşonlu Erkek Kaz Tüyü Mont",
-   "u": "https://www.columbia.com.tr/hazar-mavisi-delta-ridge-ii-down-kapusonlu-erkek-kaz-tuyu-mont-p-60620",
-   "once": 20699.91,
-   "simdi": 19549.92
+   "n": "Columbia Landroamer Puffer Erkek Yelek",
+   "u": "https://www.columbia.com.tr/kahve-landroamer-puffer-erkek-yelek-p-59046",
+   "once": 17999.91,
+   "simdi": 16999.92
   },
   {
    "s": "columbia",
-   "n": "Columbia Timberline Tough Erkek Mont",
-   "u": "https://www.columbia.com.tr/siyah-timberline-tough-erkek-mont-p-61196",
-   "once": 20699.91,
-   "simdi": 19549.92
+   "n": "Columbia Powder Lite II Erkek Mont",
+   "u": "https://www.columbia.com.tr/koyu-gri-melanj-powder-lite-ii-erkek-mont-p-62474",
+   "once": 17999.91,
+   "simdi": 16999.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Fairbanks Omni-Heat Erkek Kısa Bot",
+   "u": "https://www.columbia.com.tr/siyah-fairbanks-omni-heat-erkek-kisa-bot-p-42706",
+   "once": 17099.91,
+   "simdi": 16149.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Joy Peak II Tam Fermuarlı Kadın Mont",
+   "u": "https://www.columbia.com.tr/bej-krem-joy-peak-ii-tam-fermuarli-kadin-mont-p-61857",
+   "once": 17099.91,
+   "simdi": 16149.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Konos Trs Erkek Ayakkabı",
+   "u": "https://www.columbia.com.tr/titanium-gri-konos-trs-erkek-ayakkabi-p-51085",
+   "once": 16199.91,
+   "simdi": 15299.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Marquam Peak Fusion II Çocuk Parka",
+   "u": "https://www.columbia.com.tr/antrasit-melanj-marquam-peak-fusion-ii-cocuk-parka-p-51188",
+   "once": 16199.91,
+   "simdi": 15299.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Peakfreak Hera II Outdry Kadın Ayakkabı",
+   "u": "https://www.columbia.com.tr/yesil-peakfreak-hera-ii-outdry-kadin-ayakkabi-p-60433",
+   "once": 15299.91,
+   "simdi": 14449.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Minx IV Kadın Kar Botu",
+   "u": "https://www.columbia.com.tr/siyah-minx-iv-kadin-kar-botu-p-42994",
+   "once": 14399.91,
+   "simdi": 13599.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Sauvie Sky Uplander Erkek Yelek",
+   "u": "https://www.columbia.com.tr/kahverengi-sauvie-sky-uplander-erkek-yelek-p-60595",
+   "once": 13499.91,
+   "simdi": 12749.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Snowtrot Mid Kadın Kar Botu",
+   "u": "https://www.columbia.com.tr/antrasit-melanj-snowtrot-mid-kadin-kar-botu-p-41959",
+   "once": 13049.91,
+   "simdi": 12324.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Firecamp Kadın Kısa Bot",
+   "u": "https://www.columbia.com.tr/siyah-firecamp-kadin-kisa-bot-p-42862",
+   "once": 13049.91,
+   "simdi": 12324.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Pike Lake II Kapüşonlu Çocuk Mont",
+   "u": "https://www.columbia.com.tr/mor-pike-lake-ii-kapusonlu-cocuk-mont-p-59343",
+   "once": 12149.91,
+   "simdi": 11474.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Back Beauty Warm Softshell Pant Kadın Pantolon",
+   "u": "https://www.columbia.com.tr/siyah-back-beauty-warm-softshell-pant-kadin-pantolon-p-62803",
+   "once": 12149.91,
+   "simdi": 11474.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Superior Summit Grid Tam Fermuarlı Erkek Polar Üst",
+   "u": "https://www.columbia.com.tr/kirmizi-superior-summit-grid-tam-fermuarli-erkek-polar-ust-p-60843",
+   "once": 11699.91,
+   "simdi": 11049.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Firecamp Fleece III Erkek Ayakkabı",
+   "u": "https://www.columbia.com.tr/yesil-firecamp-fleece-iii-erkek-ayakkabi-p-53114",
+   "once": 10799.91,
+   "simdi": 10199.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Sweater Weather Yarım Fermuarlı Erkek Polar Üst",
+   "u": "https://www.columbia.com.tr/siyah-sweater-weather-yarim-fermuarli-erkek-polar-ust-p-62030",
+   "once": 10349.91,
+   "simdi": 9774.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Roc Tech Straight Leg Kadın Pantolon",
+   "u": "https://www.columbia.com.tr/kahve-roc-tech-straight-leg-kadin-pantolon-p-59616",
+   "once": 9899.91,
+   "simdi": 9349.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Powder Lite II Kapüşonlu Çocuk Mont",
+   "u": "https://www.columbia.com.tr/siyah-powder-lite-ii-kapusonlu-cocuk-mont-p-61925",
+   "once": 9899.91,
+   "simdi": 9349.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Helvetia II Printed Half Snap Erkek Polar Üst",
+   "u": "https://www.columbia.com.tr/cagla-yesili-helvetia-ii-printed-half-snap-erkek-polar-ust-p-61102",
+   "once": 8999.91,
+   "simdi": 8499.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Stealth Spring Lined Erkek Şort",
+   "u": "https://www.columbia.com.tr/mavi-stealth-spring-lined-erkek-sort-p-61192",
+   "once": 8099.91,
+   "simdi": 7649.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Roc Ripstop Jogger Kadın Pantolon",
+   "u": "https://www.columbia.com.tr/kahve-roc-ripstop-jogger-kadin-pantolon-p-50353",
+   "once": 7199.91,
+   "simdi": 6799.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Csc Boxy Brand Erkek Kapüşonlu Sweatshirt",
+   "u": "https://www.columbia.com.tr/siyah-csc-boxy-brand-erkek-kapusonlu-sweatshirt-p-54319",
+   "once": 6929.91,
+   "simdi": 6544.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Glennaker II Sherpa Lined Çocuk Yağmurluk",
+   "u": "https://www.columbia.com.tr/cagla-yesili-glennaker-ii-sherpa-lined-cocuk-yagmurluk-p-52812",
+   "once": 6299.91,
+   "simdi": 5949.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Driventure Erkek Teknik Kısa Kollu T-Shirt",
+   "u": "https://www.columbia.com.tr/bej-driventure-erkek-teknik-kisa-kollu-t-shirt-p-57173",
+   "once": 6299.91,
+   "simdi": 5949.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Fast Trek III Yarım Fermuarlı Erkek Polar",
+   "u": "https://www.columbia.com.tr/koyu-gri-melanj-fast-trek-iii-yarim-fermuarli-erkek-polar-p-44671",
+   "once": 5399.91,
+   "simdi": 5099.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia West Bend Tam Fermuarlı Çocuk Polar Üst",
+   "u": "https://www.columbia.com.tr/bej-krem-west-bend-tam-fermuarli-cocuk-polar-ust-p-52286",
+   "once": 5399.91,
+   "simdi": 5099.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Timber Crest Mtr Tam Fermuarlı Erkek Polar Üst",
+   "u": "https://www.columbia.com.tr/yesil-timber-crest-mtr-tam-fermuarli-erkek-polar-ust-p-59008",
+   "once": 5399.91,
+   "simdi": 5099.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Basin Trail III Tam Fermuarlı Erkek Polar Üst",
+   "u": "https://www.columbia.com.tr/pfg-lacivert-basin-trail-iii-tam-fermuarli-erkek-polar-ust-p-22428",
+   "once": 4949.91,
+   "simdi": 4674.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Columbia Çift Klipsli 2'Li Karabina",
+   "u": "https://www.columbia.com.tr/siyah-columbia-cift-klipsli-2li-karabina-p-41495",
+   "once": 3959.91,
+   "simdi": 3739.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Glacial IV Yarım Fermuarlı Kadın Polar Üst",
+   "u": "https://www.columbia.com.tr/siyah-glacial-iv-yarim-fermuarli-kadin-polar-ust-p-3355",
+   "once": 3599.91,
+   "simdi": 3399.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Glacial IV Yarım Fermuarlı Kadın Polar Üst",
+   "u": "https://www.columbia.com.tr/ekru-glacial-iv-yarim-fermuarli-kadin-polar-ust-p-3424",
+   "once": 3599.91,
+   "simdi": 3399.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Zigzag II Omuz Çantası",
+   "u": "https://www.columbia.com.tr/siyah-zigzag-ii-omuz-cantasi-p-42805",
+   "once": 3149.91,
+   "simdi": 2974.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Kitterwibbit Çocuk Bere",
+   "u": "https://www.columbia.com.tr/siyah-kitterwibbit-cocuk-bere-p-52299",
+   "once": 2969.91,
+   "simdi": 2804.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Tiny Animal Beanie II Çocuk Bere",
+   "u": "https://www.columbia.com.tr/lacivert-tiny-animal-beanie-ii-cocuk-bere-p-60831",
+   "once": 2969.91,
+   "simdi": 2804.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Trail Shaker Unisex Bere",
+   "u": "https://www.columbia.com.tr/yesil-trail-shaker-unisex-bere-p-60719",
+   "once": 2069.91,
+   "simdi": 1954.92
   }
  ],
  "feedDegisti": true
