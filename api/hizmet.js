@@ -26,11 +26,8 @@ export const HIZMET = {
   destek: DESTEK + " adresine yazabilirsin, genellikle 2 iş günü içinde yanıtlıyoruz.",
   bilinmeyen: "Bunu bilmiyorum. Ürün ya da siparişle ilgiliyse mağazaya, Dipbu ile ilgiliyse " + DESTEK + "'e sorabilirsin."
 };
-export const HIZMET_ISTEM = "cevap: is diger değilse boş. is diger ve mesaj alışverişin ya da Dipbu'nun işleyişiyle ilgiliyse cümle yazma, YALNIZ etiketi yaz: " +
-  "#iade (iade, değişim) | #kargo (kargo ücreti; mağaza yazdıysa magaza'yı doldur) | #teslimat (ne zaman gelir) | #siparis (siparişim nerede, iptal) | #satinal (nasıl sipariş verilir) | #odeme (kart, taksit, kapıda ödeme) | " +
-  "#plus (Dipbu Plus nedir, ne kadar) | #plusiptal | #plusiade (Plus ya da jeton parasının iadesi) | #plusgeri (aldığım Plus ya da jeton görünmüyor) | #jeton | #hesap (üyelik, giriş) | #hesapsil | #kupon | #adres | #bildirim | #gizlilik (fotoğraf, veri, güvenlik) | " +
-  "#dipbu (Dipbu nedir, ürünler orijinal mi, fiyatlar doğru mu) | #destek (şikâyet, hata, iletişim) | #bilinmeyen (bunların dışında mağaza ya da uygulama sorusu: garanti, mağaza saati, beden tablosu). " +
-  "Selam, teşekkür, sohbet ya da stil sorusuysa bir kısa cümle.";
+export const HIZMET_ISTEM = "cevap: is diger değilse boş. Selam, sohbet, stil sorusuysa bir kısa cümle. Alışverişin ya da Dipbu'nun işleyişi sorulduysa cümle YAZMA, yalnız etiket: " +
+  "#iade #kargo (ücreti) #teslimat #siparis (nerede, iptal) #satinal #odeme #plus #plusiptal #plusiade (jeton parası da) #plusgeri (alınan görünmüyor) #jeton #hesap (üyelik, giriş) #hesapsil #kupon #adres #bildirim #gizlilik #dipbu (nedir, orijinal mi, fiyat doğru mu) #destek (şikâyet, hata, iletişim) #bilinmeyen (başka mağaza ya da uygulama sorusu).";
 const sade = s => " " + String(s || "").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" })[c]).replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ") + " ";
 // Model etiket yerine cümle yazarsa konu mesajın kendisinden bulunur (sıra önemli: "plus iadesi" mağaza iadesi değildir)
 const SOZ = [["plusiade", /\s(plus\w*|jeton\w*|abonelik\w*)\s(.*\s)?(iade\w*|para\w* geri)/], ["plusiptal", /\s(plus\w*|abonelik\w*|aboneli\w*)\s(.*\s)?iptal/], ["hesapsil", /\s(hesab\w*|hesap|uyeli\w*)\s(.*\s)?(sil\w*|kapat\w*)/], ["iade", /\s(iade\w*|degisim|geri gonder\w*)\s/],
