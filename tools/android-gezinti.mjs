@@ -84,6 +84,24 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     }
     await git("#/", KART);
   });
+  await bol("290 parmak", async () => {
+    let bekleKisa = 300; const olc = () => p.js(`(()=>{const c=[...document.querySelectorAll("#app .pcard")].find(e=>e.getClientRects().length),b=document.querySelector(".lbar");return {y:Math.round(scrollY),ilk:c?Math.round(c.getBoundingClientRect().top):null,cubuk:b?Math.round(b.getBoundingClientRect().bottom):0,h:innerHeight,n:document.querySelectorAll("#app .pcard").length,u:decodeURIComponent(location.hash)}})()`);
+    const tik = async sec => { const ust = +((String(ekranXml()).match(/class="android\.webkit\.WebView"[^>]*bounds="\[\d+,(\d+)\]/) || [0, 0])[1]), k = await p.js(`(()=>{const e=[...document.querySelectorAll(${J(sec)})].find(e=>e.getClientRects().length);if(!e)return null;const r=e.getBoundingClientRect();return [(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`); if (!k) throw new Error("öğe yok: " + sec); adbS("shell", "input", "tap", String(k[0] | 0), String((k[1] + ust) | 0)); await bekle(bekleKisa); };   // sayfayı kaydırmadan gerçek dokunuş
+    const asagi = async (en = 1800) => { for (let i = 0; i < 16; i++) { adbS("shell", "input", "swipe", "540", "1700", "540", "500", "260"); await bekle(500); if (!await say(".lbar")) { tus("KEYCODE_BACK"); await bekle(1500); } if (await p.js("scrollY") > en) break; } for (let y = -1, k = 0; k < 20; k++) { const z = await p.js("Math.round(scrollY)"); if (z === y) break; y = z; await bekle(250); } return p.js("Math.round(scrollY)"); };
+    const cipAc = async s => { for (let i = 0; i < 3; i++) { await cip(s); if (await kadar(() => say("#sheet"), 4000)) return; console.log("    pencere ilk dokunuşta açılmadı: " + s); } };
+    const cip = async s => { await p.js(`(()=>{const e=[...document.querySelectorAll(${J(s)})].find(e=>e.getClientRects().length),b=e&&e.closest(".lbar");if(b)b.scrollLeft=Math.max(0,e.offsetLeft-60)})()`); await bekle(250); return tik(s); };
+    const uygula = async () => { await bekle(500); await tik("#fs-apply"); }, ac = async v => { await cipAc(`.lbar [data-fopen=${v}]`); await kadar(() => p.js(`!!document.querySelector("#sheet #fs-apply")&&!/kleniyor/.test(document.querySelector("#sheet").innerText)`), 20000); await bekle(500); };
+    const filt = async v => { await cipAc('.lbar [data-fopen=""]'); await kadar(() => say(`#sheet [data-fview=${v}]`), 8000); await bekle(500); await p.js(`document.querySelector("#sheet [data-fview=${v}]").scrollIntoView({block:"nearest"})`); await bekle(300); await tik(`#sheet [data-fview=${v}]`); await kadar(() => say(`#sheet [data-f=${v}]`), 8000); await bekle(500); };
+    const renk = async i => { await kadar(() => p.js(`document.querySelectorAll("#sheet [data-f=r]").length>2`), 20000); await p.js(`(()=>{const l=[...document.querySelectorAll("#sheet [data-f=r]")];document.querySelectorAll("[data-dn]").forEach(e=>e.removeAttribute("data-dn"));if(!l[${i}])throw new Error("renk yok, "+l.length);l[${i}].setAttribute("data-dn","1");l[${i}].scrollIntoView({block:"nearest"})})()`); await bekle(300); await tik("[data-dn]"); };
+    const tik2 = async sec => { const n = bekleKisa; bekleKisa = 0; try { await tik(sec); } finally { bekleKisa = n; } };
+    // Süzgeç uygulanınca değişik gecikmelerle parmak: ilk kaydırma ne kadar gider, ikincisi gider mi
+    for (const [h, ad] of [["#/urun/elbise?k=kadin", "kategori"], ["#/?k=kadin", "ana sayfa"]]) for (const ms of [0, 0, 150, 150, 350, 350, 600, 900]) {
+      await git("#/favoriler"); await git(h, KART); await bekle(1500); await asagi(3000); await filt("r"); await renk(ms ? 1 : 0); const u0 = await p.js("location.hash"); await bekle(500); await tik2("#fs-apply"); await kadar(async () => await p.js("location.hash") !== u0, 6000, 30); await bekle(ms);
+      adbS("shell", "input", "swipe", "540", "1700", "540", "900", "250"); await bekle(900); const a = await olc(); adbS("shell", "input", "swipe", "540", "1700", "540", "900", "250"); await bekle(1200); const c = await olc();
+      ok("290 parmak (" + ad + ", " + ms + " ms): ikinci kaydırma gider, sayfa geri sıçramaz", c.y > a.y + 200, "ilk " + a.y + " → ikinci " + c.y);
+    }
+    await git("#/", KART);
+  });
   await bol("290 bedenler", async () => {
     // Deneme kancası yalnız ölçmek için alınır, hemen bırakılır: uygulama gerçekteki gibi rastgele seçer ve yapay zekâya sorar
     await p.gonder("Page.enable"); const kanca = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: "window.DIPBU_TEST={};" }); await p.gonder("Page.reload"); await bekle(6000); await kadar(() => say(KART), 30000); await p.js("window.__T=window.DIPBU_TEST;delete window.DIPBU_TEST;0"); await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier });
