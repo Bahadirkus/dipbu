@@ -41,7 +41,7 @@ jobs:
           for x in eski yeni; do cp -R $A /tmp/p/$x/; rm -rf /tmp/p/$x/App.app/public; done
           cp -R /tmp/eski/mobile/www /tmp/p/eski/App.app/public; cp -R ../../www /tmp/p/yeni/App.app/public
       - name: Dene
-        run: xcrun simctl bootstatus booted; node tools/uygulama-guncelle-telefon.mjs dene ios /tmp/p/eski/App.app /tmp/p/yeni/App.app cikti
+        run: date; xcrun simctl bootstatus booted | tail -2; date; node tools/uygulama-guncelle-telefon.mjs dene ios /tmp/p/eski/App.app /tmp/p/yeni/App.app cikti
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: guncelle-iphone, path: cikti, if-no-files-found: ignore }

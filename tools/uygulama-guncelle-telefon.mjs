@@ -26,10 +26,10 @@ const C = cihaz === "ios" ? {
 };
 const oku = f => fs.readFileSync(path.join(ROOT, f), "utf8"), T = icerik(oku), V = T.v; T.app = bagla(T.app); T.yukleyici = bagla(T.yukleyici);
 const paket = (v, d) => { const b = Buffer.from(JSON.stringify(Object.assign({}, T, { v }, d))); return { b, son: { v, enAz: T.enAz, sha: crypto.createHash("sha256").update(b).digest("hex"), boy: b.length } }; };
-const M = { ag: true, kapali: 0, son: { v: 0 }, kod: null, indi: 0 }, haber = [];
+const M = { ag: true, kapali: 0, son: { v: 0 }, kod: null, indi: 0 }, haber = [], istek = [], saat = () => new Date().toISOString().slice(11, 19);
 http.createServer((q, r) => { let g = ""; q.on("data", x => g += x).on("end", () => { r.setHeader("access-control-allow-origin", "*"); r.end(); if (g) haber.push(JSON.parse(g)); }); }).listen(8098);
 http.createServer((q, r) => {
-  const y = q.url.split("?")[0]; if (!M.ag) return q.socket.destroy();
+  const y = q.url.split("?")[0]; istek.push(y); if (!M.ag) return q.socket.destroy();
   r.setHeader("access-control-allow-origin", "*"); r.setHeader("access-control-allow-headers", "*"); if (q.method === "OPTIONS") return r.end();
   if (y === "/api/uygulama") return r.end(JSON.stringify({ kapali: M.kapali }));
   if (y === "/data/uyg/son.json") return r.end(JSON.stringify(M.son));
@@ -47,10 +47,14 @@ async function ac(ad, inis) {
   C.kapat(); await bekle(1500); haber.length = 0; M.indi = 0; C.ac();
   for (let i = 0; i < 240 && !haber.length; i++) await bekle(500);
   if (inis) for (let i = 0; i < 80 && !M.indi; i++) await bekle(500);
-  await bekle(7000); C.cek(path.join(resim, String(++no).padStart(2, "0") + "-" + ad + ".png")); const h = haber[haber.length - 1] || {}; console.log("       " + ad + ": " + JSON.stringify(h)); return h;
+  await bekle(7000); C.cek(path.join(resim, String(++no).padStart(2, "0") + "-" + ad + ".png")); const h = haber[haber.length - 1]; console.log("       " + saat() + " " + ad + ": " + JSON.stringify(h || istek.slice(-12))); if (h) return h;
+  // Uygulama hiç haber vermedi: gerisi anlamsız. Nedeni günlükten okunsun: küçük ekran görüntüsü ve uygulamanın kendi kayıtları
+  if (cihaz === "ios") { const f = path.join(resim, "neden.jpg"); try { kos("sips", "-Z", "700", "-s", "format", "jpeg", "-s", "formatOptions", "40", path.join(resim, fs.readdirSync(resim).sort().pop()), "--out", f); console.log("GORUNTU " + fs.readFileSync(f).toString("base64")); } catch (e) { console.log(e.message); }
+    try { console.log(execFileSync("xcrun", ["simctl", "spawn", "booted", "log", "show", "--last", "3m", "--style", "compact", "--predicate", 'process == "App" OR process BEGINSWITH "com.apple.WebKit"'], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(x => /error|fail|denied|JS|capacitor|localhost|ATS|crash/i.test(x)).slice(-60).map(x => x.slice(0, 300)).join("\n")); } catch (e) { console.log(e.message); } }
+  console.log("KALDI  " + ad + ": uygulama ekranı çizip haber vermedi"); process.exit(1);
 }
 let h;
-C.kur(eski); h = await ac("eski"); bak("eski paket açılır, kayıt yazar", h.v === "eski", h);
+console.log(saat() + " kurulum"); C.kur(eski); h = await ac("eski"); bak("eski paket açılır, kayıt yazar", h.v === "eski", h);
 M.ag = false; C.kur(yeni); h = await ac("ustune-internetsiz"); bak("üstüne kurulum: internetsiz ilk açılış paketteki kodla, eski kayıtlar yerinde", h.v === V && h.kayit === "eski paketten" && h.n >= 1 && !h.hata, h);
 M.ag = true; koy(paket(V + 1, { govde: T.govde.replace("<span>Sepet</span>", "<span>Sepetim</span>"), css: T.css + "\n#tabbar{outline:0 solid rgb(1,2,3)}" })); M.yarim = true;
 await ac("yarim-inerken", true); bak("indirme yarıda kesildi", M.indi > 0); h = await ac("yarimdan-sonra"); bak("yarım kalan indirmeden sonra paketteki kodla açılır", h.v === V && !h.hata, h);
