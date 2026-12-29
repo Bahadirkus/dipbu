@@ -1790,6 +1790,11 @@ const kizErkekVeri = () => {
       bak("fotoğraftan kombin: kombinin tarzı başlıkta", ((t.d.querySelector(".kmb-bil h2") || {}).textContent || "") === "Şık bir iş kombini");
       bak("fotoğraftan kombin: her parçada ürün", bol.length === 3 && bol.every(b => b.querySelectorAll(".pcard").length >= 3), bol.map(b => b.querySelectorAll(".pcard").length).join(","));
       bak("fotoğraftan kombin: takım elbise parçasında takım elbiseler", bol[0] && [...bol[0].querySelectorAll(".pcard")].slice(0, 3).every(a => /takım|takim/i.test(a.textContent)), bol[0] ? [...bol[0].querySelectorAll(".pcard")].slice(0, 3).map(a => a.textContent.replace(/\s+/g, " ").slice(0, 40)).join(" | ") : "");
+      /* Mağazanın rengi yanlış yazdığı ürün (Koton: kahve ceket elbise "Ekru") kendi fotoğrafıyla da bulunur; kısa tarifte renk kesin kalır */
+      const F = t.w.DIPBU_TEST.fotoEs, el = [["Kadın Drapeli A Kesim Uzun Kollu Kruvaze Yaka Ceket Elbise", "beyaz"], ["Kadın Uzun Kollu Mini Elbise", "kahve"], ["Kadın Bisiklet Yaka Uzun Kollu Elbise", "kahve"]], ce = [["Erkek Kruvaze Yaka Blazer Ceket", "kahve"], ["Erkek Slim Fit Blazer Ceket", "lacivert"]];
+      const f1 = F({ kategori: "elbise", renk: "kahve", arama: "kahve kruvaze uzun kollu ceket elbise" }, "kadin", el), f2 = F({ kategori: "ceket", renk: "lacivert", arama: "lacivert kruvaze blazer ceket" }, "erkek", ce), f3 = F({ kategori: "elbise", renk: "kahve", arama: "kahve kruvaze uzun kollu ceket elbise" }, "kadin", el.concat([["Kadın Kruvaze Uzun Kollu Ceket Elbise", "kahve"]]));
+      bak("fotoğraftan kombin: rengi mağazada yanlış yazan aynı ürün ilk sırada", f1.length === 3 && /kruvaze/.test(f1[0]), f1.join(" | "));
+      bak("fotoğraftan kombin: kısa tarifte ve rengi tutan eşi varken başka renk gelmez", f2.length === 1 && /slim fit/.test(f2[0]) && f3.length === 3 && !f3.some(x => /drapeli/.test(x)), f2.join(" | ") + " · " + f3.join(" | "));
       bak("fotoğraftan kombin: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();

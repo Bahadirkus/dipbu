@@ -3847,7 +3847,7 @@
     const t = " " + norm(bas.length >= 4 ? bas : oz).replace(/\bspor (ayakkabi|ayakkabisi|ayakkabilar|canta|cantasi|corap|sneaker|cantasi)\b/g, " ") + " "; return /\b(spor|esofman|antrenman|kosu|fitness)\b/.test(t) ? "spor" : /\b(is |ofis|resmi|takim elbise|abiye|davet|blazer|smokin|toren)\b/.test(t) ? "resmi" : /\bsik\b/.test(t) ? "sik" : ""; };
   /* Fotoğrafta görülen parçanın türü kesindir: "şık" kombindeki jean ya da sandalet, kombinin ortamı günlük ürünü elediği için
      "0 ürün" çıkıyordu. Parçanın kendi türü ortama uymuyorsa ortam o parçaya uygulanmaz, tür ve renk kuralları aynen sürer. */
-  const fotoParca = (pc, fo) => { const t = norm(pc.arama || ""), [tur, st] = turStil(pc.kategori, t, t);
+  const fotoParca = (p0, fo) => { const pc = Object.assign({}, p0, { foto: 1 }), t = norm(pc.arama || ""), [tur, st] = turStil(pc.kategori, t, t);
     return fo && !(tur && st !== "x" && !ORTAM_STIL[fo][0].includes(st)) ? Object.assign({}, pc, { o: fo }) : pc; };
   /* Feed'in yanlış kategorisi: aksesuar ya da çanta diye gelen giysi ("Şort Kemer Detaylı Cepli…" bir şorttur).
      Ürünün asıl türü, adındaki "… detaylı/desenli/baskılı" kısmı çıkarılınca okunur; kategorinin kendi türü yoksa
@@ -3945,7 +3945,7 @@
   const NITELIK = [[/\bsisme\b/, /\b(sisme|puffer|kaz tuyu|down|kapitone)\b/], [/\bsaten\b/, /\b(saten|satin)\b/], [/\bpayetli\b/, /\b(payet|payetli|sequin)\b/],
     [/\bkadife\b/, /\b(kadife|velvet|velur)\b/], [/\bketen\b/, /\b(keten|linen)\b/], [/\btriko elbise\b/, /\b(triko|orgu|orme|fitilli|yun|yunlu|merserize)\b/]];
   function kombinBul(pc, cins, rows) {
-    const key = [pc.kategori, pc.arama, pc.renk, pc.yok || "", pc.o || "", pc.m || "", pc.sade || 0, pc.bebek || 0, pc.st || "", cins, rows.length, SUZ_T, rows === SUZ ? 1 : 0, rows.mg || ""].join("|"), h = KADAY.get(key); if (h) return h;
+    const key = [pc.kategori, pc.arama, pc.renk, pc.yok || "", pc.o || "", pc.m || "", pc.sade || 0, pc.bebek || 0, pc.st || "", pc.foto || 0, cins, rows.length, SUZ_T, rows === SUZ ? 1 : 0, rows.mg || ""].join("|"), h = KADAY.get(key); if (h) return h;
     const [c0, cc] = String(cins || "").split("-"); cins = c0;
     const kat = pc.kategori, t = norm(pc.arama || ""), AL = ((window.KATSUZ || {}).t || {})[kat] || [];
     const [qTur, qStil] = turStil(kat, t, t);
@@ -4032,7 +4032,11 @@
     const P = renkPalet(), ri = pc.renk && pc.renk !== "cok" ? P.findIndex(e => e[0] === pc.renk) : -1, bit = ri >= 0 ? 1 << ri : 0;
     /* Yuva bir renk istiyorsa yalnızca rengi doğrulanan ürün: katalog rengi (mağazanın seçili renk varyantı; feed'de renk yoksa
        adındaki renk sözcüğü) o rengi taşımalı. Rengi bilinmeyen ya da başka renkte ürün seçilmez. */
-    if (bit) l = l.filter(x => (x.rk || 0) & bit);
+    /* Fotoğrafta (pc.foto) mağazanın renk bilgisi yanlış olabilir: Koton'un kahve ceket elbisesi "Ekru" yazıyor, kendi fotoğrafıyla arayınca gelmiyordu
+       (29 Aralık). Tarifin renk dışındaki bütün sözcüklerini (en az dört) adında taşıyan bir iki ürün varsa ve hiçbirinin rengi tutmuyorsa onlar da kalır;
+       beş sözcük tutunca rengi tutmuş sayılır. "Lacivert kruvaze blazer ceket" gibi kısa tarifte renk kesin şarttır. */
+    const tamAd = new Set(); if (bit && pc.foto && G.length >= 4) { const a = l.filter(x => G.every(g => g.metin(qAd(x)))); if (a.length <= 2 && !a.some(x => (x.rk || 0) & bit)) a.forEach(x => tamAd.add(x)); }
+    if (bit) l = l.filter(x => (x.rk || 0) & bit || tamAd.has(x));
     // Nitelik isteniyorsa (şişme, saten, payetli, kadife, keten) ürün de onu söylemeli: başka veri yok, ad kesin şart
     NITELIK.forEach(([soz, re]) => { if (soz.test(t)) l = l.filter(x => re.test(qAd(x))); });
     const yi = pc.yok ? P.findIndex(e => e[0] === pc.yok) : -1, yb = yi >= 0 ? 1 << yi : 0;   // ör. düğün davetlisine beyaz elbise gelmesin
@@ -4040,7 +4044,7 @@
     const puan = new Map();
     l.forEach(x => {
       const ad = qAd(x), [tr, st] = urunTS(x); let p = 0;
-      if (bit && ((x.rk || 0) & bit)) p += 6; if (yb && ((x.rk || 0) & yb)) p -= 8;
+      if (bit && ((x.rk || 0) & bit || (G.length >= 5 && tamAd.has(x)))) p += 6; if (yb && ((x.rk || 0) & yb)) p -= 8;
       if (!bit && NOTR && x.rk && !(x.rk & NOTR)) p -= 3;   // renk istenmemişse nötr renk önce; yalnızca canlı renkli ürün (pembe jean) geride
       // Cinsiyeti yazılmamış katalog ürünü (Hatemoğlu'nun çoğu erkek ürünü) kadın/erkek kombinine ancak başka uygun ürün yoksa
       if ((cins === "kadin" || cins === "erkek") && x.kat && !(x.g || []).length && !/\bunisex\b/.test(ad)) p -= 8;
@@ -8391,6 +8395,8 @@
     pano: () => { const kb = AI.kb; if (!kb) return []; const rows = suzRows(), src = Array.isArray(rows) ? rows : findsRaw();
       return kb.slotlar.map(s => { const l = slotListe(s, kb, src), x = l[Math.min(s.sec || 0, Math.max(0, l.length - 1))];
         return { pc: s.pc, n: l.length, bilinmez: l.filter(y => bedenYok(y, kb.beden || [])).length, ad: x ? qAd(x) : "", ts: x ? urunTS(x) : null, f: x ? +x.eff || 0 : null, s: x ? x.s : "", elle: !!s.elle, cocuk: x ? (x.g || []).includes("cocuk") : false, adaylar: l.slice(0, 8).map(y => [qAd(y), urunTS(y), (y.g || []).includes("cocuk"), qText(y), y.rk || 0]) }; }); } };
+  // Fotoğraftaki parçanın eşleri, verilen ürünler arasında (ad, renk)
+  if (window.DIPBU_TEST) window.DIPBU_TEST.fotoEs = (pc, cins, l) => { KADAY.clear(); const r = kombinBul(fotoParca(pc, ""), cins, l.map(([n, renk], i) => ({ s: "koton", b: "Koton", n, p: pc.kategori, g: [cins], rk: renkBit(renk), eff: 100, pct: 0, u: "https://www.koton.com/" + i, _i: i, sz: ["38"], szt: ["g:38"] }))).map(x => qAd(x).trim()); KADAY.clear(); return r; };
   if (window.DIPBU_TEST) window.DIPBU_TEST.kombin = resim => { KOMBIN = { resim: resim || "data:image/jpeg;base64,AA==", durum: "yukleniyor", t0: Date.now() }; if (routeNow().indexOf("#/kombin") === 0) render({ scroll: 0 }); else go("#/kombin"); kombinSor(KOMBIN); };
   /* ===== Arama önerileri: yazarken kutunun altında kategori, mağaza ve marka kısa yolları; boşken son aramalar ve fotoğrafla arama ===== */
   function qOneriHtml(v) {
