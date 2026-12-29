@@ -4,6 +4,7 @@
    Saf JavaScript: görsel dönüşümü ya da model çağrısı yok, görsel başına ücret değişmez. Hizalanamazsa görsele dokunulmaz.
    Ölçüm aracı: tools/avatar-olcum (tur13.py, nakil.mjs). Görseller { width, height, data: RGBA }. */
 import { decode, encode } from "./jpeg.js";
+import { izSil } from "./avatar-iz.js";
 const BAS_BOY = 7.5;      // avatar tarifindeki oran: boy / baş
 const ESIK = 0.6;        // en düşük benzeşim (NCC); altında yüz değişmez
 
@@ -83,7 +84,7 @@ export function nakil(A, O) {
 // avatar, cikti: JPEG baytları. Bir şey ters giderse çıktı olduğu gibi döner
 export function yuzNakli(avatar, cikti) {
   try {
-    const O = decode(cikti), r = nakil(decode(avatar), O); if (!r.ok) return { veri: cikti, r };
+    const O = decode(cikti), iz = izSil(O), r = nakil(decode(avatar), O); if (!r.ok && !iz) return { veri: cikti, r };   // iz: üstün ortasındaki dikey iz (avatar-iz.js)
     return { veri: encode({ width: O.width, height: O.height, data: O.data }, 90).data, r };
   } catch (e) { return { veri: cikti, r: { ok: false, neden: String((e && e.message) || e).slice(0, 80) } }; }
 }
