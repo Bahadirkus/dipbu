@@ -30,6 +30,7 @@ window.DATA_UPDATED = "2026-12-29";
 window.SITE = {
   name: "Dipbu",
   email: "info@dipbu.app", // iletişim e-postası — doldurulunca İletişim ve "Hata bildir" görünür
+  rizaForm: ["gap", "ms", "sportive"],   // misafir formunda açık rıza kutusu olan mağazalar: form atlanmaz, kutuyu kullanıcı görür (app.js INJ_CHECKOUT). Listeden çıkan mağazada giriş form açılmadan yapılır
   satici: { ad: "Bahadır Kuş", adres: "Yayla Mahallesi, Yozgat Blv. Bellis Kule No: 21, 06280 Keçiören/Ankara", tel: "+90 545 733 6508" }, // yasal kimlik (vergi, mersis, kep de olabilir): İletişim, Gizlilik ve Koşullar'da yazar; boş alan görünmez. T.C. kimlik no yazılmaz
   uye: { google: "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleusercontent.com", apple: "app.dipbu.web" }, // Giriş: Google web istemcisi (Google Cloud dipbu-42176) ve Apple Services ID; dönüşler dipbu-api /uye/donus/*
   ga4: "G-DDTZQGWCMH", // Google Analytics 4 ölçüm kimliği ("Dipbu web" akışı, dipbu.app@gmail.com hesabı). Yalnızca web sitesinde ve kullanıcı izin verirse yüklenir; uygulamada yüklenmez
@@ -252,6 +253,11 @@ window.TACTICS = [
    HIDDEN_BRANDS: affiliate programı onaylanana kadar sitede HİÇ görünmeyen markalar
            (kampanya, ürün, mağaza sayfası, arama). Onay gelince listeden çıkarılır.
    Bu blok dosyanın sonunda durur: aşağıdaki süzme, veriyi kullanan her yerde (site, uygulama, sayfa üretici) aynı sonucu verir. */
+/* TEK_INDIRIM: sepet indirimini yalnız bir ürüne yapan mağaza (ürün sayfasındaki "Sepette" tutarı tek ürün alınınca doğrudur). Sepette böyle birden çok ürün olunca toplam etiket fiyatıyla
+   yazılır (app.js tekIndirim: sepet ve kombinler). 1: bütün "Sepette" ürünleri; sayı: yalnız indirimi bu yüzde olanlar.
+   Hatemoğlu: 29 Aralık 2026'da iki sepette %10 tek ürüne düştü, üstüne 250 TL. Taç: "Tekli Alımda %25", ikinci üründe kampanya "2. ürüne %50" oluyor. */
+window.TEK_INDIRIM = { hatemoglu: 1, tac: 25 };
+
 // ReklamStore ortaklık (affiliate) bağlantıları: mağazaya giden her bağlantı bu takip linkinden geçer, satıştan komisyon alınır.
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
