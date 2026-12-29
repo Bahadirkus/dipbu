@@ -253,9 +253,9 @@ window.TACTICS = [
            (kampanya, ürün, mağaza sayfası, arama). Onay gelince listeden çıkarılır.
    Bu blok dosyanın sonunda durur: aşağıdaki süzme, veriyi kullanan her yerde (site, uygulama, sayfa üretici) aynı sonucu verir. */
 /* TEK_INDIRIM: sepet indirimini yalnız bir ürüne yapan mağaza (ürün sayfasındaki "Sepette" tutarı tek ürün alınınca doğrudur). Sepette böyle birden çok ürün olunca toplam etiket fiyatıyla
-   yazılır (app.js cartRows). 1: bütün "Sepette" ürünleri; sayı: yalnız indirimi bu yüzde olanlar.
-   Hatemoğlu: 29 Aralık 2026'da iki sepette %10 tek ürüne düştü, üstüne 250 TL. Taç ve Linens: "Tekli Alımda %25", ikinci üründe kampanya "2. ürüne %50" oluyor. */
-window.TEK_INDIRIM = { hatemoglu: 1, tac: 25, linens: 25 };
+   yazılır (app.js tekIndirim: sepet ve kombinler). 1: bütün "Sepette" ürünleri; sayı: yalnız indirimi bu yüzde olanlar.
+   Hatemoğlu: 29 Aralık 2026'da iki sepette %10 tek ürüne düştü, üstüne 250 TL. Taç: "Tekli Alımda %25", ikinci üründe kampanya "2. ürüne %50" oluyor. */
+window.TEK_INDIRIM = { hatemoglu: 1, tac: 25 };
 
 // ReklamStore ortaklık (affiliate) bağlantıları: mağazaya giden her bağlantı bu takip linkinden geçer, satıştan komisyon alınır.
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
