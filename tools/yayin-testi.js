@@ -440,6 +440,19 @@ const kizErkekVeri = () => {
       const bdn = '[data-cart-beden="' + bx.u + '"]'; await v.bas(bdn); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector(bdn) || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      /* Aynı beden listede ve katalogda farklı yazılabilir ("XXL" / "2XL", "7-8 Yaş" / "7-8Y", "39.5" / "39,5"): stoktaki beden sepette alınabilir kalır, listede olmayan kalmaz */
+      { const CF = [["XXL", "2XL", "3XL", x => !/ayakkabi|bot/.test(x.p)], ["7-8 Yaş", "7-8Y", "9-10Y", x => (x.g || []).includes("cocuk") && !/ayakkabi|bot/.test(x.p)], ["39.5", "39,5", "39", x => /ayakkabi|bot/.test(x.p)]];
+        for (const [li, ka, yan, f] of CF) {
+          const x = (w0.DEALS || []).find(y => f(y) && (y.sz || []).length > 1 && y.sz.includes(li)); if (!x) { bak("beden yazımı: denenecek ürün var, " + li, false); continue; }
+          const q = await kur(true, [Object.assign({}, x, { sz: [ka] })]), st = () => q.t.w.DIPBU_TEST.sepetSatir()[0], w = st().x, ilk = st().ok, dg = !!q.t.d.querySelector("[data-cart-auto]");
+          w.sz = [ka, "ZZ"]; q.t.w.DIPBU_TEST.sepetSatir()[0].c.sz = li; const ters = st().ok;
+          w.sz = [li, "ZZ"]; st().c.sz = yan; const yanlis = st().ok; st().c.sz = "";  const bos = st().ok;
+          bak("beden yazımı: listede " + li + ", sepette " + ka + " alınabilir, ödeme düğmesi durur", ilk && dg); bak("beden yazımı: listede " + ka + ", sepette " + li + " alınabilir", ters);
+          bak("beden yazımı: listede " + li + ", sepette " + yan + " stokta görünmez; bedensiz satır da alınamaz", !yanlis && !bos); w.sz = x.sz; st().c.sz = ka;
+          await q.bas('[data-cart-beden="' + x.u + '"]'); bak("beden yazımı: beden penceresinde yalnız " + li + " işaretli", [...q.t.d.querySelectorAll("#sheet .fo.on")].map(e => e.dataset.sz).join() === li, [...q.t.d.querySelectorAll("#sheet .fo.on")].map(e => e.dataset.sz).join());
+          await q.bas("[data-close-sheet]"); await q.git("/dipbu?p=" + w.id); await q.bas('[data-item-sz="' + li + '"]'); await q.bas("[data-item-add]");
+          bak("beden yazımı: " + li + " yeniden eklenince ikinci satır açılmaz (sepette " + ka + ")", q.ls("ir-cart").length === 1, JSON.stringify(q.ls("ir-cart"))); q.t.w.close();
+        } }
       /* Sıra (Bahadır, 28 Aralık: "her ürün karışık duruyor"): son ürün eklenen mağaza ve mağazada son eklenen ürün üstte; fiyat, stok ve beden
          değişince yer değişmez */
       { const g2 = s => (w0.DEALS || []).filter(x => x.s === s && (x.sz || []).length > 2).slice(0, 3), [k1, k2, k3] = g2("koton"), [h1] = g2("hotic"), v3 = await kur(true, [k1, h1, k2]), W = v3.t.w;
