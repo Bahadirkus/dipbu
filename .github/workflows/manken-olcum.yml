@@ -9,7 +9,7 @@ on:
       set: { description: "tools/manken-testi/ altındaki set dosyası", required: false, default: "set-canta.json" }
       yalniz: { description: "Yalnızca bu kombinler (ör. c1 c4); boş = hepsi", required: false, default: "" }
       tohum: { description: "Tohum farkları (ör. 0 100 200): aynı kombin her biriyle bir kez", required: false, default: "0" }
-      maskesiz: { description: "1: ürün maskesi kullanılmaz (öncesi)", required: false, default: "" }
+      maskesiz: { description: "1: ürün maskesi kullanılmaz (öncesi) · uret: setteki fotoğrafların maskesi önce çıkarılır", required: false, default: "" }
       kendinde: { description: "1: Kendinde gör düzeni (yüz panoda)", required: false, default: "" }
       modeller: { description: "Aynı girdiyle karşılaştırılacak modeller (ör. flux-2-klein-4b flux-2-klein-9b); boş = canlıdaki", required: false, default: "" }
       kontrol: { description: "Görsel kontrolü de ölçülür: denenecek görme modelleri (boşlukla); boş = kontrol yok", required: false, default: "" }
@@ -74,6 +74,12 @@ jobs:
           DENE: ${{ inputs.dene }}
           FIYAT: "1"
         run: node tools/sohbet-olcum/olcum.mjs
+      - name: Setin maskelerini çıkar
+        if: inputs.is == 'manken' && inputs.maskesiz == 'uret'
+        env: { SET: "${{ inputs.set }}" }
+        run: |
+          pip install -q torch==2.16.0 transformers==5.27.1 pillow numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+          python3 tools/maske/uret.py set "tools/manken-testi/$SET"
       - name: Üret
         if: inputs.is == 'manken'
         env:
@@ -83,7 +89,7 @@ jobs:
           YALNIZ: ${{ inputs.yalniz }}
           TOHUM_EK: ${{ inputs.tohum }}
           KENDINDE: ${{ inputs.kendinde }}
-          MASKESIZ: ${{ inputs.maskesiz }}
+          MASKESIZ: ${{ inputs.maskesiz == '1' && '1' || '' }}
           EN_COK: ${{ inputs.en_cok }}
           MODELLER: ${{ inputs.modeller }}
           KONTROL: ${{ inputs.kontrol }}

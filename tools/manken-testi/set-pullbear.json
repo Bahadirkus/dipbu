@@ -164,5 +164,85 @@
     "o": "https://www.pullandbear.com"
    }
   ]
+ },
+ {
+  "id": "pb-ayak2",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-02/BVeRd0nLnU3d8gjl/354f319cdfd0c702.png",
+    "ad": "Casual Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak3",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-05/BVeRd0nLnU3d8gjl/c410899a855595af.png",
+    "ad": "Soft Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak4",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-04/BVeRd0nLnU3d8gjl/bf8e933d40c22725.png",
+    "ad": "Antifaz Detaylı Casual Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak5",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-05/BVeRd0nLnU3d8gjl/54b8fadb65272ba8.png",
+    "ad": "Tokalı Topuklu Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak6",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-04/BVeRd0nLnU3d8gjl/76ff290bb8d8504c.png",
+    "ad": "Antifazlı Sabo",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
  }
 ]
