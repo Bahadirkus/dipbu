@@ -204,15 +204,15 @@ const kizErkekVeri = () => {
         bak("sipariş: ödeme ekranı görülünce ürün sepette kalır, soru saklanır (uygulama kapanırsa kaybolmaz)", a.ls("ir-cart").length === 2 && !!(a.ls("ir-sip-bek") || {}).dagi && !a.ls("ir-siparis"));
         a.sip({ d: "tamam", no: "9876543210" }); a.sip({ d: "tamam", no: "9876543210" }); await a.kapan(null);
         const S = a.ls("ir-siparis") || [];
-        bak("sipariş: onay sayfası görülünce sepetten çıkar, geçmişe bir kez yazılır, sormaz", S.length === 1 && S[0].s === "dagi" && S[0].no === "9876543210" && S[0].l.length === 1 && S[0].l[0].u === uc[2].u && a.ls("ir-cart").length === 1 && a.ls("ir-cart")[0].u === uc[1].u && !(a.ls("ir-sip-bek") || {}).dagi && /Siparişin alındı/.test(sh(a)) && !a.t.d.querySelector("[data-sip-evet]"), sh(a));
+        bak("sipariş: onay sayfası görülünce sepetten çıkar, geçmişe bir kez yazılır, sormaz", S.length === 1 && S[0].s === "dagi" && S[0].no === "9876543210" && S[0].l.length === 1 && S[0].l[0].u === uc[2].u && a.ls("ir-cart").length === 1 && a.ls("ir-cart")[0].u === uc[1].u && !(a.ls("ir-sip-bek") || {}).dagi && /Siparişin alındı/.test(sh(a)) && !/tamamladın mı|vermedim/.test(sh(a)), sh(a));
         bak("sipariş: sırayla ödemede sıradaki mağazaya geçilir", !!a.t.d.querySelector("#sheet [data-sira-sonraki]")); await a.bas("#sheet [data-sira-sonraki]");
         bak("sipariş: ikinci mağaza açılır", a.acilan.length === 2 && a.acilan[1].title === ad("hotic"), a.acilan.map(o => o.title).join());
         a.dinle.cart({ json: JSON.stringify(tam([uc[1]])) }); a.sip({ d: "odeme" }); await a.kapan(null);
-        bak("sipariş: onay görülmediyse sorulur, ürün sepette kalır", /siparişini tamamladın mı/.test(sh(a)) && a.ls("ir-cart").length === 1 && a.ls("ir-siparis").length === 1, sh(a));
-        bak("sipariş: iki düğme de ne olacağını yazar, başka düğme yoktur", /Evet, sipariş verdim\s*Geçmiş siparişlere taşınır/.test(sh(a)) && /Hayır, vermedim\s*Ürünler sepette kalır/.test(sh(a)) && a.t.d.querySelectorAll("#sheet .sip-cvp").length === 2 && !a.t.d.querySelector("#sheet [data-sira-sonraki],#sheet [data-sira-bitir]"), sh(a));
-        await a.bas('#sheet [data-sip-evet]');
-        bak("sipariş: Evet denince geçmişe geçer", a.ls("ir-siparis").length === 2 && a.ls("ir-siparis")[0].s === "hotic" && a.ls("ir-siparis")[0].no === "" && a.ls("ir-cart").length === 0, sh(a));
-        bak("sipariş: son mağazada Evet denince ekran sepette kalır, sepet yenilenir", /^#\/sepet/.test(a.t.w.location.hash) && /Sepetin boş/.test(a.t.d.getElementById("app").textContent) && !!a.t.d.querySelector('#app a.sip-kart') && !a.t.d.querySelector("#sheet.open"), a.t.w.location.hash);
+        bak("sipariş: onay görülmediyse hiçbir yerde sorulmaz, ürün sepette kalır, geçmişe yazılmaz", !a.t.d.querySelector("#sheet") && !/tamamladın mı|vermedim|siparişini verdim/.test(yz(a)) && a.ls("ir-cart").length === 1 && a.ls("ir-siparis").length === 1, yz(a).slice(0, 300));
+        await a.bas("#app .appbar [data-sip-panel]"); bak("sipariş paneli: tek düğme, ne olacağını yazar", /Sipariş verdiğin mağaza\s*Ürünleri geçmiş siparişlere taşınır/.test(sh(a)) && a.t.d.querySelectorAll("#sheet [data-sip-verdim]").length === 1 && sh(a).includes(ad("hotic")) && !/vermedim/.test(sh(a)), sh(a));
+        await a.bas('#sheet [data-sip-verdim="hotic"]');
+        bak("sipariş paneli: Sipariş verdim denince geçmişe geçer", a.ls("ir-siparis").length === 2 && a.ls("ir-siparis")[0].s === "hotic" && a.ls("ir-siparis")[0].no === "" && a.ls("ir-cart").length === 0, sh(a));
+        bak("sipariş paneli: ekran sepette kalır, sepet yenilenir, düğme kalkar", /^#\/sepet/.test(a.t.w.location.hash) && /Sepetin boş/.test(a.t.d.getElementById("app").textContent) && !!a.t.d.querySelector('#app a.sip-kart') && !a.t.d.querySelector("#sheet") && !a.t.d.querySelector("[data-sip-panel]"), a.t.w.location.hash);
         await a.git("/siparisler"); const g = a.t.d.getElementById("app");
         bak("geçmiş siparişler: iki sipariş, mağaza, ürün ve numara görünür", g.querySelectorAll(".cgroup").length === 2 && g.textContent.includes(uc[2].n) && g.textContent.includes(uc[1].n) && /Sipariş no: 9876543210/.test(g.textContent) && (g.textContent.match(/Sipariş no/g) || []).length === 1 && !/undefined|null/.test(g.textContent), g.textContent);
         { const h = [...g.querySelectorAll(".cgroup a.cad")].map(x => x.getAttribute("href")); bak("geçmiş siparişler: her ürün kendi sayfasına bağlıdır", h.length === 2 && h.every(x => /^#\/dipbu\?p=.+/.test(x)), h.join());
@@ -220,41 +220,46 @@ const kizErkekVeri = () => {
         await a.bas("#app [data-sip-geri]"); bak("geçmiş siparişler: yanlış geçen sipariş sepete geri alınır", a.ls("ir-siparis").length === 1 && a.ls("ir-cart").length === 1 && a.ls("ir-cart")[0].u === uc[1].u);
         await a.bas("#app [data-sip-sil]"); bak("geçmiş siparişler: Sil yalnız kaydı siler, boş ekran yazar", a.ls("ir-siparis").length === 0 && a.ls("ir-cart").length === 1 && /Henüz siparişin yok/.test(yz(a)));
         await a.git("/profil"); bak("profil: Geçmiş siparişler satırı var", !!a.t.d.querySelector('#app a[href="#/siparisler"]') && a.t.hatalar.length === 0, a.t.hatalar.join(" | ")); a.t.w.close();
-        // Sırayla ödemede Evet akıştan çıkarmaz; listeden kalkan ürün sipariş kaydındaki hâliyle açılır
+        // Sırayla ödemede onay görülmezse yalnız sıradaki mağaza önerilir; listeden kalkan ürün sipariş kaydındaki hâliyle açılır
         const k = await kur(true, uc.slice(1)); await k.bas("[data-sira-basla]"); k.dinle.cart({ json: JSON.stringify(tam([uc[2]])) }); k.sip({ d: "odeme" }); await k.kapan(null);
-        bak("sipariş: sırada mağaza varken Evet düğmesi sıradaki mağazayı yazar", new RegExp("Sıradaki mağaza açılır: " + ad("hotic")).test(sh(k)), sh(k)); await k.bas("#sheet [data-sip-evet]");
-        bak("sipariş: sırada mağaza varken Evet denince sıradaki mağaza açılır, geçmişe gidilmez", k.acilan.length === 2 && k.acilan[1].title === ad("hotic") && k.ls("ir-siparis").length === 1 && /^#\/sepet/.test(k.t.w.location.hash), k.t.w.location.hash);
+        bak("sipariş: sırada mağaza varken onay görülmediyse sorulmaz, sıradaki önerilir", new RegExp("Sıradaki: " + ad("hotic")).test(sh(k)) && !/tamamladın mı|vermedim/.test(sh(k)) && !k.ls("ir-siparis") && k.ls("ir-cart").length === 2, sh(k)); await k.bas("#sheet [data-sira-sonraki]");
+        bak("sipariş: sıradaki mağaza açılır, geçmişe gidilmez", k.acilan.length === 2 && k.acilan[1].title === ad("hotic") && /^#\/sepet/.test(k.t.w.location.hash), k.t.w.location.hash);
         k.dinle.cart({ json: JSON.stringify(tam([uc[1]])) }); k.sip({ d: "odeme" }); k.sip({ d: "tamam", no: "" }); await k.kapan(null);
-        bak("sipariş: son mağazanın onayı görülünce ürün geçmişe geçer, ekran sepette kalır", k.ls("ir-siparis").length === 2 && k.ls("ir-cart").length === 0 && !k.t.d.querySelector("#sheet.open") && /^#\/sepet/.test(k.t.w.location.hash) && k.t.hatalar.length === 0, k.t.w.location.hash + k.t.hatalar.join(" | ")); k.t.w.close();
+        bak("sipariş: son mağazanın onayı görülünce ürün geçmişe geçer, ekran sepette kalır; onayı görülmeyen mağaza sepette durur", k.ls("ir-siparis").length === 1 && k.ls("ir-siparis")[0].s === "hotic" && k.ls("ir-cart").length === 1 && k.ls("ir-cart")[0].u === uc[2].u && !k.t.d.querySelector("#sheet.open") && /^#\/sepet/.test(k.t.w.location.hash) && k.t.hatalar.length === 0, k.t.w.location.hash + k.t.hatalar.join(" | ")); k.t.w.close();
         const yok = { u: "https://www.dagi.com.tr/dipbu-test-olmayan-urun-1", sz: "M", n: "Kalkan Ürün", img: "", b: "Beden", p: uc[2].p, g: "" };
         const m = await ac("/#/siparisler", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-siparis", JSON.stringify([{ id: "x1", s: "dagi", no: "", t: Date.now(), l: [yok] }])); });
         const mb = m.d.querySelector("#app a.cad"), mt = () => m.d.getElementById("app").textContent; if (mb) mb.click(); await bekle(300); for (let i = 0; i < 60 && /yükleniyor/.test(mt()); i++) await bekle(500);
         const my = mt();
         bak("geçmiş siparişler: listeden kalkan ürün kayıttaki hâliyle açılır, fiyat ve sepete ekle yazmaz", (!katVar || /Kalkan Ürün/.test(my)) && (katVar ? /artık satışta görünmüyor/ : /artık satışta görünmüyor|Ürün yüklenemedi/).test(my) && !/\d TL|Sepete ekle/.test(my) && m.hatalar.length === 0, my.slice(0, 200) + m.hatalar.join(" | ")); m.w.close();
-        // Elle taşıma (26 Aralık 2026): her mağazanın kendi düğmesi, yalnız o mağazanın ürünleri, Geri al
-        const v = await kur(true, uc.slice(1)), vs = v.t.w.localStorage.getItem("ir-cart"), vd = [...v.t.d.querySelectorAll("#app [data-sip-verdim]")];
-        bak("sipariş elle: her mağazanın düğmesi mağazanın adını yazar", vd.length === 2 && vd.every(x => x.textContent === ad(x.dataset.sipVerdim) + " siparişini verdim" && x.getAttribute("aria-label") === ad(x.dataset.sipVerdim) + " siparişini verdim" && x.closest(".cgroup").querySelector(".cstore").textContent.includes(ad(x.dataset.sipVerdim))), vd.map(x => x.getAttribute("aria-label")).join());
-        await v.bas('#app [data-sip-verdim="dagi"]');
-        bak("sipariş elle: yalnız o mağazanın ürünü geçmişe geçer, ekran sepette kalır", (v.ls("ir-siparis") || []).length === 1 && v.ls("ir-siparis")[0].s === "dagi" && v.ls("ir-siparis")[0].l.length === 1 && v.ls("ir-siparis")[0].l[0].u === uc[2].u && v.ls("ir-cart").length === 1 && v.ls("ir-cart")[0].u === uc[1].u && /^#\/sepet/.test(v.t.w.location.hash) && !v.t.d.querySelector('#app [data-sip-verdim="dagi"]') && !!v.t.d.querySelector("#app a.sip-kart"), v.t.w.location.hash);
+        // Elle taşıma (29 Aralık 2026): sepette soru ve "sipariş verdim" yazısı yok; sağ üstteki düğme paneli açar, her mağazanın kendi satırı, Geri al
+        const v = await kur(true, uc.slice(1)), vs = v.t.w.localStorage.getItem("ir-cart"), vd = () => [...v.t.d.querySelectorAll("#sheet [data-sip-verdim]")], ust = () => [...v.t.d.querySelectorAll("#app .appbar-in > *")];
+        bak("sipariş paneli: sepette sipariş yazısı yok, düğme sağ üstte profilin yanında, yazısız", !/sipariş(ini)? ver|vermedim|tamamladın mı/i.test(v.t.d.getElementById("app").textContent) && !v.t.d.querySelector("#app [data-sip-verdim]") && ust().length === 3 && ust()[1].matches("button.icon-btn[data-sip-panel]") && ust()[1].getAttribute("aria-label") === "Sipariş verdim" && !ust()[1].textContent && ust()[2].matches(".prof-btn"), v.t.d.getElementById("app").textContent.slice(0, 300));
+        await v.bas("[data-sip-panel]");
+        bak("sipariş paneli: sepetteki her mağaza bir kez, adı ve ürün sayısıyla, sepetteki sırayla", vd().map(x => x.dataset.sipVerdim).join() === "dagi,hotic" && vd().every(x => x.getAttribute("aria-label") === ad(x.dataset.sipVerdim) + " siparişini verdim" && x.parentNode.querySelector("b").textContent === ad(x.dataset.sipVerdim) && x.parentNode.querySelector("small").textContent === "1 ürün" && x.textContent === "Sipariş verdim"), sh(v));
+        await v.bas("#sheet [data-close-sheet]"); await bekle(300); bak("sipariş paneli: kapatınca hiçbir şey değişmez", !v.t.d.querySelector("#sheet") && v.t.w.localStorage.getItem("ir-cart") === vs && !v.ls("ir-siparis"));
+        await v.bas("[data-sip-panel]"); await v.bas('#sheet [data-sip-verdim="dagi"]');
+        bak("sipariş elle: yalnız o mağazanın ürünü geçmişe geçer, panel kapanır, ekran sepette kalır", (v.ls("ir-siparis") || []).length === 1 && v.ls("ir-siparis")[0].s === "dagi" && v.ls("ir-siparis")[0].l.length === 1 && v.ls("ir-siparis")[0].l[0].u === uc[2].u && v.ls("ir-cart").length === 1 && v.ls("ir-cart")[0].u === uc[1].u && /^#\/sepet/.test(v.t.w.location.hash) && !v.t.d.querySelector("#sheet") && !!v.t.d.querySelector("#app a.sip-kart"), v.t.w.location.hash);
         await v.bas("#toast .toast-geri");
-        bak("sipariş elle: Geri al sepeti olduğu gibi geri getirir", v.ls("ir-siparis").length === 0 && v.t.w.localStorage.getItem("ir-cart") === vs && /^#\/sepet/.test(v.t.w.location.hash) && v.t.d.querySelectorAll("#app [data-sip-verdim]").length === 2, v.t.w.location.hash);
-        await v.bas('[data-cart-auto="dagi"]'); v.dinle.cart({ json: JSON.stringify(tam([uc[2]])) }); v.sip({ d: "odeme" }); await v.kapan(null); v.t.d.body.dispatchEvent(new v.t.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await bekle(400);
-        bak("sipariş elle: soru dururken aynı mağazada ikinci düğme çıkmaz", !!v.t.d.querySelector('#app [data-sip-evet="dagi"]') && !v.t.d.querySelector('#app [data-sip-verdim="dagi"]') && !!v.t.d.querySelector('#app [data-sip-verdim="hotic"]') && v.t.hatalar.length === 0, v.t.hatalar.join(" | ")); v.t.w.close();
-        // Hayır, cevapsız kapanma, ödeme görülmeden "onay", eklenemeyen ürün
+        bak("sipariş elle: Geri al sepeti olduğu gibi geri getirir", v.ls("ir-siparis").length === 0 && v.t.w.localStorage.getItem("ir-cart") === vs && /^#\/sepet/.test(v.t.w.location.hash) && v.t.d.querySelectorAll("#app .cgroup.ayri").length === 2, v.t.w.location.hash);
+        await v.bas('[data-cart-auto="dagi"]'); v.dinle.cart({ json: JSON.stringify(tam([uc[2]])) }); v.sip({ d: "odeme" }); await v.kapan(null); const vq = v.t.d.querySelector("#sheet"); await v.bas("[data-sip-panel]");
+        bak("sipariş paneli: ödemesi görülen mağaza da bir kez yazar, kendiliğinden soru açılmaz", !vq && vd().map(x => x.dataset.sipVerdim).join() === "dagi,hotic", sh(v));
+        await v.bas('#sheet [data-sip-verdim="dagi"]'); await v.bas("#toast .toast-geri"); bak("sipariş elle: ödemesi görülen mağazada da Geri al her şeyi geri getirir", v.t.w.localStorage.getItem("ir-cart") === vs && !v.ls("ir-siparis").length && !!v.ls("ir-sip-bek").dagi);
+        await v.bas('#app [data-cart-del="' + uc[2].u + '"]'); await v.bas("[data-sip-panel]"); bak("sipariş paneli: ödemesi görülüp ürünü sepetten çıkarılan mağaza da yazar", vd().map(x => x.dataset.sipVerdim).join() === "hotic,dagi" && v.t.hatalar.length === 0, sh(v) + v.t.hatalar.join(" | ")); v.t.w.close();
+        // Ödeme görülmeden "onay", eklenemeyen ürün
         const b = await kur(true, [uc[2]]); await b.bas("[data-cart-auto]"); b.dinle.cart({ json: JSON.stringify(tam([uc[2]])) }); b.sip({ d: "tamam", no: "", y: 1 });
-        bak("sipariş: ödeme ekranı hiç görülmediyse onay kesin sayılmaz, sorulur", !b.ls("ir-siparis") && b.ls("ir-cart").length === 1 && !!b.ls("ir-sip-bek").dagi); await b.kapan(null); b.t.d.body.dispatchEvent(new b.t.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await bekle(400);
-        bak("sipariş: soru cevapsız kapanırsa sepette durur", !!b.t.d.querySelector('#app .cgroup [data-sip-evet="dagi"]')); await b.bas('#app [data-sip-hayir="dagi"]');
-        bak("sipariş: Hayır denince soru kalkar, ürün sepette kalır, geçmişe yazılmaz", !b.t.d.querySelector("[data-sip-evet]") && b.ls("ir-cart").length === 1 && !b.ls("ir-siparis") && !b.ls("ir-sip-bek").dagi);
+        bak("sipariş: ödeme ekranı hiç görülmediyse onay kesin sayılmaz, taşınmaz", !b.ls("ir-siparis") && b.ls("ir-cart").length === 1 && !!b.ls("ir-sip-bek").dagi); await b.kapan(null);
+        bak("sipariş: soru açılmaz, ürün sepette kalır", !b.t.d.querySelector("#sheet") && !/tamamladın mı|vermedim/.test(yz(b)) && !!b.t.d.querySelector("#app [data-sip-panel]") && b.ls("ir-cart").length === 1 && !b.ls("ir-siparis"));
         await b.bas("[data-cart-auto]"); b.dinle.cart({ json: JSON.stringify({ items: [{ u: uc[2].u, sz: (uc[2].sz && uc[2].sz[0]) || "", ok: false, err: "Stokta kalmamış" }], total: null }) }); b.sip({ d: "odeme" }); b.sip({ d: "tamam", no: "12345678" }); await b.kapan(null);
-        bak("sipariş: mağazanın sepetine giremeyen ürün sipariş edilmiş sayılmaz, sorulmaz", !b.ls("ir-siparis") && b.ls("ir-cart").length === 1 && !b.t.d.querySelector("[data-sip-evet]") && b.t.hatalar.length === 0, b.t.hatalar.join(" | ")); b.t.w.close();
+        bak("sipariş: mağazanın sepetine giremeyen ürün sipariş edilmiş sayılmaz, eklenemediği yazar", !b.ls("ir-siparis") && b.ls("ir-cart").length === 1 && /Stokta kalmamış/.test(sh(b)) && b.t.hatalar.length === 0, b.t.hatalar.join(" | ")); b.t.w.close();
         const e = await kur(true, [uc[2]]); await e.bas("[data-cart-auto]"); e.dinle.cart({ json: JSON.stringify(tam([uc[2]])) }); e.sip({ d: "odeme" }); e.sip({ d: "tamam", no: "" }); const e1 = e.ls("ir-siparis") || [];
         bak("sipariş: numara yazmasa da onay yazısı görülünce sormadan geçer", e1.length === 1 && e1[0].no === "" && e.ls("ir-cart").length === 0, JSON.stringify(e1)); e.sip({ d: "tamam", no: "55667788" }); await e.kapan(null);
-        bak("sipariş: sonradan gelen numara aynı kayda yazılır", e.ls("ir-siparis").length === 1 && e.ls("ir-siparis")[0].no === "55667788" && /^#\/sepet/.test(e.t.w.location.hash) && !e.t.d.querySelector("#sheet.open") && !e.t.d.querySelector("[data-sip-evet]") && e.t.hatalar.length === 0, sh(e)); e.t.w.close();
+        bak("sipariş: sonradan gelen numara aynı kayda yazılır", e.ls("ir-siparis").length === 1 && e.ls("ir-siparis")[0].no === "55667788" && /^#\/sepet/.test(e.t.w.location.hash) && !e.t.d.querySelector("#sheet.open") && e.t.hatalar.length === 0, sh(e)); e.t.w.close();
         const c = await kur(true, [uc[2]], { izleYok: 1 }); await c.bas("[data-cart-auto]"); bak("sipariş: tanıyan betik inmezse mağaza yine açılır", c.acilan.length === 1 && c.acilan[0].izle === "", c.acilan.length); c.t.w.close(); }
       // Sitede (uygulama dışında): "Ödemeye geç" uygulamayı indirme penceresini açar; mağaza adresi yokken bağlantı konmaz, ürünleri mağazada açma yolu kalır
       { const s = await ac("/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-cart", JSON.stringify(uc.slice(1).map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n })))); });
         const d = [...s.d.querySelectorAll("[data-cart-go]")], sh = () => s.d.querySelector("#sheet.open") || s.d.getElementById("sheet");
         bak("site sepeti: çok mağazada düğme mağazanın adını yazar", d.length === 2 && d.every(b => b.textContent === s.w.BRANDS[b.closest(".cgroup").querySelector("[data-odeme]").dataset.odeme].name + " ödemesine geç"), d.map(b => b.textContent).join());
+        const od = new RegExp(require("./sosyal/kalip/telefon").ODEME); bak("günün kombini videosu sepetteki ödeme düğmesini yazısından bulur (tools/sosyal/kalip/telefon.js ODEME)", od.test("Ödemeye geç") && d.length > 0 && d.every(b => od.test(b.textContent)), d.map(b => b.textContent).join());
         s.w.DIPBU_UYGULAMA = { ios: "", android: "" }; d[0].click(); await bekle(400);
         bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
         sh().querySelector("[data-cart-ac]").click(); await bekle(400);
@@ -397,7 +402,7 @@ const kizErkekVeri = () => {
             const e = await kur(true, [ak], kay ? { sor: 1, adr: kay } : { kayit: a => ({ s: 2, l: [a], v: "a1", ep: [a.eposta], on: 1, os: "2026-01-01" }), sor: 1 }); await e.bas("[data-cart-auto]"); const e0 = SOR.test(sh(e)) && /bir kez daha soruyoruz/.test(sh(e)) && e.acilan.length === 0, dt = e.t.d.querySelector("#sheet details");
             bak("kutu izni: " + ad + " izin yeni metin için sayılmaz, Detay'da yapılanlar tek tek yazar", e0 && dt && !dt.open && ["aydınlatma metni", "satış sözleşmesi", "yurt dışına aktarılmasına açık rıza", "çerezlerini kabul etmeyiz", "ödeme düğmesi de sende"].every(x => dt.textContent.includes(x)), sh(e).slice(0, 300));
             await e.bas('[data-kutu="1"]'); await bekle(500); const kl = izinK(e); bak("kutu izni: " + ad + " izin yenilenince metnin sürümü ve zamanı kaydedilir", e.acilan.length === 1 && /"onay":1/.test(cf(e.acilan[0])) && kl.length === 1 && kl[0].k === "kutu" && kl[0].a === 1 && kl[0].s === L(e).os && !isNaN(Date.parse(kl[0].t)), JSON.stringify(kl)); e.t.w.close(); }
-          { const g = await kur(true, [ak], { kayit: a => ({ s: 2, l: [a], v: "a1", ep: [a.eposta], on: 0 }) }), rz = ["gap", "ms", "sportive"].includes(ak.s); await g.bas("[data-cart-auto]"); bak("rıza kutusu olan misafir formu atlanmaz, öteki mağazada servis sürer", g.acilan.length === 1 && g.acilan[0].checkoutScript.includes('"riza":' + (rz ? 1 : 0)) && /a\.onay === 0 \|\| a\.riza/.test(g.acilan[0].checkoutScript), ak.s); g.t.w.close(); }
+          { const g = await kur(true, [ak], { kayit: a => ({ s: 2, l: [a], v: "a1", ep: [a.eposta], on: 0 }) }), rz = ["gap", "ms", "sportive", "madamecoco"].includes(ak.s); await g.bas("[data-cart-auto]"); bak("rıza kutusu olan misafir formu atlanmaz, öteki mağazada servis sürer", g.acilan.length === 1 && g.acilan[0].checkoutScript.includes('"riza":' + (rz ? 1 : 0)) && /a\.onay === 0 \|\| a\.riza/.test(g.acilan[0].checkoutScript), ak.s); g.t.w.close(); }
           const v = await kur(true, uc, { sor: 1, adr: { onay: 0 } }); await v.bas("[data-sira-basla]"); const v0 = SOR.test(sh(v)) && v.acilan.length === 0; v.t.d.querySelector("[data-close-sheet]") ? await v.bas("[data-close-sheet]") : v.t.w.history.back(); await bekle(500); const v1 = v.acilan.length === 0 && L(v).on === undefined;
           await v.bas("[data-sira-basla]"); await v.bas('[data-kutu="1"]'); await bekle(500); bak("kutu izni: sırayla ödede de bir kez sorulur, kapatılırsa izin sayılmaz", v0 && v1 && v.acilan.length === 1 && /"onay":1/.test(cf(v.acilan[0])), [v0, v1, v.acilan.length].join()); v.t.w.close();
           // Bahadır, 26 Aralık: kutu işaretlenmeden adres kaydedilmez; kendiliğinden işaretli gelmez, nedeni yazar
@@ -1538,7 +1543,7 @@ const kizErkekVeri = () => {
           bak("arama (" + q + "): kategori satırı durur, aranan kategori işaretli, başkasına geçince aramanın kalanı durur", !!on && on.textContent.includes(kat) && !!b && (new URLSearchParams(b.getAttribute("href").split("?")[1]).get("q") || "") === kalan, on ? on.textContent + " " + (b && b.getAttribute("href")) : "yok"); g.w.close(); }
         const t = await ac("/urun/canta?k=kadin");
         const row = t.d.querySelector(".kbub.kbk"), tabs = t.d.querySelector(".ltabs");
-        bak("kategori satırı: kategori sayfasında, cinsiyet sekmelerinin hemen altında", !!row && !!tabs && tabs.nextElementSibling === row);
+        bak("kategori satırı: kategori sayfasında, cinsiyet sekmelerinin hemen altında", !!row && !!tabs && (tabs.nextElementSibling || tabs.parentNode.nextElementSibling) === row);
         const on = row && row.querySelector(".kb.on");
         bak("kategori satırı: seçili kategori işaretli (Çanta, aria-current), Sırayla keşfet yok", !!on && /Çanta/.test(on.textContent) && on.getAttribute("aria-current") === "page" && !row.querySelector(".kdk, [href*='kaydir']"), on ? on.textContent : "yok");
         const sira = row ? [...row.querySelectorAll(".kb")].map(a => a.classList.contains("on") ? "canta" : a.getAttribute("href").split("?")[0].replace("/urun/", "")) : [];
@@ -1785,6 +1790,11 @@ const kizErkekVeri = () => {
       bak("fotoğraftan kombin: kombinin tarzı başlıkta", ((t.d.querySelector(".kmb-bil h2") || {}).textContent || "") === "Şık bir iş kombini");
       bak("fotoğraftan kombin: her parçada ürün", bol.length === 3 && bol.every(b => b.querySelectorAll(".pcard").length >= 3), bol.map(b => b.querySelectorAll(".pcard").length).join(","));
       bak("fotoğraftan kombin: takım elbise parçasında takım elbiseler", bol[0] && [...bol[0].querySelectorAll(".pcard")].slice(0, 3).every(a => /takım|takim/i.test(a.textContent)), bol[0] ? [...bol[0].querySelectorAll(".pcard")].slice(0, 3).map(a => a.textContent.replace(/\s+/g, " ").slice(0, 40)).join(" | ") : "");
+      /* Mağazanın rengi yanlış yazdığı ürün (Koton: kahve ceket elbise "Ekru") kendi fotoğrafıyla da bulunur; kısa tarifte renk kesin kalır */
+      const F = t.w.DIPBU_TEST.fotoEs, el = [["Kadın Drapeli A Kesim Uzun Kollu Kruvaze Yaka Ceket Elbise", "beyaz"], ["Kadın Uzun Kollu Mini Elbise", "kahve"], ["Kadın Bisiklet Yaka Uzun Kollu Elbise", "kahve"]], ce = [["Erkek Kruvaze Yaka Blazer Ceket", "kahve"], ["Erkek Slim Fit Blazer Ceket", "lacivert"]];
+      const f1 = F({ kategori: "elbise", renk: "kahve", arama: "kahve kruvaze uzun kollu ceket elbise" }, "kadin", el), f2 = F({ kategori: "ceket", renk: "lacivert", arama: "lacivert kruvaze blazer ceket" }, "erkek", ce), f3 = F({ kategori: "elbise", renk: "kahve", arama: "kahve kruvaze uzun kollu ceket elbise" }, "kadin", el.concat([["Kadın Kruvaze Uzun Kollu Ceket Elbise", "kahve"]]));
+      bak("fotoğraftan kombin: rengi mağazada yanlış yazan aynı ürün ilk sırada", f1.length === 3 && /kruvaze/.test(f1[0]), f1.join(" | "));
+      bak("fotoğraftan kombin: kısa tarifte ve rengi tutan eşi varken başka renk gelmez", f2.length === 1 && /slim fit/.test(f2[0]) && f3.length === 3 && !f3.some(x => /drapeli/.test(x)), f2.join(" | ") + " · " + f3.join(" | "));
       bak("fotoğraftan kombin: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
       t.w.close();
     } })();
@@ -2472,6 +2482,15 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       bak("Karma: cevap beklenirken kombin kaydedilmez ve paylaşılmaz", y.w.localStorage.getItem("ir-kombinler") === k0 && !pay && !!kb().yz && !kb().kid, [pay, kb().kid].join()); }
     const u1 = iyi(g1); birak(u1); await hazir();
     bak("Karma: yapay zekânın seçtiği ürünler panoda", ad().sort().join("|") === sec(g1, u1.urunler), ad().join(" | ") + " ≠ " + sec(g1, u1.urunler));
+    bak("Karma: yapay zekânın kombininde giysiler tek kişiye uyar", D().ortakBeden() > 0, D().ortakBeden());
+    { const f = D().bedenKisi, kot = [];   // yalnız XL kazak ile yalnız S mont (29 Aralık)
+      for (const [ne, c, l, uyar] of [["XL ile S", "erkek", [["triko", "XL"], ["mont", "S"]], 0], ["S-L ile M-XL", "erkek", [["triko", "S", "M", "L"], ["mont", "M", "L", "XL"]], 1], ["36 ile 38", "kadin", [["pantolon", "36"], ["ceket", "38", "40"]], 0], ["XL ile 36", "kadin", [["triko", "XL"], ["pantolon", "34", "36"]], 0],
+        ["M ile 38", "kadin", [["triko", "M"], ["pantolon", "38"]], 1], ["8 (İngiliz) ile 36", "kadin", [["elbise", "8"], ["ceket", "36"]], 1], ["8 ile 44", "kadin", [["elbise", "8"], ["ceket", "44"]], 0], ["27 bel ile XXL", "kadin", [["pantolon", "27-32"], ["triko", "XXL"]], 0], ["S/M ile M", "kadin", [["triko", "S/M"], ["bluz", "M"]], 1],
+        ["32-32 bel ile XXL", "erkek", [["pantolon", "32-32"], ["triko", "XXL"]], 0], ["okunamayan beden", "erkek", [["pantolon", "38", "40", "42", "44"], ["triko", "XL"]], 1], ["bedensiz", "kadin", [["triko"], ["pantolon", "36"]], 1]]) if ((f(c, l) > 0 ? 1 : 0) !== uyar) kot.push(ne);
+      bak("kombin: beden uyumu harf, sayı, bel ve İngiliz bedenini okur", !kot.length, kot.join(" · ")); }
+    { let n = 0; const kot = []; for (const [c, t] of [["kadin", "günlük kombin"], ["kadin", "kışlık kombin"], ["kadin", "ofis kombini"], ["kadin", "kabanlı kombin"], ["erkek", "günlük kombin"], ["erkek", "kışlık kombin"], ["erkek", "ofis kombini"], ["erkek", "montlu kombin"]]) for (let i = 0; i < 10; i++) {
+        const k = D().kur(t, c, "", i / 10 + .03, 4001 + i * 7919, i % 2); if (!k || k[0].kisi === null) continue; n++; if (!k[0].kisi) kot.push(t + ": " + k.map(x => x.ad.trim()).join(", ")); }
+      bak("kombin: beden seçilmeden kurulan yetişkin kombinlerinde giysiler tek kişiye uyar", n >= 60 && kot.length <= 1, n + " kombinde " + kot.length + " · " + kot.slice(0, 3).join(" | ")); }
     // Aynı istek yeniden: gösterilen ürünler aday değil
     await kur("erkek için günlük kış kombini", iyi); await hazir();
     const g2 = gov[1]; { const once = u1.urunler.map(i => g1.urunler[i - 1].ad + g1.urunler[i - 1].f); bak("Karma: az önce gösterilen ürünler yeniden aday olmaz", !!g2 && g2 !== g1 && !g2.urunler.some(x => once.includes(x.ad + x.f)), g2 && g2.urunler.filter(x => once.includes(x.ad + x.f)).map(x => x.ad).join()); }
@@ -3092,14 +3111,14 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
   } });
   // 5c3) Çıkış: cihaz ilk açılıştaki hâline döner; hesap bozulmaz, yeniden girince gelir, başka hesaba karışmaz (24 Aralık 2026)
   bolum(30, async () => { {
-    const HESAP = {}, cagri = []; let ag = true, dusuk = false, gec = null;
+    const HESAP = {}, cagri = []; let ag = true, dusuk = false, gec = null, eskiApi = false;
     const bos = () => ({ veri: {}, surum: 0, soh: [] }), AD = { ali: "Ali Yılmaz", ece: "Ece Kaya" };
     const sahte = w => { w.fetch = async (u, o) => { const yol = String(u).replace(/^https:\/\/[^/]+(\/api(?=\/))?/, ""), y = (o && o.method) || "GET", g = o && o.body ? JSON.parse(o.body) : null, kim = ((o && o.headers && o.headers.authorization) || "").slice(7), H = HESAP[kim], J = (j, st) => ({ ok: !st, status: st || 200, json: async () => j });
       if (!ag) throw new Error("ağ yok"); if (!/dipbu\.app\/api\/|dipbu-api\./.test(String(u))) return J({}, 404);
       cagri.push([y, yol, g, kim]);
       if (yol === "/uye/giris") { HESAP[g.token] = HESAP[g.token] || bos(); return J({ oturum: g.token, uye: { ad: AD[g.token], eposta: g.token + "@ornek.com", saglayici: "google" } }); }
       if (/^\/uye\//.test(yol) && (dusuk || !H)) return J({ oturum: false }, 401);
-      if (yol === "/uye/veri") { if (y === "GET") return J({ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }); if (g.taban !== H.surum) return J({ cakisma: true, veri: H.veri, surum: H.surum }, 409); H.veri = g.veri; H.surum++; return J({ surum: H.surum }); }
+      if (yol === "/uye/veri") { if (y === "GET") return J({ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }); if (g.taban !== H.surum) return J({ cakisma: true, veri: H.veri, surum: H.surum }, 409); H.veri = g.veri; H.surum++; if (eskiApi) { delete H.veri.sepet; delete H.veri.siparis; return J({ surum: H.surum }); } return J({ surum: H.surum, sepet: 1, siparis: 1 }); }
       if (yol === "/uye/sohbet") { g.yaz.forEach(s => { H.soh = H.soh.filter(x => x.id !== s.id).concat(s); }); return J({ surum: 1, yaz: g.surum ? [] : H.soh.filter(s => !g.yaz.some(x => x.id === s.id)), sil: [] }); }
       if (yol === "/uye/sil") { delete HESAP[kim]; return J({ ok: true }); }
       if (yol === "/bildirim/liste") { if (gec) await gec; return J({ l: [{ id: 5, t: Date.now(), b: "Alinin bildirimi", m: "x" }] }); }
@@ -3127,7 +3146,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     a.w.localStorage.setItem("ir-recent", '["alinin araması"]');
     { const cs = [...a.d.querySelectorAll("#app [data-uye-cikis]")], sl = a.d.querySelector("#app [data-uye-sil]"), kart = e => e && e.closest(".p-card"); bak("profil: Çıkış yap altta, kırmızı, silme satırlarının üstünde ve ayrı kartta", cs.length === 1 && cs[0].classList.contains("danger") && !!sl && kart(cs[0]) !== kart(sl) && !!(cs[0].compareDocumentPosition(a.d.querySelector("#app [data-reset]")) & 4) && !!(a.d.querySelector('#app a[href="#/kosullar"], #app a[href="/kosullar"]').compareDocumentPosition(cs[0]) & 4)); }
     await tik(a, "[data-uye-cikis]");
-    bak("çıkış: yalnız bu cihazda duran adres ve sepetin silineceği önce söylenir", /adresin ve sepetin silinir/.test(pencere(a)) && /Alicanım/.test(metin(a)) && !!a.w.localStorage.getItem("ir-addr"), pencere(a));
+    bak("çıkış: yalnız bu cihazda duran adresin silineceği önce söylenir, hesaba yazılan sepet sayılmaz", /duran adresin silinir/.test(pencere(a)) && !/sepet/.test(pencere(a)) && /Alicanım/.test(metin(a)) && !!a.w.localStorage.getItem("ir-addr"), pencere(a));
     await tik(a, "#sheet .btn.line[data-close-sheet]"); bak("çıkış: Vazgeç hiçbir şey silmez", !!a.w.localStorage.getItem("ir-uye") && !!a.w.localStorage.getItem("ir-addr") && !pencere(a));
     await tik(a, "[data-uye-cikis]"); const n0 = cagri.length; await tik(a, "#sheet [data-uye-cikis]", 1200);
     const k1 = await temizMi(a); bak("çıkış: adres, avatar, kişi, favori, kombin, sohbet, sepet, jeton hiçbir yerde kalmaz", !k1.length, k1.join(", "));
@@ -3181,6 +3200,58 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     const k6 = await temizMi(e); bak("hesap silme: bu cihazda da hiçbir şey kalmaz", !HESAP.ali && !k6.length, k6.join(", "));
     HESAP.ali = bos(); const f = await kur(Object.assign({ "ir-uye": UYE }, VERI)); hata.push(f); await f.w.DIPBU_TEST.uye.esitle(true); f.w.localStorage.removeItem("ir-uye");
     f.w.dispatchEvent(new f.w.StorageEvent("storage", { key: "ir-uye", oldValue: "x", newValue: null })); await bekle(400); const k7 = await temizMi(f); bak("başka sekmede çıkış yapılınca bu sekme de temizlenir", !k7.length, k7.join(", "));
+    // 7) Sepet hesapla gelir (Bahadır, 29 Aralık 2026): aynı ürün, beden ve sıra; başka hesap görmez; girişsizken eklenen kaybolmaz; hesap silinince gider
+    { const w0 = {}; new Function("window", fs.readFileSync(path.join(ROOT, "data/products.js"), "utf8"))(w0); const U = [...new Map((w0.DEALS || []).filter(x => (x.sz || []).length > 1 && w0.DEALS.filter(y => y.u === x.u).length === 1).map(x => [x.s, x])).values()].slice(0, 4);
+      const S = (x, i) => ({ u: x.u, sz: x.sz[i || 0], n: x.n, img: x.img }), ls = (t, k) => t.w.localStorage.getItem(k), sirasi = t => [...t.d.querySelectorAll("#app [data-cart-del]")].map(e => e.dataset.cartDel + "|" + (e.dataset.sz || "")).join(), ses = (t, c) => t.w.DIPBU_TEST.uye.esitle(c), gir = async (t, k) => { await t.w.DIPBU_TEST.uye.giris("google", k, ""); await bekle(400); };
+      const cik = async t => { await git(t, "/profil"); await tik(t, "#app [data-uye-cikis]", 900); if (t.d.querySelector("#sheet [data-uye-cikis]")) await tik(t, "#sheet [data-uye-cikis]", 900); };
+      bak("sepet hesapta: denenecek dört ürün var", U.length === 4);
+      if (U.length === 4) {
+        const L = [S(U[0], 0), S(U[1], 0), S(U[0], 1)]; HESAP.ali = bos(); HESAP.ece = bos(); const g = await kur({ "ir-cart": L }); hata.push(g); await git(g, "/sepet"); await bekle(400);
+        const s0 = sirasi(g), c0 = ls(g, "ir-cart"); await gir(g, "ali"); bak("sepet hesapta: girişsizken eklenenler girişte kaybolmaz, hesaba yazılır", ls(g, "ir-cart") === c0 && HESAP.ali.veri.sepet.length === 3, JSON.stringify(HESAP.ali.veri.sepet));
+        await git(g, "/profil"); await tik(g, "#app [data-uye-cikis]", 900); bak("sepet hesapta: yalnız sepet varken çıkışta silinir diye uyarılmaz", !pencere(g) && !ls(g, "ir-uye"), pencere(g));
+        await git(g, "/sepet"); bak("sepet hesapta: çıkınca sepet boş, hesapta durur", /Sepetin boş/.test(metin(g)) && !ls(g, "ir-cart") && HESAP.ali.veri.sepet.length === 3);
+        await gir(g, "ece"); bak("sepet hesapta: başka hesap görmez, onun hesabına yazılmaz", /Sepetin boş/.test(metin(g)) && !(HESAP.ece.veri.sepet || []).length, JSON.stringify(HESAP.ece)); await cik(g); await git(g, "/sepet");
+        await gir(g, "ali"); await bekle(300); bak("sepet hesapta: aynı hesapla girince ürün, beden ve sıra aynen gelir", ls(g, "ir-cart") === c0 && s0.split(",").length === 3 && sirasi(g) === s0, sirasi(g) + " / " + s0);
+        { const v0 = HESAP.ali.surum; await ses(g, true); bak("sepet hesapta: değişiklik yokken boşuna yazılmaz", HESAP.ali.surum === v0); }
+        // Girişsizken yeni ürün eklenip girilir: hesaptakiler ve yenisi birlikte, yeni eklenen üstte
+        await cik(g); await git(g, "/dipbu"); { const b = g.d.createElement("button"); b.dataset.cartPut = U[2].u; b.dataset.sz = U[2].sz[0]; g.d.body.appendChild(b); b.click(); await bekle(200); } await gir(g, "ali"); await git(g, "/sepet");
+        bak("sepet hesapta: girişsizken eklenen ürün hesaptakilere katılır ve üstte durur", sirasi(g) === U[2].u + "|" + U[2].sz[0] + "," + s0 && HESAP.ali.veri.sepet.length === 4, sirasi(g));
+        // Ortadaki ürün çıkarılır, eşitlenir, geri alınır: sıra bozulmaz; çıkarılan ürün yeniden girişte geri gelmez
+        { const c1 = ls(g, "ir-cart"), sil = g.d.querySelector('#app [data-cart-del="' + U[1].u + '"]'); sil.click(); await bekle(200); await ses(g); const n1 = HESAP.ali.veri.sepet.length; await tik(g, "#toast .toast-geri"); await ses(g);
+          bak("sepet hesapta: çıkarılan ürün hesaptan da çıkar, Geri al yerini bozmaz", n1 === 3 && ls(g, "ir-cart") === c1 && HESAP.ali.veri.sepet.map(x => x.u).join() === JSON.parse(c1).map(x => x.u).join(), ls(g, "ir-cart"));
+          g.d.querySelector('#app [data-cart-del="' + U[1].u + '"]').click(); await bekle(200); await cik(g); await gir(g, "ali"); await git(g, "/sepet"); bak("sepet hesapta: çıkarılan ürün yeniden girişte geri gelmez", !sirasi(g).includes(U[1].u) && sirasi(g).split(",").length === 3, sirasi(g)); }
+        // Kayıt yoldayken eklenen ürün silinmez
+        { const f0 = g.w.fetch; g.w.fetch = async (u, o) => { if (/uye\/veri/.test(String(u)) && (o || {}).method === "PUT") await bekle(400); return f0(u, o); };
+          const ekle = (x, i) => { const b = g.d.createElement("button"); b.dataset.cartPut = x.u; b.dataset.sz = x.sz[i]; g.d.body.appendChild(b); b.click(); b.remove(); };
+          ekle(U[3], 0); const y = ses(g); await bekle(100); ekle(U[3], 1); await y; const n = JSON.parse(ls(g, "ir-cart")).length; g.w.fetch = f0; await ses(g);
+          bak("sepet hesapta: hesaba yazılırken eklenen ürün kaybolmaz, sonra o da yazılır", n === 5 && JSON.parse(ls(g, "ir-cart")).length === 5 && HESAP.ali.veri.sepet.length === 5, n + " " + HESAP.ali.veri.sepet.length); }
+        // Başka cihaz: aynı hesapla açılınca aynı sepet; eski sunucu alanı bilmezse sepet silinmez
+        const m = await kur({ "ir-uye": UYE }); hata.push(m); await ses(m, true); await bekle(300); bak("sepet hesapta: başka cihazda da aynı sepet", ls(m, "ir-cart") === ls(g, "ir-cart"));
+        delete HESAP.ali.veri.sepet; await ses(m, true); bak("sepet hesapta: alanı bilmeyen sunucu cihazdaki sepeti sildirmez", JSON.parse(ls(m, "ir-cart")).length === 5 && HESAP.ali.veri.sepet.length === 5);
+        // Sepet uyarısız kaybolmaz: internet yoksa ya da sunucu sepeti yazmadıysa çıkış sorulur, Vazgeç'te sepet durur
+        for (const [ad, ac_, kapa] of [["internet yokken", () => { ag = false; }, () => { ag = true; }], ["sunucu sepeti yazmayınca", () => { eskiApi = true; delete HESAP.ali.veri.sepet; }, () => { eskiApi = false; }]]) {
+          HESAP.ali = bos(); const n = await kur({ "ir-uye": UYE }); hata.push(n); await ses(n, true); ac_(); const b = n.d.createElement("button"); b.dataset.cartPut = U[0].u; b.dataset.sz = U[0].sz[0]; n.d.body.appendChild(b); b.click(); b.remove(); await bekle(200);
+          await git(n, "/profil"); await tik(n, "#app [data-uye-cikis]", 900); const y = pencere(n); await tik(n, "#sheet .btn.line[data-close-sheet]"); kapa(); const c1 = ls(n, "ir-cart");
+          bak("sepet hesapta: " + ad + " çıkış sorulur, Vazgeç sepeti silmez", /kaydedilemedi, çıkarsan silinir/.test(y) && !!c1 && JSON.parse(c1).length === 1 && !!ls(n, "ir-uye"), y);
+          await ses(n, true); await cik(n); const bosaldi = !ls(n, "ir-cart"); await gir(n, "ali"); bak("sepet hesapta: " + ad + " eklenen ürün sonra yazılır, çıkıp girince gelir", bosaldi && ls(n, "ir-cart") === c1, ls(n, "ir-cart")); }
+        // 289'dan gelen: telefondaki sepet, hesap kaydında alan yokken ilk açılışta kendiliğinden hesaba yazılır
+        { HESAP.ali = { veri: { like: ["https://www.koton.com/eski"] }, surum: 4, soh: [] }; const n = await kur({ "ir-uye": Object.assign({}, UYE, { surum: 4, taban: { like: ["https://www.koton.com/eski"], fav: [], saved: [], kombinler: [], kisiler: [], alarm: [] }, at: Date.now() }), "ir-like": ["https://www.koton.com/eski"], "ir-cart": L }); hata.push(n);
+          for (let i = 0; i < 40 && !HESAP.ali.veri.sepet; i++) await bekle(200); bak("sepet hesapta: 289'daki sepet güncellemeden sonraki ilk açılışta hesaba yazılır, cihazda aynen durur", (HESAP.ali.veri.sepet || []).map(x => x.u + x.sz).join() === L.map(x => x.u + x.sz).join() && ls(n, "ir-cart") === JSON.stringify(L) && HESAP.ali.veri.like.length === 1, JSON.stringify(HESAP.ali.veri)); }
+        HESAP.ali = bos(); await gir(g, "ali");
+        await git(g, "/profil"); await tik(g, "[data-uye-sil]", 900); bak("hesap silme: sepetin de silineceği yazar", /sepetin/.test(pencere(g)), pencere(g)); await tik(g, "#sheet [data-uye-sil-onay]", 900); await gir(g, "ali"); await git(g, "/sepet");
+        bak("sepet hesapta: hesap silinince sepet de silinir, yeniden açılan hesapta yoktur", /Sepetin boş/.test(metin(g)) && !(HESAP.ali.veri.sepet || []).length, JSON.stringify(HESAP.ali)); } }
+    // 8) Geçmiş siparişler hesapla gelir (29 Aralık 2026): çıkışta cihazdan silinir, aynı hesapla geri gelir, başka hesap görmez, silinen geri gelmez
+    { const SP = [{ id: "s2", s: "gap", no: "", t: Date.now() - 1e6, l: [{ u: "https://gap.com.tr/product/2/", sz: "M", n: "Yolculuk Kazak", img: "" }] }, { id: "s1", s: "koton", no: "77123", t: Date.now() - 9e6, l: [{ u: "https://www.koton.com/product/1/", sz: "L", n: "Yolculuk Gömlek", img: "" }] }];
+      const ls = (t, k) => t.w.localStorage.getItem(k), gir = async (t, k) => { await t.w.DIPBU_TEST.uye.giris("google", k, ""); await bekle(500); }, cik = async t => { await git(t, "/profil"); await tik(t, "#app [data-uye-cikis]", 900); const y = pencere(t); if (t.d.querySelector("#sheet [data-uye-cikis]")) await tik(t, "#sheet [data-uye-cikis]", 900); return y; };
+      HESAP.ali = bos(); HESAP.ece = bos(); const s = await kur({ "ir-siparis": SP }, true); hata.push(s); await gir(s, "ali");
+      bak("geçmiş siparişler hesapta: girişsizken verilen siparişler girişte durur ve hesaba yazılır", ls(s, "ir-siparis") === JSON.stringify(SP) && (HESAP.ali.veri.siparis || []).map(o => o.id).join() === "s2,s1", JSON.stringify(HESAP.ali.veri));
+      const y1 = await cik(s); bak("geçmiş siparişler hesapta: yalnız sipariş varken çıkışta silinir diye uyarılmaz, cihazda kalmaz", !y1 && !ls(s, "ir-uye") && !ls(s, "ir-siparis"), y1);
+      await gir(s, "ece"); await git(s, "/siparisler"); bak("geçmiş siparişler hesapta: başka hesap görmez, ona yazılmaz", /Henüz siparişin yok/.test(metin(s)) && !(HESAP.ece.veri.siparis || []).length, JSON.stringify(HESAP.ece.veri)); await cik(s);
+      await gir(s, "ali"); await git(s, "/siparisler"); bak("geçmiş siparişler hesapta: aynı hesapla girince ürün, beden, numara ve sırayla geri gelir", ls(s, "ir-siparis") === JSON.stringify(SP) && /Yolculuk Kazak[\s\S]*Yolculuk Gömlek/.test(metin(s)) && /77123/.test(metin(s)), ls(s, "ir-siparis"));
+      { const v0 = HESAP.ali.surum; await s.w.DIPBU_TEST.uye.esitle(true); bak("geçmiş siparişler hesapta: değişiklik yokken boşuna yazılmaz", HESAP.ali.surum === v0); }
+      await tik(s, '#app [data-sip-sil="s2"]', 300); await cik(s); await gir(s, "ali"); bak("geçmiş siparişler hesapta: silinen sipariş yeniden girişte geri gelmez", (JSON.parse(ls(s, "ir-siparis")) || []).map(o => o.id).join() === "s1", ls(s, "ir-siparis"));
+      eskiApi = true; delete HESAP.ali.veri.siparis; await s.w.DIPBU_TEST.uye.esitle(true); const y2 = await (async () => { await git(s, "/profil"); await tik(s, "#app [data-uye-cikis]", 900); return pencere(s); })(); await tik(s, "#sheet .btn.line[data-close-sheet]"); eskiApi = false;
+      bak("geçmiş siparişler hesapta: sunucu yazmadıysa çıkış sorulur, Vazgeç silmez", /kaydedilemedi, çıkarsan silinir/.test(y2) && /"s1"/.test(ls(s, "ir-siparis") || ""), y2); }
     bak("çıkış: JS hatası yok", !hata.some(t => t.hatalar.length), hata.flatMap(t => t.hatalar).join(" · ")); hata.forEach(t => t.w.close());
   } });
   // 5h) Haklar: davet bağlantısı, cihaz kimliği, limit ekranı (ödeme anahtarı kapalı ve açık), satın alma ve geri yükleme, davet kodu
@@ -3198,6 +3269,20 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await bas('[data-fkisi="k1"]'); await bas("[data-fapply]"); await t.durul(); const adres = decodeURIComponent(t.w.location.search); await bas('.lbar [data-fopen=""]'); await bas('[data-fview="k"]');
     const s4 = sec(); await bas("[data-fclear]");
     bak("Filtrele: uygulanan kişi yeniden açınca seçili durur, Temizle bedenlerini de kaldırır", /b=[^&]*g:M/.test(adres) && /k=erkek/.test(adres) && s4 === "k1true" && !sec() && say() === n2 && !t.hatalar.length, [adres, s4, sec(), say(), n2, t.hatalar.join(" · ")].join(" ")); t.w.close();
+  } });
+  /* Yazarak arama (29 Aralık 2026): yazarken yalnız sonuçlar yenilenir; üstteki bölümler de aramaya göre değişmezse sonuçlar günün kombininin altında
+     kalıyor, Kadın'a basınca arama siliniyordu. Liste kaymışken yazınca sonuçlar baştan görünür, geri eski yerine döner. */
+  bolum(14, async () => { if (katVar) {
+    for (const [ad, yol, ust] of [["ana sayfa", "/", ".kdk, .kbub:not(.kbs)"], ["Dipbu Home", "/ev", ".kbub:not(.kbs)"], ["kategori", "/urun/elbise?k=all", ""], ["mağaza", "/marka/koton?k=all", ""]]) {
+      const t = await ac(yol, w => { w.localStorage.setItem("ir-onb", "true"); }); await t.durul(); const kay = []; let sy = 0; Object.defineProperty(t.w, "scrollY", { get: () => sy, configurable: true }); t.w.scrollTo = (x, y) => { sy = typeof x === "object" ? x.top : y; kay.push(sy); };
+      const yaz = async v => { const e = t.d.getElementById("pq"); e.focus(); e.value = v; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(600); await t.durul(); };
+      const once = ust ? t.d.querySelectorAll("#ustk " + ust.split(", ").join(", #ustk ")).length : 1, u0 = t.d.getElementById("ustk").innerHTML; sy = 3000; kay.length = 0;
+      await yaz("siyah"); const say = (t.d.querySelector(".lsay") || {}).textContent || "", son = ust ? t.d.querySelectorAll("#ustk " + ust.split(", ").join(", #ustk ")).length : 0;
+      bak("arama, " + ad + ": yazınca sonuçlar hemen kimin için ve kategori satırının altında", once > 0 && son === 0 && /ürün/.test(say) && !t.d.querySelector("#ustk [class^=gk]"), [once, son, say].join(" "));
+      bak("arama, " + ad + ": liste kaymışken yazınca sonuçlar baştan görünür, yazılan ve odak kutuda kalır", kay.length > 0 && kay.every(y => !y) && t.d.activeElement.id === "pq" && t.d.activeElement.value === "siyah", kay.join());
+      if (yol !== "/ev") { const k = [...t.d.querySelectorAll("#ustk .ltabs a")].find(a => /Kadın/.test(a.textContent)); bak("arama, " + ad + ": aradıktan sonra Kadın'a basınca arama durur", !!k && /q=siyah/.test(k.getAttribute("href")) && /k=kadin/.test(k.getAttribute("href")), k && k.getAttribute("href")); }
+      await yaz(""); bak("arama, " + ad + ": silinince üstteki bölümler geri gelir", t.d.getElementById("ustk").innerHTML.length === u0.length && !t.hatalar.length, t.d.getElementById("ustk").innerHTML.length + " / " + u0.length + " " + t.hatalar.join(" · ")); t.w.close();
+    }
   } });
   bolum(54, async () => { {
     const HAK0 = (o) => Object.assign({ plus: false, plusBitis: 0, odeme: false, jeton: 0, hediye: 0, kod: "", davet: false,
