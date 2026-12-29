@@ -829,6 +829,8 @@ body:has(.cbar) .toast{bottom:calc(var(--tabbar-h) + var(--safe-b) + 84px)}
 .it-bar .btn{padding:0 16px;font-size:15px}
 .it-bar .it-sep{flex:1 1 auto;min-width:0}
 .it-bar .it-ken{flex:0 0 auto;gap:0;white-space:nowrap}
+.it-bar .it-sep:has(small){flex-wrap:wrap;gap:0 6px;align-content:center}   /* uzun beden adı alt satıra iner */
+.it-bar .it-sep small{font-size:12px;line-height:1.2;font-weight:600;opacity:.85;white-space:nowrap}
 /* Dar ekranda fiyat çubukta gösterilmez (sayfanın başında yazıyor); iki düğme sığsın diye */
 @media (max-width:459px){
   .it-bar.iki{gap:10px}
@@ -1474,6 +1476,8 @@ span.kb.on{cursor:default}
 .kt.uzun img{object-position:58% 55%}
 .kt-ust{position:absolute;left:14px;top:14px;right:12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .kt-ad{font-size:12.5px;font-weight:700;letter-spacing:.13em;line-height:1.35;text-transform:uppercase;color:var(--ink)}
+/* Küçük karoda ad iki satıra iner: sağdaki askıya ve giysiye binmesin */
+@media (max-width:719px){.kt:not(.uzun) .kt-ust{right:48%}}
 .kt-ok{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--ink);border-radius:50%;color:var(--ink);transition:background .15s,color .15s}
 .kt-ok svg{width:16px;height:16px}
 .kt:active .kt-ok{background:var(--ink);color:#fff}
