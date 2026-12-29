@@ -1,0 +1,248 @@
+[
+ {
+  "id": "pb-ust-k",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.pullandbear.net/assets/public/0b41/e7b4/74974efa931e/b354e7cfc5e1/07540323700-A7M/07540323700-A7M.jpg?ts=1787651040717",
+    "ad": "Basic Yumuşak Örgü Kazak",
+    "m": "Pull&Bear",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-alt-k",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.pullandbear.net/assets/public/0144/5ccf/8d7c497e993f/444291a5b2d1/07670332402-M/07670332402-M.jpg?ts=1785835534609",
+    "ad": "Çizgili Barrel Jean",
+    "m": "Pull&Bear",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-elbise",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.pullandbear.net/assets/public/66c2/b78f/c2f942c3a5cd/e951aac6f401/03380327505-A7M/03380327505-A7M.jpg?ts=1780044170544",
+    "ad": "Askılı Midi Elbise",
+    "m": "Pull&Bear",
+    "k": "elbise",
+    "rol": "tek",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-mont-e",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.pullandbear.net/assets/public/50ba/fc6f/0b67445f905f/b3236de0d803/07720909524-M/07720909524-M.jpg?ts=1788861459921",
+    "ad": "Dik Yaka Şişme Mont",
+    "m": "Pull&Bear",
+    "k": "mont",
+    "rol": "dis",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak-e",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-03/BVeRd0nLnU3d8gjl/aa09bee784b325a8.png",
+    "ad": "Retro Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-bot-k",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-05/BVeRd0nLnU3d8gjl/a663bcb0e5bebf01.png",
+    "ad": "Rugan Topuklu Bot",
+    "m": "Pull&Bear",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-kombin-k",
+  "cins": "kadin",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://static.pullandbear.net/assets/public/0b41/e7b4/74974efa931e/b354e7cfc5e1/07540323700-A7M/07540323700-A7M.jpg?ts=1787651040717",
+    "ad": "Basic Yumuşak Örgü Kazak",
+    "m": "Pull&Bear",
+    "k": "triko",
+    "rol": "ust",
+    "o": "https://www.pullandbear.com"
+   },
+   {
+    "img": "https://static.pullandbear.net/assets/public/0144/5ccf/8d7c497e993f/444291a5b2d1/07670332402-M/07670332402-M.jpg?ts=1785835534609",
+    "ad": "Çizgili Barrel Jean",
+    "m": "Pull&Bear",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.pullandbear.com"
+   },
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-05/BVeRd0nLnU3d8gjl/a663bcb0e5bebf01.png",
+    "ad": "Rugan Topuklu Bot",
+    "m": "Pull&Bear",
+    "k": "bot",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   },
+   {
+    "img": "https://static.pullandbear.net/assets/public/7174/e39d/6ca9459f8417/e90e6ac7b35f/14018340002-a7m/14018340002-a7m.jpg?ts=1721300402739",
+    "ad": "Basic Çapraz Askılı Çanta",
+    "m": "Pull&Bear",
+    "k": "canta",
+    "rol": "canta",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-kombin-e",
+  "cins": "erkek",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://static.pullandbear.net/assets/public/d065/91ee/136c4b23b1ae/9ff33f734d99/07551502251-M/07551502251-M.jpg?ts=1785487953078",
+    "ad": "Boxy Stwd Sweatshirt",
+    "m": "Pull&Bear",
+    "k": "sweat",
+    "rol": "ust",
+    "o": "https://www.pullandbear.com"
+   },
+   {
+    "img": "https://static.pullandbear.net/assets/public/e19e/3262/37b44c5c8655/5435c55aa594/07660917427-M/07660917427-M.jpg?ts=1792494098801",
+    "ad": "Regular Straight Jean",
+    "m": "Pull&Bear",
+    "k": "pantolon",
+    "rol": "alt",
+    "o": "https://www.pullandbear.com"
+   },
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-03/BVeRd0nLnU3d8gjl/aa09bee784b325a8.png",
+    "ad": "Retro Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak2",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-02/BVeRd0nLnU3d8gjl/354f319cdfd0c702.png",
+    "ad": "Casual Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak3",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-05/BVeRd0nLnU3d8gjl/c410899a855595af.png",
+    "ad": "Soft Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak4",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-04/BVeRd0nLnU3d8gjl/bf8e933d40c22725.png",
+    "ad": "Antifaz Detaylı Casual Spor Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak5",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-05/BVeRd0nLnU3d8gjl/54b8fadb65272ba8.png",
+    "ad": "Tokalı Topuklu Ayakkabı",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ },
+ {
+  "id": "pb-ayak6",
+  "cins": "erkek",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://creatives-media.adsmurai.com/generated-images-04/BVeRd0nLnU3d8gjl/76ff290bb8d8504c.png",
+    "ad": "Antifazlı Sabo",
+    "m": "Pull&Bear",
+    "k": "ayakkabi",
+    "rol": "ayak",
+    "o": "https://www.pullandbear.com"
+   }
+  ]
+ }
+]

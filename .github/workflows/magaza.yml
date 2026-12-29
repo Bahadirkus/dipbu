@@ -1,6 +1,7 @@
 name: Mağaza ekleme (yönetim sayfasından)
 # Yönetim sayfası başlatır (api/magaza.js). dene: feed bir kez okunur, hat geçici kopyada çalışır, sonuç "magaza-deneme" dalına yazılır; hiçbir şey yayınlanmaz.
 # ekle / kapat: değişiklik ayrı dalda hazırlanır, bütün site testleri o dalda döner; hepsi geçerse ana dala girer ve ürün yenileme başlar.
+# Yönetimden denenmeden eklenmiş mağaza da (ör. Tradedoubler) buradan kapatılır: is=kapat, slug=stores.json'daki ad; ürünleri testlerden sonraki okumada çıkar.
 # Biri kalırsa ana dal ve canlı site olduğu gibi kalır. Denemesi "uygun" çıkmayan mağaza eklenemez.
 on:
   workflow_dispatch:
@@ -47,7 +48,7 @@ jobs:
         name: Değişikliği ayrı dalda hazırla
         run: |
           git fetch -q --depth 1 origin magaza-deneme && git show FETCH_HEAD:denemeler.json > "$RUNNER_TEMP/l.json"
-          node -e 'const fs=require("fs"),T=process.env.RUNNER_TEMP,r=JSON.parse(fs.readFileSync(T+"/l.json","utf8")).find(x=>x.slug===process.env.SLUG);if(!r)throw new Error("deneme yok");fs.writeFileSync(T+"/r.json",JSON.stringify(r))' 
+          node -e 'const fs=require("fs"),T=process.env.RUNNER_TEMP,r=JSON.parse(fs.readFileSync(T+"/l.json","utf8")).find(x=>x.slug===process.env.SLUG)||JSON.parse(fs.readFileSync("tools/feed/stores.json","utf8")).find(x=>x.slug===process.env.SLUG);if(!r)throw new Error("deneme yok");fs.writeFileSync(T+"/r.json",JSON.stringify(r))' 
           node tools/feed/magaza-ekle.js "$IS" "$RUNNER_TEMP/r.json" && node tools/validate.js && node tools/build-pages.js && node tools/feed/uctan-uca-test.js
           git checkout -q -b magaza-hazirlik && git add -A && git commit -qm "Mağaza $IS: $SLUG" && git push -qf origin magaza-hazirlik
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -70,7 +71,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           git fetch -q --depth 1 origin magaza-deneme && git show FETCH_HEAD:denemeler.json > "$RUNNER_TEMP/l.json"
-          node -e 'const fs=require("fs"),T=process.env.RUNNER_TEMP;fs.writeFileSync(T+"/r.json",JSON.stringify(JSON.parse(fs.readFileSync(T+"/l.json","utf8")).find(x=>x.slug===process.env.SLUG)))'
+          node -e 'const fs=require("fs"),T=process.env.RUNNER_TEMP;fs.writeFileSync(T+"/r.json",JSON.stringify(JSON.parse(fs.readFileSync(T+"/l.json","utf8")).find(x=>x.slug===process.env.SLUG)||JSON.parse(fs.readFileSync("tools/feed/stores.json","utf8")).find(x=>x.slug===process.env.SLUG)))'
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main && : > "$RUNNER_TEMP/o"
             GITHUB_OUTPUT="$RUNNER_TEMP/o" node tools/feed/magaza-ekle.js "$IS" "$RUNNER_TEMP/r.json" && node tools/validate.js && node tools/build-pages.js || exit 1

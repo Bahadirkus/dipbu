@@ -66,7 +66,7 @@ rows.forEach(r => { if (GIYIM.has(r.p) && !r.g) bul("cinsiyet-bos", r); });
 // 9) ad
 rows.forEach(r => { if (/&[a-z#0-9]+;|<\/?[a-z]/i.test(r.n)) bul("ad-html", r); if (/\b[A-Z0-9]{8,}\b/.test(r.n) && /\d/.test(r.n.match(/\b[A-Z0-9]{8,}\b/)[0])) bul("ad-kod", r); if (r.n.length > 12 && r.n === r.n.toLocaleUpperCase("tr")) bul("ad-buyuk-harf", r); if (r.n.length < 4) bul("ad-kisa", r); });
 // 10) bağlantı
-rows.forEach(r => { if (!r.aff) bul("affiliate-yok", r); else if (!/transaction_id/.test(r.aff)) bul("affiliate-transaction-yok", r); });
+rows.forEach(r => { if (!r.aff) bul("affiliate-yok", r); else if (!/transaction_id/.test(r.aff) && !/^https:\/\/[a-z]+\.tradedoubler\.com\//.test(r.aff)) bul("affiliate-transaction-yok", r); });
 // 11) beden adı biçimi (ham, karışık)
 rows.forEach(r => r.sz.forEach(z => { if (/^\s|\s$|,|;|\//.test(z) && !/^\d+\/\d+$/.test(z)) bul("beden-bicim", r, JSON.stringify(z)); }));
 

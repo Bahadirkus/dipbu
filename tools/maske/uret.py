@@ -98,7 +98,19 @@ def birlestir(kat, depo, dosyalar):
     n = sum(len(v) for v in o.values()); print(f"depo {n}/{len(gecerli)} fotoğraf, maskeli {sum(1 for v in o.values() for s in v.values() if s)}")
 
 
+def set_maskele(dosya):   # Mankende gör ölçümü (manken-olcum.yml, maskesiz: "uret"): katalogda henüz olmayan mağazanın test setine canlıdakiyle aynı yöntemle maske yazılır
+    sys.path.insert(0, KOK); from ayir import Ayirici
+    A, S = Ayirici(), json.load(open(dosya))
+    for x in S:
+        for u in x["urunler"]:
+            im = cek(u["img"])
+            if isinstance(im, str): print(u["ad"], im); continue
+            d, u["maske"] = A.maske(im, u["k"], u["ad"]); print(x["id"], u["ad"], d, len(u["maske"]), flush=True)
+    json.dump(S, open(dosya, "w"), ensure_ascii=False)
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "set": set_maskele(sys.argv[2]); sys.exit()
     m, kat, depo, *k = sys.argv[1:]
     if m == "plan": var = depo_oku(depo); e = len(eksikler(liste(kat), var, yontem_oku(depo))); n = 0 if not e else 6 if e > 5000 else 1; print(json.dumps([f"{i}/{n}" for i in range(n)]))
     elif m == "oku": oku(kat, depo, k[0])
