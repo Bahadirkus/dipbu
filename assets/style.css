@@ -1689,6 +1689,7 @@ span.kb.on{cursor:default}
 .uyg-s .uye-giris{padding:0;margin:0 auto;width:100%;max-width:420px}
 .uye-btn svg{width:20px;height:20px}
 .uye-btn:focus:not(:focus-visible){outline:none}
+.uyesil-s .btn+.btn{margin-top:10px}
 /* Günün kombini kartı: bütünü bağlantı */
 a.gk-kart{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 a.gk-kart:active{opacity:.85}

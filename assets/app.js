@@ -1923,7 +1923,8 @@
     const alts = new Set([g.w].concat(g.alt || [], Q_ES[g.w] || [], Q_ES[g.ham] || []));
     if (/[aeiou]g$/.test(g.w)) alts.add(g.w.slice(0, -1) + "k");   // ğ → k: "gömleği" → gömlek
     const on = [], tam = [];
-    alts.forEach(a => { if (!a) return; if (a.endsWith("$")) tam.push(a.slice(0, -1)); else if (a.length <= 3 && !genis) tam.push(a); else on.push(" " + a); });
+    alts.forEach(a => { if (!a) return; if (a.endsWith("$")) tam.push(a.slice(0, -1)); else if (a.length <= 3 && !genis || Q_KATTAM[a] && a.length <= 4 && a !== "spor") tam.push(a);   // "bot" → Botanik, "takı" → takım, "mont" → Montana olmaz
+      else on.push(" " + a); });
     const re = tam.length ? new RegExp(" (?:" + tam.map(reKac).join("|") + ")" + Q_EK + " ") : null;
     const ri = qRenkIdx(g.w), bit = ri >= 0 ? 1 << ri : 0, kat = g.kat || "";
     const metin = tx => { for (const a of on) if (tx.includes(a)) return true; return !!re && re.test(tx); };
@@ -2133,11 +2134,11 @@
     const tirnak = (w, ham) => "\u201c" + esc(qGoster(w, ham, base)) + "\u201d";
     const kimde = F.k !== "all" && !r.ev ? GENDER_LABEL[F.k].toLocaleLowerCase("tr-TR") + " ürünlerinde " : "";
     const bos = m => { for (let w = 0; w < W; w++) if (m[w]) return false; return true; };
-    // 1-2) hiç geçmeyen kelime: kısa kelime kelime başından; değilse yazım düzeltmesi; o da olmazsa bırakılır
+    // 1-2) hiç geçmeyen kelime: kısa kelime kelime başından (bilinen tür değilse: Koton'da bot yoksa "Botanik" gelmesin); değilse yazım düzeltmesi; o da olmazsa bırakılır
     const yok = [];
     gs = gs.map(g => {
       if (!bos(maske(g))) return g;
-      if (g.w.length <= 3) { const g2 = qGrupTest({ ham: g.ham, w: g.w, kat: g.kat }, true); if (!bos(maske(g2))) return g2; }
+      if (g.w.length <= 3 && !g.kat && !Q_KAT[g.w] && !Q_ES[g.w]) { const g2 = qGrupTest({ ham: g.ham, w: g.w, kat: g.kat }, true); if (!bos(maske(g2))) return g2; }
       if (g.ham.length >= 4 && !/\d/.test(g.ham)) {
         const soz = qSozluk(kb, tx), d = qDuzelt(g.ham, soz) || (g.w !== g.ham ? qDuzelt(g.w, soz) : "");
         if (d) { const g3 = qGrupKur([d]).gs[0]; if (!bos(maske(g3))) { duz.push([g.ham, d]); return g3; } }
@@ -2365,7 +2366,7 @@
     const html =
       listeAltTur(F) + listeCubuk(F) + listeUygulanan(F) + qNot + qSaw +
       (FCTX.yukleniyor ? '<p class="lsay">Ürünler yükleniyor…</p><div class="pgrid">' + ISK_KART.repeat(6) + "</div>" : sayi
-        ? (akis ? '<p class="lsay">En iyi indirimler önce</p>' : '<p class="lsay"><b>' + sayi.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + (F.d ? ", fiyatı son 30 günde düştü" : "") + "</p>") +
+        ? (akis ? '<p class="lsay">En iyi indirimler önce</p>' : '<p class="lsay"><b>' + sayi.toLocaleString("tr-TR") + "</b> ürün" + (F.b.length || Q.sz.length ? ", " + (Q.sz.length && !F.b.length ? "aradığın" : "seçtiğin") + " beden stokta" : "") + (F.d ? ", fiyatı son 30 günde düştü" : "") + (F.q && FCTX.store ? " · " + esc(BRANDS[FCTX.store].name) : "") + "</p>") +
           '<div class="pgrid">' + l.slice(0, shown).map(x => { const t = katCoz(x); return t ? findCard(t, F.b) : t === null ? ISK_KART : ""; }).join("") + "</div>" +
           (l.slice(shown, shown + 24).forEach(x => { if (x.hafif) katCoz(x); }), "") +   // sonraki sayfanın dosyaları önden istenir
           (dipBitti ? '<p class="lsay">Diğer ürünler yükleniyor…</p>' : daha ? '<div class="more-row"><button class="btn line block" data-more="' + (shown + 60) + '">Daha fazla göster' + (akis && !FCTX.dizin ? "" : " (" + (sayi - shown).toLocaleString("tr-TR") + " ürün daha)") + "</button></div>" : "") +
@@ -8709,13 +8710,14 @@
     const camps = ITEMS.filter(c => c.brand === k && vis(c)).sort(byPct);
     const hidden = ITEMS.filter(c => c.brand === k && genOK(c) && !perkOK(c)).length;
     const kg = kargoKisa(k), top = katTotal(k);
-    return { tab: "kategoriler", html: appbarFind(b.name + " içinde ara", L.v.q, "#/magazalar") +
-      '<div class="store-head">' + logoOpen(k, " lg") + '</span><div class="sh-m"><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
+    // Aranınca mağazanın başlığı ve kampanyaları gizlenir: klavye açıkken ilk sonuç görünsün (mağazanın adı ürün sayısının yanında yazar)
+    const bas = '<div class="store-head">' + logoOpen(k, " lg") + '</span><div class="sh-m"><div class="h-nm">' + esc(b.name) + '</div><div class="h-sub">' +
         [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg].filter(Boolean).join(" · ") + "</div></div></div>" +
       (kombinOlur(k) ? '<div class="mag-kombin"><button class="btn line block" data-magkombin="' + k + '">' + I.spark + "Bu mağazadan kombin oluştur</button></div>" : "") +
       campNote(esc(b.name) + " kampanyaları", camps, { noLogo: true }, false) +
-      (hidden ? '<p class="note">Bu mağazanın ' + hidden + ' kart/üyelik kampanyası daha var. <a href="#/sana-ozel">Kartını seçersen</a> görünür.</p>' : "") +
-      ustKisim(F, G => (b.kind === "ev" ? "" : kimSekme(G)) + magazaKat(G)) + L.html +
+      (hidden ? '<p class="note">Bu mağazanın ' + hidden + ' kart/üyelik kampanyası daha var. <a href="#/sana-ozel">Kartını seçersen</a> görünür.</p>' : "");
+    return { tab: "kategoriler", html: appbarFind(b.name + " içinde ara", L.v.q, "#/magazalar") +
+      ustKisim(F, G => (G.q ? "" : bas) + (b.kind === "ev" ? "" : kimSekme(G)) + magazaKat(G)) + L.html +
       '<p class="note"><a href="' + esc(brandUrl(k)) + '" target="_blank" rel="' + relOut(b.aff) + '" data-out="' + k + '">' + esc(b.name) + " sitesine git</a></p>" };
   }
 
