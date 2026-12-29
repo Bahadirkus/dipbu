@@ -862,6 +862,23 @@ window.DIPBU_DRV = function (CFG) {
     post("stuck"); post("manual"); return "end";
   }
 
+  /* Hiçbir ürün eklenemedi, mağazanın sepeti boş: kullanıcı boş sepette bırakılmaz, seçimini bekleyen (ölçü, boy, tek beden; Linens alez, 30 Aralık) ürünün sayfası
+     açılır. Tükenen ürün için açılmaz. Seçimi ve eklemeyi kullanıcı yapar, sürücü orada hiçbir düğmeye basmaz */
+  function bosBitir(bosMu) {
+    var j = -1, SEC = /mağazada (kendin )?seç/i; S.it.forEach(function (x, n) { if (j < 0 && SEC.test(x.err || "")) j = n; });
+    if (!bosMu || j < 0 || S.urunde != null || CFG.dry) { S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }
+    var u = CFG.items[j].u; report(false); S.urunde = j; S.step = "urunde"; save(); note("secim gereken urunun sayfasi aciliyor #" + j); git(u, "cnav");
+    if (CFG.hold) { window.__dipbuNext = u; return "end"; }
+    location.assign(u); return "nav";
+  }
+  async function stepUrunde() {
+    for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3) closeOverlays(); }
+    var e = S.it[S.urunde].err || "", yer = bedenCok() || olcuYeri() || findAdd(null);
+    S.step = "done"; save(); if (yer) try { yer.scrollIntoView({ block: "center" }); } catch (x) {}
+    banner(e.replace(/;? ?(ölçüsünü|boyunu)? ?mağazada (kendin )?seç\.?$/i, "").replace(/\. Uygunsa$/, "") + ".\nBuradan seçip sepete ekle.", "bad");
+    note("urun sayfasinda kullaniciya birakildi #" + S.urunde); post("stuck"); post("manual"); return "end";
+  }
+
   /* ---------- sepet sayfası: denetle, ödemeye geç ---------- */
   var CART_RX = /(^|\/)(sepet(im)?|cart|basket|baskets\/basket|shopping-?cart|alisveris-?sepeti(m)?|bag|checkout\/cart)(\/index)?(\.html|\.aspx)?$/;
   var EMPTY = /sepet(iniz|in)(de)? (su an(da)? |henuz |hic |simdilik )*(bos|urun (bulunm|yok|eklenmem))|alisveris sepetiniz bos|your (cart|bag|basket) is( currently)? empty|sepetin bos/;
@@ -1090,7 +1107,7 @@ window.DIPBU_DRV = function (CFG) {
     devamYeri("cart");
     if (baska) { S.it.forEach(function (s, i) { if (aki[i] === false && eklenen[i]) { s.st = "err"; s.err = "Mağazanın sepetine başka ürün girdi; mağazanın sepetinden sil"; } }); S.step = "done"; save(); note("sepette baska urun"); report(true); post("stuck"); post("manual"); return "end"; }
     if (yanlisBeden) { S.step = "done"; save(); report(true); post("stuck"); post("manual"); return "end"; }      // yanlış bedenle ödemeye geçilmez
-    if (empty || (!ok && (any || !eklenen.some(Boolean)))) { S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }          // sepette ilerlenecek ürün yok: "Devam et" gösterilmez
+    if (empty || (!ok && (any || !eklenen.some(Boolean)))) return bosBitir(empty || !eklenen.some(Boolean));          // sepette ilerlenecek ürün yok: "Devam et" gösterilmez
     // Adet: sepet boşaltılarak başlandı; her ürün bir kez eklendi. Mağazanın sepetindeki toplam adet bundan farklıysa ödemeye geçilmez.
     var nOk = S.it.filter(function (x) { return x.st === "var" || x.st === "ok" || x.st === "ok?"; }).length, adet = await adetDenetle(nOk);
     if (adet) { S.step = "done"; save(); note("adet tutmadi: " + adet); banner(adet + ". Sepetini kontrol et.", "bad"); post("stuck"); post("manual"); return "end"; }
@@ -1103,7 +1120,7 @@ window.DIPBU_DRV = function (CFG) {
     if (kanitsiz && !CFG.sadeceSepet && !S.bedenTamam && !EMPTY.test(fold((document.body && document.body.innerText) || ""))) { devamYeri("beden"); S.step = "done"; save(); note("urun kanitlanamadi, kullaniciya birakildi"); banner("Sepetteki ürün doğrulanamadı. Adını, bedenini ve fiyatını kontrol et" + (CFG.dvm ? ", doğruysa Devam et'e bas." : "."), "bad"); post("cart"); return "end"; }
     // Sepette beden yazmıyorsa doğru beden kanıtlanamaz: ödemeye kullanıcı kendi gözüyle bakıp geçer
     // "Sepetiniz boş" yazısı sonradan geldiyse (Hotiç) sorun beden değildir: ürün sepete girmemiştir
-    if (okunmayan && !any && EMPTY.test(fold((document.body && document.body.innerText) || ""))) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }
+    if (okunmayan && !any && EMPTY.test(fold((document.body && document.body.innerText) || ""))) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); return bosBitir(true); }
     if (okunmayan && !CFG.sadeceSepet && !S.bedenTamam) { devamYeri("beden"); S.step = "done"; save(); banner("Mağaza sepetinde beden yazmıyor. Bedenini kontrol et.", "bad"); post("cart"); return "end"; }
     /* Dipbu'da bedeni yazmayan ürün mağazanın sepetinde gerçek bir bedenle duruyorsa (Fitmoda çorap "43-46", 29 Aralık: sayfada hazır seçiliydi) kullanıcı
        görmeden ödemeye geçilmez: beden yazılır, "Devam et" derse sürer. Mağazanın sayfasında kendi seçtiyse sorulmaz */
@@ -1728,7 +1745,7 @@ window.DIPBU_DRV = function (CFG) {
       if (!CART_RX.test(here()) && CFG.cart && !S.sepeteGitti) { S.sepeteGitti = 1; save(); location.assign(new URL(CFG.cart, location.origin).href); return; }
       // "Ürünlerin sepette" yalnız hepsi mağazanın sepetinde görüldüyse yazılır
       if (S.it.every(function (x) { return x.st === "var"; })) { dur("cart", ""); return; }
-      if (EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); report(true); dur("bos", ""); return; }
+      if (EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); return bosBitir(true); }
       dur("stuck", S.it.some(function (x) { return x.st !== "err" && x.st !== "var"; }) ? "Sepetini kontrol et, ürün doğrulanamadı." : ""); return;
     }
     // Sepeti uygulamanın servis yolu kurduysa (eski sürümler ölçü düğmesinin ürününü ekleyebiliyordu) Madame Coco'da ürün ödeme başında denetlenir
@@ -2067,7 +2084,8 @@ window.DIPBU_DRV = function (CFG) {
         if (S.step === "bos") r = await stepBos();
         else if (S.step === "add") r = await stepAdd();
         else if (S.step === "cart") r = await stepCart();
-        else if (S.step === "pay") { await stepCheckout(); r = "end"; }
+        else if (S.step === "urunde") r = await stepUrunde();
+        else if (S.step === "pay") r = await stepCheckout() || "end";
         else r = "end";
         if (r === "nav" || r === "end") break;
       }
