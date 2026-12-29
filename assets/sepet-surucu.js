@@ -381,7 +381,9 @@ window.DIPBU_DRV = function (CFG) {
   var BOY = "(REGULAR|SHORT|LONG|TALL|PETITE|REG|[RSLTP])", BOYRX = new RegExp("^(\\d{2})\\s*[-\\/ ]\\s*" + BOY + "$", "i");
   // sayi: boyu sayı yazan mağaza ("36-32", Columbia pantolon). Yalnız mağazanın kendi sayfa verisi 32'nin boy olduğunu söylüyorsa kullanılır; "36-38" aralığı boy sayılmaz
   var SAYIRX = /^(\d{2})\s*[-\/]\s*(\d{2})$/;
-  function boyAyri(t, sayi) { t = String(t || "").trim(); var m = t.match(BOYRX) || sayi && t.match(SAYIRX); return m ? { s: m[1], b: m[2].toUpperCase() } : null; }
+  // Harfli bedende yalnız "XS-R" biçimi boydur (Columbia tayt, 29 Aralık); "M-L", "S-L" iki beden arasıdır, boy sayılmaz
+  var HARFRX = /^(\d?X{0,4}[SL]|M)\s*-\s*(REGULAR|SHORT|LONG|TALL|PETITE|REG|[RTP])$/i;
+  function boyAyri(t, sayi) { t = String(t || "").trim(); var m = t.match(BOYRX) || t.match(HARFRX) || sayi && t.match(SAYIRX); return m ? { s: nz(m[1]), b: m[2].toUpperCase() } : null; }
   function boylar(want) {
     var o = { boy: [], yazi: "" }, koy = function (b) { b = String(b || "").trim().toUpperCase(); if (b && o.boy.indexOf(b) < 0) o.boy.push(b); };
     var veri = []; try {
@@ -423,7 +425,7 @@ window.DIPBU_DRV = function (CFG) {
         if (tk) { var to = [].slice.call(tk.options).filter(dolu)[0]; if (to.disabled) return { err: "Mağazada tükenmiş", yok: 1 }; if (!gercekMi(to)) { clickEl(to); note("tek secenek secildi (kutu)"); await sleep(700); } }
         return { el: null, none: true };
       }
-      if (/^\d{2}$/.test(want)) {
+      if (/^(\d{2}|X{0,4}[SL]|M)$/.test(want)) {
         var by = boylar(want);
         if (by.boy.length > 1) return { boy: by.boy };
         if (by.boy.length) {
@@ -954,7 +956,7 @@ window.DIPBU_DRV = function (CFG) {
   // "Çift Kişilik XL", "50 x 85 x 3": ölçünün devamı varsa istenen ölçü değildir, okunmamış sayılır
   function olcuSurer(want, son) { son = String(son || ""); return /(KIŞILIK|KING|QUEEN)$/.test(want) ? !!son && !/^(adet|renk|fiyat|\d)/i.test(son) : /^\d.*X\d/.test(want) && /^[x*×+]/i.test(son); }
   function bedenOku(t, want, boy) {
-    var o = [], m, brx = new RegExp("^(\\d{2})\\s*[-\\/ ]\\s*" + (boy === "?" || /^\d/.test(boy || "") ? "(\\d{2}|" + BOY.slice(1) : BOY) + "(?=$|[\\s)])", "i"), rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size|ebat|boyut)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
+    var o = [], m, brx = new RegExp("^(\\d{2}|(?:\\d?X{0,4}[SL]|M)(?=\\s*-))\\s*[-\\/ ]\\s*" + (boy === "?" || /^\d/.test(boy || "") ? "(\\d{2}|" + BOY.slice(1) : BOY) + "(?=$|[\\s)])", "i"), rx = /(?:^|[\s|,;(])(?:beden|numara|ölçü|size|ebat|boyut)\s*[:：]?\s*([^\n|,;]{1,18})/gi;
     t = String(t || "").replace(/(king|queen)[^\S\n]+size(?![a-z])/gi, "$1");      // "King Size" altındaki fiyat ("607,49 TL") beden sanılmasın
     while ((m = rx.exec(t))) {
       var v = m[1].trim(), par = v.split(/\s+/), tam = "", bm = boy && v.match(brx);
