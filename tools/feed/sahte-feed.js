@@ -20,6 +20,8 @@ global.fetch = async (url) => {
       urun(102, magaza, "Taç Lisanslı Disney Pamuk Tek Kişilik Pike Takımı", "Çok Renkli", "Tek Kişilik", 3440, 3440, true, "", { marka: "LISANSLI" }) +
       urun(103, magaza, "Lisanslı Fenerbahçe Forma 45x45 cm Kırlent", "Çok Renkli", "45X45", 520, 520, true, "", { marka: "LISANSLI" }) +
       urun(104, magaza, "Taç Hedera Pamuk 50x90 cm Yüz Havlusu Bej", "Bej", "50X90", 655, 400, true, "", { marka: "TAÇ" }) +
+      urun(106, magaza, "Taç Akaj Fon Perde Renkli ( Max Yükseklik : 280 cm )", "Renkli", "", 495, 300, true, "", { marka: "TAÇ" }) + urun(107, magaza, "Taç Saten Güneşlik Bordo", "Bordo", "", 905, 543, true, "", { marka: "TAÇ" }) +
+      urun(108, magaza, "Taç Aldrin Hazır Tül Perde Ekru 200x260 cm", "Ekru", "200X260", 2650, 2650, true, "", { marka: "TAÇ" }) + urun(109, magaza, "Taç Farman Fon Perde Mint ( Max Yükseklik : 275 cm )", "Mint", "140X275", 505, 505, true, "", { marka: "TAÇ" }) +
       urun(105, magaza, "Kadın Pamuklu Tişört", "Siyah", "M", 500, 250, true, "", { marka: "TAÇ" }),          // ev mağazasında giyim alınmaz
     madamecocodanda: () => urun(111, magaza, "Travis 6-Lı Çay Tabağı", "Standart", "", 429.99, 322.49, true, "", { marka: "Madame Coco", tip: "Sofra &gt; Tabak &amp; Kase &gt; Tabaklar" }) +
       urun(113, magaza, "Huitre Valiz/Bavul - Gri - Orta Boy", "Gri", "", 2999, 1999, true, "", { marka: "Madame Coco", tip: "Ev &amp; Yaşam &gt; Valiz" }) +
