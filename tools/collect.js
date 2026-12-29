@@ -41,8 +41,9 @@
     ["sweat", /(sweatshirt|sweat\b|hoodie|polar)/],
     ["gomlek", /(gömle[kğ]|\bshirt\b)/],
     /* "top" Türkçede top demektir, bluz değil: sadece "crop top", "halter top" gibi kalıplarda alınır.
+       "Jean Top", "Kot Üst" kot kumaştan üsttür, pantolon değil (Jeanslab, 29 Aralık 2026).
        "body" bodysuit'tir; "cross body"/"xbody" çantadır. "crop fit" bir kalıp adıdır, ürünün kendisi değil. */
-    ["bluz", /(bluz|ete[kğ] uçlu üst(?![a-zçğıöşü])|crop(?!\s*fit)|(?<!cross )(?<!x)body(?!\s*(bag|çanta))\b|tunik|\bblouse\b|(crop|halter|askılı|kolsuz|straplez)\s*top\b|büstiyer|bustier|bodysuit)/],
+    ["bluz", /(bluz|ete[kğ] uçlu üst(?![a-zçğıöşü])|crop(?!\s*fit)|(?<!cross )(?<!x)body(?!\s*(bag|çanta))\b|tunik|\bblouse\b|(crop|halter|askılı|kolsuz|straplez)\s*top\b|(?<![a-zçğıöşü])(jean|denim|kot)\s*(top|üstü?)(?![a-zçğıöşü])|büstiyer|bustier|bodysuit)/],
     ["tisort", /(tişört|tişort|t-shirt|tshirt|polo yaka)/],
     ["pantolon", /(pantolon|jean|jeans|denim|şort|bermuda|kapri|chino|jogger|trousers|\bpants\b|\bshorts?\b|cargo)/]
   ];
