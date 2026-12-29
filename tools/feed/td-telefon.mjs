@@ -6,6 +6,8 @@ const foto = ad => { fs.writeFileSync("/tmp/" + ad + ".png", execFileSync("adb",
 const urun = { s: "pullbear", b: "Pull&Bear", n: "Honda Nsx Tişört", now: 1290, old: 1990, p: "tisort", g: ["erkek"], seen: new Date(Date.now() + 108e5).toISOString().slice(0, 10), u: "https://www.pullandbear.com/tr/honda-nsx-tisort-l07232920?cS=251", img: "", sz: ["S", "M", "L"], tk: 0,
   aff: "https://pdt.tradedoubler.com/click?a(3513599)p(328076)product(44712-0723292025103-I2026)ttid(19)url(https%3A%2F%2Fwww.pullandbear.com%2Ftr%2Fhonda-nsx-tisort-l07232920%3Fpelement%3D752343029%26cS%3D251)" };
 const VERI = { "campaigns.js": fs.readFileSync("data/campaigns.js", "utf8"), "products.js": fs.readFileSync("data/products.js", "utf8") + "\nwindow.DEALS.unshift(" + JSON.stringify(urun) + ");window.PRODUCT_SEEN.pullbear=window.PRODUCTS_SEEN_AT;\n" };
+// Chrome'un ilk açılış ekranı mağaza sayfasını örtmesin
+adb("shell", "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome");
 let no = 0; const bek = new Map();
 async function bagla(suz) { for (let i = 0; i < 60; i++) { try { const pid = adb("shell", "pidof", PK).trim().split(/\s+/)[0]; adb("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);
   const h = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(x => x.type === "page" && suz.test(x.url)); if (h) { const w = new WebSocket(h.webSocketDebuggerUrl); await new Promise((r, x) => { w.onopen = r; w.onerror = x; });
@@ -24,4 +26,5 @@ await dokun(metin("button", "/^M$/")); await dokun(metin("button", "/^Sepete ekl
 const link = await js("(document.querySelector('a[data-out=pullbear]')||{}).href"); console.log("sepetteki bağlantı: " + link); await dokun("document.querySelector('a[data-out=pullbear]')"); await bekle(15000); foto("3");
 const onde = (adb("shell", "dumpsys", "activity", "activities").match(/(?:topResumedActivity|ResumedActivity)[:=].*/) || [""])[0]; console.log("önde: " + onde); console.log("açılan: " + (adb("shell", "dumpsys", "activity", "activities").match(/dat=https:\/\/[^ ]+/g) || []).slice(0, 3).join(" "));
 adb("shell", "uiautomator", "dump", "/sdcard/u.xml"); console.log("ekran: " + (adb("shell", "cat", "/sdcard/u.xml").match(/text="[^"]+"/g) || []).slice(0, 14).join(" "));
-const tamam = link && /tradedoubler/.test(link) && !/app\.dipbu\/\.MainActivity/.test(onde); console.log(tamam ? "GEÇTİ: ürün mağaza bağlantısıyla açıldı" : "KALDI"); process.exit(tamam ? 0 : 1);
+adb("forward", "tcp:9444", "localabstract:chrome_devtools_remote"); let son = ""; try { son = (await (await fetch("http://127.0.0.1:9444/json")).json()).filter(x => x.type === "page").map(x => x.url + " · " + x.title).join(" | "); } catch (e) { son = "okunamadı: " + e.message; } console.log("tarayıcıdaki sayfa: " + son);
+const tamam = link && /tradedoubler/.test(link) && /https:\/\/www\.pullandbear\.com\/tr\/honda-nsx/.test(son); console.log(tamam ? "GEÇTİ: ürünün mağaza sayfasına varıldı" : "KALDI"); process.exit(tamam ? 0 : 1);
