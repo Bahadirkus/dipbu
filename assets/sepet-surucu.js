@@ -503,7 +503,9 @@ window.DIPBU_DRV = function (CFG) {
   }
   var OKTX = /sepete eklendi|sepetinize eklen|urun sepet(iniz|e)|sepetine eklendi|added to (your )?(cart|bag|basket)|sepete eklenmistir|basariyla eklendi/;
   var NEEDSZ = /beden sec|numara sec|lutfen (bir )?(beden|numara|secenek|varyant)|select a size|please select|secim yap/;
-  var NOSTK = /stokta yok|stok(ta)? kalma|tukendi|yeterli stok|stok yetersiz|out of stock/;
+  var NOSTK = /stokta yok|stok(ta)? kalma|tukendi|yeterli stok|stok yetersiz|out of stock|stoklarimizda (yok|bulunm|kalmam|mevcut degil)/;
+  // Beden seçilince çıkan "stoklarımızda yok" (Puma, 29 Aralık) düğmeye basmadan önce de yazar, "yeni yazı" sayılmaz: mağaza yanıt vermediyse ona da bakılır
+  function stokYazi() { return [].slice.call(document.querySelectorAll("main p,main span,main div,main strong,form p,form span,form div")).some(function (e) { return e.childElementCount < 3 && (e.textContent || "").length < 160 && /stoklarimizda (yok|bulunm|kalmam|mevcut degil)/.test(txt(e)) && vis(e) && !e.closest("header,footer,nav,#dipbu-serit") && !ctxCard(e); }); }
   function pageSignal(base) {
     var now = fold((document.body && document.body.innerText) || "");
     var cnt = function (s, rx) { return (s.match(new RegExp(rx.source, "g")) || []).length; };
@@ -687,6 +689,7 @@ window.DIPBU_DRV = function (CFG) {
       if (r.r === "size" && !round) { st.st = ""; var okk = sz.none ? await pickOnly() : false; if (!okk && sz.el) { clickEl(sz.el.querySelector("input,button,a,span") || sz.el); await sleep(600); okk = true; } if (okk) { btn = findAdd(sz.el) || btn; continue; } if (tekBeden && !CFG.dvm) return fail(tekSoz()); return (it.sz && !etk && st.boy !== "?") || !CFG.dvm ? fail("Mağaza beden seçimini kabul etmedi") : sec(); }
       if (r.r === "size" && (!it.sz || etk || st.boy === "?") && CFG.dvm) return sec();
       if (r.r === "size") return fail("Mağaza beden seçimini kabul etmedi");
+      if (r.r === "?" && stokYazi()) r = { r: "err", why: "Mağazada stokta kalmamış", soft: true };      // sepette görünürse yine eklenmiş sayılır
       if (r.r === "err") { st.soft = !!r.soft; return fail(r.why); }
       st.st = r.r === "ok" ? "ok" : "ok?"; note("sonuc #" + S.i + ": " + st.st); if (CFG.kayit) NET.slice(n0).slice(-2).forEach(function (x) { note("magaza yaniti: " + x.s + " " + pathOf(x.u).slice(-60) + " " + x.t.replace(/\s+/g, " ").slice(0, 140)); });
       break;
