@@ -36,7 +36,7 @@ const SOZ = [["plusiade", /\s(plus\w*|jeton\w*|abonelik\w*)\s(.*\s)?(iade\w*|par
 // Modelin kendi cümlesi işleyiş anlatıyorsa gösterilmez
 const ISLEYIS = /\s(iade|kargo|teslim|siparis|sepet|odeme|odeye|jeton|abone|uyeli|hesab|profil|ayarlar|menu|bolum|sayfasin|talep|garanti|kupon|kampanya|musteri hizmet|stok|tl |lira|ucretsiz|magaza|destek)/;
 export function konuBul(cevap, metin) {
-  const m = /^\W*#\s*([a-zçğıöşü]+)/i.exec(String(cevap || "")), e = m ? sade(m[1]).trim() : ""; const q = sade(metin);
+  const m = /^\W*#\s*([a-zçğıöşü]+)/i.exec(String(cevap || "")), e = m ? sade(m[1]).trim() : ""; const q = sade(metin); if (/^(iade|plusiptal)$/.test(e) && SOZ[0][1].test(q)) return "plusiade";
   if (e) return !Object.hasOwn(HIZMET, e) || (e === "hesapsil" && !/\s(hesa[bp]|uyeli|kayd)/.test(q)) ? "bilinmeyen" : e;   // "avatarımı sil" diyene hesabını sildirme
   const x = SOZ.find(k => k[1].test(q)); return x ? x[0] : ISLEYIS.test(sade(cevap)) ? "bilinmeyen" : "";
 }
