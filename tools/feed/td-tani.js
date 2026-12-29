@@ -9,7 +9,7 @@ const yaz = s => console.log(String(s).split(T).join("***")), bekle = ms => new 
 async function al(yol) {
   const r = await fetch(API + yol + "?token=" + T, { headers: { "User-Agent": "Dipbu feed diagnostic" }, signal: AbortSignal.timeout(240000) }), t = await r.text();
   if (!r.ok) throw new Error("HTTP " + r.status + " " + t.slice(0, 300));
-  yaz("   (" + yol.split("?")[0] + ": " + Math.round(t.length / 1024) + " KB · last-modified " + (r.headers.get("last-modified") || "-") + ")"); return JSON.parse(t);
+  yaz("   (" + yol.split("?")[0] + ": " + Math.round(t.length / 1024) + " KB · last-modified " + (r.headers.get("last-modified") || "-") + ")" + (t.length < 900 ? " " + r.status + " " + t : "")); return JSON.parse(t);
 }
 const F = x => Object.fromEntries((x.fields || []).map(a => [a.name.replace(/^g:/, ""), a.value]));
 function say(P) {
@@ -37,11 +37,10 @@ function say(P) {
     try {
       const u = await al("products.json;fid=" + id + ";page=1;pageSize=3;limit=3;sourceproducturl=true"); for (const x of u.products || []) yaz("teklif: " + JSON.stringify((x.offers || [])[0]).slice(0, 1200));
       let P = null;
-      for (let i = 0; i < 8 && !P; i++) { try { P = (await al("productsUnlimited.json;fid=" + id + ";sourceproducturl=true")).products; } catch (e) { yaz("tam dosya " + (i + 1) + ". deneme: " + e.message); if (/HTTP (403|429|400)/.test(e.message)) break; await bekle(20000); } }
-      if (P) { try { yaz("son güncelleme: " + JSON.stringify(await al("productsUnlimited/lastUpdated.json;fid=" + id)).slice(0, 300)); } catch (e) { yaz("son güncelleme: " + e.message); } say(P); }
+      for (let i = 0; i < 4 && !P; i++) { try { P = (await al("productsUnlimited.json;fid=" + id + ";sourceproducturl=true")).products; } catch (e) { yaz("tam dosya " + (i + 1) + ". deneme: " + e.message); if (/HTTP (403|429|400)/.test(e.message)) break; await bekle(20000); } }
+      if (!P) { P = []; for (let s = 1; s <= 30; s++) { const x = await al("products.json;fid=" + id + ";page=" + s + ";pageSize=1000;limit=" + (s + 1) * 1000 + ";sourceproducturl=true").catch(e => { yaz("sayfa " + s + ": " + e.message); return {}; }), l = x.products || []; P.push(...l); if (l.length < 1000) break; } yaz("sayfa sayfa okunan: " + P.length + ", ayrı satır " + new Set(P.map(x => x.offers[0].sourceProductId)).size); }
+      if (P.length) { try { yaz("son güncelleme: " + JSON.stringify(await al("productsUnlimited/lastUpdated.json;fid=" + id)).slice(0, 300)); } catch (e) { yaz("son güncelleme: " + e.message); } say(P); }
     } catch (e) { hata = 1; yaz("HATA: " + e.message); }
   }
-  // Mağaza sayfası otomatik okumaya açık mı: yalnız robots.txt, sayfaya istek yok
-  for (const h of ["www.pullandbear.com", "www.stradivarius.com"]) { try { const r = await fetch("https://" + h + "/robots.txt", { headers: { "User-Agent": "DipbuBot/1.0 (+https://dipbu.app)" }, signal: AbortSignal.timeout(20000) }), t = await r.text(); yaz("\nrobots " + h + ": HTTP " + r.status + "\n" + t.slice(0, 1800)); } catch (e) { yaz("robots " + h + ": " + e.message); } }
   process.exit(hata);
 })();
