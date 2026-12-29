@@ -83,7 +83,7 @@ const DUSENLER = [];   // bu okumada fiyatı düşen ürünler (tools/feed/bildi
 let H = { v: 1, seen: {}, p: {} };   // fiyat geçmişi (hYukle ile doldurulur)
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const unEnt = t => { for (let i = 0; i < 3 && /&[#a-z0-9]+;/i.test(t); i++) t = t.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] !== undefined ? ENT[n.toLowerCase()] : m); return t; };
-const val = v => unEnt(String(v).replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1")).replace(/:(?:registered|trade_mark|copyright):|[\u200b\ufeff]/g, "").replace(/\s+/g, " ").trim();   // M&S adlarına ®/™ yerine ":trade_mark:" ve görünmez boşluk yazıyor
+const val = v => unEnt(String(v).replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1")).replace(/\s+/g, " ").trim();
 const all = (b, t) => { const re = new RegExp("<(?:g:)?" + t + ">([\\s\\S]*?)</(?:g:)?" + t + ">", "g"), out = []; let m; while ((m = re.exec(b))) out.push(val(m[1])); return out; };
 const one = (b, t) => all(b, t)[0] || "";
 const price = v => { const m = String(v).replace(/\s/g, "").match(/(\d+(?:[.,]\d+)?)/); return m ? Math.round(parseFloat(m[1].replace(",", ".")) * 100) / 100 : 0; };

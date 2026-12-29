@@ -244,7 +244,7 @@ fs.writeFileSync(path.join(ROOT, "404.html"), pageHtml({ url: "/", title: "Sayfa
 
 // 2b) Mağazaya yönlendirme sayfası (dipbu.app/git?u=…): sitedeki mağaza bağlantıları uzun ortaklık bağlantısını göstermez,
 // buradan geçer. Yalnızca mağazaların ve ortaklık ağının alan adlarına yönlendirir (assets/app.js içindeki DIS_ALAN ile aynı liste).
-const DIS_ALAN = (() => { const a = new Set(["reklm.com", "tradedoubler.com"]); Object.values(BRANDS).forEach(b => [b.url, b.aff, b.sale].forEach(u => { try { if (u) a.add(new URL(u).hostname.replace(/^www\./, "")); } catch (e) {} })); return [...a].sort(); })();
+const DIS_ALAN = (() => { const a = new Set(["reklm.com"]); Object.values(BRANDS).forEach(b => [b.url, b.aff, b.sale].forEach(u => { try { if (u) a.add(new URL(u).hostname.replace(/^www\./, "")); } catch (e) {} })); return [...a].sort(); })();
 fs.writeFileSync(path.join(ROOT, "git.html"), '<!DOCTYPE html>\n<html lang="tr">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
   '<meta name="robots" content="noindex,nofollow">\n<title>Mağazaya gidiliyor · Dipbu</title>\n<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">\n' +
   '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fff}p{margin:0;padding:24px;text-align:center}a{color:inherit}</style>\n</head>\n<body>\n' +

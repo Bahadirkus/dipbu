@@ -67,7 +67,7 @@ const DURUM = {
       const ust = e => e.getBoundingClientRect(); document.querySelectorAll("summary.csum").forEach(e => { if (ust(e).height < 48) H.push("toplam satırı dokunmak için alçak " + ust(e).height); const d = ust(e.querySelector(".cdetay")), t = ust(e); if (d.left < t.left + 60) H.push("Detay alt satıra iniyor"); });
       document.querySelectorAll(".cserit .cprice i").forEach(e => { const i = ust(e), c = ust(e.parentElement); if (i.top > c.top + 12 && i.left > c.left + 1) H.push("fiyatın altındaki yazı içeride: " + e.textContent); });
       // Çok mağazada: düğmeler mağazanın adını yazar, kartların arası kart içindeki aralıklardan belirgin geniştir
-      const G = [...document.querySelectorAll(".cgroup.ayri")]; if (G.length > 1) G.forEach((e, i) => { const c = e.querySelector(".cstore"), ad = c ? BRANDS[c.getAttribute("href").split("/").pop()].name : ""; e.querySelectorAll(".calt .cbtn").forEach(b => { if (!b.textContent.includes(ad)) H.push("düğmede mağaza adı yok: " + b.textContent); if (ust(b).height > 48) H.push("düğme yazısı alt satıra iniyor: " + b.textContent); }); if (i && ust(e).top - ust(G[i - 1]).bottom < 28) H.push("mağazaların arası dar " + ad); });
+      const G = [...document.querySelectorAll(".cgroup.ayri")]; if (G.length > 1) G.forEach((e, i) => { const c = e.querySelector(".cstore"), ad = c ? BRANDS[c.getAttribute("href").split("/").pop()].name : ""; e.querySelectorAll(".calt .cbtn,.calt .csip").forEach(b => { if (!b.textContent.includes(ad)) H.push("düğmede mağaza adı yok: " + b.textContent); if (ust(b).height > 48) H.push("düğme yazısı alt satıra iniyor: " + b.textContent); }); if (i && ust(e).top - ust(G[i - 1]).bottom < 28) H.push("mağazaların arası dar " + ad); });
       const cb = document.querySelector(".cbar .btn"), ct = document.querySelector(".cbar-t"); { const [x, y] = kes(cb.getBoundingClientRect(), ct.getBoundingClientRect()); if (x > 0 && y > 0) H.push("alt çubukta tutar düğmeye giriyor"); }
       document.querySelectorAll(".appbar,.cbar,.tabbar").forEach(e => { const s = getComputedStyle(e); if (/rgba\(.*, 0?\.\d+\)/.test(s.backgroundColor) || s.backgroundColor === "rgba(0, 0, 0, 0)") H.push(e.className + " saydam"); });
       return [...new Set(H)];
@@ -95,11 +95,6 @@ const DURUM = {
       bak(ad + (acik ? ", detay açık" : "") + ", sayfa sonunda her şey çubuğun üstünde", await pg.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector(".cdip")); const n = r.getBoundingClientRect().bottom, c = document.querySelector(".cbar").getBoundingClientRect().top; return n > c ? ["son satır çubuğun arkasında " + Math.round(n - c)] : []; }));
       if (acik) await cek("son");
     }
-    // Sağ üstteki düğme ve paneli: düğme profilin yanında, satırlar pencereye sığar, yazı düğmeye girmez
-    await pg.locator("[data-sip-panel]").tap(); await pg.waitForTimeout(700);
-    bak(ad + ", sipariş paneli", await pg.evaluate(n => { const H = [], q = e => e.getBoundingClientRect(), d = q(document.querySelector("[data-sip-panel]")), p = q(document.querySelector(".prof-btn")), S = q(document.querySelector("#sheet .sheet")), L = [...document.querySelectorAll(".sip-mag>div")];
-      if (d.width < 44 || d.right > p.left + 1 || Math.abs(d.top - p.top) > 1) H.push("düğme profilin yanında değil"); if (L.length !== n) H.push("satır sayısı " + L.length); if (S.top < 0 || S.right > innerWidth + 1) H.push("panel ekrana sığmıyor");
-      L.forEach(e => { const b = q(e.querySelector(".cbtn")), y = q(e.children[1]); if (b.right > S.right - 8 || y.right > b.left || b.height > 48 || y.width < 40) H.push("satır sığmıyor: " + e.textContent); }); return H; }, D.l.length)); await cek("panel");
     bak(ad + ", hata yok", hata); await c.close();
   };
   const is = EKRAN.flatMap(e => Object.entries(DURUM).map(d => [e, d, 1])).concat(EKRAN.slice(2, 5).flatMap(e => Object.entries(DURUM).slice(3).map(d => [e, d, 1.15])));

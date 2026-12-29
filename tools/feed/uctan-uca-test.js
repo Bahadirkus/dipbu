@@ -104,7 +104,6 @@ const T2 = [
   ["çocuk ürününde kız / erkek: katalogda ayrı harf (cq, cr), dip listesinde cc; yetişkinde yok", (() => {
     const kiz = bul(katOf("ms"), "ms|altust", /Çocuk Takım/), erk = bul(KSL, "slazenger|ayakkabi", /^UNNI Erkek Çocuk/), dip = (pw.DEALS || []).find(x => x.s === "slazenger" && /UNNI/.test(x.n)) || {};
     return !!kiz && kiz[5] === "cq" && !!erk && erk[5] === "cr" && dip.cc === "e" && !(pw.DEALS || []).some(x => x.cc && !x.g.includes("cocuk")); })()],
-  ["ürün adında \":trade_mark:\" gibi işaret ve görünmez boşluk kalmaz (M&S)", !!bul(katOf("ms"), "ms|altust", /^Nakışlı Disney Çocuk Takım$/)],
   ["adına Mont yazılmış kaleci eldiveni: Spor malzemesi'nde, adı düzelmiş, Mont & kaban'da yok", (() => { const k = katOf("ms");
     return !!bul(k, "ms|malzeme", /^Copa Gl Club .*Kaleci Eldiveni/) && !Object.values(k).some(o => o.r.some(a => /Copa.*Mont/.test(a[0]))); })()],
   ["Dipbu Home: mağazanın kategori yolu okunuyor (Madame Coco çay tabağı → sofra), terlik alınmıyor", !!bul(KM, "madamecoco|evsofra", /Çay Tabağı/) && !Object.values(KM).some(o => o.r.some(a => /Terlik/.test(a[0])))],

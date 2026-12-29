@@ -6,8 +6,6 @@
 const fs = require("fs"), path = require("path"), SITE = "https://dipbu.app/";
 /* Ödeme sahnesi bu mağazalarla gösterilmez: Kütahya Porselen yalnız sepete gider; öbürleri kod, kimlik ya da güvenlik doğrulaması ister, yani "doğrudan ödeme sayfası" tam doğru olmaz (assets/app.js SEPET_YALNIZ, SEPET_KOD) */
 const ODEMESIZ = ["kutahyaporselen", "tac", "linens", "fitmoda", "saatsaat", "konyalisaat", "hatemoglu"];
-/* Sepetteki ödeme düğmesinin yazısı: tek mağazada "Ödemeye geç", çok mağazada "Koton ödemesine geç". Yazı değişirse tools/yayin-testi.js uyarır, yoksa video sessizce üretilemez (28 Aralık 2026) */
-const ODEME = "[Öö]deme(ye|sine) geç";
 const oku = W => JSON.parse(fs.readFileSync(path.join(W, "kombin.json"), "utf8"));
 const TEL = { viewport: { width: 375, height: 742 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: "tr-TR", timezoneId: "Europe/Istanbul", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1" };
 async function ac(tarayici) {
@@ -53,17 +51,15 @@ async function sepet(tarayici, cins, W) {
     for (let i = 0; i < n; i++) { await p.evaluate(i => { const l = [...document.querySelectorAll('#sheet [data-ksbeden="' + i + '"]')].filter(b => !b.disabled); if (l.length) l[Math.floor(l.length / 2)].click(); }, i); await p.waitForTimeout(250); }
     await p.locator("#sheet button", { hasText: "sepete ekle" }).last().click({ timeout: 2500 }).catch(() => {}); await p.waitForTimeout(1200);
     const kac = await p.evaluate(() => JSON.parse(localStorage.getItem("ir-cart") || "[]").length); if (kac !== n) throw new Error("sepete " + kac + "/" + n + " parça eklendi");
-    await p.waitForTimeout(3000); await p.evaluate(() => { location.hash = "#/sepet"; }); await p.waitForTimeout(2500); await p.addStyleTag({ content: ".toast,.tabbar .badge{display:none!important}.cbar-t{visibility:hidden}" });
+    await p.waitForTimeout(3000); await p.evaluate(() => { location.hash = "#/sepet"; }); await p.waitForTimeout(2500); await p.addStyleTag({ content: ".cbar,.toast,.tabbar .badge{display:none!important}" });
     const uygun = V.urunler.map(u => u.s).filter(s => !ODEMESIZ.includes(s));
-    const r = await p.evaluate(({ uygun, ODEME }) => { [...document.querySelectorAll(".cgroup *")].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && /\d,\d\d/.test(n.data))).forEach(e => { const k = e.closest(".cfree,.csum"); if (k) k.style.display = "none"; else (e.closest(".n") || e).style.visibility = "hidden"; });
-      // Çok mağazada düğme kartın içindedir ("Koton ödemesine geç"), alttaki toplam çubuğu gizlenir; tek mağazada düğme o çubuktadır ("Ödemeye geç")
-      const q = [...document.querySelectorAll(".cgroup [data-cart-auto],.cgroup [data-cart-shop],.cbar [data-cart-auto],.cbar [data-cart-shop]")].find(b => new RegExp(ODEME).test(b.textContent) && uygun.includes(b.dataset.cartAuto || b.dataset.cartShop)); if (!q) return null;
-      const cubuk = q.closest(".cbar"); if (!cubuk) document.querySelectorAll(".cbar").forEach(e => e.style.setProperty("display", "none", "important"));
-      const y = q.getBoundingClientRect().bottom; if (!cubuk && y > 600) window.scrollBy(0, y - 560); const k = q.getBoundingClientRect(); return { dugme: [k.left, k.top, k.width, k.height], s: q.dataset.cartAuto || q.dataset.cartShop, ad: q.getAttribute("aria-label").split(":")[0].replace(/ ödeme(ye|sine) geç$/, "") }; }, { uygun, ODEME });
+    const r = await p.evaluate(uygun => { [...document.querySelectorAll(".cgroup *")].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && /\d,\d\d/.test(n.data))).forEach(e => { const k = e.closest(".cfree,.csum"); if (k) k.style.display = "none"; else (e.closest(".n") || e).style.visibility = "hidden"; });
+      const q = [...document.querySelectorAll(".cgroup [data-cart-auto],.cgroup [data-cart-shop]")].find(b => /Ödemeye geç/.test(b.textContent) && uygun.includes(b.dataset.cartAuto || b.dataset.cartShop)); if (!q) return null;
+      const y = q.getBoundingClientRect().bottom; if (y > 600) window.scrollBy(0, y - 560); const k = q.getBoundingClientRect(); return { dugme: [k.left, k.top, k.width, k.height], s: q.dataset.cartAuto || q.dataset.cartShop, ad: q.getAttribute("aria-label").split(":")[0] }; }, uygun);
     if (!r) throw new Error("ödeme sahnesine uygun mağaza yok");
     r.alan = new URL(V.urunler.find(u => u.s === r.s).u).hostname.replace(/^www\./, "");
     await p.waitForFunction(() => [...document.querySelectorAll(".cgroup img")].slice(0, 3).every(i => i.complete && i.naturalWidth), null, { timeout: 15e3 }).catch(() => {}); await p.waitForTimeout(600);
     await p.screenshot({ path: path.join(W, "sepet.png") }); fs.writeFileSync(path.join(W, "sepet.json"), JSON.stringify(r));
   } finally { await c.close(); }
 }
-module.exports = { liste, sepet, ODEMESIZ, ODEME };
+module.exports = { liste, sepet, ODEMESIZ };

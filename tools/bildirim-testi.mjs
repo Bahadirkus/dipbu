@@ -129,7 +129,7 @@ try {
     const dene = async (kok, parola) => { const o = {}; for (const [yol, g] of hepsi) { const r = await fetch(kok + yol, { method: g ? "POST" : "GET", headers: Object.assign({ origin: KOKEN, "content-type": "application/json" }, parola ? { "x-dipbu-yonetim": parola } : {}), body: g ? JSON.stringify(g) : undefined }); o[yol] = r.status; await r.text(); } return o; };
     const hep403 = o => Object.keys(o).length === hepsi.length && Object.values(o).every(x => x === 403);
     const hk = [await dene(URL_, ""), await dene(URL_, "Eski-parola-artik-gecersiz-1")];
-    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,fiyat,genel,genelayar,gk,gkred,hediye,kod,koddurum,kodoran,kodtakip,kombinvideo,magaza,magazalar,metin,ozet,uye,uyegeri,uyejeton,uyeplus" && hk.every(hep403), hk);
+    bak("parola: " + hakUc.map(u => "/hak/yonetim/" + u).join(", ") + " da kimliksiz ve eski parolayla 403", hakUc.join() === "ayar,fiyat,genel,genelayar,gk,gkred,hediye,kod,koddurum,kodoran,kodtakip,kombinvideo,magaza,magazalar,ozet,uye,uyegeri,uyejeton,uyeplus" && hk.every(hep403), hk);
     for (const [ad, ek] of [["gizli değişken yok", {}], ["gizli değişken boş", { YONETIM_PAROLA_OZETI: "" }], ["gizli değişken yok, eski YONETIM_OZETI duruyor", { YONETIM_OZETI: ESKI_OZET }], ["gizli değişkene eski biçimde özet yazılmış", { YONETIM_PAROLA_OZETI: ESKI_OZET }], ["gizli değişkene özet yerine parola yazılmış", { YONETIM_PAROLA_OZETI: PAROLA }]]) {
       const m2 = new MF.Miniflare(secenek(ek)), k = String(await m2.ready).replace(/\/$/, ""), s1 = await dene(k, PAROLA), s2 = await dene(k, ""), sg = await (await fetch(k + "/saglik")).json(); await m2.dispose();
       bak("parola: " + ad + " → doğru parolayla da kimliksiz de " + hepsi.length + " ucun hepsi 403, /saglik kapalı der", hep403(s1) && hep403(s2) && sg.yonetim.acik === false, [s1, sg.yonetim]);
@@ -204,15 +204,6 @@ try {
   bak("görsel: parça fiyatı bilinmeyen eski kayıtta bildirim yazıyla gider", g.filter(gorselsiz).length === 1 && g.filter(m => gorselli(m, FOTO("a"))).length === 2, g.map(m => m.token + " " + m.data.g));
   await kayit(M, { platform: "android", kombinler: [K1] }); bak("görsel: eski kayda parça fiyatı sonraki eşitlemede yazılır", !(await T("sql", "SELECT 1 x FROM kombin WHERE pf IS NULL")).length);
   await yenile(5, 2.7, { a: 300, b: 300, c: 850, d: 2000 }); await git(5, 9.02); bak("gece: giden kombin sabah yinelenmez", (await calis()).length === 0);
-  // Sepet indirimini yalnız bir ürüne yapan mağaza (data/campaigns.js TEK_INDIRIM: Hatemoğlu): iki indirimli ürün etiket fiyatıyla sayılır, bildirimdeki tutar mağazanınkinden düşük olmaz
-  { const N = { ad: "tekind" }, HU = x => "https://www.hatemoglu.com/" + x, hk = (id, l) => ({ id, t: "Kombin " + id, at: 1, slotlar: l.map(([u, f]) => ({ u, f })) }), HF = path.join(G, "data", "katalog", "hatemoglu-triko.js");
-    const hyaz = l => fs.writeFileSync(HF, '(window.KATALOG=window.KATALOG||{})["hatemoglu|triko"]=' + JSON.stringify({ ub: "https://www.hatemoglu.com/", ib: "", ab: "", at: isoTR(), r: Object.entries(l).map(([a, [f, et]]) => ["Ürün " + a, f, 0, a, "", "e", ["M"], "Hatemoğlu", "", "", "", 0, et]) })), F5 = { a: 300, b: 300, c: 850, d: 2000 };
-    await kayit(N, { kombinler: [hk("h1", [[HU("x"), 1000], [HU("y"), 1000]]), hk("h2", [[HU("x"), 1000], [U("d"), 2300]])] });
-    hyaz({ x: [800, 1000], y: [800, 1000] }); await yenile(5, 10, F5); g = (await calis()).filter(m => m.token === "tok-tekind");
-    bak("kombin: indirimi tek ürüne yapan mağazadan iki üründe sepet tutarı düştü sayılmaz, tek üründe sayılır", g.length === 1 && g[0].data.kb === "h2" && /3\.300 TL → 2\.800 TL/.test(g[0].notification.body), g.map(m => m.notification.body));
-    hyaz({ x: [640, 800], y: [640, 800] }); await yenile(5, 11, F5); g = (await calis()).filter(m => m.token === "tok-tekind" && m.data.kb === "h1");
-    bak("kombin: etiket fiyatı düşünce bildirimdeki tutar etiketle yazılır", g.length === 1 && /2\.000 TL → 1\.600 TL/.test(g[0].notification.body), g.map(m => m.notification.body));
-    fs.unlinkSync(HF); await kayit(N, { fiyat: false }); }
   await yenile(6, 12, { a: 100, b: 100 }, [], "2026-01-01T00:00"); bak("doğrulama: mağazası bu okumada okunamamışsa gitmez", (await calis()).length === 0);
 
   // === Favori ürün (konu) ===

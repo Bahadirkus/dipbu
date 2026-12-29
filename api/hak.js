@@ -41,7 +41,6 @@ import { magazaListe, magazaIstek } from "./magaza.js";
 import { GECMIS_USD } from "./maliyet.js";
 import { ozelKod, COK_SIK } from "./ozet.js";
 import { googleIade, googleUye, googleSatisOku } from "./google-satis.js";
-import { metinDenet } from "./metin.js";
 
 // manken.hafta yalnız başlangıç değeridir: yönetimden girilen sayı "hafta_hediye" ayarında (Defter _hafta)
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
@@ -116,7 +115,6 @@ export class Defter extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS davet_iz (cihaz TEXT NOT NULL, kod TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (cihaz, kod))");   // girişsiz cihaz influencer bağlantısını ilk ne zaman açtı; üye olunca hesap.kod_bas olur ve silinir
     q("CREATE TABLE IF NOT EXISTS google_bak (asil TEXT PRIMARY KEY, sonra INTEGER NOT NULL)");   // Google aboneliği bir daha ne zaman sorulacak (api/google-satis.js)
     q("CREATE TABLE IF NOT EXISTS kod_oran (kod TEXT NOT NULL, t INTEGER NOT NULL, oran REAL NOT NULL)");   // influencer komisyonu: t anından sonraki harcamalara uygulanan yüzde
-    q("CREATE TABLE IF NOT EXISTS metin (n INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, no TEXT NOT NULL, yer TEXT NOT NULL, izin TEXT NOT NULL, eski TEXT NOT NULL, yeni TEXT NOT NULL, yeniden INTEGER NOT NULL DEFAULT 0)");   // yasal metinlerin geçmişi (api/metin.js): satır silinmez, değişmez
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
     /* Genel özet (21 Aralık 2026): gün + üye + tür başına toplam (tek tek istek kaydı değil). kim: üye ("u:…") ya da "" (üye olmayan, silinen
        hesap, sistem). tur: mankende, kendinde, avatar, foto, asistan, sistem (günün kombini). olcusuz: maliyeti ölçülemeyen istek sayısı.
@@ -797,14 +795,6 @@ export class Defter extends DurableObject {
     const y2 = n => Math.round(n * 100) / 100;
     return kod => { const x = o[kod] || { alan: 0, harcama: 0, gelir: 0 }, O = oranlar[kod] || [], oran = O.length ? O[O.length - 1].oran : KOMISYON; return { alan: x.alan, harcama: y2(x.harcama), gelir: y2(x.gelir), oran, degisti: O.length > 1, test: dene[kod] ? { n: dene[kod].n, tutar: y2(dene[kod].tutar) } : null, satin: (dok[kod] || []).sort((a, b) => b.t - a.t).slice(0, 50) }; };
   }
-  /* Yasal metinler: her değişiklik yeni satırdır; bir paragrafın geçerli hâli son satırıdır, yeni boşsa koddaki metin geçerlidir */
-  metinler() {
-    const o = { n: 0, kutu: 0, foto: 0, m: {} }; for (const r of this._q("SELECT n, no, izin, yeni, yeniden FROM metin ORDER BY n")) { o.n = r.n; if (r.yeni) o.m[r.no] = r.yeni; else delete o.m[r.no]; if (r.yeniden && (r.izin === "kutu" || r.izin === "foto")) o[r.izin] = r.n; } return o; }
-  metinGecmis() { return this._q("SELECT n, t, no, yer, izin, eski, yeni, yeniden FROM metin ORDER BY n DESC LIMIT 500"); }
-  metinYaz(x) {
-    const s = this._q("SELECT yeni FROM metin WHERE no = ? ORDER BY n DESC LIMIT 1", x.no)[0]; if ((s ? s.yeni : "") === x.yeni) return { hata: "Metin zaten böyle." };
-    this._q("INSERT INTO metin (t, no, yer, izin, eski, yeni, yeniden) VALUES (?, ?, ?, ?, ?, ?, ?)", Date.now(), x.no, x.yer, x.izin, x.eski, x.yeni, x.yeniden ? 1 : 0);
-    this._islem("metin", x.yer + (x.yeni ? " değişti" : " ilk hâline döndü") + (x.yeniden ? " · yeniden izin istenir" : "")); return { ok: true }; }
   ayarYaz(ad, deger) { this._q("INSERT OR REPLACE INTO ayar (ad, deger) VALUES (?, ?)", ad, String(deger)); return this._ayar(ad); }
   ayarOku(ad) { return this._ayar(ad); }
   /* Anlık fiyat (api/anlik.js): taze okuma varsa o; yoksa mağazaya istek hakkı (engel, günlük sınır, saniyede bir). Hak verilince sayılır. */
@@ -1196,8 +1186,6 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/fiyat" && req.method === "POST") { const r = await fiyatIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.uygulama !== undefined) return cevap({ uygulama: await D.uygulamaYaz(!!g.uygulama) }, 200, izinli); if (g.pazartesi !== undefined) { const r = await D.haftaYaz(g.pazartesi); return cevap(r, r.hata ? 400 : 200, izinli); } if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: await D.odemeYaz(!!g.odeme) }, 200, izinli); }
-      if (yol === "/hak/yonetim/metin" && req.method === "GET") return cevap({ gecmis: await D.metinGecmis() }, 200, izinli);
-      if (yol === "/hak/yonetim/metin" && req.method === "POST") { const m = metinDenet(g), r = m.hata ? m : await D.metinYaz(m); return cevap(r, r.hata ? 400 : 200, izinli); }   // api/metin.js
       if (yol === "/hak/yonetim/uye" && req.method === "POST") { const r = await D.uyeBak(g.no); return cevap(r, r.hata ? 404 : 200, izinli); }
       if (yol === "/hak/yonetim/uyejeton" && req.method === "POST") { const r = await D.uyeJeton(g.no, g.adet, g.neden); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/uyeplus" && req.method === "POST") { const r = await D.uyePlus(g.no, g.gun); return cevap(r, r.hata ? 400 : 200, izinli); }
