@@ -41,6 +41,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           KATALOG: /tmp/katalog
+          SET: ${{ inputs.set }}
+          YALNIZ_SET: ${{ inputs.yalniz }}
         run: |
           mkdir -p /tmp/katalog && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/katalog
           npx --yes wrangler@4 dev --remote --port 8787 -c tools/manken-testi/magaza/wrangler.toml > /tmp/wrangler.log 2>&1 &
