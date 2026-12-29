@@ -10,8 +10,8 @@
 
    Uç noktalar (hepsi JSON):
      POST /uye/giris  { saglayici: "google" | "apple", token, ad? }  → { oturum, uye }
-     GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye, oturum? }
-     PUT  /uye/veri   { veri, taban }                              → { surum, sepet, siparis }  ya da 409 { veri, surum } (başka cihaz yazmış)
+     GET  /uye/veri   (Authorization: Bearer <oturum>)            → { veri, surum, uye, oturum? }   (?adres=1: veri.adres de; yalnızca uygulama ister)
+     PUT  /uye/veri   { veri, taban }                              → { surum, sepet, siparis, adres }  ya da 409 { veri, surum } (başka cihaz yazmış)
      POST /uye/sohbet { surum, yaz, sil, hepsi }                   → { surum, yaz, sil }  (Dipbu AI sohbetleri; aşağıda Uye.sohbet)
      GET  /uye/galeri, POST /uye/galeri/sil                       → Görsellerim (api/galeri.js)
      POST /uye/sil                                                 → { ok: true, apple? }  (hesap ve bütün veri silinir)
@@ -19,6 +19,7 @@
    Apple girişinin iptali (Apple TN3194): girişte Apple'ın verdiği tek kullanımlık kod, yenileme belirtecine çevrilip üyenin kendi nesnesinde
    durur; yalnızca hesap silinirken Apple'a "bu bağlantıyı kaldır" demek için kullanılır. Gizli değişkenler APPLE_GIRIS_KEY (.p8 içeriği) ve
    APPLE_GIRIS_KEY_ID; yoksa giriş ve silme aynen çalışır, silen kişiye bağlantıyı Apple ayarlarından kaldıracağı söylenir (apple: "elle"). */
+import { pidOf } from "./bildirim.js";
 import { DurableObject } from "cloudflare:workers";
 import { ESKI_KOK, YENI_KOK } from "./adres.js";
 import { jwtImzala } from "./hak.js";
@@ -119,12 +120,39 @@ export async function appleOzet(env, D) { const e = appleHazir(env) && D ? await
 const IPTAL_ARA = [10 * 60e3, 3600e3, 6 * 3600e3, GUN, 2 * GUN];   // iptal olmazsa yeniden deneme araları; sonra belirteç de silinir
 
 /* Eşitlenen veri: yalnızca bilinen alanlar, makul boyutlarda. Sunucu içeriğe bakmaz; yalnızca biçimi ve boyutu denetler. */
-const ALAN = { like: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20, alarm: 30, sepet: 300, siparis: 200 };
+const ALAN = { like: 2000, likep: 2000, fav: 300, saved: 1000, kombinler: 60, kisiler: 20, alarm: 30, sepet: 300, siparis: 200, cins: 1 };
 function veriTemizle(v) {
   const o = {};
   for (const [k, n] of Object.entries(ALAN)) if (Array.isArray(v && v[k])) o[k] = v[k].slice(0, n);
   return o;
 }
+
+/* Teslimat adresleri (29 Aralık 2026): öteki verilerden ayrı bir kayıtta, şifreli durur (AES-GCM; anahtar imza anahtarından türetilir, kayıt hesabın
+   kimliğine bağlıdır: başka hesabın kaydına konursa açılmaz). Yönetimde görünmez, günlüğe yazılmaz. Yalnızca aşağıdaki alanlar kabul edilir; T.C. kimlik
+   numarası gelse de yazılmaz. Cihaza yalnızca isteyince verilir (uygulama ister, site istemez). "_": varsayılan ve kutu izni, "e:": doğrulanmış e-posta. */
+const ADRES_ALAN = { id: 130, ad: 40, soyad: 40, tel: 20, eposta: 120, il: 40, ilce: 60, mahalle: 120, adres: 400, pk: 10, etk: 40, ilk: 10, v: 40, os: 40 }, ADRES_SAYI = ["izin", "onay", "ilk", "on"], ADRES_EN_COK = 60;
+function adresTemizle(l) {
+  if (!Array.isArray(l)) return null;
+  return l.filter(a => a && typeof a === "object" && typeof a.id === "string" && a.id).slice(0, ADRES_EN_COK).map(a => {
+    const o = {}; for (const [k, v] of Object.entries(a)) { if (Object.hasOwn(ADRES_ALAN, k) && typeof v === "string") o[k] = v.slice(0, ADRES_ALAN[k]); else if (ADRES_SAYI.includes(k) && (typeof v === "boolean" || Number.isFinite(v))) o[k] = v; }
+    return o; });
+}
+let ADRES_KEY = null;
+async function adresAnahtari(env) {
+  if (ADRES_KEY) return ADRES_KEY;
+  const ham = await crypto.subtle.importKey("raw", b64uCoz(await env.UYE.get(env.UYE.idFromName("__ayar__")).anahtar()), "HKDF", false, ["deriveKey"]);
+  return ADRES_KEY = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: new TextEncoder().encode("dipbu-adres-1") }, ham, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function adresSifrele(env, k, l) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), te = new TextEncoder();
+  return "1." + b64u(iv) + "." + b64u(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: te.encode(k) }, await adresAnahtari(env), te.encode(JSON.stringify(l))));
+}
+// Kayıt yoksa ya da açılmıyorsa null: hesapta adres hiç yokmuş gibi davranılır, uygulama kendi kaydını yeniden yazar
+async function adresCoz(env, k, s) {
+  const p = String(s || "").split("."); if (p.length !== 3 || p[0] !== "1") return null;
+  try { return JSON.parse(metin(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64uCoz(p[1]), additionalData: new TextEncoder().encode(k) }, await adresAnahtari(env), b64uCoz(p[2])))); } catch (e) { return null; }
+}
+async function adresEkle(env, k, veri, s) { const l = await adresCoz(env, k, s); return l ? Object.assign({}, veri, { adres: l }) : veri; }
 
 /* Dipbu AI sohbetleri: favorilerden ayrı tutulur (her sohbet kendi satırında), sohbetin büyümesi favori eşitlemesini bozmaz.
    Yapay zekâya gitmez. Sunucu içeriğe bakmaz; biçim ve boyut denetlenir. */
@@ -154,21 +182,25 @@ export class Uye extends DurableObject {
   async profilOku() { const p = await this.ctx.storage.get("profil"); return p ? { eposta: p.eposta || "", ad: p.ad || "", saglayici: p.saglayici || "" } : null; }
   async oku(t) {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return null;
-    return { veri: (await this.ctx.storage.get("veri")) || {}, surum: (await this.ctx.storage.get("surum")) || 0, uye: { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici } };
+    return { veri: (await this.ctx.storage.get("veri")) || {}, adres: (await this.ctx.storage.get("adres")) || "", surum: (await this.ctx.storage.get("surum")) || 0, uye: { ad: profil.ad, eposta: profil.eposta, saglayici: profil.saglayici } };
   }
-  async yaz(t, veri, taban) {
+  // adres: şifreli adres kaydı; undefined: gönderen adresi bilmiyor (site, 290 ve öncesi), hesaptaki durur
+  async yaz(t, veri, taban, adres) {
     const profil = await this.ctx.storage.get("profil"); if (!profil || (profil.t || 1) !== t) return { yok: true };
     const surum = (await this.ctx.storage.get("surum")) || 0;
-    if (taban !== surum) return { cakisma: true, veri: (await this.ctx.storage.get("veri")) || {}, surum };
+    if (taban !== surum) return { cakisma: true, veri: (await this.ctx.storage.get("veri")) || {}, adres: (await this.ctx.storage.get("adres")) || "", surum };
     const eski = (await this.ctx.storage.get("veri")) || {};
     if (!veri.alarm && eski.alarm) veri.alarm = eski.alarm;   // özel alarmı bilmeyen eski uygulama sürümü yazınca öteki cihazın alarmları silinmesin
     if (!veri.sepet && eski.sepet) veri.sepet = eski.sepet;   // sepeti bilmeyen eski sürüm (289 ve öncesi) için aynısı
     if (!veri.siparis && eski.siparis) veri.siparis = eski.siparis;
+    if (!veri.cins && eski.cins) veri.cins = eski.cins;
+    // Favoriye eklendiği andaki fiyat ({ id: ürünün kısa kimliği, p }): bilmeyen sürüm (290 ve öncesi) yazınca durur; favoriden çıkanınki gider, yeniden eklenirse eski fiyatla karşılaştırılmasın
+    if (!veri.likep && eski.likep) { const l = new Set((veri.like || []).map(u => pidOf(String(u)))); veri.likep = eski.likep.filter(x => x && l.has(x.id)); }
     /* Bildirimler listesi (api/bildirim.js): ürünün favoriye ne zaman girdiği. Yalnızca yeni eklenenin zamanı yazılır; bu kayıttan
        önceki favorilerde zaman yoktur (hepsi eskidir). Eşitlenen verinin kendisi değişmez. */
     const once = new Set(eski.like || []), an = (await this.ctx.storage.get("likeAn")) || {}, yeniAn = {};
     for (const u of veri.like || []) { if (!once.has(u)) yeniAn[u] = Date.now(); else if (an[u]) yeniAn[u] = an[u]; }
-    await this.ctx.storage.put({ veri, surum: surum + 1, likeAn: yeniAn });
+    await this.ctx.storage.put(Object.assign({ veri, surum: surum + 1, likeAn: yeniAn }, adres === undefined ? {} : { adres }));
     return { surum: surum + 1, sepet: veri.sepet ? 1 : 0, siparis: veri.siparis ? 1 : 0, kombin: JSON.stringify(eski.kombinler || []) !== JSON.stringify(veri.kombinler || []) };
   }
   /* Sohbet eşitleme, tek istekte iki yön: cihazın değişiklikleri yazılır, cihazın gördüğü son sürümden (surum) sonrakiler döner.
@@ -291,17 +323,19 @@ export async function uyeIstek(req, env, url, cevap, izinli, kanca) {
     if (yol === "/uye/veri" && req.method === "GET") {
       const r = await stub.oku(o.t); if (!r) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
       if (o.e - Date.now() < OTURUM_SURE - OTURUM_YENI) r.oturum = await oturumYaz(env, o.k, o.t);   // kullandıkça uzar
+      const adres = r.adres; delete r.adres; if (url.searchParams.get("adres") === "1") r.veri = await adresEkle(env, o.k, r.veri, adres);
       return cevap(r, 200, izinli);
     }
     if (yol === "/uye/veri" && req.method === "PUT") {
       if (+(req.headers.get("content-length") || 0) > EN_BUYUK_VERI) return cevap({ hata: "Veri çok büyük." }, 413, izinli);
       const ham = await req.text(); if (ham.length > EN_BUYUK_VERI) return cevap({ hata: "Veri çok büyük." }, 413, izinli);
       let g; try { g = JSON.parse(ham); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
-      const r = await stub.yaz(o.t, veriTemizle(g && g.veri), +(g && g.taban) || 0);
+      const adres = adresTemizle(g && g.veri && g.veri.adres);
+      const r = await stub.yaz(o.t, veriTemizle(g && g.veri), +(g && g.taban) || 0, adres ? await adresSifrele(env, o.k, adres) : undefined);
       if (r.yok) return cevap({ hata: "Hesap bulunamadı.", oturum: false }, 401, izinli);
-      if (r.cakisma) return cevap({ cakisma: true, veri: r.veri, surum: r.surum }, 409, izinli);
+      if (r.cakisma) return cevap({ cakisma: true, veri: adres ? await adresEkle(env, o.k, r.veri, r.adres) : r.veri, surum: r.surum }, 409, izinli);
       if (r.kombin && kanca && kanca.kombin) try { await kanca.kombin(env, o.k, await stub.bildirimVeri()); } catch (e) {}   // favori kombin fiyat alarmı; hatası eşitlemeyi bozmaz
-      return cevap({ surum: r.surum, sepet: r.sepet, siparis: r.siparis }, 200, izinli);   // sepet, siparis: hesaba yazıldı (uygulama çıkışta buna bakar)
+      return cevap({ surum: r.surum, sepet: r.sepet, siparis: r.siparis, adres: adres ? 1 : 0 }, 200, izinli);   // sepet, siparis, adres: hesaba yazıldı (uygulama çıkışta buna bakar)
     }
     if (yol === "/uye/sohbet" && req.method === "POST") {
       const ham = await req.text(); if (ham.length > SOHBET_ISTEK) return cevap({ hata: "Veri çok büyük." }, 413, izinli);

@@ -70,6 +70,24 @@ try {
     await api("/uye/veri", { veri: { like: ["u9"], sepet: [] }, taban: 1 }, C, "PUT"); bak("geçmiş siparişler: alanı bilmeyen eski sürüm yazınca silinmez", JSON.stringify((await oku()).siparis) === JSON.stringify(X), await oku());
     await api("/uye/veri", { veri: { siparis: Array.from({ length: 250 }, (_, i) => ({ id: "s" + i })) }, taban: 2 }, C, "PUT"); bak("geçmiş siparişler: en çok 200", (await oku()).siparis.length === 200);
     await api("/uye/sil", {}, C); bak("hesap silinince geçmiş siparişler de silinir", !(await oku(await giris("derya"))).siparis); }
+  // Favoriye eklendiği andaki fiyat: eski sürüm yazınca durur, favoriden çıkanınki gider
+  { const pidOf = new Function("return " + /function pidOf[\s\S]*?\n}/.exec(fs.readFileSync(path.join(API, "bildirim.js"), "utf8"))[0])(), C = await giris("fiyat"), oku = async t => (await api("/uye/veri", null, t || C, "GET")).j.veri, X = ["u1", "u2"].map(u => ({ id: pidOf(u), p: 100 })), yaz = (veri, taban) => api("/uye/veri", { veri, taban }, C, "PUT");
+    await yaz({ like: ["u1", "u2"], likep: X }, 0); bak("favori fiyatı hesapta durur", JSON.stringify((await oku()).likep) === JSON.stringify(X)); await yaz({ like: ["u1", "u3"] }, 1); bak("favori fiyatı: bilmeyen sürüm yazınca kalan favorinin fiyatı durur, çıkanınki gider", JSON.stringify((await oku()).likep) === JSON.stringify([X[0]]), await oku());
+    bak("favori fiyatı: başka hesap görmez", !(await oku(await giris("gamze"))).likep); }
+  // Teslimat adresleri: şifreli, ayrı kayıtta; yalnızca isteyene (?adres=1) verilir; T.C. kimlik no gelse de yazılmaz
+  { const C = await giris("aslan"), D = await giris("ceren"), oku = async (t, y) => (await api("/uye/veri" + (y === "" ? "" : "?adres=1"), null, t || C, "GET")).j, yaz = async (veri, taban, t) => api("/uye/veri", { veri, taban }, t || C, "PUT");
+    const X = [{ id: "a1", ad: "Aslan", soyad: "Gizlisoy", eposta: "a@ornek.com", tel: "5551112233", il: "İzmir", ilce: "Konak", mahalle: "Alsancak", adres: "Gizli Sokak No 7", pk: "35000", izin: 1, ilk: "35", onay: 1 }, { id: "e:a@ornek.com" }, { id: "_", v: "a1", on: 1, os: "2026-12-29" }], J = JSON.stringify;
+    const p = await yaz({ like: [], adres: [Object.assign({ tc: "10000000146", tckn: "10000000146", kart: "4111" }, X[0]), X[1], X[2]] }, 0); bak("adres hesaba yazılır, yazıldığı uygulamaya bildirilir", p.j.adres === 1, p.j);
+    bak("adres aynen geri gelir; T.C. kimlik no ve bilinmeyen alan yazılmaz", J((await oku()).veri.adres) === J(X), (await oku()).veri.adres);
+    const N = await mf.getDurableObjectNamespace("UYE"), ham = async ad => N.get(N.idFromName("google:" + ad)).oku(1), h = await ham("aslan"); bak("adres sunucuda şifreli durur: kayıtta okunur hiçbir parçası yok", /^1\.[\w-]+\.[\w-]{80,}$/.test(h.adres) && !/Gizli|İzmir|555111|ornek/.test(J(h.veri) + h.adres), h);
+    const s = await oku(null, ""); bak("adres istemeyene (site, eski sürüm) verilmez", !s.veri.adres && !/Gizli/.test(J(s)) && !("adres" in s), s);
+    await yaz({ like: ["u9"], sepet: [] }, 1); bak("adres: alanı bilmeyen sürüm yazınca silinmez", J((await oku()).veri.adres) === J(X));
+    bak("adres: başka hesap görmez", !(await oku(D)).veri.adres && !/Gizli/.test(J(await oku(D))));
+    const c1 = await yaz({ like: [], adres: [] }, 0), c2 = await yaz({ like: [] }, 0); bak("adres: iki telefon aynı anda yazınca güncel hâl döner, adres göndermeyene dönmez", c1.st === 409 && J(c1.j.veri.adres) === J(X) && c2.st === 409 && !/Gizli/.test(J(c2.j)) && !("adres" in c2.j), c2.j);
+    const kop = await (async () => { const st = N.get(N.idFromName("google:ceren")); await st.yaz(1, { like: [] }, 0, h.adres); return (await oku(D)).veri.adres; })(); bak("adres: bir hesabın kaydı başka hesapta açılmaz", kop === undefined, kop);
+    bak("adres: bildirim ve yönetim kayıtlarında yoktur", !/Gizli|1\./.test(J([await N.get(N.idFromName("google:aslan")).bildirimVeri(), await N.get(N.idFromName("google:aslan")).profilOku()]).replace(/@ornek\.com/g, "")));
+    await yaz({ like: [], adres: [] }, 2); const bs = await oku(); bak("son adres silinince hesapta da kalmaz (hiç yok değil, boş)", J(bs.veri.adres) === "[]", bs.veri);
+    await yaz({ like: [], adres: X }, 3); await api("/uye/sil", {}, C); const y = await giris("aslan"); bak("hesap silinince adres de silinir", !(await oku(y)).veri.adres && !(await ham("aslan")).adres); }
   await api("/uye/veri", { veri: { like: ["u1"] }, taban: 0 }, A, "PUT"); bak("favori eşitlemesi etkilenmez", (await api("/uye/veri", null, A, "GET")).j.veri.like.join() === "u1" && no((await es(A)).yaz) === "yeni");
   bak("hesap silinince sohbetler de silinir", (await api("/uye/sil", {}, A)).st === 200 && (await api("/uye/sohbet", { surum: 0 }, A)).st === 401);
   const A2 = await giris("ayse"), r9 = await es(A2, { surum: 99 }); bak("yeniden açılan hesap boş başlar", r9.surum === 0 && !r9.yaz.length && !r9.sil.length, r9);

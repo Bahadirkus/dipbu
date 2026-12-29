@@ -10,7 +10,7 @@ const dosya = u => { const p = decodeURIComponent(u.split("?")[0]); return /^\/d
 const oku = u => { const f = dosya(u); return (f.startsWith(KOK) || f.startsWith(KAT)) && fs.existsSync(f) && !fs.statSync(f).isDirectory() ? f : ""; };
 let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; else kalan.push(ad); console.log((tamam ? "  geçti  " : "  KALDI  ") + ad + (tamam || ek === undefined ? "" : "  (" + String(typeof ek === "string" ? ek : JSON.stringify(ek)).slice(0, 400) + ")")); };
 (async () => {
-  const srv = http.createServer((q, r) => { const f = oku(q.url) || (/\.\w+$/.test(q.url.split("?")[0]) ? "" : path.join(KOK, "index.html")); if (!f) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TUR[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
+  const srv = http.createServer((q, r) => { const f = oku(q.url) || oku(q.url.split("?")[0] + ".html") || (/\.\w+$/.test(q.url.split("?")[0]) ? "" : path.join(KOK, "index.html")); if (!f) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TUR[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); });
   await new Promise(t => srv.listen(0, "127.0.0.1", t));
   const KON = "http://127.0.0.1:" + srv.address().port, br = await P.chromium.launch(process.env.KROM ? { executablePath: process.env.KROM, args: ["--no-sandbox"] } : process.env.CI ? { channel: "chrome" } : {});
   /* Sunucu taklidi: hesap verisi birleştirme numarasıyla, jeton düşümüyle */
@@ -22,14 +22,14 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     if (yol === "/hak/hafta") return [{ simdi: 3, sonra: 3 }];
     if (yol === "/hak/durum") return [hak()];
     if (/^\/uye\//.test(yol) && (S.dusuk || !H)) return [{ oturum: false }, 401];
-    if (yol === "/uye/veri") { if (y === "GET") return [{ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }]; if (g.taban !== H.surum) return [{ cakisma: true, veri: H.veri, surum: H.surum }, 409]; H.veri = g.veri; H.surum++; return [{ surum: H.surum, sepet: 1, siparis: 1 }]; }
+    if (yol === "/uye/veri") { if (y === "GET") return [{ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }]; if (g.taban !== H.surum) return [{ cakisma: true, veri: H.veri, surum: H.surum }, 409]; H.veri = g.veri; H.surum++; return [{ surum: H.surum, sepet: 1, siparis: 1, adres: g.veri.adres ? 1 : 0 }]; }
     if (yol === "/uye/sohbet") { (g.yaz || []).forEach(s => { H.soh = H.soh.filter(x => x.id !== s.id).concat(s); }); return [{ surum: 1, yaz: g.surum ? [] : H.soh.filter(s => !(g.yaz || []).some(x => x.id === s.id)), sil: [] }]; }
     if (yol === "/bildirim/liste") return [{ l: H ? [{ id: 5, t: Date.now() - 1e5, b: AD[kim] + " bildirimi", m: "x" }] : [] }];
     if (yol === "/bildirim/kayit") return [{ ok: true }];
     if (yol === "/manken" && y === "POST" && !g.varsa) { const n = g.avatar ? 2 : 1; await new Promise(r => setTimeout(r, 400)); if (S.manken === "hata") return [{ hata: "Görsel oluşturulamadı. Biraz sonra yeniden dene." }, 500]; if (H.jeton < n) return [{ limit: true, tur: "manken", hata: "Jetonun bitti.", odeme: true }, 429]; H.jeton -= n; S.uretim++; return [{ resim: "data:image/png;base64," + PNG, yeni: true, kullanilan: (g.urunler || []).map(u => u.img), hak: hak() }]; }
     return [{}, 404]; };
-  const ac = async (yol, depo, en, boy) => {
-    const c = await br.newContext({ viewport: { width: en || 390, height: boy || 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await c.newPage(), hata = []; p.setDefaultTimeout(15000); p.on("pageerror", e => hata.push(String(e)));
+  const ac = async (yol, depo, en, boy, site) => {
+    const c = await br.newContext({ viewport: { width: en || 390, height: boy || 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await c.newPage(), hata = []; p.setDefaultTimeout(15000); p.on("pageerror", e => hata.push(String(e.stack || e).slice(0, 400)));
     await c.route("**/*", async r => {
       const u = new URL(r.request().url()), H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
       if (u.origin === KON) return r.continue(); if (!S.ag) return r.abort();
@@ -38,9 +38,9 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
       if (r.request().method() === "OPTIONS") return r.fulfill({ status: 200, headers: H, body: "" });
       let g = null; try { g = JSON.parse(r.request().postData()); } catch (e) {} const [j, st] = await cevapla(r.request().method(), u.pathname.replace(/^\/api(?=\/)/, ""), g || {}, (r.request().headers().authorization || "").replace(/^Bearer /, ""));
       return r.fulfill({ status: st || 200, headers: Object.assign({ "content-type": "application/json" }, H), body: JSON.stringify(j) }).catch(() => {}); });
-    await p.addInitScript(l => { const D = window.__D = {}; window.__acik = []; window.DIPBU_KABUK = 99;
-      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: { open: async x => { window.__acik.push(x.title); }, addListener: (a, f) => { (D[a] = D[a] || []).push(f); }, temizle: async () => {} }, DipbuGiris: { pencere: async () => ({}) }, Browser: { addListener() {}, open: async () => {} } } };
-      if (!localStorage.getItem("__k")) { localStorage.setItem("__k", "1"); Object.entries(l).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))); } }, Object.assign({ "ir-onb": true, "ir-consent": "no" }, depo));
+    await p.addInitScript(l => { const D = window.__D = {}, site = l.__site; delete l.__site; window.__acik = []; window.DIPBU_KABUK = 99;
+      if (!site) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { StoreCart: { open: async x => { window.__acik.push(x.title); }, addListener: (a, f) => { (D[a] = D[a] || []).push(f); }, temizle: async () => {} }, DipbuGiris: { pencere: async () => ({}) }, Browser: { addListener() {}, open: async () => {} } } };
+      if (!localStorage.getItem("__k")) { localStorage.setItem("__k", "1"); Object.entries(l).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))); } }, Object.assign({ "ir-onb": true, "ir-consent": "no" }, depo, site ? { __site: 1 } : {}));
     const t = { p, c, hata, w: ms => p.waitForTimeout(ms), ls: k => p.evaluate(k => JSON.parse(localStorage.getItem(k) || "null"), k),
       yazi: () => p.evaluate(() => document.getElementById("app").innerText), pen: () => p.evaluate(() => (document.querySelector("#sheet .sheet") || {}).innerText || ""),
       git: async h => { await p.evaluate(h => { location.hash = "#" + h; }, h); await t.w(500); await t.hazir(); },
@@ -65,11 +65,12 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     bak("hesap: denenecek iki mağazanın ürünü var", ids.length === 2, ids); for (const id of ids) await t.ekle(id);
     await t.p.locator("[data-like]").first().click(); await t.w(300); const s0 = await t.sepet(); bak("girişsiz: ürünler sepete, kalp favorilere girer", s0.split(",").length === 2 && (await t.ls("ir-like")).length === 1, s0);
     const durum = async () => ({ sepet: await t.sepet(), fav: (await t.ls("ir-like") || []).length, kisi: (await t.ls("ir-kisiler") || []).length, sip: (await t.ls("ir-siparis") || []).length, adres: ((await t.ls("ir-addr") || {}).l || []).length, jeton: ((await t.ls("ir-hak") || {}).manken || {}).kalan }), es = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    await t.gir("ali"); const d1 = await durum(); bak("girişsiz eklenenler girişte kalır: sepet, favori, kişi, sipariş, adres", es(d1, { sepet: s0, fav: 1, kisi: 1, sip: 1, adres: 1, jeton: 17 }), d1);
+    await t.gir("ali"); const d1 = await durum(), adr0 = (await t.ls("ir-addr")).l; bak("girişsiz eklenenler girişte kalır: sepet, favori, kişi, sipariş, adres", es(d1, { sepet: s0, fav: 1, kisi: 1, sip: 1, adres: 1, jeton: 17 }), d1);
     await t.p.reload(); await t.w(2500); bak("uygulama kapatılıp açılınca hepsi durur", es(await durum(), d1), await durum());
-    const y = await t.cik(), d2 = await durum(); bak("çıkışta yalnız adresin silineceği söylenir", /adresin silinir/.test(y) && !/sepet|sipariş/.test(y), y); bak("çıkınca cihazda hiçbir şey kalmaz", !d2.sepet && !d2.fav && !d2.kisi && !d2.sip && !d2.adres && !d2.jeton, d2);
+    const y = await t.cik(), d2 = await durum(); bak("her şey hesaba yazılmışsa çıkışta sorulmaz", !y, y); bak("çıkınca cihazda hiçbir şey kalmaz", !d2.sepet && !d2.fav && !d2.kisi && !d2.sip && !d2.adres && !d2.jeton, d2);
     await t.gir("ece"); const d3 = await durum(); bak("başka hesapta öncekinden hiçbir şey görünmez, ona yazılmaz", !d3.sepet && !d3.fav && !d3.kisi && !d3.sip && d3.jeton === 5 && !/koton|Deniz/.test(JSON.stringify(S.H.ece.veri)), [d3, S.H.ece.veri]); await t.cik();
-    await t.gir("ali"); const d4 = await durum(); bak("aynı hesapla girince sepet, favori, kişi, sipariş ve jeton geri gelir", es(d4, Object.assign({}, d1, { adres: 0 })), d4);
+    await t.gir("ali"); const d4 = await durum(); bak("aynı hesapla girince sepet, favori, kişi, sipariş, adres ve jeton geri gelir", es(d4, d1), d4);
+    { const A = await t.ls("ir-addr"); bak("geri gelen adres eksiksizdir: bütün alanları, varsayılanı, doğrulanmış e-postası", !!A && A.l.length === 1 && Object.keys(adr0[0]).every(k => A.l[0][k] === adr0[0][k]) && A.v === "a1" && A.ep.includes("d@example.com") && A.on === 1, A); await t.git("/profil"); bak("geri gelen adres profilde görünür", /Konak/.test(await t.yazi())); }
     await t.git("/sepet"); await t.p.waitForSelector(".cgroup .cprice"); bak("geri gelen sepet ekranda da iki mağazayla görünür", await t.p.locator("#app .cgroup [data-cart-del]").count() === 2);
     await t.git("/siparisler"); bak("geri gelen sipariş ekranda görünür", /Yolculuk Gömlek/.test(await t.yazi()));
     S.dusuk = true; await t.git("/profil"); await t.p.locator("[data-uye-esitle]").click(); await t.w(900); S.dusuk = false; const d5 = await durum(); bak("oturum kendiliğinden düşünce sepet ve favori kaybolmaz", !(await t.ls("ir-uye")) && d5.sepet === s0 && d5.fav === 1, d5);
@@ -89,6 +90,9 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     await t.olay("closed", {}); await t.w(500); await t.p.locator("[data-sira-sonraki]").click(); await t.w(700); bak("vazgeçince sıradaki mağaza açılabilir, sepet durur", await acik() === "JeansLab,Koton" && await t.sepet() === s2, await acik());
     await t.olay("siparis", { json: JSON.stringify({ d: "odeme" }) }); await t.olay("closed", {}); await t.w(500); const y = await t.pen() + await t.yazi();
     bak("ödeme ekranından vazgeçip dönünce soru çıkmaz, ürünler sepette kalır", !/tamamladın mı|vermedim/.test(y) && await t.sepet() === s2 && !(await t.ls("ir-siparis") || []).length, y.slice(0, 300)); await t.kapat();
+    { await t.git("/sepet"); await t.w(400); const n0 = (await acik()).split(",").length, dk = m => t.p.evaluate(m => { const b = document.querySelector('[data-cart-auto="' + m + '"]'); if (b) b.click(); return !!b; }, m), a = await dk("koton"); await t.w(100); const b = await dk("koton"); await t.w(100); const c = await dk("jeanslab"); await t.w(900);
+      const l = (await acik()).split(",").slice(n0), kp = (await t.ls("ir-cart")).find(c => /koton/.test(c.u)); bak("hızlı üç dokunuş (biri başka mağazaya): yalnız ilk mağaza açılır", a && b && c && l.join() === "Koton", [a, b, c, l]);
+      await t.olay("cart", { json: JSON.stringify({ items: [{ u: kp.u, sz: kp.sz, ok: true }], count: 1, total: 100 }) }); await t.olay("closed", {}); await t.w(500); const y = await t.pen() + await t.yazi(); bak("hızlı dokunuştan sonra hata yazısı çıkmaz", !/açılamadı/.test(y), y.slice(0, 200)); await t.kapat(); }
     await t.git("/sepet"); await t.p.locator('[data-cart-auto="koton"]').click(); await t.w(700); if (await t.p.locator('#sheet [data-kutu="0"]').count()) { await t.p.locator('#sheet [data-kutu="0"]').click(); await t.w(700); } const k = (await t.ls("ir-cart")).find(c => /koton/.test(c.u));
     await t.olay("cart", { json: JSON.stringify({ items: [{ u: k.u, sz: k.sz, ok: true }], count: 1, total: 100 }) }); await t.olay("siparis", { json: JSON.stringify({ d: "odeme" }) }); await t.olay("siparis", { json: JSON.stringify({ d: "tamam", no: "12345" }) }); await t.olay("closed", {}); await t.w(600);
     bak("sipariş onayı görülünce yalnız o mağazanın ürünü geçmişe geçer", (await t.ls("ir-siparis")).length === 1 && !/koton/.test(await t.sepet()) && /jeanslab/.test(await t.sepet()), await t.sepet()); bak("sepet yolculuğu: JS hatası yok", !t.hata.length, t.hata); await t.c.close();
@@ -110,7 +114,7 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
         for (const k in YOL) { if (magaza && /Filtrele|marka/.test(k) || y === "/ev" && /Erkek/.test(k)) continue;   /* evde Erkek başka sayfadır */ const once = p.url(); await asagi(); await YOL[k](); await t.w(250); await p.evaluate(() => window.scrollTo(0, 4000)); await t.w(150); const a = await basi(); await t.w(1500); const s = await basi(); if (a < -2 || s < -2 || p.url() === once) kotu.push([k, a, s, p.url() === once ? "adres değişmedi" : ""]); }
         bak("süzgeç değişince liste başa döner: " + y, !kotu.length, JSON.stringify(kotu)); }
       { await t.git("/favoriler"); await t.git("/?k=kadin"); await t.hazir(); await asagi(); await ad('#pres .lbar [data-fopen=""]'); await t.w(400); await ad('#fs [data-fview="u"]'); await t.w(300); await p.locator("#fs [data-f]").nth(1).click(); await t.w(300); await ad("[data-fapply]"); await t.w(250); await p.evaluate(() => window.scrollTo(0, 4000)); await t.w(900); const b = await basi(); bak("Filtrele'den kategori seçince liste başta", b >= -2, [b, p.url()].join()); }
-      await t.git("/favoriler"); await t.git("/urun/ayakkabi?k=kadin"); await t.hazir(); await asagi(); await ad("#pres .lbar a.tg"); await t.w(1500); await p.goBack(); await t.w(1200); const g = await p.evaluate(() => scrollY); bak("süzgeçten geri gelince eski yer durur", Math.abs(g - 4000) < 60, g); }
+      await t.git("/favoriler"); await t.git("/urun/ayakkabi?k=kadin"); await t.hazir(); await asagi(); await ad("#pres .lbar a.tg"); await t.w(1500); await p.goBack(); await t.w(1200); const g = await p.evaluate(() => scrollY); bak("geri tuşu süzgeci kaldırınca ekran en üstte", g === 0, g); }
     // Kısa sözcük tam sözcük ya da ekiyle aranır: "bot" Botanik ve Botneck'i, "takı" takımı getirmez; yarım yazılan uzun sözcük bulunur
     for (const [y, q, yanlis, olmali] of [["/marka/koton", "siyah bot", /botan|botneck/i], ["/urun/elbise?k=all", "siyah bot", /botneck|botan/i], ["/", "takı", /takım/i], ["/", "bot", /botan|botneck|bottle/i, /bot/i], ["/", "botlar", /botan|botneck|bottle/i, /bot/i], ["/", "botu", /botan|botneck|bottle/i, /bot/i], ["/", "pantol", null, /pantolon|jean|chino/i], ["/", "mont", /montana|montauk|montaire/i, /mont/i]]) {
       await t.git("/favoriler"); await t.git(y + (y.includes("?") ? "&" : "?k=all&") + "q=" + encodeURIComponent(q)); await t.w(900); await t.hazir(); for (let i = 0; i < 3 && await p.locator("#pres [data-more]").count(); i++) { await p.locator("#pres [data-more]").click(); await t.w(400); }
@@ -156,6 +160,42 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     await t.git("/bildirimler"); await t.w(500); bak("bildirimler hesabınkini gösterir", /Ali Yılmaz bildirimi/.test(await t.yazi())); await t.git("/profil"); await p.locator("[data-jeton]").first().click(); await t.w(500); bak("jeton ekranı açılır, geri kapatır", /5 jeton/.test(await t.pen()), await t.pen()); await p.goBack(); await t.w(600); bak("jeton ekranından geri profilde kalır", !await t.pen() && /Profilim/.test(await t.yazi()));
     bak("görsel yolculuğu: JS hatası yok", !t.hata.length, t.hata); await t.c.close();
   });
+
+  /* Bahadır, 29 Aralık: "filtre değiştirdiğinde her zaman ekranın başına çıkmıyor". Süzgeç, sıralama, Kadın/Erkek, kategori: her yoldan, her listede ekran en üste çıkar,
+     geri tuşuyla süzgeç kalkınca da; süzgeç seçiliyken ilk ürün oradan görünür. Parmak hemen değince de eski yere dönmez. Üründen geri gelince eski yer durur. Uygulamada ve sitede. */
+  await Promise.all([false, true].map(site => bolum("ekranın başı " + (site ? "site" : "uygulama"), async () => {
+    const yer = site ? " (site)" : " (uygulama)", t = await ac("/", {}, 390, 844, site), p = t.p, git = async y => { if (site) { await p.goto(KON + y); await p.waitForSelector("#app .appbar"); await t.w(700); await t.hazir(); await p.waitForFunction(() => document.documentElement.scrollHeight > 3500, null, { timeout: 8000 }).catch(() => {}); } else { await t.git("/profil"); await t.git(y); } await t.w(600); };
+    const bas = async f => { const l = p.locator(f).first(); if (!await l.count()) return false; await l.evaluate(e => e.click()); await t.w(200); return true; };
+    // Pencerede henüz seçili olmayan, ürünü olan ilk seçenek
+    const sec = async () => { const l = p.locator('#fs-body [data-f][aria-checked="false"]:not(.zero), #fs-body [data-f][aria-pressed="false"]:not(.zero)'); if (!await l.count()) return false; await l.first().evaluate(e => e.click()); await t.w(150); return true; };
+    const uygula = () => p.evaluate(() => { const b = document.querySelector("[data-fapply]"); if (!b || b.disabled) return false; b.click(); return true; });
+    const pencere = v => async () => await bas('#pres .lbar [data-fopen=""]') && await bas('#fs [data-fview="' + v + '"]') && await sec() && uygula();
+    const YOL = { "hazır düğme": () => bas("#pres .lbar a.tg:not(.on)"), "hazır düğme kalkar": () => bas("#pres .lbar a.tg.on"), "sıralama": async () => await bas("#pres .lbar [data-fsrt]") && bas('[data-fsort="ucuz"]'), "Beden düğmesi": async () => await bas('#pres .lbar [data-fopen="b"]') && await sec() && uygula(),
+      "Filtrele > Beden": pencere("b"), "Filtrele > Marka": pencere("m"), "Filtrele > İndirim": pencere("i"), "Filtrele > Renk": pencere("r"), "Filtrele > Kategori": pencere("u"), "Filtrele > Temizle": async () => await bas('#pres .lbar [data-fopen=""]') && await bas("[data-fclear]") && uygula(),
+      "Erkek sekmesi": () => p.evaluate(() => { const e = [...document.querySelectorAll(".ltabs a, .ltabs button")].find(a => /Erkek/.test(a.textContent)); if (e) e.click(); return !!e; }), "Çocuk sekmesi": () => p.evaluate(() => { const e = [...document.querySelectorAll(".ltabs a, .ltabs button")].find(a => /Çocuk/.test(a.textContent)); if (e) e.click(); return !!e; }), "Kız": () => bas("[data-gcc]:not(.on)"), "kategori düğmesi": () => bas("#app .kbub a.kb:nth-of-type(3)") };
+    let denenen = 0;
+    for (const y of ["/?k=kadin", "/?k=kadin&q=siyah%20bot", "/urun/ayakkabi?k=kadin", "/urun/elbise", "/marka/koton?k=kadin", "/indirim/nike", "/ev", "/markalar", "/kategoriler"]) {
+      if (site && !/^\/(\?k=kadin$|urun\/ayak|marka\/|markalar)/.test(y)) continue;   // sitede bir örnek yeter, uygulamada hepsi
+      await git(y); const kotu = []; let geri = 0, n = 0;
+      for (const k in YOL) {
+        await p.evaluate(() => window.scrollTo(0, 3000)); await t.w(250); const once = await p.evaluate(() => [Math.round(scrollY), location.href, (document.querySelector(".ltabs .on") || {}).textContent]); if (once[0] < 300) { await git(y); continue; }
+        if (!await YOL[k]()) { await t.kapat(); await t.w(300); continue; }
+        await t.w(60); await p.evaluate(() => { window.dispatchEvent(new Event("pointerdown")); }); await t.w(600); await t.hazir();   // parmak hemen değdi: kaydırmayı tutan bir şey kalmaz
+        const s = await p.evaluate(() => { const c = document.querySelector("#pres .pcard"), u = c ? c.getBoundingClientRect().top : 0; return { y: Math.round(scrollY), kart: Math.round(u), ustte: Math.round(u + scrollY), h: innerHeight, url: location.href, sek: (document.querySelector(".ltabs .on") || {}).textContent }; }); n++; denenen++;
+        if (s.url === once[1] && s.sek === once[2]) kotu.push([k, "değişmedi"]); else if (s.y > 0 || !/sekmesi|Kız/.test(k) && s.kart > s.h - 150) kotu.push([k, once[0], s]);
+        if (!geri && s.url !== once[1] && s.url.split("?")[0] === once[1].split("?")[0] && await p.locator("#pres .pcard").count() > 4) {   // önce bir ürüne gidip gelinir (eski yer), sonra geri süzgeci kaldırır (en üst)
+          await p.evaluate(() => window.scrollTo(0, 900)); await t.w(250); const y0 = await p.evaluate(() => scrollY); await p.evaluate(() => { const c = [...document.querySelectorAll("#pres .pcard")][4]; (c.matches("a") ? c : c.querySelector('a[href*="p="]')).click(); }); await t.w(700); await p.goBack(); await t.w(900); const g = await p.evaluate(() => scrollY);
+          await p.goBack(); await t.w(900); const g2 = await p.evaluate(() => [scrollY, location.href]); geri = 1; if (Math.abs(g - y0) > 60 || g2[0] || g2[1] !== once[1]) kotu.push(["geri", k, y0, g, g2]); }
+        if (!await p.evaluate(a => location.href.split("?")[0] === a, once[1].split("?")[0])) await git(y);
+      }
+      bak("seçim değişince ekran en üste çıkar, üründen geri eski yere döner: " + y + yer, n > 0 && !kotu.length, [n, kotu]);
+    }
+    { const sek = () => p.evaluate(() => [...document.querySelectorAll(".ltabs .lt")].map(e => e.textContent.trim()).join()); await git("/marka/pullbear"); await t.w(1500); const a = await sek(); await git("/marka/koton"); await t.w(1500); const b = await sek(); bak("mağazada ürünü olmayan sekme görünmez, olan görünür" + yer, /Kadın/.test(a) && /Erkek/.test(a) && !/Çocuk/.test(a) && /Çocuk/.test(b), [a, b]);
+      await git("/taktikler"); const g = await p.evaluate(() => [document.querySelectorAll("#app .pcard, #app .card, #app .tactic, #app a[href*='taktik/']").length, document.getElementById("app").innerText.slice(0, 200)]); bak("Günün en akıllı alışverişi boş sayfa açmaz" + yer, g[0] > 0 && !/bulunamadı|yok/i.test(g[1]), g); }
+    // Kategoriden kategoriye, sonra ilkine yeniden: bir önceki sayfa olsa da baştan açılır; alt menüyle dönülen ana sayfa yerinde kalır
+    await git("/urun/elbise?k=kadin"); await p.evaluate(() => window.scrollTo(0, 3000)); await t.w(300); const git2 = y => p.evaluate(y => { const a = document.createElement("a"); a.href = y; document.getElementById("app").append(a); a.click(); }, (site ? "" : "#") + y); await git2("/urun/mont?k=kadin"); await t.w(1200); await git2("/urun/elbise?k=kadin"); await t.w(1200); const k = await p.evaluate(() => [scrollY, location.href]); bak("önceki kategoriye bağlantıyla dönünce baştan açılır" + yer, k[0] === 0 && /elbise/.test(k[1]), k);
+    bak("her sayfada yollar denendi, JS hatası yok" + yer, denenen > (site ? 25 : 45) && !t.hata.length, [denenen, t.hata]); await t.c.close();
+  })));
 
   await br.close(); srv.close(); console.log(kalan.length ? "SONUÇ: " + kalan.length + " yolculuk kırık:\n  " + kalan.join("\n  ") : "Yolculuklar tamam: " + gecen + " kontrol"); process.exit(kalan.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
