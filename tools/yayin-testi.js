@@ -440,6 +440,19 @@ const kizErkekVeri = () => {
       const bdn = '[data-cart-beden="' + bx.u + '"]'; await v.bas(bdn); await v.bas('[data-eski][data-sz="' + bx.sz[1] + '"]');
       bak("sepet sayfası: beden değişince satır aynı yerde kalır, eskisi silinir", sep().length === 2 && sep()[0].u === bx.u && sep()[0].sz === bx.sz[1], JSON.stringify(sep()));
       bak("sepet sayfası: yeni beden satırda yazar", (v.t.d.querySelector(bdn) || {}).textContent === "Beden " + bx.sz[1]); v.t.w.close();
+      /* Aynı beden listede ve katalogda farklı yazılabilir ("XXL" / "2XL", "7-8 Yaş" / "7-8Y", "39.5" / "39,5"): stoktaki beden sepette alınabilir kalır, listede olmayan kalmaz */
+      { const CF = [["XXL", "2XL", "3XL", x => !/ayakkabi|bot/.test(x.p)], ["7-8 Yaş", "7-8Y", "9-10Y", x => (x.g || []).includes("cocuk") && !/ayakkabi|bot/.test(x.p)], ["39.5", "39,5", "39", x => /ayakkabi|bot/.test(x.p)]];
+        for (const [li, ka, yan, f] of CF) {
+          const x = (w0.DEALS || []).find(y => f(y) && (y.sz || []).length > 1 && y.sz.includes(li)); if (!x) { bak("beden yazımı: denenecek ürün var, " + li, false); continue; }
+          const q = await kur(true, [Object.assign({}, x, { sz: [ka] })]), st = () => q.t.w.DIPBU_TEST.sepetSatir()[0], w = st().x, ilk = st().ok, dg = !!q.t.d.querySelector("[data-cart-auto]");
+          w.sz = [ka, "ZZ"]; q.t.w.DIPBU_TEST.sepetSatir()[0].c.sz = li; const ters = st().ok;
+          w.sz = [li, "ZZ"]; st().c.sz = yan; const yanlis = st().ok; st().c.sz = "";  const bos = st().ok;
+          bak("beden yazımı: listede " + li + ", sepette " + ka + " alınabilir, ödeme düğmesi durur", ilk && dg); bak("beden yazımı: listede " + ka + ", sepette " + li + " alınabilir", ters);
+          bak("beden yazımı: listede " + li + ", sepette " + yan + " stokta görünmez; bedensiz satır da alınamaz", !yanlis && !bos); w.sz = x.sz; st().c.sz = ka;
+          await q.bas('[data-cart-beden="' + x.u + '"]'); bak("beden yazımı: beden penceresinde yalnız " + li + " işaretli", [...q.t.d.querySelectorAll("#sheet .fo.on")].map(e => e.dataset.sz).join() === li, [...q.t.d.querySelectorAll("#sheet .fo.on")].map(e => e.dataset.sz).join());
+          await q.bas("[data-close-sheet]"); await q.git("/dipbu?p=" + w.id); await q.bas('[data-item-sz="' + li + '"]'); await q.bas("[data-item-add]");
+          bak("beden yazımı: " + li + " yeniden eklenince ikinci satır açılmaz (sepette " + ka + ")", q.ls("ir-cart").length === 1, JSON.stringify(q.ls("ir-cart"))); q.t.w.close();
+        } }
       /* Sıra (Bahadır, 28 Aralık: "her ürün karışık duruyor"): son ürün eklenen mağaza ve mağazada son eklenen ürün üstte; fiyat, stok ve beden
          değişince yer değişmez */
       { const g2 = s => (w0.DEALS || []).filter(x => x.s === s && (x.sz || []).length > 2).slice(0, 3), [k1, k2, k3] = g2("koton"), [h1] = g2("hotic"), v3 = await kur(true, [k1, h1, k2]), W = v3.t.w;
@@ -589,7 +602,7 @@ const kizErkekVeri = () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "tek-")), url = f => require("url").pathToFileURL(path.join(d, f)).href, oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8");
     fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js"));
     fs.writeFileSync(path.join(d, "manken.js"), oku("manken.js").replace(/^import .*$/gm, "").replace("extends DurableObject", "") + "\nexport { flux };\n");
-    fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
+    fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js")); for (const f of ["jpeg.js", "avatar-iz.js"]) fs.writeFileSync(path.join(d, f), oku(f));
     fs.writeFileSync(path.join(d, "avatar.js"), oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, "").replace("extends DurableObject", ""));
     const G = await import(url("giyilir.js")), M = await import(url("manken.js")), A = await import(url("avatar.js")), rol = G.giyilirRol, K = ["kadin"], E = ["erkek"];
     const al = t => { const i = t.indexOf("function giyilirRol"); return t.slice(i).split("\n").reduce((o, l) => { if (!o.bit) { o.l.push(l.trim()); if (/^ {0,2}}$/.test(l)) o.bit = 1; } return o; }, { l: [] }).l.join("\n"); };
@@ -842,7 +855,7 @@ const kizErkekVeri = () => {
      ya da okunamayan görsele dokunulmaz. Çizilmiş baş ile, gerçek JPEG açma/kapama dahil. */
   bolum(3, async () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "nkl-")); fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}');
-    for (const f of ["jpeg.js", "yuz-nakil.js"]) fs.copyFileSync(path.join(ROOT, "api", f), path.join(d, f));
+    for (const f of ["jpeg.js", "avatar-iz.js", "yuz-nakil.js"]) fs.copyFileSync(path.join(ROOT, "api", f), path.join(d, f));
     const yol = f => require("url").pathToFileURL(path.join(d, f)).href, N = await import(yol("yuz-nakil.js")), J = await import(yol("jpeg.js")), W = 480, H = 640;
     // baş boyu 80: düz zemin, gövde, yüz (gözler, kaş, ağız). k: gözlerin arası (kişiden kişiye değişir), dx/dy: başın yeri
     const ciz = (k, dx, dy, bas = true) => { const v = new Uint8ClampedArray(W * H * 4).fill(255), kutu = (x0, y0, x1, y1, r) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; v[i] = r[0]; v[i + 1] = r[1]; v[i + 2] = r[2]; } };
@@ -1017,7 +1030,7 @@ const kizErkekVeri = () => {
      Plus'ı biten de silebilir; yapay zekâ görselinde makineyle okunan işaret var. Bellekte sahte Durable Object ile, ağa çıkmaz. */
   bolum(12, async () => {
     const os = require("os"), d = fs.mkdtempSync(path.join(os.tmpdir(), "av-")), oku = f => fs.readFileSync(path.join(ROOT, "api", f), "utf8"), url = f => require("url").pathToFileURL(path.join(d, f)).href;
-    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js")); fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js"));
+    fs.writeFileSync(path.join(d, "package.json"), '{"type":"module"}'); fs.writeFileSync(path.join(d, "giyilir.js"), oku("giyilir.js")); fs.writeFileSync(path.join(d, "galeri.js"), oku("galeri.js")); for (const f of ["jpeg.js", "avatar-iz.js"]) fs.writeFileSync(path.join(d, f), oku(f));
     const DO = "class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }\n";
     fs.writeFileSync(path.join(d, "manken.js"), DO + oku("manken.js").replace(/^import .*$/gm, ""));
     fs.writeFileSync(path.join(d, "avatar.js"), DO + 'const kimlikBul = async (r, e) => e.K, defter = e => e.D, hakAl = async () => ({ izin: true, k: "u:1" }), hakTamam = async () => null, hakGeri = async () => {}, hakTuket = async () => {}, ucretliHak = () => true, frenSiniri = () => 1, avatarFreni = () => 1, dakikaAnahtari = async () => "x";\n' + oku("avatar.js").replace(/^import .*cloudflare.*$/m, "").replace(/^import .*hak\.js.*$/m, ""));
