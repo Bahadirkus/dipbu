@@ -255,6 +255,7 @@ const kizErkekVeri = () => {
       { const s = await ac("/sepet", w => { w.DIPBU_TEST = {}; w.localStorage.clear(); w.localStorage.setItem("ir-cart", JSON.stringify(uc.slice(1).map(x => ({ u: x.u, sz: (x.sz && x.sz[0]) || "", n: x.n })))); });
         const d = [...s.d.querySelectorAll("[data-cart-go]")], sh = () => s.d.querySelector("#sheet.open") || s.d.getElementById("sheet");
         bak("site sepeti: çok mağazada düğme mağazanın adını yazar", d.length === 2 && d.every(b => b.textContent === s.w.BRANDS[b.closest(".cgroup").querySelector("[data-odeme]").dataset.odeme].name + " ödemesine geç"), d.map(b => b.textContent).join());
+        const od = new RegExp(require("./sosyal/kalip/telefon").ODEME); bak("günün kombini videosu sepetteki ödeme düğmesini yazısından bulur (tools/sosyal/kalip/telefon.js ODEME)", od.test("Ödemeye geç") && d.length > 0 && d.every(b => od.test(b.textContent)), d.map(b => b.textContent).join());
         s.w.DIPBU_UYGULAMA = { ios: "", android: "" }; d[0].click(); await bekle(400);
         bak("site sepeti: uygulama yokken 'çok yakında' yazar, indirme bağlantısı konmaz", /Ödemeye uygulamada geç/.test(sh().textContent) && /çok yakında/.test(sh().textContent) && !sh().querySelector("[data-uyg-indir]"), sh().textContent.slice(0, 200));
         sh().querySelector("[data-cart-ac]").click(); await bekle(400);
