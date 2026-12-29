@@ -3365,9 +3365,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       const t = await ac(yol, w => { w.localStorage.setItem("ir-onb", "true"); }); await t.durul(); const kay = []; let sy = 0; Object.defineProperty(t.w, "scrollY", { get: () => sy, configurable: true }); t.w.scrollTo = (x, y) => { sy = typeof x === "object" ? x.top : y; kay.push(sy); };
       const yaz = async v => { const e = t.d.getElementById("pq"); e.focus(); e.value = v; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(600); await t.durul(); };
       const once = ust ? t.d.querySelectorAll("#ustk " + ust.split(", ").join(", #ustk ")).length : 1, u0 = t.d.getElementById("ustk").innerHTML; sy = 3000; kay.length = 0;
+      // Sonuçtan önceki yenileme (günün kombininin fotoğraf listesi o anda iner) yeri korur; sonuç çizilince ekran başa çıkar ve orada kalır
       await yaz("siyah"); const say = (t.d.querySelector(".lsay") || {}).textContent || "", son = ust ? t.d.querySelectorAll("#ustk " + ust.split(", ").join(", #ustk ")).length : 0;
       bak("arama, " + ad + ": yazınca sonuçlar hemen kimin için ve kategori satırının altında", once > 0 && son === 0 && /ürün/.test(say) && !t.d.querySelector("#ustk [class^=gk]"), [once, son, say].join(" "));
-      bak("arama, " + ad + ": liste kaymışken yazınca sonuçlar baştan görünür, yazılan ve odak kutuda kalır", kay.length > 0 && kay.every(y => !y) && t.d.activeElement.id === "pq" && t.d.activeElement.value === "siyah", kay.join());
+      bak("arama, " + ad + ": liste kaymışken yazınca sonuçlar baştan görünür, yazılan ve odak kutuda kalır", kay.length > 0 && kay.includes(0) && kay.slice(kay.indexOf(0)).every(y => !y) && t.d.activeElement.id === "pq" && t.d.activeElement.value === "siyah", kay.join());
       if (yol !== "/ev") { const k = [...t.d.querySelectorAll("#ustk .ltabs a")].find(a => /Kadın/.test(a.textContent)); bak("arama, " + ad + ": aradıktan sonra Kadın'a basınca arama durur", !!k && /q=siyah/.test(k.getAttribute("href")) && /k=kadin/.test(k.getAttribute("href")), k && k.getAttribute("href")); }
       await yaz(""); bak("arama, " + ad + ": silinince üstteki bölümler geri gelir", t.d.getElementById("ustk").innerHTML.length === u0.length && !t.hatalar.length, t.d.getElementById("ustk").innerHTML.length + " / " + u0.length + " " + t.hatalar.join(" · ")); t.w.close();
     }
