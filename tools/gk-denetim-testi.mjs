@@ -54,7 +54,7 @@ const AI = { async run(m, o) {
   return { response: JSON.stringify(c), usage }; } };
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "IMAGES" ? { input: IM, info: async () => ({ width: 768, height: 1024 }) } : t[k] });
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } say_() { return S; } }
-export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.pathname === "/__uret") return Response.json(await gkMankenUret(E(env))); if (u.pathname === "/__s") return Response.json(S);
+export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.pathname === "/__uret") return Response.json(await gkMankenUret(E(env), undefined, (u.searchParams.get("kaldir") || "").split(","))); if (u.pathname === "/__s") return Response.json(S);
   if (u.pathname === "/__harca") return Response.json(await env.MANKEN.get(env.MANKEN.idFromName("gk-denetim")).gkHarca(+u.searchParams.get("n"))); return W.fetch(r, E(env), ctx); } };` };
   const PS = oku("tools", "yonetim-parola.html"), PAROLA = "Test-parola-yalnizca-deneme-1", OZET = await new Function(PS.slice(PS.indexOf("/*ozet*/"), PS.indexOf("/*son*/")) + ";return ozetUret;")()(PAROLA);
   const bas = new Date(Date.now() - 864e5).toISOString().slice(0, 10), bit = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
@@ -88,6 +88,8 @@ export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.path
     koy("BOZUK Kaban"); const r6 = await al("/__uret"); bak("model cevap vermezse karar yazılmaz, görsel verilmez", r6.sonuc[0].durum === "hata" && (await al("/manken/gk.json")).red.length === 6, r6);
     { const k = koy("BOZUK Mont", "Kruvaze Parka"), a = await al("/__uret"), l = await al("/manken/gk.json"), b = await al("/__uret"), c = await al("/__uret"), g = (await al("/__s")).gorsel, d = await al("/__uret"), x = r => r.sonuc.map(x => x.durum || x.var).join();
       bak("iki kez cevap alınamayan aday beklenmez, yedeğe geçilir; neden yazılır, onaydan sonra yeniden üretilmez", x(a) === "hata" && !!l.son.l[0].neden && x(b) === "hata" && x(c) === "ok" && c.yayin === "yedek" && !!(await varsa(k.Y[0])).resim && x(d) === "ok" && d.yayin === "yedek" && (await al("/__s")).gorsel === g, [a, l.son, b, c, d]); }
+    { const k = koy("Kruvaze Kaban", "Kruvaze Pardösü"), a = await al("/__uret"), an = (await varsa(k)).resim.match(/([0-9a-f]{32})\.jpg/)[1], b = await al("/__uret?kaldir=" + an), g = (await al("/__s")).gorsel, c = await al("/__uret?kaldir=" + an), x = r => r.sonuc.map(x => x.durum || x.var).join();
+      bak("göz kontrolünde kaldırılan onaylı görsel verilmez, bir kez yedeğe geçilir", x(a) === "ok" && x(b) === "red,ok" && b.yayin === "yedek" && (await varsa(k)).yok === 1 && !!(await varsa(k.Y[0])).resim && x(c) === "ok" && c.yayin === "yedek" && (await al("/__s")).gorsel === g, [a, b, c]); }
     await al("/__harca?n=0.15"); const g0 = (await al("/__s")).gorsel; koy("Kruvaze Yaka Palto"); const r7 = await al("/__uret"); bak("masraf sınırı dolunca üretim durur", r7.sonuc[0].sinir === "masraf" && (await al("/__s")).gorsel === g0, r7);
   } catch (e) { bak("sunucu akışı çalıştı", false, String(e && e.stack || e)); }
   await mf.dispose();

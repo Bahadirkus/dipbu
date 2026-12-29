@@ -641,14 +641,18 @@ export class Manken extends DurableObject {
    hepsi uymadıysa "yayin" döner: site yeniden yayınlanır (api/guncelleme.js gkYayinTik), tools/gunun-kombini.js GET /manken/gk.json'dan okuyup uyanı günün kombini yapar ya da
    yenilerini kurar; bir gün için en çok GK_KOMBIN kombin denenir. Onaylanan görsel gün boyu kalır. Kişinin hakkından düşmez. Günde en çok GK_GUNLUK görsel ve butce(). */
 const GK_DENEME = 2, GK_KOMBIN = 8, GK_GUNLUK = 20, GK_HATA = 2, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
-export async function gkMankenUret(env, kaynak) {
+// Onaylandıktan sonra göz kontrolünde ürüne benzemediği görülen görseller: bir kez kaldırılır (yönetimdeki "Değiştir" ile aynı yol), o gün yedeğe geçilir
+const GK_KALDIR = ["37b5f4e8e946b0164e437250b076fd99"];   // 29 Aralık 2026 kadın: loafer kızıl kahve, kısa paça jean uzun çizildi
+export async function gkMankenUret(env, kaynak, kaldir = GK_KALDIR) {
   if (!env.MANKEN || !env.IMAGES) return { atlandi: "manken kapalı" };
   const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now());
   let V; try {
     const r = await fetch((kaynak || "https://dipbu.app/data/gunun-kombini.js") + "?v=" + Date.now(), { cf: { cacheTtl: 0 } });
     const t = await r.text(), i = t.indexOf("{"), j = t.lastIndexOf("}"); V = JSON.parse(t.slice(i, j + 1));
   } catch (e) { return { hata: "günün kombini okunamadı: " + String((e && e.message) || e).slice(0, 120) }; }
-  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), gun = bugun, eski = await D.gkListe(), sonuc = []; let yayin = "";
+  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), gun = bugun, sonuc = []; let yayin = "";
+  for (const k of await D.gkListe()) if (k.gun === gun && k.durum === "ok" && kaldir.includes(k.anahtar)) await gkYonetim(env, k);
+  const eski = await D.gkListe();
   // Sabah olduğu hâlde bugünün kombini yayında yoksa site yeniden yayınlanır
   if (new Date(Date.now() + 3 * 3600e3).getUTCHours() >= 6 && ["kadin", "erkek"].some(c => !((V.gunler || {})[gun] || {})[c])) yayin = "kurulmadı";
   for (const cins of ["kadin", "erkek"]) { const ana = ((V.gunler || {})[gun] || {})[cins], ADAY = [ana, ...(((V.yedek || {})[gun] || {})[cins] || [])].filter(k => k && Array.isArray(k.mnk) && k.mnk.length > 1); let red = 0;
