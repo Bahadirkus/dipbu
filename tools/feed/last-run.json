@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T19:03:22.276Z",
+ "at": "2026-12-29T19:26:40.272Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4690,
     "feedBeden": 4684,
@@ -96,16 +96,16 @@
    "lm": "Tue, 29 Dec 2026 09:26:53 GMT",
    "items": 19471,
    "products": 3905,
-   "rows": 1031,
+   "rows": 1030,
    "kat": 6379,
    "sayac": {
-    "gercek": 1208,
+    "gercek": 1206,
     "sahte": 363,
-    "yeni": 4808,
+    "yeni": 4810,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5349,
     "feedBeden": 5349,
@@ -187,12 +187,12 @@
    "lm": "Mon, 28 Dec 2026 21:05:49 GMT",
    "items": 1430,
    "products": 1430,
-   "rows": 570,
+   "rows": 585,
    "kat": 1369,
    "sayac": {
-    "gercek": 299,
+    "gercek": 322,
     "sahte": 0,
-    "yeni": 1131,
+    "yeni": 1108,
     "toplu": 0
    },
    "kesik": {},
@@ -284,7 +284,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2755,
     "feedBeden": 2755,
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 4,
    "beden": {
     "bedenli": 8960,
     "feedBeden": 8956,
@@ -561,7 +561,7 @@
    "items": 6179,
    "products": 6179,
    "rows": 545,
-   "kat": 2554,
+   "kat": 2553,
    "sayac": {
     "gercek": 5,
     "sahte": 0,
@@ -576,19 +576,19 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 2233,
-    "dolu": 2215,
+    "dolu": 2214,
     "sayfaTek": 0,
-    "gizli": 18,
+    "gizli": 19,
     "neden": {
      "sayfada-stok-yok": 3,
      "henuz-okunmadi": 2,
-     "okuma-eski": 13
+     "okuma-eski": 14
     },
     "kat": {
      "ayakkabi": {
       "toplam": 1592,
-      "dolu": 1577,
-      "gizli": 15
+      "dolu": 1576,
+      "gizli": 16
      },
      "bot": {
       "toplam": 641,
@@ -614,7 +614,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 10,
+   "secs": 8,
    "beden": {
     "bedenli": 19909,
     "feedBeden": 19901,
@@ -765,7 +765,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3594,
     "feedBeden": 3585,
@@ -973,7 +973,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 7620,
     "feedBeden": 7615,
@@ -1074,7 +1074,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8360,
     "feedBeden": 8354,
@@ -1303,7 +1303,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5779,
     "feedBeden": 5777,
@@ -1399,7 +1399,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 5828,
     "feedBeden": 5828,
@@ -1557,7 +1557,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 8,
+   "secs": 2,
    "beden": {
     "bedenli": 3135,
     "feedBeden": 3135,
@@ -1690,7 +1690,7 @@
      5458,
      5458,
      5458,
-     5458,
+     5443,
      5443,
      5443,
      5443,
@@ -1707,7 +1707,6 @@
     "s": [
      6722,
      6722,
-     6722,
      6709,
      6406,
      6382,
@@ -1717,6 +1716,7 @@
      6380,
      6380,
      6380,
+     6379,
      6379,
      6379
     ]
@@ -1731,7 +1731,7 @@
      1429,
      1429,
      1429,
-     1429,
+     1369,
      1369,
      1369,
      1369,
@@ -1744,7 +1744,7 @@
      3089,
      3089,
      3089,
-     3089,
+     3073,
      3073,
      3073,
      3073,
@@ -1762,7 +1762,7 @@
      10255,
      10255,
      10255,
-     10255,
+     10212,
      10212,
      10212,
      10212,
@@ -1780,12 +1780,12 @@
      2068,
      2068,
      2068,
-     2068,
      2065,
      2065,
      2063,
      2063,
      2063,
+     2059,
      2059,
      2059,
      2059,
@@ -1798,7 +1798,6 @@
      2560,
      2560,
      2560,
-     2560,
      2561,
      2561,
      2561,
@@ -1808,7 +1807,8 @@
      2554,
      2554,
      2554,
-     2554
+     2554,
+     2553
     ]
    },
    "koton": {
@@ -1816,7 +1816,7 @@
      22628,
      22628,
      22628,
-     22628,
+     22766,
      22766,
      22766,
      22766,
@@ -1834,7 +1834,7 @@
      7330,
      7330,
      7330,
-     7330,
+     7348,
      7348,
      7348,
      7348,
@@ -1852,7 +1852,7 @@
      3894,
      3894,
      3894,
-     3894,
+     3868,
      3868,
      3868,
      3868,
@@ -1867,7 +1867,6 @@
    },
    "jeanslab": {
     "s": [
-     4129,
      4128,
      4129,
      4129,
@@ -1880,6 +1879,7 @@
      4123,
      4124,
      4125,
+     4125,
      4125
     ]
    },
@@ -1888,7 +1888,7 @@
      8184,
      8184,
      8184,
-     8184,
+     8185,
      8185,
      8185,
      8185,
@@ -1906,7 +1906,6 @@
      9156,
      9156,
      9156,
-     9156,
      9132,
      9130,
      9130,
@@ -1916,12 +1915,12 @@
      9129,
      9128,
      9128,
+     9128,
      9128
     ]
    },
    "saatsaat": {
     "s": [
-     12583,
      12583,
      12583,
      12582,
@@ -1930,6 +1929,7 @@
      12586,
      12586,
      12586,
+     12582,
      12582,
      12582,
      12582,
@@ -1942,7 +1942,7 @@
      8576,
      8576,
      8576,
-     8576,
+     8570,
      8570,
      8570,
      8570,
@@ -1960,7 +1960,7 @@
      70,
      70,
      70,
-     70,
+     69,
      69,
      69,
      69,
@@ -1978,12 +1978,12 @@
      6166,
      6166,
      6166,
-     6166,
      6200,
      6200,
      6200,
      6200,
      6200,
+     6197,
      6197,
      6197,
      6197,
@@ -1996,7 +1996,7 @@
      6227,
      6227,
      6227,
-     6227,
+     6258,
      6258,
      6258,
      6258,
@@ -2013,13 +2013,13 @@
     "s": [
      1047,
      1047,
-     1047,
      1046,
      1047,
      1047,
      1047,
      1046,
      1046,
+     1039,
      1039,
      1039,
      1039,
@@ -2037,7 +2037,7 @@
      1203,
      1203,
      1203,
-     1203,
+     1198,
      1198,
      1198,
      1198,
@@ -2050,7 +2050,7 @@
      3430,
      3430,
      3430,
-     3430,
+     3417,
      3417,
      3417,
      3417,
@@ -2067,7 +2067,6 @@
     "s": [
      502,
      502,
-     502,
      503,
      502,
      502,
@@ -2078,11 +2077,13 @@
      499,
      499,
      499,
+     499,
      499
     ]
    },
    "pullbear": {
     "s": [
+     3332,
      3332
     ]
    }
@@ -2107,9 +2108,171 @@
    ]
   }
  },
- "bedenAt": "2026-12-29T18:23:48.448Z",
+ "bedenAt": "2026-12-29T19:23:52.679Z",
  "bedenGizle": "true",
- "dusen": 0,
- "dusenler": [],
+ "dusen": 23,
+ "dusenler": [
+  {
+   "s": "columbia",
+   "n": "Columbia Lay D V Kadın Kaz Tüyü Mont",
+   "u": "https://www.columbia.com.tr/siyah-lay-d-v-kadin-kaz-tuyu-mont-p-54472",
+   "once": 42999.9,
+   "simdi": 36549.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Csc Basic Slogo Brushed Erkek Kısa Kollu T-Shirt",
+   "u": "https://www.columbia.com.tr/koyu-lacivert-csc-basic-slogo-brushed-erkek-kisa-kollu-t-shirt-p-30163",
+   "once": 2899.9,
+   "simdi": 2464.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Endevour Mountain Down Erkek Kaz Tüyü Mont",
+   "u": "https://www.columbia.com.tr/hazar-mavisi-endevour-mountain-down-erkek-kaz-tuyu-mont-p-59956",
+   "once": 44099.91,
+   "simdi": 41649.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Roffe Ridge Down Kadın Kayak Montu",
+   "u": "https://www.columbia.com.tr/kirmizi-roffe-ridge-down-kadin-kayak-montu-p-61495",
+   "once": 43199.91,
+   "simdi": 40799.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Bugaboo IV Fleece Kadın 3 In 1 Mont",
+   "u": "https://www.columbia.com.tr/koyu-bordo-bugaboo-iv-fleece-kadin-3-in-1-mont-p-60926",
+   "once": 28799.91,
+   "simdi": 27199.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Grand Trek IV Down Kapüşonlu Erkek Kaz Tüyü Mont",
+   "u": "https://www.columbia.com.tr/kahve-grand-trek-iv-down-kapusonlu-erkek-kaz-tuyu-mont-p-62760",
+   "once": 28799.91,
+   "simdi": 27199.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Grand Trek III Down Kadın Kaz Tüyü Mont",
+   "u": "https://www.columbia.com.tr/siyah-grand-trek-iii-down-kadin-kaz-tuyu-mont-p-59214",
+   "once": 26999.91,
+   "simdi": 25499.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Terwilliger Trail Heat Seal Erkek Mont",
+   "u": "https://www.columbia.com.tr/kirmizi-terwilliger-trail-heat-seal-erkek-mont-p-61341",
+   "once": 26999.91,
+   "simdi": 25499.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Roffe Ridge Ski Softshell Kadın Kayak Pantolonu",
+   "u": "https://www.columbia.com.tr/yesil-roffe-ridge-ski-softshell-kadin-kayak-pantolonu-p-61215",
+   "once": 21599.91,
+   "simdi": 20399.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Arctic Crest II Hybrid Tam Fermuarlı Erkek Polar Üs",
+   "u": "https://www.columbia.com.tr/cagla-yesili-arctic-crest-ii-hybrid-tam-fermuarli-erkek-polar-ust-p-60412",
+   "once": 20249.91,
+   "simdi": 19124.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Konos Trillium Atr Outdry Kadın Ayakkabı",
+   "u": "https://www.columbia.com.tr/bordo-konos-trillium-atr-outdry-kadin-ayakkabi-p-61984",
+   "once": 19349.91,
+   "simdi": 18274.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Powder Lite II Erkek Mont",
+   "u": "https://www.columbia.com.tr/siyah-powder-lite-ii-erkek-mont-p-44947",
+   "once": 17999.91,
+   "simdi": 16999.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Peakfreak 3 Outdry Erkek Ayakkabı",
+   "u": "https://www.columbia.com.tr/siyah-peakfreak-3-outdry-erkek-ayakkabi-p-60167",
+   "once": 16199.91,
+   "simdi": 15299.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Joy Peak II Kadın Yelek",
+   "u": "https://www.columbia.com.tr/siyah-joy-peak-ii-kadin-yelek-p-50363",
+   "once": 15299.91,
+   "simdi": 14449.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Powbound Erkek Eldiven",
+   "u": "https://www.columbia.com.tr/siyah-powbound-erkek-eldiven-p-52922",
+   "once": 14219.91,
+   "simdi": 13429.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Minx Shorty IV Kadın Kar Botu",
+   "u": "https://www.columbia.com.tr/yesil-minx-shorty-iv-kadin-kar-botu-p-53379",
+   "once": 13499.91,
+   "simdi": 12749.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Snowtrot Mid Çocuk Kar Botu",
+   "u": "https://www.columbia.com.tr/acik-turkuaz-snowtrot-mid-cocuk-kar-botu-p-61680",
+   "once": 9449.91,
+   "simdi": 8924.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia West Bend Print Tam Fermuarlı II Kadın Polar Üst",
+   "u": "https://www.columbia.com.tr/kahverengi-west-bend-print-tam-fermuarli-ii-kadin-polar-ust-p-62150",
+   "once": 8549.91,
+   "simdi": 8074.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Steens Mountain Full Zip 2.0 Erkek Polar Üst",
+   "u": "https://www.columbia.com.tr/pfg-lacivert-steens-mountain-full-zip-20-erkek-polar-ust-p-28356",
+   "once": 5849.91,
+   "simdi": 5524.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Csc Branded Blanket Crew Erkek Sweatshirt",
+   "u": "https://www.columbia.com.tr/siyah-csc-branded-blanket-crew-erkek-sweatshirt-p-54236",
+   "once": 5849.91,
+   "simdi": 5524.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Fast Trek III Yarım Fermuarlı Erkek Polar",
+   "u": "https://www.columbia.com.tr/tas-yesili-fast-trek-iii-yarim-fermuarli-erkek-polar-p-44678",
+   "once": 5399.91,
+   "simdi": 5099.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Great Smoky Garden Mini Unisex Omuz Çantası",
+   "u": "https://www.columbia.com.tr/siyah-great-smoky-garden-mini-unisex-omuz-cantasi-p-53587",
+   "once": 4409.91,
+   "simdi": 4164.92
+  },
+  {
+   "s": "columbia",
+   "n": "Columbia Whirlibird Cuffed Unisex Bere",
+   "u": "https://www.columbia.com.tr/kahverengi-whirlibird-cuffed-unisex-bere-p-61151",
+   "once": 2519.91,
+   "simdi": 2379.92
+  }
+ ],
  "feedDegisti": true
 }
