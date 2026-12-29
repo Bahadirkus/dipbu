@@ -101,4 +101,9 @@ h1{font-family:"Outfit",sans-serif;font-weight:600;font-size:34px;letter-spacing
 <h2>İletişim</h2>
 <p><!--email_off--><a href="mailto:info@dipbu.app">info@dipbu.app</a><!--/email_off--></p>
 <p class="muted" style="margin-top:36px"><a href="./">dipbu.app</a> · <a href="gizlilik.html">Gizlilik</a> · <a href="hesap-silme.html">Hesap silme</a> · <a href="destek.html">Destek</a></p>
-</main></body></html>
+</main>
+<script>
+/* Yönetimden değiştirilen paragraflar (api/metin.js). Alınamazsa sayfadaki metin kalır */
+(function(){function no(x){var a=5381,b=52711;Array.from(x.replace(/\s+/g," ").trim()).forEach(function(c){var k=c.codePointAt(0);a=(Math.imul(a,33)^k)>>>0;b=(Math.imul(b,31)+k)>>>0});return a.toString(36)+b.toString(36)}
+fetch("https://dipbu.app/api/metinler").then(function(r){return r.json()}).then(function(j){if(!j.m)return;Array.prototype.forEach.call(document.querySelectorAll("main p,main li"),function(p){var y=j.m[no(p.textContent)];if(y){p.textContent=y;p.style.whiteSpace="pre-line"}})}).catch(function(){})})();
+</script></body></html>
