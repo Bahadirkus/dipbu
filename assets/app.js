@@ -69,6 +69,8 @@
   // Uygulama (iOS/Android) içinde mi çalışıyoruz? Sitede bu değer false olur, davranış değişmez.
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const NP = NATIVE ? (window.Capacitor.Plugins || {}) : {};
+  // Telefon paketinin numarası (mobile/canli.json). Yeni özellik uygulamada ancak onu getiren paketle görünür: if (KABUK < 2) gizle. Sitede sınır yok
+  const KABUK = NATIVE ? +window.DIPBU_KABUK || 0 : 1e9;
   /* Adresler: sitede her sayfanın gerçek adresi var (dipbu.app/kuponlar). Uygulamada ve dosyadan açılınca # kullanılır.
      İçeride rota her iki durumda da "#/kuponlar?x=1" biçiminde tutulur; routeNow / urlOf çevirir. */
   const PATHS = !NATIVE && /^https?:$/.test(location.protocol);
@@ -3407,6 +3409,7 @@
     if (i >= sira.l.length) { sira = null; toast("Sırada başka mağaza kalmadı"); return; }
     sira.i = i; cartAuto(sira.l[i], sira.sadece);
   }
+  let MAG_ACIK = 0;   // mağaza ekranı açıkken Infinity, kapanınca kapandığı an (DIPBU_BOS)
   function cartAutoGo(s, rows, src, sadece, izle) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
     const dm = Math.round(rows.reduce((t, r) => t + r.x.eff, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
@@ -3448,7 +3451,7 @@
     if (aki && entry) o.checkoutScript = "try { await (" + INJ_TAKIP.toString() + ")(); } catch (e) {} " + o.checkoutScript;
     o.title = BRANDS[s].name; o.prep = prep; o.adim = sadece ? 2 : 4; if (entry) o.entry = entry;
     o.izle = izleBetik(izle); sipAc(s, rows);
-    NP.StoreCart.open(o).catch(() => toast("Mağaza sayfası açılamadı"));
+    MAG_ACIK = Infinity; NP.StoreCart.open(o).catch(() => { MAG_ACIK = 0; toast("Mağaza sayfası açılamadı"); });
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   // Bağlantıyla sepet kuran mağaza (Shopify): uygulamada ödeme sayfası yine uygulama içinde açılır
@@ -3456,10 +3459,10 @@
     const rows = cartRows().filter(r => r.ok && r.x.s === s);
     if (!rows.length || !NATIVE || !NP.StoreCart) return;
     autoRes = null; autoStore = "";     // sepete ekleme mağazanın bağlantısıyla olur; sonuç raporu yazmayız
-    izleSrc().then(izle => { sipAc(s, rows); return NP.StoreCart.open({ izle: izleBetik(izle), url: new URL(rows[0].x.u).origin + "/", checkout: link, title: BRANDS[s].name, ...(/^https:/.test(rows[0].x.aff || "") ? { entry: rows[0].x.aff } : {}),
+    izleSrc().then(izle => { sipAc(s, rows); MAG_ACIK = Infinity; return NP.StoreCart.open({ izle: izleBetik(izle), url: new URL(rows[0].x.u).origin + "/", checkout: link, title: BRANDS[s].name, ...(/^https:/.test(rows[0].x.aff || "") ? { entry: rows[0].x.aff } : {}),
       cart: "return JSON.stringify({ items: [{ ok: true }], count: " + rows.length + ", total: null });",
       prep: "(" + INJ_PREP.toString() + ")();0", fill: "" }); })
-      .catch(() => toast("Mağaza sayfası açılamadı"));
+      .catch(() => { MAG_ACIK = 0; toast("Mağaza sayfası açılamadı"); });
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
   /* Sipariş verildi. Sırayla ödemede mağaza kaldıysa akıştan çıkılmaz: soruya cevap verildiyse (gec) sıradaki açılır, onay kendiliğinden
@@ -3497,6 +3500,7 @@
       (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
+    NP.StoreCart.addListener("closed", () => { MAG_ACIK = Date.now(); });
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
     NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; gorYaz(autoStore, gorTaze(autoStore, autoKey), j); });
     NP.StoreCart.addListener("siparis", sipOlay);
@@ -10132,7 +10136,7 @@
   let HATA_SAYI = 0;
   function hataBildir(yer, e) {
     if (HATA_SAYI++ > 4) return;                 // aynı oturumda en çok 5 bildirim
-    try { track("js_error", { where: yer, message: String((e && e.message) || e).slice(0, 140), route: String(location.pathname + location.hash).split("?")[0].slice(0, 60), v: (document.querySelector('script[src*="app.js"]') || { src: "" }).src.split("v=")[1] || "" }); } catch (e2) {}
+    try { track("js_error", { where: yer, message: String((e && e.message) || e).slice(0, 140), route: String(location.pathname + location.hash).split("?")[0].slice(0, 60), v: (document.querySelector('script[src*="app.js"]') || { src: "" }).src.split("v=")[1] || String((window.DIPBU_PAKET || {}).v || "") }); } catch (e2) {}
   }
   window.addEventListener("error", ev => { if (ev && ev.message && !/Script error/i.test(ev.message)) hataBildir("window", ev.error || ev.message); });
   window.addEventListener("unhandledrejection", ev => hataBildir("promise", ev && ev.reason));
@@ -11270,4 +11274,9 @@
     if (/^#\/(hosgeldin|ara)/.test(routeNow())) return;
     soft();
   }, 60000);
+  /* Uygulama uzun aradan sonra öne geldi ve siteden yeni kod inmiş (mobile/acilis.js): şimdi yeniden açılsa bir şey yarım kalır mı?
+     Yalnız gezinme sayfalarında, pencere, mağaza ekranı, giriş, AI cevabı ya da yazı yokken evet denir */
+  window.DIPBU_BOS = () => !document.getElementById("sheet") && !(Date.now() - MAG_ACIK < 12e4) && !sira && !GIRIS_BEK && !AI_BEKLEYEN &&
+    !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") && /^#\/((dipbu|kategoriler|urun|marka|markalar|magazalar|indirim|favoriler|sepet)([/?]|$)|\?|$)/.test(routeNow());
+  if (window.DIPBU_ACILDI) window.DIPBU_ACILDI();   // son satır: uygulama açıldı (mobile/acilis.js)
 })();

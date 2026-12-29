@@ -695,6 +695,8 @@ export class Defter extends DurableObject {
   }
   // Ödeme ekranı anahtarı (yönetimden)
   odemeYaz(acik) { const v = this.ayarYaz("odeme", acik ? "1" : "0") === "1"; this._islem("odeme", v ? "Açıldı" : "Kapatıldı"); return v; }
+  // Telefon uygulaması siteden güncellensin mi (mobile/acilis.js okur). Kapalıyken bütün telefonlar sonraki açılışta paketteki koda döner
+  uygulamaYaz(acik) { const k = this.ayarYaz("uygKapali", acik ? "0" : "1") === "1"; this._islem("uygulama", k ? "Siteden güncelleme kapatıldı" : "Siteden güncelleme açıldı"); return !k; }
   /* Üye numarası: hesap kimliğinin (Apple/Google numarası) geri çevrilemeyen özeti. Sayfaya kimlik yerine bu verilir. */
   async numaraVer(liste) { for (const r of liste) r.no = (await sha256("yonetim|" + r.kim)).slice(0, 20); return liste; }
   async _numaradan(no) {
@@ -959,7 +961,7 @@ export class Defter extends DurableObject {
     return {
       kohort, magazaBas: +this._ayar("magaza_bas") || t, magaza: { bugun: magaza(g(0)), hafta: magaza(g(6)), ay: magaza(g(29)) },
       islemler: this._q("SELECT t, tur, no, ayrinti FROM islem ORDER BY t DESC LIMIT 100"),
-      at: t, odeme: this._ayar("odeme") === "1",
+      at: t, odeme: this._ayar("odeme") === "1", uygulama: this._ayar("uygKapali") !== "1",
       bugun: blok(g(0), g(0)), dun: blok(g(1), g(1)), hafta: blok(g(6), g(0)), gecenHafta: blok(g(13), g(7)), ay: blok(g(29), g(0)), gecenAy: blok(g(59), g(30)),
       gunler: Array.from({ length: 30 }, (_, i) => g(29 - i)).map(d => Object.assign({ gun: d, aktif: aktifGun[d] || 0 }, hafta[d] || {})),
       d7: { tum: d7(""), son: d7("AND h.olusturma > ?", t - 14 * GUN) },
@@ -1167,7 +1169,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
       if (yol === "/hak/yonetim/genelayar" && req.method === "POST") { const r = await D.genelAyarYaz(g); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/hediye" && req.method === "POST") { const r = await D.hediyeUret(g.adet, g.jeton, g.ad); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/fiyat" && req.method === "POST") { const r = await fiyatIstek(env, D, g); return cevap(r, r.hata ? 400 : 200, izinli); }
-      if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: await D.odemeYaz(!!g.odeme) }, 200, izinli); }
+      if (yol === "/hak/yonetim/ayar" && req.method === "POST") { if (g.uygulama !== undefined) return cevap({ uygulama: await D.uygulamaYaz(!!g.uygulama) }, 200, izinli); if (g.odeme === undefined) return cevap({ hata: "Ayar yok." }, 400, izinli); return cevap({ odeme: await D.odemeYaz(!!g.odeme) }, 200, izinli); }
       if (yol === "/hak/yonetim/uye" && req.method === "POST") { const r = await D.uyeBak(g.no); return cevap(r, r.hata ? 404 : 200, izinli); }
       if (yol === "/hak/yonetim/uyejeton" && req.method === "POST") { const r = await D.uyeJeton(g.no, g.adet, g.neden); return cevap(r, r.hata ? 400 : 200, izinli); }
       if (yol === "/hak/yonetim/uyeplus" && req.method === "POST") { const r = await D.uyePlus(g.no, g.gun); return cevap(r, r.hata ? 400 : 200, izinli); }
