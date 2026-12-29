@@ -2812,12 +2812,18 @@
   function cartRows() {      // sepetteki her satır güncel veriyle eşleştirilir; ürün ya da beden artık stokta görünmüyorsa ok=false
     const by = {}; findsRaw().forEach(x => { by[x.u] = x; });
     Object.keys(KBYID).forEach(id => { const x = KBYID[id]; if (!by[x.u]) by[x.u] = x; });
-    return cart.map(c => {
+    const l = cart.map(c => {
       let x = by[c.u] || INDIRIMSIZ[c.u] || katCanli(c.u), yok = false;
       if (!x) { x = katSnapRow(c.u); yok = !!x && !katBekliyor(c.u); }   // katalog yüklendi ve ürün yoksa: stokta değil
       const csz = yerTutucu(c.sz) ? "" : c.sz;
       return { c, x, ok: !!x && !yok && !x.tuk && (csz ? !!bedenBul(x, csz) : !(x.sz && x.sz.length)) };
     });
+    /* Mağaza sepet indirimini yalnız bir ürüne yapıyorsa (Hatemoğlu "İlk Ürün %20", Taç ve Linens "Tekli Alımda %25"; data/campaigns.js TEK_INDIRIM) sepette böyle birden çok ürün
+       varken hangisine düştüğü bilinemez: hepsinde etiket fiyatı yazılır, toplam mağazadan düşük görünmez (29 Aralık 2026: 4 üründe 21.762,80 yazıyordu, mağaza 24.708). */
+    const T = window.TEK_INDIRIM || {}, m = {};
+    l.forEach(r => { r.f = r.x ? r.x.eff : 0; const x = r.x, k = x && T[x.s]; if (r.ok && x.eff < x.now && (k === 1 || k > 1 && Math.abs((1 - x.eff / x.now) * 100 - k) < 1)) (m[x.s] = m[x.s] || []).push(r); });
+    Object.keys(m).forEach(s => { if (m[s].length > 1) m[s].forEach(r => { r.f = r.x.now; r.tekInd = 1; }); });
+    return l;
   }
   // Sepetteki satın alınabilir ürün sayısı (stokta olmayan ve listeden kalkan sayılmaz): bütün rozet ve başlıklar bunu gösterir
   const sepetSay = () => cart.length ? cartRows().filter(r => r.ok).length : 0;
@@ -3011,7 +3017,7 @@
   }
   /* Mağazanın kendi sepetinde okunan tutar (uygulama, Akinon mağazaları): aynı ürün, beden ve fiyatlar için 6 saat boyunca
      mağaza toplamı olarak bu yazılır. Sepette bir şey değişince geçersiz olur. */
-  const gorAnahtar = l => l.map(r => r.x.u + "|" + (r.c.sz || "") + "|" + r.x.eff).sort().join("\n");
+  const gorAnahtar = l => l.map(r => r.x.u + "|" + (r.c.sz || "") + "|" + r.f).sort().join("\n");
   // Mağaza ekranı açıkken canlı fiyat geldiyse (ürün ve beden aynı) okunan tutar o anki fiyatlarla kaydedilir; yoksa kayıt hemen geçersiz kalırdı
   function gorTaze(s, anahtar) {
     const y = gorAnahtar(cartRows().filter(r => r.ok && r.x && r.x.s === s)), duz = k => k.split("\n").map(v => v.slice(0, v.lastIndexOf("|"))).sort().join("\n");
@@ -3049,7 +3055,7 @@
         '<span class="cimg">' + im(x ? x.img : r.c.img) + "</span>" +
         '<span class="cbody"><b>' + (x ? '<a class="cad" href="' + itemHref(x) + '">' + esc(x.n) + "</a>" : esc(r.c.n || "Bu ürün artık listede yok")) + "</b>" +
         '<span class="cmeta">' + beden + (r.ok ? "" : "<em>" + (katBilinmez(r.c.u) ? "Şu an denetlenemedi" : r.bek ? "Yükleniyor…" : x ? "Stokta görünmüyor" : "Artık listede yok") + "</em>") + "</span>" +
-        (x ? '<span class="cprice">' + tlx(x.eff) + (r.ok && ref > x.eff ? " <s>" + tlx(ref) + "</s>" : "") + (x.eff < x.now ? "<i>Sepette</i>" : "") + "</span>" +
+        (x ? '<span class="cprice">' + tlx(r.f) + (r.ok && ref > r.f ? " <s>" + tlx(ref) + "</s>" : "") + (r.f < x.now ? "<i>Sepette</i>" : "") + "</span>" +
           '<a class="cgor" ' + storeAttrs(x) + ' aria-label="' + esc(BRANDS[x.s].name) + ' mağazasında gör">Mağazada gör' + I.ext + "</a>" : "") + "</span>" +
         '<button class="clear-btn" data-cart-del="' + esc(r.c.u) + '" data-sz="' + esc(r.c.sz || "") + '" aria-label="Sepetten çıkar">' + I.x + "</button></div>";
     };
@@ -3079,11 +3085,11 @@
     };
     let toplam = 0, indirim = 0, kargo = 0, belirsiz = false, olasi = false, cubuk = "";
     const kartlar = keys.map(s => {
-      const g = groups[s], ok = g.filter(r => r.ok), bek = g.some(r => r.bek), sm = r2(ok.reduce((t, r) => t + r.x.eff, 0)), ad = esc(BRANDS[s].name),
-        gor = ok.length ? gorOku(s, ok) : null, tm = gor ? gor.t : sm, fark = r2(sm - tm), ind = gor ? 0 : sepetInd(s, sm),
+      const g = groups[s], ok = g.filter(r => r.ok), bek = g.some(r => r.bek), sm = r2(ok.reduce((t, r) => t + r.f, 0)), tekI = ok.some(r => r.tekInd), ad = esc(BRANDS[s].name),
+        gor = ok.length ? gorOku(s, ok) : null, tm = gor ? gor.t : sm, fark = r2(sm - tm), ind = gor ? 0 : Math.max(sepetInd(s, sm), tekI ? r2(ok.reduce((t, r) => t + r.f - r.x.eff, 0)) : 0),
         // Birden çok üründe mağazanın çoklu alım indirimi de olabilir (okunmuyor): tutar yarıya inse bile eşik geçiliyorsa kesin sayılır
-        si = ok.length ? shipInfo(s, tm, gor ? tm : Math.min(sm - ind, ok.length > 1 ? sm / 2 : sm)) : null, tek_ = gor ? "" : ok.length ? sepetTeklif(s, sm) : "";
-      toplam += tm; if (fark > 0) indirim += fark; if (tek_ && ind) olasi = true; ok.forEach(r => { const f = r.x.ref || r.x.old; if (f > r.x.eff) indirim += f - r.x.eff; });
+        si = ok.length ? shipInfo(s, tm, gor ? tm : Math.min(sm - ind, ok.length > 1 ? sm / 2 : sm)) : null, tek_ = gor ? "" : ok.length ? [sepetTeklif(s, sm), tekI ? ad + " sepet indirimini her ürüne ayrı yapmıyor. Kesin tutarı mağazada görürsün." : ""].filter(Boolean).join(" ") : "";
+      toplam += tm; if (fark > 0) indirim += fark; if (tek_ && ind) olasi = true; ok.forEach(r => { const f = r.x.ref || r.x.old; if (f > r.f) indirim += f - r.f; });
       if (si) { if (si.n === null) belirsiz = true; else kargo += si.n; }
       if (tek && ok.length) cubuk = eylem(s, ok, "btn accent");
       return '<section class="cgroup ayri"><div class="cust"><h3><a class="cstore" href="#/marka/' + esc(s) + '">' + logoOpen(s, " sm") + "</span>" + ad + I.chev + "</a>" +
@@ -3409,7 +3415,7 @@
   }
   function cartAutoGo(s, rows, src, sadece, izle) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
-    const dm = Math.round(rows.reduce((t, r) => t + r.x.eff, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
+    const dm = Math.round(rows.reduce((t, r) => t + r.f, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
     // Mağazanın zorunlu kutuları: yalnız kullanıcı izin verdiyse (kutuSor) onun adına işaretlenir, vermediyse sürücü durup söyler
     const onayVar = ADR && ADR.on === 1 ? 1 : 0;
     const cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
