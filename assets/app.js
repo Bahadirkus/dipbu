@@ -2472,7 +2472,11 @@
   const ustKisim = (F, ciz) => { USTK = { ciz, son: ciz(F) }; return '<div id="ustk" style="display:contents">' + USTK.son + "</div>"; };
   // Mağaza sayfasında ürünü olmayan Kadın, Erkek ya da Çocuk sekmesi gösterilmez (Pull&Bear'de çocuk yok). Dizin inmeden bilinmez: hepsi durur
   let MKIM = { src: null, m: {} };
-  const magazaKim = (s, k) => { if (!Array.isArray(SUZ)) return true; if (MKIM.src !== SUZ) { MKIM = { src: SUZ, m: {} }; SUZ.forEach(x => { const o = MKIM.m[x.s] = MKIM.m[x.s] || {}; if (!EVK.has(x.p)) WHO.forEach(w => { if (!o[w[0]] && kimeUyar(x, w[0])) o[w[0]] = 1; }); }); } const o = MKIM.m[s]; return !o || !!o[k]; };
+  const magazaKim = (s, k) => {      // süzgeç dizininden; dizin inmediyse sekme görünür, dizin sessizce istenir
+    const Z = window.KATSUZ; if (!Z) { if (!MKIM.is) MKIM.is = setTimeout(() => { MKIM.is = 0; if (FCTX.store && !window.KATSUZ) katLoad("suzgec"); }, 1500); return true; }
+    if (MKIM.src !== Z) MKIM = { src: Z, m: {} };
+    let o = MKIM.m[s]; if (!o) { o = MKIM.m[s] = {}; const d = (Z.m || {})[s]; let b = 0; if (d) d.p.forEach(e => { if (!EVK.has(e[0])) for (let i = b; i < b + e[2]; i++) { const g = d.r[i][2] || "ke"; if (g.includes("k")) o.kadin = 1; if (g.includes("e")) o.erkek = 1; if (g.includes("c")) o.cocuk = 1; } b += e[2]; }); o.var = !!d; }
+    return !o.var || !!o[k]; };
   const kimSekme = F => {
     const ev = !FCTX.store && !FCTX.br && kapsamEv(F);
     return '<nav class="ltabs" aria-label="Bölüm">' + WHO.map(w => { const on = !ev && F.k === w[0]; if (FCTX.store && w[0] !== "all" && !on && !magazaKim(FCTX.store, w[0])) return "";
@@ -3591,11 +3595,11 @@
       (sirada ? siraAlt() : '<button class="btn block ghost" data-close-sheet>Kapat</button>'));
   }
   if (NATIVE && NP.StoreCart && NP.StoreCart.addListener) {
-    NP.StoreCart.addListener("closed", () => { MAG_ACIK = Date.now(); GECIS = 0; });
+    NP.StoreCart.addListener("closed", () => { MAG_ACIK = Date.now(); });
     // Sürücüye devredilen denemenin ilk (boş) sonucu rapor sayılmaz; sürücünün kendi raporu gelince o yazılır
     NP.StoreCart.addListener("cart", e => { let j = null; try { j = JSON.parse(e.json); } catch (er) {} if (j && j.fallback) return; autoRes = j; gorYaz(autoStore, gorTaze(autoStore, autoKey), j); });
     NP.StoreCart.addListener("siparis", sipOlay);
-    NP.StoreCart.addListener("closed", autoDone);
+    NP.StoreCart.addListener("closed", () => { GECIS = 0; autoDone(); });
   }
   // Sitede (uygulama dışında) otomatik ekleyemediğimiz mağaza: ürünler sırayla açılır
   function cartGuide(s) {

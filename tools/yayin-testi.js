@@ -392,7 +392,8 @@ const kizErkekVeri = () => {
           for (const [y, ad] of [["1", "verilirse kutular işaretlenir, doğrudan gidilir"], ["0", "verilmezse kutular kullanıcıya kalır"]]) {
             const h = await kur(true, [ak], { sor: 1 }); await h.bas("[data-cart-auto]"); const sordu = SOR.test(sh(h)) && h.acilan.length === 0;
             await h.bas('[data-kutu="' + y + '"]'); await bekle(500); const c = h.acilan[0] ? cf(h.acilan[0]) : "";
-            h.t.w.document.querySelector("[data-cart-auto]"); await h.bas("[data-cart-auto]"); await bekle(300);
+            h.dinle.closed({}); await bekle(300); (h.t.d.querySelectorAll("#sheet [data-close-sheet]")).forEach(e => e.click()); await bekle(300);   // mağaza ekranı kapanmadan ikinci kez açılmaz (çift dokunma koruması)
+            await h.bas("[data-cart-auto]"); await bekle(300);
             bak("kutu izni: ilk ödemede sorulur, " + ad + ", bir daha sorulmaz", sordu && h.acilan.length === 2 && L(h).on === +y && new RegExp("^(\"onay\":" + y + ",?)+$").test(c) && cf(h.acilan[1]) === c && !SOR.test(sh(h)) && h.t.hatalar.length === 0, [sordu, h.acilan.length, L(h).on, c, sh(h).slice(0, 80), h.t.hatalar.join()].join(" | ")); 
             if (y === "1") { h.t.w.location.hash = "#/izinler"; await bekle(700); await h.bas('[data-izin="kutu"]'); bak("kutu izni: İzinlerim'den geri alınır", L(h).on === 0); }
             h.t.w.close(); }
