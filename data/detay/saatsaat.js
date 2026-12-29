@@ -1139,7 +1139,6 @@
   "https://www.saatvesaat.com.tr/skechers-kadin-kol-saati-p-sr6387": {"d":"Quartz Teknoloji / Sekizgen Kasa Şekli / 34 mm Kasa Çapı / Akrilik Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/skechers-kadin-kol-saati-p-sr6376": {"d":"Quartz Teknoloji / Sekizgen Kasa Şekli / 35 mm Kasa Çapı / Akrilik Cam Özellik / 10 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/skechers-kadin-kol-saati-p-sr6375": {"d":"Quartz Teknoloji / Sekizgen Kasa Şekli / 35 mm Kasa Çapı / Akrilik Cam Özellik / 10 ATM Su Geçirmezlik"},
-  "https://www.saatvesaat.com.tr/skechers-erkek-kol-saati-p-sr1194": {"d":"Quartz Teknoloji / Dikdörtgen Kasa Şekli / 44 mm Kasa Çapı / Akrilik Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/michael-kors-kadin-kol-saati-p-mk7616": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 32 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/diesel-erkek-kol-saati-p-dz2238": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 44 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/diesel-erkek-kol-saati-p-dz2236": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 44 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
@@ -1387,5 +1386,6 @@
   "https://www.saatvesaat.com.tr/tory-burch-kadin-kol-saati-p-tbw9065": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 28 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/boss-watches-erkek-kol-saati-p-hb1514294": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 42 mm Kasa Çapı / Mineral Cam Özellik / 5 ATM Su Geçirmezlik"},
   "https://www.saatvesaat.com.tr/esprit-kadin-kol-saati-p-es1l553m0045": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 28 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
-  "https://www.saatvesaat.com.tr/esprit-kadin-kol-saati-p-es1l496l0015": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"}
+  "https://www.saatvesaat.com.tr/esprit-kadin-kol-saati-p-es1l496l0015": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 30 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"},
+  "https://www.saatvesaat.com.tr/esprit-kadin-kol-saati-p-es1l486m1065": {"d":"Quartz Teknoloji / Yuvarlak Kasa Şekli / 28 mm Kasa Çapı / Mineral Cam Özellik / 3 ATM Su Geçirmezlik"}
 } };
