@@ -2460,6 +2460,31 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     y.w.close();
   } });
   // 5c2) Karma kombin: adayları kurallar seçer, kombini yapay zekâ kurar (/asistan/kur); cevap bozuk, geç ya da yoksa kuralların kombini
+  /* "Kırmızı elbise kombini"ne önceki sohbetten kalan "erkek" yüzünden siyah erkek kayak tulumu gelmişti (30 Aralık 2026) */
+  bolum(20, async () => { if (katVar) {
+    let kurIstek = 0; const y = await ac("/ai", w => { w.DIPBU_TEST = { yz: 1 }; w.localStorage.clear(); w.fetch = async u => { if (/asistan\/kur/.test(String(u))) kurIstek++; return { ok: false, status: 502, json: async () => ({}) }; }; });
+    const D = () => y.w.DIPBU_TEST.ai, tik = async (sec, ms) => { const el = y.d.querySelector(sec); if (!el) return false; el.dispatchEvent(new y.w.MouseEvent("click", { bubbles: true })); await bekle(ms || 200); return true; };
+    const biter = async f => { for (let i = 0; i < 100; i++) { if (f()) return true; await bekle(200); } return false; }, kb = () => D().durum().kb, sor = () => !!y.d.querySelector(".kur [data-kurkim]"), yazi = () => y.d.getElementById("app").textContent;
+    const yaz = async (q, ayni) => { if (!ayni) await tik("[data-aiyeni]", 150); const ta = y.d.getElementById("aiq"); ta.value = q; ta.closest("form").dispatchEvent(new y.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(500); await biter(() => sor() || (kb() && kb().sec && !kb().yz)); await bekle(200); };
+    const elb = () => D().gercek().filter(x => x.rol === "tek"), tercih = () => JSON.parse(y.w.localStorage.getItem("ir-ai-tercih") || "{}").kim || "";
+    await yaz("İş görüşmesi için sade erkek kombini"); const t1 = tercih(), n1 = D().gercek().length;
+    bak("AI kombin: yazılan “erkek” yalnız o sohbetin, sonraki sohbete kalmaz", n1 >= 3 && !t1, n1 + " parça, tercih " + t1);
+    await yaz("kırmızı elbise kombini", 1); const s1 = sor() && !kb();
+    await yaz("İş görüşmesi için sade erkek kombini"); await yaz("kırmızı elbise kombini");
+    bak("AI kombin: aynı sohbette erkek kombininden sonra elbise istenince de kimin için diye sorar", s1, yazi().slice(0, 200));
+    bak("AI kombin: erkek kombininden sonra yeni sohbette “kırmızı elbise kombini” kimin için diye sorar", sor() && !kb(), yazi().slice(0, 200));
+    await tik('[data-kurkim="kadin"]', 400); await biter(() => kb() && kb().sec && !kb().yz); await bekle(300);
+    bak("AI kombin: kırmızı elbise kırmızı ve elbise (etek, tulum, başka renk değil)", elb().length === 1 && elb()[0].ana === "kirmizi" && !/^(etek|tulum)$/.test(elb()[0].tur), JSON.stringify(elb()));
+    await yaz("günlük kombin"); const g1 = yazi().slice(0, 160), h1 = !sor() && D().gercek().length >= 3;
+    y.w.DIPBU_TEST.ai.kimYaz("erkek"); await yaz("kırmızı elbise kombini");
+    bak("AI kombin: dokunarak seçilen kişi hatırlanır; hatırlanan erkekse elbisede yine sorulur", h1 && sor(), [h1, sor(), g1].join());
+    const k0 = kurIstek; await yaz("erkek için kırmızı elbise kombini");
+    bak("AI kombin: istenen parça yoksa yerine başkası konmaz, bulunamadığı yazar, AI'a gidilmez", !y.d.querySelector(".pano") && !y.d.querySelector(".pcard") && /kırmızı elbise bulamadım/i.test(yazi()) && kurIstek === k0, JSON.stringify(D().gercek()) + yazi().slice(0, 200));
+    { const R = y.w.DIPBU_TEST.ai.palet(), kot = []; let n = 0; for (const [c, kat, ad] of [["kadin", "elbise", "elbise"], ["kadin", "ayakkabi", "topuklu ayakkabı"], ["erkek", "elbise", "elbise"], ["erkek", "mont", "mont"], ["cocuk", "mont", "mont"]]) R.forEach((r, i) => { if (r === "cok") return;
+        D().yuvaAday({ kategori: kat, arama: r + " " + ad, renk: r, renkYaz: 1, o: "gunluk" }, c).forEach(x => { n++; if (!(x.rk & (1 << i)) || /^(etek|tulum)$/.test(x.tur)) kot.push(c + " " + r + ": " + x.ad); }); });
+      bak("AI kombin: rengi yazılan parçaya başka renk, elbiseye etek ve tulum, monta kayak tulumu gelmez", n > 300 && !kot.length, n + " aday · " + kot.slice(0, 4).join(" | ")); }
+    bak("AI kombin (kırmızı elbise): JS hatası yok", !y.hatalar.length, y.hatalar.join(" · ")); y.w.close();
+  } });
   bolum(27, async () => { if (katVar) {
     const gov = []; let cevapla = null, birak = null;   // cevapla(govde) → { urunler } | null (sunucu hatası) | "bekle"
     const onceK = w => { w.DIPBU_TEST = { yz: 1 }; w.localStorage.clear(); w.fetch = async (u, o) => { if (!/asistan\/kur/.test(String(u))) return { ok: false, json: async () => ({}) };

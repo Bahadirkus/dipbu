@@ -210,4 +210,9 @@ B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm")
   Y("Kahverengi Baby Boot Kadife Panttolon", "Kahverengi Baby Boot Kadife Pantolon"); Y("KADIN AYAKABISI", "KADIN AYAKKABISI"); Y("Haki Sırt Çanatsı", "Haki Sırt Çantası");
   for (const ad of ["Ribanalı Bilekli Kayak Eldiveni", "Casual Deri Sneakers", "Elbiseli Mayo", "Bilekliği", "Kadın Pantolonu", "Erkek Ayakkabıları", "Yağmurluğu", "Kemerli Gömleği", "NIKE TERRA MANTA"]) Y(ad, ad); }
 
+// Kar, kayak, yağmur tulumu dış giyimdir; yazlık, kot ve uyku tulumu değildir (30 Aralık 2026)
+for (const [ad, yol, b] of [["Citadell Mountain Shell Erkek Kayak Tulumu", "", "mont"], ["Lacivert Kapüşonlu Kar Tulumu", "Kız bebek", "mont"], ["Pembe Geri Dönüştürülmüş Kar Tulumu Salopet", "", "mont"], ["Siyah Puffer Şişme Kışlık Tulum", "", "mont"],
+  ["Stormwear™ Su Geçirmez Tulum", "", "mont"], ["Snowtop II Bunting Çocuk Tulum", "", "mont"], ["Kadın İçi Polarlı Su Geçirmez Kayak Tulumu", "Elbise", "mont"], ["Çocuk Yağmurluk Tulum", "", "mont"], ["Lacivert Recycled Snow Kar Tulum", "", "mont"],
+  ["Çapraz Askı Detaylı Tulum", "", "elbise"], ["Askılı Uzun Denim Tulum", "", "elbise"], ["Karışık Desenli Tulum", "", "elbise"], ["Kar Taneli Uyku Tulumu", "", "pijama"], ["Kar Tanesi Desenli Örme Tulum", "", "elbise"], ["Tulum Mayo", "", "icgiyim"]]) K(ad, yol, b);
+
 console.log(bad ? bad + " hata" : "hepsi geçti (" + say + ")"); process.exit(bad ? 1 : 0);
