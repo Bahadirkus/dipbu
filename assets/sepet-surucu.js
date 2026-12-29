@@ -72,7 +72,7 @@ window.DIPBU_DRV = function (CFG) {
   if (CFG.devam && S.devam !== CFG.devam) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
-    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.formBos = 0; S.formOde = 0; S.odeT = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
+    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.hataYen = 0; S.formBos = 0; S.formOde = 0; S.odeT = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
     if (dv === "kendin") { S.step = "add"; S.kendinDon = 1; } else if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
@@ -752,6 +752,15 @@ window.DIPBU_DRV = function (CFG) {
   function guvenlikDur(yer) {
     devamYeri(yer); S.step = "done"; save(); note("durdu: guvenlik dogrulamasi " + here());
     banner("Mağaza güvenlik doğrulaması istiyor. Tamamla, sonra Devam et'e bas."); post("stuck"); post("manual"); return "end";
+  }
+  // Mağazanın sunucusu yanıt vermiyor (Kütahya Porselen, 30 Aralık: Cloudflare 522): sepet ya da ürün aranmaz. Sayfa bir kez yeniden açılır, yine öyleyse beklenmeden söylenir
+  function hataSayfa() {
+    var b = fold((document.body && (document.body.innerText || document.body.textContent)) || "").trim(), t = fold(document.title || "").trim();
+    return b.length < 2500 && !findAdd(null) && /(^| )5\d\d (connection timed out|web server is down|origin is unreachable|a timeout occurred|bad gateway|gateway time ?out|service (temporarily )?unavailable|internal server error|web server is returning)|(^| )error( code)? 5[02]\d( |$)|^(service (temporarily )?unavailable|bad gateway|gateway time ?out|internal server error)$/.test(t + " | " + b.slice(0, 600));
+  }
+  function hataDur(yer) {
+    devamYeri(yer); S.step = "done"; save(); note("durdu: magaza sayfasi acilmadi " + here());
+    banner("Mağazanın sayfası açılmadı. " + (CFG.dvm ? "Biraz bekleyip Devam et'e bas." : "Kapatıp yeniden dene."), "bad"); post("stuck"); post("manual"); return "end";
   }
   /* Başlatılan geçiş yolda iptal olabilir (Hatemoğlu: çerez seçimi sayfayı yeniler, /sepet'e geçiş düşer). Aynı sayfaya geri gelindiyse o adres
      denenmiş sayılmaz: sayaç geri alınır, aynı adrese yeniden gidilir. Art arda en çok 3 kez; sonra deneme sayılır */
@@ -2079,6 +2088,11 @@ window.DIPBU_DRV = function (CFG) {
         for (var gv = 0; gv < 30 && guvenlikSayfa(); gv++) await sleep(500);
         if (gv >= 30) { guvenlikDur(S.step === "cart" ? "cart" : "bos"); window.__dipbuEnd = 1; return; }
       }
+      if (/^(bos|add|cart)$/.test(S.step) && hataSayfa()) {
+        if (!S.hataYen && !CFG.dry) { S.hataYen = 1; save(); note("magaza hata sayfasi, bir kez yeniden aciliyor"); await sleep(2000); if (!CFG.hold) { location.reload(); return; } }
+        hataDur(S.step === "cart" ? "cart" : "bos"); window.__dipbuEnd = 1; return;
+      }
+      if (S.hataYen && S.step !== "done") { S.hataYen = 0; save(); }
       for (var g = 0; g < 60; g++) {
         var r = "";
         if (S.step === "bos") r = await stepBos();
