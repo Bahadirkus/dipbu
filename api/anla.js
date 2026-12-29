@@ -14,7 +14,7 @@ is:
 - yeni: baştan bir kombin istiyor (kombin yap, ne giysem, bir yere/güne/kişiye giyim). Panelde kombin varken başka kişi, başka yer ya da "kombin bul/yap" diyorsa da yeni.
 - degistir: paneldeki kombini değiştiriyor (parça, renk, fiyat, beden, stil) ya da beğenmedi.
 - urun: kombin değil, tek bir ürün türüne bakmak istiyor ("3000 tl altı siyah bot", "siyah topuklu bakıyorum"). Panelde kombin varken "ayakkabı siyah olsun" urun değil degistir'dir.
-- diger: kombin ya da ürün istemiyor: selam, sohbet, iade, kargo ücreti, üyelik, jeton gibi soru.
+- diger: kombin ya da ürün istemiyor: selam, sohbet, iade, kargo ücreti, üyelik, jeton gibi soru. "Kargo pantolon ne kadar" urun, "anneme ne alsam" yeni.
 kisi: kıyafeti giyecek kişi. Son mesajda yazıyorsa: kadin, erkek, kiz (kız çocuk), oglan (erkek çocuk), cocuk (cinsiyeti yazılmamış). 16 yaş ve üstü çocuk yetişkindir. Yazmıyorsa belirsiz. "Sevgilimle, arkadaşlarla gidiyorum" diyen kendisi giyer: belirsiz. "Eşime/eşim için": paneldeki kişinin karşı cinsi.
 yer, butce, beden, yas, magaza, mevsim: YALNIZ son mesajda yazıyorsa doldur; panelde ya da önceki mesajlarda olanı tekrarlama.
 yer: kombinin yeri ya da günü, en yakın olan: iş görüşmesi, toplantı, ofis, düğün, nişan, kına, mezuniyet, cenaze, akşam yemeği, randevu, doğum günü, bayram, konser, parti, yılbaşı, okul, günlük, hafta sonu, seyahat, tatil, plaj, spor, koşu, yoga, maç, kamp, kayak, evde rahat, hediye (yalnız hediye alacaksa). Yazmıyorsa boş. Mevlit, taziye: cenaze. Sinema, buluşma: randevu. Gezi: seyahat. Yalnız şehir, ülke, ada, bölge adı yazdıysa ("Roma kombini", "erkek Bali kombini yap"; Bali bir adadır): tatil; kayak merkezi: kayak.

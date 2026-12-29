@@ -27,7 +27,7 @@ export const HIZMET = {
   bilinmeyen: "Bunu bilmiyorum. Ürün ya da siparişle ilgiliyse mağazaya, Dipbu ile ilgiliyse " + DESTEK + "'e sorabilirsin."
 };
 export const HIZMET_ISTEM = "cevap: is diger değilse boş. Selam, sohbet, stil sorusuysa bir kısa cümle. Alışverişin ya da Dipbu'nun işleyişi sorulduysa cümle YAZMA, yalnız etiket: " +
-  "#iade #kargo (ücreti) #teslimat #siparis (nerede, iptal) #satinal #odeme #plus #plusiptal #plusiade (jeton parası da) #plusgeri (alınan görünmüyor) #jeton #hesap (üyelik, giriş) #hesapsil #kupon #adres #bildirim #gizlilik #dipbu (nedir, orijinal mi, fiyat doğru mu) #destek (şikâyet, hata, iletişim) #bilinmeyen (başka mağaza ya da uygulama sorusu).";
+  "#iade #kargo (ücreti; konuşma kargodaysa \"peki gap\" da) #teslimat #siparis (nerede, iptal) #satinal #odeme #plus #plusiptal #plusiade (jeton parası da) #plusgeri (alınan görünmüyor) #jeton #hesap (üyelik, giriş) #hesapsil #kupon #adres #bildirim #gizlilik #dipbu (nedir, orijinal mi, fiyat doğru mu) #destek (şikâyet, hata, iletişim) #bilinmeyen (garanti, hediye paketi, mağaza saati, avatar silme gibi listede olmayan her soru).";
 const sade = s => " " + String(s || "").toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, c => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" })[c]).replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ") + " ";
 // Model etiket yerine cümle yazarsa konu mesajın kendisinden bulunur (sıra önemli: "plus iadesi" mağaza iadesi değildir)
 const SOZ = [["plusiade", /\s(plus\w*|jeton\w*|abonelik\w*)\s(.*\s)?(iade\w*|para\w* geri)/], ["plusiptal", /\s(plus\w*|abonelik\w*|aboneli\w*)\s(.*\s)?iptal/], ["hesapsil", /\s(hesab\w*|hesap|uyeli\w*)\s(.*\s)?(sil\w*|kapat\w*)/], ["iade", /\s(iade\w*|degisim|geri gonder\w*)\s/],
@@ -36,12 +36,13 @@ const SOZ = [["plusiade", /\s(plus\w*|jeton\w*|abonelik\w*)\s(.*\s)?(iade\w*|par
 // Modelin kendi cümlesi işleyiş anlatıyorsa gösterilmez
 const ISLEYIS = /\s(iade|kargo|teslim|siparis|sepet|odeme|odeye|jeton|abone|uyeli|hesab|profil|ayarlar|menu|bolum|sayfasin|talep|garanti|kupon|kampanya|musteri hizmet|stok|tl |lira|ucretsiz|magaza|destek)/;
 export function konuBul(cevap, metin) {
-  const m = /^\W*#\s*([a-zçğıöşü]+)/i.exec(String(cevap || "")), e = m ? sade(m[1]).trim() : ""; if (e) return Object.hasOwn(HIZMET, e) ? e : "bilinmeyen";
-  const q = sade(metin), x = SOZ.find(k => k[1].test(q)); return x ? x[0] : ISLEYIS.test(sade(cevap)) ? "bilinmeyen" : "";
+  const m = /^\W*#\s*([a-zçğıöşü]+)/i.exec(String(cevap || "")), e = m ? sade(m[1]).trim() : ""; const q = sade(metin);
+  if (e) return !Object.hasOwn(HIZMET, e) || (e === "hesapsil" && !/\s(hesa[bp]|uyeli|kayd)/.test(q)) ? "bilinmeyen" : e;   // "avatarımı sil" diyene hesabını sildirme
+  const x = SOZ.find(k => k[1].test(q)); return x ? x[0] : ISLEYIS.test(sade(cevap)) ? "bilinmeyen" : "";
 }
 /* Mağazanın kargo kuralı: günlük güncellemede mağazanın kendi sayfasından okunur (tools/feed/kargo.js, data/products.js'in son satırı). Uygulamadaki
    sepetle aynı kural: cümlesi okunamayan ya da 14 günden eski kayıt kesin yazılmaz. Dosyanın yalnız sonu tutulur, bir saat bellekte kalır. */
-const KARGO_AD = { gap: ["GAP", "gap"], columbia: ["Columbia", "columbia"], puma: ["Puma", "puma"], hotic: ["Hotiç", "hotic"], koton: ["Koton", "koton"], dagi: ["Dagi", "dagi"], ms: ["Marks & Spencer", "marks|m s"], hatemoglu: ["Hatemoğlu", "hatemoglu"], saatsaat: ["Saat&Saat", "saat (?:ve )?saat"] };
+const KARGO_AD = { gap: ["GAP", "gap"], columbia: ["Columbia", "columbia"], puma: ["Puma", "puma"], hotic: ["Hotiç", "hotic"], koton: ["Koton", "koton"], dagi: ["Dagi", "dagi(?:n|nin|de|da|den|dan)?\\s"], ms: ["Marks & Spencer", "marks|m s\\s"], hatemoglu: ["Hatemoğlu", "hatemoglu"], saatsaat: ["Saat&Saat", "saat (?:ve )?saat"] };
 const UZERI = new Set(["ms", "saatsaat"]);   // mağaza "üzeri" diyor: tutarın kendisi yetmez
 const magazaBul = s => { const q = sade(s); return Object.keys(KARGO_AD).find(k => new RegExp("\\s(" + KARGO_AD[k][1] + ")").test(q)) || ""; };
 const tl = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(".", ",")).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " TL";
