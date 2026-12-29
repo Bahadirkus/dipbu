@@ -1165,6 +1165,7 @@ window.DIPBU_DRV = function (CFG) {
       [].slice.call(document.querySelectorAll("a,button")).forEach(function (e) { var m = vis(e) && yaz(e).match(/^(\d[\d.,]* ?TL) ?- ?sat[ıi]n al$/i); if (m && para(m[1])) koy(son, para(m[1])); });
       p.forEach(function (e) { if (/^kazanciniz$/.test(fold(yaz(e.parentElement).replace(yaz(e), " ")))) ind += para(yaz(e)); });
     }
+    if (CFG.kayit) note("indirim satirlari: " + p.filter(function (e) { return /^[-−–]\s?\d/.test(yaz(e)); }).map(function (e) { for (var k = e; k && k !== document.body; k = k.parentElement) if (yaz(k) !== yaz(e)) return yaz(k).slice(0, 90); return yaz(e); }).join(" | "));
     if (CFG.kayit) note("sepet ozeti: toplam " + son + " ara " + ara + " kargo " + kargo + " indirim " + ind + "/" + topInd + " diger " + diger.slice(0, 6));
     // Ürün satırlarında da "Ara Toplam" yazıyorsa (Saat&Saat) ürünlerin toplamına eşit olan genel ara toplamdır
     if (ara.length === CFG.items.length + 1) { var gn = ara.filter(function (x) { return Math.abs(2 * x - ara.reduce(function (m, y) { return m + y; }, 0)) < 0.06; }); if (gn.length === 1) ara = gn; }
