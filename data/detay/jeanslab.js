@@ -196,6 +196,7 @@
   "https://www.jeanslab.com/kahverengi-logolu-kadin-gomlek-p-388689": {"im":["W6BH46.W4236.G1EB-1-261031010113389.jpg","W6BH46.W4236.G1EB-2-261031010113491.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-kadin-gomlek-p-388693": {"im":["W6BH46.W4236.JBLK-1-261031010113898.jpg","W6BH46.W4236.JBLK-2-261031010113989.jpg"]},
   "https://www.jeanslab.com/haki-kadin-sisme-mont-p-388767": {"im":["W6BL38.W4087.F1BM-1-260930145615514.jpg","W6BL38.W4087.F1BM-2-260930145615626.jpg"]},
+  "https://www.jeanslab.com/siyah-kadin-sisme-mont-p-388769": {"im":["W6BL38.W4087.JBLK-1-261031010114389.jpg","W6BL38.W4087.JBLK-2-261031010114495.jpg"]},
   "https://www.jeanslab.com/siyah-tasli-fermuarli-kapusonlu-kadin-sweatshirt-p-388823": {"im":["W6BQ12.K6058.JBLK-1-261013010037275.jpg","W6BQ12.K6058.JBLK-2-261013010037383.jpg"]},
   "https://www.jeanslab.com/bej-tasli-fermuarli-kapusonlu-kadin-sweatshirt-p-388824": {"im":["W6BQ12.K6058.G1H1-1-261013010036700.jpg","W6BQ12.K6058.G1H1-2-261013010036805.jpg"]},
   "https://www.jeanslab.com/siyah-tasli-logolu-kadin-sweatshirt-p-388825": {"im":["W6BQ13.K6059.JBLK-1-260930145616303.jpg","W6BQ13.K6059.JBLK-2-260930145616411.jpg"]},
@@ -890,6 +891,5 @@
   "https://www.jeanslab.com/top-p-358616": {"im":["LV044A212G.XEC-1-250628010101486.jpg","LV044A212G.XEC-2-250628010101622.jpg"]},
   "https://www.jeanslab.com/esofman-p-362406": {"im":["LV04RC279G.UB1-1-250822010112678.jpg","LV04RC279G.UB1-2-250822010112781.jpg"]},
   "https://www.jeanslab.com/lacivert-erkek-bomber-ceket-p-363838": {"im":["D26813.D750.C742-1-251017074953108.jpg","D26813.D750.C742-2-251017074953205.jpg"]},
-  "https://www.jeanslab.com/running-p-365248": {"im":["50548581.026-1-251017073838939.jpg","50548581.026-2-251017073839097.jpg"]},
-  "https://www.jeanslab.com/etek-p-366453": {"im":["LV047D306G.NSU-1-251002073454734.jpg","LV047D306G.NSU-2-251002073454867.jpg"]}
+  "https://www.jeanslab.com/running-p-365248": {"im":["50548581.026-1-251017073838939.jpg","50548581.026-2-251017073839097.jpg"]}
 } };
