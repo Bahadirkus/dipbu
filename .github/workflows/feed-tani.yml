@@ -90,7 +90,7 @@ jobs:
           timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; sleep 30
           adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk
-          KIMLIK=1r5n4p8sg3m node tools/feed/td-telefon.mjs
+          node tools/feed/td-telefon.mjs
   kargo:
     if: ${{ inputs.kargo == '1' && inputs.td == '' }}
     runs-on: ubuntu-latest
