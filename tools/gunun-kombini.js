@@ -42,7 +42,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
      toplam enCokTL'yi aşmaz, her parçada beden vardır, havaya uygundur. "moda" trendin kısa adı, "modaCumle" onu anlatan tek cümle, "trend" sözlükteki anahtardır. Yürürlükte trend
      yoksa ya da kurulamazsa Dipbu AI'ın kendi kurallarıyla kurulur ve "moda" yazılmaz. */
   const { mevsimUygun } = require("./sosyal/sec"), AY = require("./sosyal/ayar").kombin, EN_COK = AY.hedefTL, DENEME = 150, kullanilan = { kadin: new Set(), erkek: new Set() };
-  const toplam = k => k.parcalar.reduce((t, p) => t + p.f, 0), sorun = (k, cins, gun) => k.parcalar.filter(p => kullanilan[cins].has(p.u)).length * 2 + (toplam(k) > AY.enCokTL ? 15 : toplam(k) > EN_COK ? 3 : 0) + (mevsimUygun(k, gun) ? 0 : 5) + (k.parcalar.length < 3 ? 20 : 0);
+  const toplam = k => T.topla(k.parcalar), sorun = (k, cins, gun) => k.parcalar.filter(p => kullanilan[cins].has(p.u)).length * 2 + (toplam(k) > AY.enCokTL ? 15 : toplam(k) > EN_COK ? 3 : 0) + (mevsimUygun(k, gun) ? 0 : 5) + (k.parcalar.length < 3 ? 20 : 0);
   const MODA = require("./moda/moda"), KUR = require("./moda/kur"), SOZLUK = require("./moda/sozluk");
   let moda = {}; try { moda = JSON.parse(fs.readFileSync(process.env.MODA || path.join(ROOT, "data/moda.json"), "utf8")); } catch (e) { console.log("trend dosyası okunamadı: " + String(e.message).slice(0, 80)); }
   const hava = process.env.HAVA === "0" ? {} : await require("./moda/hava")();
@@ -67,7 +67,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
       if (en && kl.son.has(A.s.id)) continue;
       let y = null; while (Date.now() - t0 < 240e3) { y = KUR.sec(A, w, T, cins, gun, kl, hava[gun], AY.enCokTL, AY.hedefTL); if (y !== null) break; await bekle(100); }
       if (!y || !y.parcalar) { if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, JSON.stringify(y)); continue; } y.mnk = T.mnk(y);
-      if (y.parcalar.length >= 3 && y.mnk.length >= 3 && mevsimUygun(y, gun) && !kl.imza.has(imza(y.parcalar.map(p => p.u)))) { if (toplam(y) <= YAKIN) return y; if (!en || toplam(y) < toplam(en)) en = y; continue; }
+      if (y.parcalar.length >= 3 && y.mnk.length >= 3 && mevsimUygun(y, gun) && !kl.imza.has(imza(y.parcalar.map(p => p.u)))) { if (toplam(y) > AY.enCokTL) continue; if (toplam(y) <= YAKIN) return y; if (!en || toplam(y) < toplam(en)) en = y; continue; }
       if (process.env.GK_AYRINTI) console.log("  elenen:", gun, cins, A.s.id + A.i, y.mnk.length < 3 ? "görsele uymuyor" : !mevsimUygun(y, gun) ? "mevsim" : "tekrar", y.parcalar.map(p => p.n).join(" | "));
     }
     return en; };
@@ -76,7 +76,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
        yoksa SABAH'a kadar tükenen ya da sınırı aşan çıkarılır, eksik yer yeni adaylarla dolar; SABAH'tan sonra yalnız hepsi uymadıysa yenisi kurulur
      Yedekler (ADAY - 1) görsel uymazsa sıradakidir: sunucu ilk uyana kadar sırayla dener, ötekilerin görseli hiç üretilmez. */
   const al = async f => { while (Date.now() - t0 < 240e3) { const y = f(); if (y !== null) return y; await bekle(150); } return null; };
-  const tazele = async E => { const parcalar = []; for (const p of E.parcalar) { const { yok, ...q } = p, t = await al(() => T.parca(q)); parcalar.push(t === null ? p : t ? Object.assign(q, { f: t.f, old: t.old }) : Object.assign(q, { yok: 1 })); } return Object.assign({}, E, { parcalar }); };
+  const tazele = async E => { const parcalar = []; for (const p of E.parcalar) { const { yok, ...q } = p, t = await al(() => T.parca(q)); parcalar.push(t === null ? p : t ? Object.assign(q, { f: t.f, old: t.old, et: t.et }) : Object.assign(q, { yok: 1 })); } return Object.assign({}, E, { parcalar }); };
   const saglam = E => E && Array.isArray(E.parcalar) && E.parcalar.length >= 3, eskiGun = g => (eski && eski.gunler && eski.gunler[g]) || {};
   const kur = async (cins, gun) => {
     let k = await trendli(cins, gun);

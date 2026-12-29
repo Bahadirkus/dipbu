@@ -385,7 +385,7 @@ async function magaza(m) {
   try {
     // Uygulama açılırken kapandıysa neden yazılır, bir kez daha açılır (mağaza daha açılmadı)
     await bekle(6000); if (!/app\.dipbu/.test(onde())) { console.log("    uygulama önde değil"); neden(); baslat(); await bekle(8000); }
-    for (let i = 0; i < 3; i++) { const p = await uyg(); if (!p) break; await bekle(2500); try { await p.js(betik); } catch (e) {} p.kapat(); await bekle(2500); if (i === 1) foto(m + "-1-sepetim"); if (/sayfa geldi/.test(tum)) break; }
+    for (let i = 0; i < 3; i++) { const p = await uyg(); if (!p) break; await bekle(2500); try { await p.js(betik); } catch (e) {} p.kapat(); await bekle(2500); if (i === 1) foto(m + "-1-sepetim"); if (i === 0) try { const q = await uyg(); console.log("    girişten önce Dipbu sepeti: " + String(await q.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 900)); q.kapat(); } catch (e) {} if (/sayfa geldi/.test(tum)) break; }
     await kadar(() => /sayfa geldi/.test(tum), 30000); await bekle(5000); foto(m + "-2-hazirlik");
     await kadar(() => /BITTI/.test(tum), 240000, 1000); await bekle(3000); foto(m + "-3-sonuc");
     // Ölçü kullanıcıya bırakıldıysa kullanıcı gibi ilk ölçü seçilir, "Devam et"e basılır (Linens King)
