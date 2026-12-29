@@ -320,7 +320,7 @@ async function magaza(m) {
     try { const p = await uyg(); if (p) { console.log("    Dipbu sepet ekranı: " + String(await p.js('(document.getElementById("app")||{}).innerText||""')).replace(/\s+/g, " ").slice(0, 1200)); p.kapat(); } } catch (e) { console.log("    Dipbu ekranı okunamadı: " + e.message); }
     // Kart ekranına varmadıysa mağaza sayfasının o anki hâli saklanır (betiksiz, gizli alansız): sürücünün neyi okuyamadığı buradan bulunur
     if (son[2] !== "pay") try { const y = await Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)); const ag = await y.js(`performance.getEntriesByType("resource").filter(e=>/fetch|xmlhttprequest/.test(e.initiatorType)&&(e.responseStatus>=400||!e.responseStatus||new URL(e.name).host.endsWith(location.host.replace(/^www\\./,"")))).slice(-40).map(e=>e.responseStatus+" "+Math.round(e.duration)+" ms "+e.name.split("?")[0].slice(0,110)).join("\\n")`); fs.writeFileSync(path.join(OUT, m + ".ag.log"), ag); const h = await y.js(`(()=>{const d=document.body.cloneNode(true);d.querySelectorAll("script,style,svg,noscript,input[type=hidden]").forEach(e=>e.remove());return location.host+location.pathname+"\\n"+document.title+"\\n"+d.innerHTML.replace(/\\s+/g," ").slice(0,400000)})()`); y.kapat(); fs.writeFileSync(path.join(OUT, m + ".html.log"), h); } catch (e) { console.log("    sayfa okunamadı: " + e.message); }
-    ok(m + ": akış", son[2] === "pay" || kutuda || son[2] === "cart" && /^(kutahyaporselen)$/.test(m), (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
+    ok(m + ": akış", son[2] === "pay" || kutuda || son[2] === "cart" && (/^(kutahyaporselen)$/.test(m) || !!process.env.SADECE), (son[1] || "?") + " sn · " + (son[2] || "bitmedi") + " · " + durum);
     if (son[2]) {   // kod almak için başka uygulamaya geçip simgeden dönen kullanıcı mağaza sayfasını yerinde bulmalı
       tus("KEYCODE_HOME"); await bekle(1500); baslat(); await bekle(2000); foto(m + "-4-donus");
       const pid = adbS("shell", "pidof", PK).trim(); adbS("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);
@@ -345,7 +345,8 @@ async function magaza(m) {
 try { if (!process.env.YALNIZ_MAGAZA || process.env.YALNIZ_MAGAZA === "uygulama") await uygulama(); } catch (e) { ok("beklenmeyen hata", false, e.stack); try { foto("hata"); } catch (x) {} neden(); }
 try { if (!/^(1|uygulama)$/.test(process.env.YALNIZ_MAGAZA || "")) await gez();   // "ekran": yalnız gezinti, "uygulama": gezintisiz
  } catch (e) { ok("gezinti: beklenmeyen hata", false, e.stack); try { foto("g-hata"); } catch (x) {} neden(); }
-for (const m of MAGAZA) try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} }
+// "hotic:sepet": adres kayıtlı değil, yalnız sepet; "hotic:cift": aynısı, düğmeye iki hızlı dokunuş
+for (const y of MAGAZA) { const [m, k] = y.split(":"); process.env.SADECE = { sepet: "1", cift: "2" }[k] || ""; try { await magaza(m); } catch (e) { ok(m + ": beklenmeyen hata", false, e.stack); try { foto(m + "-hata"); } catch (x) {} } }
 const kayitlar = adbS("logcat", "-d", "-v", "time", "*:E"); fs.writeFileSync(path.join(OUT, "logcat-hatalar.txt"), kayitlar.split("\n").slice(-400).join("\n"));
 ok("uygulama hiç çökmedi", !new RegExp("FATAL EXCEPTION[\\s\\S]{0,200}" + PK.replace(".", "\\.")).test(kayitlar));
 fs.writeFileSync(path.join(OUT, "sonuc.json"), JSON.stringify(S, null, 1));

@@ -1028,6 +1028,9 @@ window.DIPBU_DRV = function (CFG) {
     // Beklenen bedenler henüz okunamıyorsa: sayfa yükleniyorsa en çok 30 sn, durulmuşsa 2 sn daha beklenir
     var eksikBeden = function () { return CFG.items.some(function (it, i) { return it.sz && CFG.store !== "madamecoco" && !S.it[i].elle && !SZ_NONE.test(nz(it.sz)) && S.it[i].st !== "err" && !sepetBedenleri(it, S.it[i]).length; }); };
     for (var w3 = 0, durgun = 0; w3 < 30000 && durgun < 2000 && eksikBeden(); w3 += 400) { if (mesgul()) durgun = 0; else { if (EMPTY.test(fold((document.body && document.body.innerText) || ""))) break; durgun += 400; } await sleep(400); }
+    // Ne ürün satırı ne "sepetiniz boş" yazısı: sepet henüz çizilmemiştir (Hotiç, 30 Aralık: bedensiz çanta, ilk açılış; boş sepet "eklendi" sayılmıştı). En çok 8 sn beklenir
+    var cizilmedi = function () { return !silDugmeleri().length && !EMPTY.test(fold((document.body && document.body.innerText) || "")) && !CFG.items.some(function (it, i) { return urunEsle(it, S.it[i], []).v === 2; }); };
+    if (!CFG.dry && !AKINON && cizilmedi()) { var c0 = Date.now(); await gorene(function () { return !cizilmedi(); }, 8000); note("sepet gec cizildi: " + (Date.now() - c0) + " ms"); }
     var links = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).map(function (a) { return pathOf(a.href || a.getAttribute("data-url") || a.getAttribute("data-href") || ""); });
     // Columbia sepet bağlantısının sonuna bedenin numarasını yazar ("…-p-57828" yerine "…-p-57833"): numarasız adres (renk ve ad) birebir aynıysa satır odur. İki farklı satır ya da iki ürünümüz aynı ada geliyorsa eşlenmez
     if (/^(columbia|linens|tac)$/.test(CFG.store || "")) {
@@ -1723,7 +1726,10 @@ window.DIPBU_DRV = function (CFG) {
     // Yalnızca sepet istendi (kayıtlı adres yok): mağazanın sepet sayfasında durulur, ödeme adımına geçilmez
     if (CFG.sadeceSepet) {
       if (!CART_RX.test(here()) && CFG.cart && !S.sepeteGitti) { S.sepeteGitti = 1; save(); location.assign(new URL(CFG.cart, location.origin).href); return; }
-      dur("cart", ""); return;
+      // "Ürünlerin sepette" yalnız hepsi mağazanın sepetinde görüldüyse yazılır
+      if (S.it.every(function (x) { return x.st === "var"; })) { dur("cart", ""); return; }
+      if (EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); report(true); dur("bos", ""); return; }
+      dur("stuck", S.it.some(function (x) { return x.st !== "err" && x.st !== "var"; }) ? "Sepetini kontrol et, ürün doğrulanamadı." : ""); return;
     }
     // Sepeti uygulamanın servis yolu kurduysa (eski sürümler ölçü düğmesinin ürününü ekleyebiliyordu) Madame Coco'da ürün ödeme başında denetlenir
     // Yanıt gecikirse (28 Aralık: sayfa açılırken 15 sn) en çok 4 sn beklenir, denetim arkada sürer ve yanıt gelmediyse yinelenir. Kanıtlanmadan kart adımı sayılmaz
