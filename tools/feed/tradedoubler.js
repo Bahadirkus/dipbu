@@ -28,6 +28,8 @@ function urunAdres(ham) {   // mağazadaki ürün sayfası + renk numarası; bed
   let a; try { a = new URL(ham); } catch (e) { return ""; } if (a.protocol !== "https:") return "";
   const c = a.searchParams.get("cS"); return a.origin + a.pathname + (/^\w{1,8}$/.test(c || "") ? "?cS=" + c : "");
 }
+// Mağazanın fotoğrafı 3 katı büyük (ör. 618 KB): sunucusunun verdiği 750 piksellik boy istenir (79 KB; 29 Aralık'ta denendi). Ayakkabı fotoğrafları başka sunucuda, küçük boyu yok
+const foto = v => (/^https:\/\/static\.pullandbear\.net\/[^?]+\?ts=\d+$/.test(v || "") ? v + "&w=750" : v);
 /* Bir ürün satırı → <item>. Fiyatı tutarsız, TL olmayan, bedensiz adresi ya da bağlantısı eksik satır "" döner (alınmaz) */
 function satir(x) {
   const f = {}; (x.fields || []).forEach(a => { f[String(a.name).replace(/^g:/, "")] = a.value; });
@@ -39,8 +41,8 @@ function satir(x) {
   const cins = { female: "Kadın", male: "Erkek", unisex: "Unisex" }[f.gender] || "", yol = (/^Health & Beauty/.test(g) || tur === "Parfüm" ? ["Kozmetik", tur] : [cins, "Giyim", tur]).filter(Boolean).join(" > ");
   const ek = Object.keys(f).filter(k => /^additional_image_link_\d+$/.test(k)).sort((a, b) => a.match(/\d+$/)[0] - b.match(/\d+$/)[0]).map(k => f[k]);
   const t = (ad, v) => "<g:" + ad + ">" + kac(v) + "</g:" + ad + ">";
-  return "<item>" + t("id", o.sourceProductId) + t("title", x.name) + t("description", x.description) + t("link", o.productUrl) + t("urun_adresi", u) + t("image_link", (x.productImage || {}).url) + ek.map(v => t("additional_image_link", v)).join("") +
-    t("price", (once > now ? once : now).toFixed(2) + " TRY") + t("sale_price", now.toFixed(2) + " TRY") + t("availability", o.availability) + t("brand", x.brand) + t("item_group_id", f.item_group_id) + t("mpn", f.MOCACO) + t("product_type", yol) + t("color", f.color) + t("size", f.size) + t("gender", f.gender) + "</item>\n";
+  return "<item>" + t("id", o.sourceProductId) + t("title", x.name) + t("description", x.description) + t("link", o.productUrl) + t("urun_adresi", u) + t("image_link", foto((x.productImage || {}).url)) + ek.map(v => t("additional_image_link", foto(v))).join("") +
+    t("price", (once > now ? once : now).toFixed(2) + " TRY") + t("sale_price", now.toFixed(2) + " TRY") + t("availability", o.availability) + t("brand", x.brand) + t("item_group_id", f.item_group_id) + t("mpn", f.MOCACO) + t("product_type", yol) + t("color", f.color) + t("size", /^Kozmetik/.test(yol) && f.size === "01" ? "ONESIZE" : f.size) + t("gender", f.gender) + "</item>\n";
 }
 async function indir(cfg, sayi) {
   let j = null; for (let i = 0; i < 12; i++) { if (i) await bekle(20000); j = await sor("productsUnlimited.json;fid=" + cfg.feed + ";sourceproducturl=true"); if (Array.isArray(j.products)) break; }   // yeni sürümün dosyası ilk istekte hazırlanır
@@ -55,7 +57,11 @@ async function guncel(cfg) {   // { tag, lm, sayi }: feed'in şu anki sürümü
 /* run.js eachItem için yanıt. kopya: { oku(): Response, meta } (sakli.js). "yeni": dosya şimdi indirildi, kopyası yazılmalı */
 async function getir(cfg, kopya) {
   const g = await guncel(cfg); if (kopya && kopya.meta && kopya.meta.etag === g.tag.slice(0, 24)) return { r: await kopya.oku(), yeni: false };
-  const P = await indir(cfg, g.sayi); let atla = 0; const govde = function* () { for (const x of P) { const s = satir(x); if (s) yield Buffer.from(s); else atla++; } if (atla) console.log("     " + cfg.store + ": fiyatı ya da bağlantısı tutarsız " + atla + " satır alınmadı"); };
+  const P = await indir(cfg, g.sayi), F = new Map(); let atla = 0;
+  // Aynı sayfa ve renkte iki ayrı fiyat varsa sayfadakinin hangisi olduğu bilinemez: o ürün alınmaz (29 Aralık: 3.347 sayfadan 2'si)
+  const fiyat = x => { const o = (x.offers || [])[0] || {}; return [urunAdres(o.sourceProductUrl), ((o.priceHistory || [])[0] || {}).price]; };
+  for (const x of P) { const [u, p] = fiyat(x); if (u && p) F.set(u, F.has(u) && F.get(u) !== +p.value ? NaN : +p.value); }
+  const govde = function* () { for (const x of P) { const s = isNaN(F.get(fiyat(x)[0])) ? "" : satir(x); if (s) yield Buffer.from(s); else atla++; } if (atla) console.log("     " + cfg.store + ": fiyatı ya da bağlantısı tutarsız " + atla + " satır alınmadı"); };
   return { r: { ok: true, status: 200, headers: new Headers({ "last-modified": g.lm, etag: g.tag }), body: Readable.toWeb(Readable.from(govde())) }, yeni: true };
 }
 module.exports = { satir, urunAdres, guncel, getir, TUR };

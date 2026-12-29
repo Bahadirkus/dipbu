@@ -6,7 +6,22 @@ const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<
 <g:product_type>${ek && ek.tip ? ek.tip : /^(saatsaat|konyalisaat)$/.test(magaza) ? "Kadın Saat &gt; Kadın Klasik Saat" : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>${(ek && ek.cins) || "female"}</g:gender></item>`;
 // Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
 const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
+/* Tradedoubler (Pull&Bear): feed listesi ve ürün dosyası. TD_SURUM dosyanın sürümü, TD_KAPALI=1: ağa ulaşılamıyor */
+process.env.TRADEDOUBLER_TOKEN = process.env.TRADEDOUBLER_TOKEN || "deneme";
+const tdUrun = (no, ad, renk, renkNo, beden, fiyat, once, ek) => { const adres = "https://www.pullandbear.com/tr/" + encodeURIComponent(ad.toLowerCase().replace(/ /g, "-")) + "-l0" + no + "?pelement=9" + beden + "&cS=" + renkNo, kod = no + renkNo + beden;
+  return Object.assign({ name: ad, description: "Deneme & açıklama", brand: "Pull&Bear", productImage: { url: "https://static.pullandbear.net/a/" + no + renkNo + "-M.jpg?ts=1" },
+    fields: Object.entries(Object.assign({ "g:item_group_id": "0" + no, "g:MOCACO": "0" + no + renkNo, "g:color": renk, "g:size": beden, "g:gender": "female", custom_label_2: "Camisetas", additional_image_link_10: "https://static.pullandbear.net/a/10.jpg", additional_image_link_2: "https://static.pullandbear.net/a/2.jpg" }, once ? { SalePrice: fiyat.toFixed(2), PreviousPrice: once.toFixed(2) } : {})).map(([name, value]) => ({ name, value })),
+    offers: [{ productUrl: "https://pdt.tradedoubler.com/click?a(3513599)p(328076)product(44712-" + kod + ")ttid(19)url(" + encodeURIComponent(adres) + ")", sourceProductUrl: decodeURIComponent(adres), sourceProductId: kod, availability: "in stock", priceHistory: [{ date: 1, price: { value: String(fiyat), currency: "TRY" } }] }] }, ek); };
+const tradedoubler = url => {
+  if (process.env.TD_KAPALI) throw new Error("ağ yok " + url); console.log("TD İSTEĞİ " + url.replace(/^.*1\.0\/|\?.*$/g, ""));
+  const P = [["S"], ["M"]].flatMap(([b]) => [tdUrun(7232920, "Basic Kısa Kollu Tişört", "Siyah", "800", b, 850, 1590), tdUrun(7232920, "Basic Kısa Kollu Tişört", "Beyaz", "250", b, 1290)]).concat(tdUrun(7232921, "Yanlış Fiyat Tişört", "Siyah", "800", "S", 500, 900));
+  P[4].offers[0].priceHistory[0].price.value = "700"; P.push(tdUrun(7232922, "Euro Tişört", "Siyah", "800", "S", 30)); P[5].offers[0].priceHistory[0].price.currency = "EUR";
+  P.push(tdUrun(7232923, "İki Fiyatlı Tişört", "Siyah", "800", "S", 700), tdUrun(7232923, "İki Fiyatlı Tişört", "Siyah", "800", "M", 800));
+  const j = /productFeeds/.test(url) ? { feeds: [{ feedId: 44712, active: true, currencyISOCode: "TRY", numberOfProducts: P.length, lastModifiedTime: new Date(+(process.env.TD_SURUM || Date.now() - 3600e3)).toISOString() }] } : { products: P };
+  return new Response(JSON.stringify(j), { status: 200 });
+};
 global.fetch = async (url) => {
+  if (/^https:\/\/api\.tradedoubler\.com\//.test(url)) return tradedoubler(url);
   // FEED_BOZUK="koton:1": bu mağaza ilk 1 istekte HTTP 503 döner ("koton:9": hep; "koton:9:404": başka kod)
   { const [b, kez, kod] = (process.env.FEED_BOZUK || "").split(":"), N = global.__istek = global.__istek || {}; if (b && url.endsWith("/" + b + ".xml") && (N[b] = (N[b] || 0) + 1) && console.log("İSTEK " + b) === undefined && N[b] <= +kez) return new Response("", { status: +kod || 503 }); }
   if (process.env.FEED_KAPALI && /\.xml$/.test(url)) { console.log("FEED İSTEĞİ"); process.exit(9); }
