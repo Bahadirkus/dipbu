@@ -50,10 +50,13 @@ const cocukCins = ({ n, pt, gen, u }) => {
 
 /* Tek tür müşterisi olan mağazalar (veride cinsiyet yazmadığında) */
 const DEF_G = { flormar: ["kadin"], kip: ["erkek"], penti: ["kadin"], suwen: ["kadin"], damattween: ["erkek"], dsdamat: ["erkek"], tudors: ["erkek"], altinyildiz: ["erkek"], hatemoglu: ["erkek"] };
+const KADIN_IC = new RegExp(`(?<![${HARF}])(sütyen|sutyen|bralet|büstiyer|bustiyer|jartiyer|tanga(?![${HARF}]))`);
 function genderOf(gr, name, store) {
   const t = kucuk(gr) + " ", n = kucuk(name), men = new RegExp(`(erkek|${MEN}|(?<![${HARF}])bay(?![${HARF}]))`);
   const kid = new RegExp(`(çocuk|cocuk|bebek|kız(?![${HARF}])|kiz(?![${HARF}])|genç(?![${HARF}])|junior(?! varsity)|kids|infant|toddler|boys|girls)`);
   if (kid.test(t)) return ["cocuk"];
+  // Sütyen, bralet, büstiyer, jartiyer, tanga kadın ürünüdür: mağaza cinsiyet yazmamışsa ya da "erkek" yazdıysa da erkek listesine girmez (M&S, 30 Aralık 2026)
+  if (KADIN_IC.test(n) && !kid.test(n) && !/erkek/.test(n)) return ["kadin"];
   if (/unisex/.test(t)) return kid.test(n) ? ["cocuk"] : ["kadin", "erkek"];
   const k = /(kadın|kadin|women|bayan)/.test(t), e = men.test(t);
   if (k) return ["kadin"];

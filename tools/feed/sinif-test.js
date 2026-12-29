@@ -210,4 +210,16 @@ B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm")
   Y("Kahverengi Baby Boot Kadife Panttolon", "Kahverengi Baby Boot Kadife Pantolon"); Y("KADIN AYAKABISI", "KADIN AYAKKABISI"); Y("Haki Sırt Çanatsı", "Haki Sırt Çantası");
   for (const ad of ["Ribanalı Bilekli Kayak Eldiveni", "Casual Deri Sneakers", "Elbiseli Mayo", "Bilekliği", "Kadın Pantolonu", "Erkek Ayakkabıları", "Yağmurluğu", "Kemerli Gömleği", "NIKE TERRA MANTA"]) Y(ad, ad); }
 
+// Hata avında çıkanlar (30 Aralık 2026, gerçek ürünler)
+{ const A = require("../alt-tur.js"), T = (p, ad, b) => { const i = A.altBul(p, ad); es("tür: " + ad, i ? A.ALT[p].l[i - 1][0] : "", b); }, H = (ad, b) => es("listeye girmez: " + ad, global.window.__dipbuHaric(ad), b);
+  const R = require("../renk.js"), G = (ad, gr, s, b) => es("kimin için: " + ad, (S.genderOf(gr, ad, s) || []).join(), b), N = (ad, renk, u, b) => es("addaki renk: " + ad, R.adRenkTemiz(ad, renk, u), b);
+  G("3'lü Balensiz Pamuklu T-Shirt Sütyeni Seti", "", "ms", "kadin"); G("2'li Yüksek Destekli Balensiz Spor Sütyeni", "erkek", "ms", "kadin"); G("Dantelli Tanga", "unisex", "x", "kadin"); G("Dikişsiz Bralet", "", "x", "kadin");
+  G("Genç Kız Pamuklu Sütyen Atlet", "", "ms", "cocuk"); G("Beyaz Kız Çocuk İlk Sütyenim", "çocuk", "dagi", "cocuk"); G("5'li Cool & Fresh Brief Külot Seti", "erkek", "ms", "erkek"); G("Beyaz Erkek Korse Atlet", "", "dagi", "erkek"); G("Tangalı Şapka", "", "x", "");
+  H("Ayakkabı Çekeceği", true); H("Siyah Ayakkabı Çekeceği", true); H("Metal Çekecek", true); H("Çekecekli Deri Ayakkabı", false); H("Siyah Kadın Ayakkabı", false);
+  for (const ad of ["Uzun Topuklu Çizmeler", "Metal Topuklu Çizmeler", "Chelsea Botlar", "Deri Chelsea Çizmeler"]) K(ad, "Kadın > Ayakkabı", "bot");
+  K("Arkası Açık Topuklu Ayakkabılar", "", "ayakkabi"); T("bot", "Uzun Topuklu Çizmeler", "cizme"); T("bot", "Chelsea Botlar", "chelsea"); T("ayakkabi", "Kadın Siyah Plaj Terliği", "terlik"); T("ayakkabi", "Tokalı Sandaletler", "terlik");
+  N("Beyaz Comfort Fit Baskılı Gömlek", "Turuncu", "https://www.hatemoglu.com/kiremit-comfort-fit-gomlek-p-1", "Comfort Fit Baskılı Gömlek");
+  N("Beyaz Comfort Fit Çizgili Gömlek", "Yeşil", "https://www.hatemoglu.com/yesil-comfort-fit-gomlek-p-2", "Comfort Fit Çizgili Gömlek"); N("Etan Gri Spor Ayakkabı", "Siyah", "https://x.com/etan-spor-ayakkabi", "Etan Gri Spor Ayakkabı");
+  N("BUENOS I Erkek Siyah Günlük Ayakkabı", "Bej", "https://x.com/buenos-i-erkek-bej-gunluk-ayakkabi", "BUENOS I Erkek Günlük Ayakkabı"); N("Açık Mavi Gömlek", "Mavi", "https://x.com/yesil-gomlek", "Açık Mavi Gömlek"); N("Kırmızı Elbise", "Siyah", "https://x.com/siyah-elbise", "Kırmızı Elbise"); N("Beyaz Tişört Uzun", "", "https://x.com/yesil", "Beyaz Tişört Uzun"); }
+
 console.log(bad ? bad + " hata" : "hepsi geçti (" + say + ")"); process.exit(bad ? 1 : 0);

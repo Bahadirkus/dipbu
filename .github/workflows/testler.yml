@@ -64,6 +64,7 @@ jobs:
             echo "urun-gorsel dalı yok; Worker mağazadan çeker."
           fi
           node tools/gorsel-depo.js eksik data/katalog data/gorsel
+          node tools/kucuk-foto.js yerine data data/gorsel   # Pull&Bear ayakkabıları: depodaki küçük fotoğraf (süzgeç dizini ve ilk ekran listesinden önce)
       # Ürün maskeleri (tools/maske/, api/maske.js): Mankende gör'de ürün fotoğrafındaki öteki giysiler çizilmesin
       - name: Ürün maskelerini al ("urun-maske" dalı)
         run: |

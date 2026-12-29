@@ -25,12 +25,12 @@
     /* Ayakkabı bakım ürünleri (boya, sprey, tabanlık, bağcık, kaşık, süs) giyim değildir: "bakim" diye tanınır ve
        hiçbir kategoriye girmez (catOf boş döner, haric() doğru döner). Adın EN SONUNDAKİ ürün sözcüğü yine kazanır:
        "Bağcık Detaylı Ayakkabı" ayakkabıdır, "Ortopedik Tabanlıklı Terlik" terliktir. */
-    ["bakim", /(ayakkabı deodorant|ayakkabı spreyi|deri boyası|ayakkabı boyası|süet boyası|boyası$|(?<![a-zçğıöşü])(?<!(oda|ortam|kumaş) )sprey(i)?(?![a-zçğıöşü])|ayakkabı bakım|(?<!(vücut|el|cilt) )bakım seti|temizleme köpüğü|(?<![a-zçğıöşü])tabanlı[kğ](ı)?(?![a-zçğıöşü])|(?<![a-zçğıöşü])bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|ayakkabı süsü|jibbitz|tabanex|süngeri|fırçası$|(?<![a-zçğıöşü])taban(?![a-zçğıöşü])|re-?fresh ball|(?<![a-zçğıöşü])odor(?![a-zçğıöşü])|^renksiz\s*\.?$)/],
+    ["bakim", /(ayakkabı deodorant|ayakkabı spreyi|deri boyası|ayakkabı boyası|süet boyası|boyası$|(?<![a-zçğıöşü])(?<!(oda|ortam|kumaş) )sprey(i)?(?![a-zçğıöşü])|ayakkabı bakım|(?<!(vücut|el|cilt) )bakım seti|temizleme köpüğü|(?<![a-zçğıöşü])tabanlı[kğ](ı)?(?![a-zçğıöşü])|(?<![a-zçğıöşü])bağcı(k|ğı)(?![a-zçğıöşü])|ayakkabı kaşığı|(?<![a-zçğıöşü])çekece[kğ]|ayakkabı süsü|jibbitz|tabanex|süngeri|fırçası$|(?<![a-zçğıöşü])taban(?![a-zçğıöşü])|re-?fresh ball|(?<![a-zçğıöşü])odor(?![a-zçğıöşü])|^renksiz\s*\.?$)/],
     // \b Türkçe harflerde (ç, ş) çalışmaz: sözcük sınırı harf sınıfıyla aranır
     // Spor malzemesi giyim değildir: "Futbol Topu" bluz, "Masa Tenisi Raket Seti" bluz kovasına düşüyordu
     ["malzeme", /((futbol|basketbol|voleybol|tenis|hentbol|rugby|plaj|pilates|denge|sağlık) topu|top pompası|top seti|top ağı|raket|dambıl|kettlebell|ağırlık yeleği|bileklik ağırlığı|yoga mat|pilates (mat|band|minder)|direnç band|atlama ipi|ip atlama|kaleci eldiven|boks eldiven|kum torbası|antrenman hunisi|antrenman seti|file seti|masa tenisi|şnorkel|yüzme tahtası|(deniz|yüzücü|yüzme) gözlü[kğ]|(yüzme|yüzücü|antrenman|silikon|havuz)\s+bone|(?<![a-zçğıöşü])bone(si)?(?![a-zçğıöşü])|şnorkel seti|matara|suluk|dizlik|dirseklik|bilek ağırlığı|buğu giderici|antrenman çanağı|(spor|antrenman|mikrofiber) havlu(su)?(?! kumaş)(?![a-zçğıöşü]))/],
     // "Baby Boot", "Mid Rise Boot", "Boot Cut" pantolonun paça kesimidir, bot değil; "Baby Boots" bottur
-    ["bot", /(?<![a-zçğıöşü])(bot|botu|çizme|çizmesi|postal|(?<!(baby|rise|rise universal) )boot(?![ -]?(cut|leg|fit)(?![a-zçğıöşü]))|boots)(?![a-zçğıöşü])/],
+    ["bot", /(?<![a-zçğıöşü])(bot|botu|botlar|botları|çizme|çizmesi|çizmeler|çizmeleri|postal|(?<!(baby|rise|rise universal) )boot(?![ -]?(cut|leg|fit)(?![a-zçğıöşü]))|boots)(?![a-zçğıöşü])/],
     ["ayakkabi", /(ayakkabı|ayakkbı|sneaker|loafer|terlik|sandalet|babet|topuklu|stiletto|espadril|krampon|makosen|mokasen|oxford|kalın topuk|\btopuk$|slip[- ]on)/],
     ["spor", /(eşofman|tayt|forma\b|antrenman|sporcu)/],
     ["takim", /(takım elbise|smokin|damatlık)/],
