@@ -6905,9 +6905,11 @@
   const BDN = { kadin: [["XXS", 32, 34, 23, 25], ["XS", 32, 36, 23, 27], ["S", 34, 38, 25, 29], ["M", 38, 40, 27, 31], ["L", 40, 44, 29, 33], ["XL", 42, 46, 31, 35], ["XXL", 44, 50, 33, 38], ["3XL", 46, 54, 35, 42], ["4XL", 50, 58, 38, 46]],
     erkek: [["XXS", 42, 44, 26, 28], ["XS", 42, 46, 27, 29], ["S", 44, 48, 28, 31], ["M", 46, 50, 30, 33], ["L", 50, 52, 32, 35], ["XL", 52, 56, 34, 38], ["XXL", 54, 58, 36, 42], ["3XL", 56, 62, 38, 46], ["4XL", 58, 66, 40, 50]] }, BDNK = {}, BDNO = new WeakMap();
   const bdnKisi = c => BDNK[c] || (BDNK[c] = BDN[c].flatMap(([h, a, b, d, e]) => { const o = []; for (let n = a; n <= b; n += 2) for (let w = d; w <= e; w++) o.push([h, n, w]); return o; }));
+  /* Bedenin yanındaki boy yazısı atılır: GAP "24SHORT", "26 TALL", M&S "12LNG", "18TAL", "38XL" (çok uzun), "XLSTD", Sportive "REG30". Dagi "SM" = S/M */
+  const bdnYaz = t => { t = t.replace(/^REG(?=\d{2}$)/, "").replace(/ ?(SHORT|LONG|TALL|PETITE|SHT|LNG|TAL|PET|MID|STD)$/, "").replace(/^(\d{1,2})(XL|XSH)$/, "$1"); return { SM: "S/M", ML: "M/L", LXL: "L/XL", XXXS: "XXS", XXXL: "3XL" }[t] || t; };
   function bdnOku(x, cins) {   // ürünün bedenleri: harf, sayı, bel; hiçbiri okunamıyorsa null
     let o = BDNO.get(x); if (o && o.c === cins) return o.v;
-    const h = new Set(), n = new Set(), w = new Set(), T = (x.szt || []).filter(t => t[0] === "g").map(t => t.slice(2).replace(/(SHT|LNG|PET|MID)$/, "")), altta = /^(pantolon|spor)$/.test(x.p), tek = [];
+    const h = new Set(), n = new Set(), w = new Set(), T = (x.szt || []).filter(t => t[0] === "g").map(t => bdnYaz(t.slice(2))), altta = /^(pantolon|spor)$/.test(x.p), tek = [];
     T.forEach(t => { const H = t.split("/"); if (H.every(y => /^(XXS|XS|S|M|L|XL|XXL|[3-6]XL)$/.test(y))) { H.forEach(y => h.add(/^[56]XL$/.test(y) ? "4XL" : y)); return; }
       const m = t.match(/^(\d{1,2})(?:-(\d{2}))?$/); if (!m) return; const a = +m[1], b = +m[2] || 0;
       if (!b) tek.push(a); else if (altta && (cins === "erkek" || a < 34)) w.add(a); else if (b - a === 2) tek.push(a, b); });
