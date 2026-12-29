@@ -91,7 +91,8 @@ const https = u => /^https:\/\/[^\s<>"]+$/.test(u) ? u : "";
 
 // Feed'deki bağlantı: https://ad.reklm.com/aff_c?offer_id=..&aff_id=..&url=<ürün adresi>. Ürün adresi url parametresinden çıkarılır.
 // Bazı feed'lerde url parametresi sonda kesik ("transaction_id=%7Btransaction_i"): dönüşümün sayılması için düzeltilir.
-function links(link) {
+function links(link, adres) {
+  if (adres) return { u: https(adres), aff: https(link) };   // Tradedoubler: ürün adresi ayrı alanda, ortaklık bağlantısı olduğu gibi (tradedoubler.js)
   const i = link.indexOf("&url=");
   if (!/^https:\/\/[^/]*reklm\.com\/aff_c\?/.test(link) || i < 0) return { u: https(link.split(/[?#]/)[0]), aff: "" };
   let dest = link.slice(i + 5); try { dest = decodeURIComponent(dest); } catch (e) { dest = dest.replace(/%7B/gi, "{").replace(/%7D/gi, "}"); }
@@ -104,14 +105,14 @@ function links(link) {
 const G = { female: "kadın", male: "erkek", unisex: "unisex", kadin: "kadın", erkek: "erkek" };
 
 // Bir feed'i parça parça okur (Koton gibi büyük feed'ler belleğe tek seferde alınmaz); her <item> için fn çağrılır
-async function eachItem(url, fn, kopyadan) {
-  const bilgi = {}, r = await SAKLI.getir(url, () => fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) }), kopyadan, bilgi);
+async function eachItem(url, fn, kopyadan, cfg) {
+  const bilgi = {}, td = cfg.ag === "td" ? await SAKLI.getirTd(cfg, url, kopyadan, bilgi) : null, r = td ? td.r : await SAKLI.getir(url, () => fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) }), kopyadan, bilgi);
   if (!r.ok) throw new Error("HTTP " + r.status);
   /* Feed dosyasının sunucudaki üretim zamanı: okuma sıklığını belirlemek için kayda geçer (ek istek maliyeti yok) */
   global.__feedTazelik = { lm: r.headers.get("last-modified") || "", etag: (r.headers.get("etag") || "").slice(0, 24), age: r.headers.get("age") || "" };
   const okundu = bilgi.okundu || "";
   const dec = new TextDecoder(); let buf = "", n = 0;
-  const rd = r.body.getReader(), kopya = SAKLI.yazar(url, global.__feedTazelik, kopyadan);
+  const rd = r.body.getReader(), kopya = SAKLI.yazar(url, global.__feedTazelik, kopyadan || (td && !td.yeni), td && td.yeni);
   for (;;) {
     const { value, done } = await rd.read(); if (done) { if (!n) throw new Error("boş dosya"); await kopya.bitir(); break; }
     await kopya.ekle(value);
@@ -135,7 +136,7 @@ async function readStore(cfg, kopyadan) {
   const items = await eachItem(BASE + cfg.slug + ".xml", b => {
     if (!alanlar) alanlar = [...new Set([...b.matchAll(/<(?:g:)?([a-z_0-9]+)>/g)].map(m => m[1]))].join(" ");
     if ((MK && !MK.has(kucukTR(one(b, "brand")))) || (TI && !TI.test(one(b, "product_type")))) { elenen++; return; }
-    const ham = one(b, "link"), { u, aff: duz } = links(ham); if (!u) return;
+    const ham = one(b, "link"), { u, aff: duz } = links(ham, one(b, "urun_adresi")); if (!u) return;
     const aff = duz && cfg.linkAynen ? https(ham) : duz;   // "linkAynen": ortaklık bağlantısı feed'deki hâliyle, hiç değiştirilmeden (ReklamAction kuralı)
     const key = one(b, "item_group_id") || u;
     let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b, cs: new Map() });
@@ -147,7 +148,7 @@ async function readStore(cfg, kopyadan) {
     const renk = one(b, "color"), ad = adOku(cfg, b), im = one(b, "image_link").split(/[?#]/)[0].replace(/^.*\//, ""), kk = cfg.renkKodu ? one(b, cfg.renkKodu) : "", ck = renk + "|" + ad + "|" + im + "|" + kk;
     let cs = g.cs.get(ck); if (!cs) g.cs.set(ck, cs = { b, renk, ad, im, kk });
     g.v.push({ u, aff, cs, old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: renk, stock: /^in[ _]stock$/i.test(one(b, "availability")), gt: AYNI.barkod(one(b, "gtin")) });
-  }, kopyadan);
+  }, kopyadan, cfg);
   const rows = [], prices = {}, KD = { n: 0, celiski: 0, ornek: [], yok: {} };   // KD: kategori denetimi (haftalık: tools/denetim.js --hafta)
   /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat): her renk
      AYRI ürün olur — kendi adı, fotoğrafları, bedenleri, stoğu ve fiyatıyla — ve aynı model kimliğini (md) taşır;

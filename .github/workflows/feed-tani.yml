@@ -56,7 +56,8 @@ jobs:
       - env:
           TRADEDOUBLER_TOKEN: ${{ secrets.TRADEDOUBLER_TOKEN }}
           TD: ${{ inputs.td }}
-        run: node tools/feed/td-tani.js $TD
+          DOKUM: ${{ inputs.dokum }}
+        run: (command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null 2>&1 || true); node tools/feed/td-tani.js $TD
   kargo:
     if: ${{ inputs.kargo == '1' && inputs.td == '' }}
     runs-on: ubuntu-latest
@@ -81,6 +82,7 @@ jobs:
         if: ${{ inputs.deneme == '1' && inputs.stok != '1' }}
         env:
           FEED_BASE: ${{ secrets.FEED_BASE }}
+          TRADEDOUBLER_TOKEN: ${{ secrets.TRADEDOUBLER_TOKEN }}
           HISTORY_FILE: /tmp/history.json
           BEDEN_FILE: /tmp/beden.json
           DUSEN_FILE: /tmp/dusenler.json

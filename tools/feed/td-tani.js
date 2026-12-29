@@ -29,6 +29,14 @@ function say(P) {
   for (const [k, m] of S) yaz("· " + k + " [" + m.size + "]: " + [...m].sort((a, b) => b[1] - a[1]).slice(0, 90).map(a => a[0] + " (" + a[1] + ")").join(" | "));
   orn.forEach(o => yaz("  indirim: " + o));
 }
+/* DOKUM=1: hattın okuyacağı satırlar (açıklamasız, tek fotoğraflı) sıkıştırılıp günlüğe yazılır, kategori ve ad kuralları elde denenir; fotoğraf sunucusu bize açık mı, dosya ne kadar */
+async function dokum(id, P) {
+  const { satir } = require("./tradedoubler.js"), x = P.map(satir).join("").replace(/<g:description>[^<]*<\/g:description>/g, "").replace(/(<g:additional_image_link>[^<]*<\/g:additional_image_link>)+/g, "").replace(/click\?[^<]*/g, "click?x");
+  const b = require("zlib").brotliCompressSync(Buffer.from(x)).toString("base64"); for (let i = 0; i < b.length; i += 8000) console.log("DOKUM" + id + " " + b.slice(i, i + 8000));
+  const sec = [/static/, /adsmurai/].flatMap(re => P.filter(y => re.test((y.productImage || {}).url)).filter((y, i) => i % 400 === 5).slice(0, 3)), fs = require("fs"), { execFileSync } = require("child_process"); let k = 0;
+  for (const y of sec) for (const ek of /static/.test(y.productImage.url) ? ["", "&w=750"] : [""]) { try { const r = await fetch(y.productImage.url + ek, { headers: { "User-Agent": "DipbuBot/1.0 (+https://dipbu.app)" }, signal: AbortSignal.timeout(20000) }), v = Buffer.from(await r.arrayBuffer()); yaz("foto " + r.status + " " + r.headers.get("content-type") + " " + v.length + " " + y.productImage.url + ek);
+    if (r.ok) { fs.writeFileSync("/tmp/f", v); let bil = ""; try { bil = execFileSync("identify", ["/tmp/f"], { encoding: "utf8" }).slice(0, 80); execFileSync("convert", ["/tmp/f[0]", "-resize", "260x", "-quality", "60", "/tmp/f.jpg"]); console.log("FOTO" + (k++) + " " + fs.readFileSync("/tmp/f.jpg").toString("base64")); } catch (e) { bil = "ölçülemedi"; } yaz("   " + bil); } } catch (e) { yaz("foto " + e.message); } }
+}
 (async () => {
   let hata = 0;
   try { const j = await al("productFeeds.json"); for (const f of j.feeds || []) if ((f.programs || []).length && f.active) yaz("FEED " + f.feedId + " " + f.name + " · " + f.numberOfProducts + " · " + new Date(f.lastModifiedTime).toISOString() + " · " + (f.programs || []).map(p => p.programId + " " + p.name).join(", ").slice(0, 80)); } catch (e) { yaz("feed listesi: " + e.message); }
@@ -39,8 +47,8 @@ function say(P) {
       let P = null;
       for (let i = 0; i < 4 && !P; i++) { try { P = (await al("productsUnlimited.json;fid=" + id + ";sourceproducturl=true")).products; } catch (e) { yaz("tam dosya " + (i + 1) + ". deneme: " + e.message); if (/HTTP (403|429|400)/.test(e.message)) break; await bekle(20000); } }
       if (!P) { P = []; for (let s = 1; s <= 30; s++) { const x = await al("products.json;fid=" + id + ";page=" + s + ";pageSize=1000;limit=" + (s + 1) * 1000 + ";sourceproducturl=true").catch(e => { yaz("sayfa " + s + ": " + e.message); return {}; }), l = x.products || []; P.push(...l); if (l.length < 1000) break; } yaz("sayfa sayfa okunan: " + P.length + ", ayrı satır " + new Set(P.map(x => x.offers[0].sourceProductId)).size); }
-      if (P.length) { try { yaz("son güncelleme: " + JSON.stringify(await al("productsUnlimited/lastUpdated.json;fid=" + id)).slice(0, 300)); } catch (e) { yaz("son güncelleme: " + e.message); } say(P); }
+      if (P.length) { try { yaz("son güncelleme: " + JSON.stringify(await al("productsUnlimited/lastUpdated.json;fid=" + id)).slice(0, 300)); } catch (e) { yaz("son güncelleme: " + e.message); } say(P); if (process.env.DOKUM) await dokum(id, P); }
     } catch (e) { hata = 1; yaz("HATA: " + e.message); }
   }
-  process.exit(hata);
+  process.exitCode = hata;
 })();
