@@ -28,6 +28,38 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   const kucuk = x => String(x).toLocaleLowerCase("tr"), araYaz = async t => { await dokun(p, "#pq"); await p.js("document.getElementById('pq').select()"); await p.gonder("Input.insertText", { text: t }); };
   await kap();
 
+  // 290 son hâli: kısa sözcükle arama, tek bedeni kalan ürün, AI kombininde bedenlerin tek kişiye uyması
+  await bol("290 kelime", async () => {
+    for (const [h, ad, m, yanlis, dogru] of [["#/marka/koton", "Koton", "siyah bot", /botan|botneck/i, null], ["#/", "ana sayfa", "siyah bot", /botan|botneck|bottle/i, /bot/i], ["#/urun/elbise?k=all", "elbise", "siyah bot", /botan|botneck/i, null], ["#/", "ana sayfa", "takı", /takım/i, null], ["#/", "ana sayfa", "mont", /montana|montauk|montaire/i, /mont/i], ["#/", "ana sayfa", "pantol", null, /pantolon|jean|chino/i]]) {
+      await git("#/favoriler"); await git(h, KART); await bekle(1200); await parmak(p, "#pq"); await bekle(900); await p.gonder("Input.insertText", { text: m }); await kadar(async () => (await say("#pres .pcard")) > 0, 15000); await bekle(3000); await klavyeKapat();
+      const l = JSON.parse(await p.js(`JSON.stringify([...document.querySelectorAll("#pres .pcard .pn")].map(e=>e.textContent))`)), k = yanlis ? l.filter(x => yanlis.test(x) && !/\bbot(u|lar|ları)?\b|\btakı(sı|lar)?\b|\bmont(u|lar|ları)?\b/i.test(x)) : []; await ekran("290s-" + (ad + "-" + m).replace(/\W+/g, "-"));
+      ok("290 kelime: \"" + m + "\" (" + ad + ") yalnız o sözcüğü getirir", l.length > 3 && !k.length && (!dogru || l.slice(0, 10).filter(x => dogru.test(x)).length >= 6), l.length + " ürün · yanlış: " + (k.slice(0, 3).join(", ") || "yok") + " · ilk: " + l.slice(0, 4).join(" | "));
+    }
+    await git("#/", KART);
+  });
+  await bol("290 tek beden", async () => {
+    const l = JSON.parse(await p.js(`JSON.stringify((()=>{const o=[];for(const s of ["koton","puma","gap","hotic"]){const x=DEALS.find(x=>x.s===s&&x.sz&&x.sz.length===1&&/^[A-Z0-9]{1,4}$/.test(x.sz[0])&&!/^(STD|STND)$/.test(x.sz[0]));x&&o.push([s,x.id,x.sz[0],x.n,x.u])}return o})())`)); ok("290 tek beden: denenecek ürün bulundu", l.length >= 2, l.length + "");
+    for (const [s, id, sz, n, u] of l) {
+      await p.js("localStorage.removeItem('ir-cart')"); await git("#/dipbu?p=" + id); await kadar(() => say("[data-item-add]"), 20000); await bekle(2000); const d = await p.js("((document.querySelector('[data-item-add]')||{}).innerText||'').replace(/\\s+/g,' ').trim()"), g = JSON.parse(await p.js(`JSON.stringify((()=>{const e=document.querySelector("[data-item-add]");if(!e)return null;const r=e.getBoundingClientRect();return {sol:r.left,sag:r.right,alt:r.bottom,h:innerHeight,w:innerWidth,tas:e.scrollWidth>e.clientWidth+1}})())`)); await ekran("290t-" + s);
+      ok("290 tek beden (" + s + "): düğmede hangi beden olduğu yazar, sığar", new RegExp("(^|\\s)" + sz + "$").test(d) && !!g && !g.tas && g.sag <= g.w && g.alt <= g.h, sz + " · düğme: " + d + " · " + J(g));
+      await parmak(p, "[data-item-add]"); await bekle(1800); await kap(); await git("#/sepet"); await kadar(() => say("#app .crow"), 10000); await bekle(1200); const c = (await yaz()).slice(0, 400); ok("290 tek beden (" + s + "): sepete o beden girer", await say("#app .crow") > 0 && new RegExp("(Beden|Numara)\\s+" + sz + "(\\s|$)").test(c), c.slice(0, 200));
+      const r = "#app .crow"; for (let i = 0; i < 4 && await say(r); i++) { if (!await dokun(p, "#app .crow [data-cart-del]")) break; await bekle(1200); }
+    }
+    await git("#/", KART);
+  });
+  await bol("290 bedenler", async () => {
+    // Deneme kancası yalnız ölçmek için alınır, hemen bırakılır: uygulama gerçekteki gibi rastgele seçer ve yapay zekâya sorar
+    await p.gonder("Page.enable"); const kanca = await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: "window.DIPBU_TEST={};" }); await p.gonder("Page.reload"); await bekle(6000); await kadar(() => say(KART), 30000); await p.js("window.__T=window.DIPBU_TEST;delete window.DIPBU_TEST;0"); await p.gonder("Page.removeScriptToEvaluateOnNewDocument", { identifier: kanca.identifier });
+    const kutu = "[data-aiform] textarea,[data-aiform] input", kisi = () => p.js("(()=>{for(const k in __T){const f=__T[k];if(f&&typeof f.ortakBeden==='function')return f.ortakBeden()}return typeof __T.ortakBeden==='function'?__T.ortakBeden():'kanca yok'})()");
+    const bitti = () => kadar(() => say(".pano [data-kssepet]"), 45000, 200), parca = async () => JSON.parse(await p.js(`JSON.stringify([...document.querySelectorAll(".pano .ks")].filter(e=>e.getClientRects().length).map(e=>{const u=(e.querySelector("[data-pu]")||{dataset:{}}).dataset.pu||"",x=(window.DEALS||[]).concat(...Object.values(window.KATALOG||{}).map(d=>d._x||[])).find(x=>x.u===u)||{};return {u,y:(x.n||e.innerText).replace(/\\s+/g," ").trim().slice(0,45),b:(x.sz||[]).join(","),f:x.eff||x.now||0}}))`)), yazi = l => l.map(x => x.y + " [" + x.b + "]").join(" · ");
+    for (const [t, kim, butce] of [["kadın için kışlık kombin", "kadin", 0], ["erkek için montlu kombin", "erkek", 0], ["kadın için ofis kombini", "kadin", 0], ["erkek için günlük kombin, 3000 TL altı", "erkek", 3000], ["kadın için kabanlı kombin 5000 TL bütçem var", "kadin", 5000]]) {
+      await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await kadar(async () => !await say("[data-aiyeni]"), 10000); await bekle(800); } await dokun(p, kutu); await bekle(1000); await p.js(`document.querySelector(${J(kutu)}).focus()`); await p.gonder("Input.insertText", { text: t }); await bekle(400); await dokun(p, "[data-aiform] [type=submit]");
+      await kadar(async () => await say("[data-kurkim]") || await say(".pano"), 30000, 100); if (await say("[data-kurkim]")) await dokun(p, `[data-kurkim=${kim}]`); await bitti(); await bekle(4000); await klavyeKapat();
+      const bak = async ad => { const l = await parca(), k = await kisi(), top = await p.js("((document.querySelector('.pano-top b')||{}).textContent||'').replace(/[^\\d.,]/g,'')"), tl = parseFloat(top.replace(/\./g, "").replace(",", ".")); await ekran("290b-" + (t.slice(0, 22) + "-" + ad).replace(/\W+/g, "-")); ok("290 bedenler: \"" + t + "\" (" + ad + ") giysiler tek kişiye uyar", l.length >= 3 && typeof k === "number" && k > 0, "uyan kişi " + k + " · " + yazi(l)); if (butce) ok("290 bedenler: \"" + t + "\" (" + ad + ") bütçeyi aşmaz", tl > 0 && tl <= butce, top + " / " + butce); return l; };
+      let o = await bak("ilk"); for (let i = 1; i <= 3; i++) { await dokun(p, "[data-kskaristir]"); await bekle(2800); o = await bak("Karıştır " + i); }
+    }
+    await git("#/", KART);
+  });
   await bol("arama", async () => {
     await git("#/", KART); await araYaz("siyah elbise");
     const k = await kadar(async () => { const l = await kartlar(); return l.length > 3 && l.slice(0, 6).every(x => /siyah/.test(kucuk(x))) ? l : null; }, 15000); await ekran("01-arama");
@@ -152,6 +184,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     await p.js(FOTO_IZ); await git("#/kombin"); await dokun(p, "#app [data-foto]"); await bekle(1800); ekrandaDokun("Fotoğraflardan seç"); await bekle(3500); await foto("g-22-galeri"); const s = fotoSec(); await bekle(2500); await fotoIz(); if (s && !await say("#sheet [data-foto-izin]")) fotoGunluk();
     if (s) { ok("fotoğraf yapay zekâya gitmeden izin sorulur", await say("#sheet [data-foto-izin]") > 0); await foto("g-22b-foto-izni"); await dokun(p, "#sheet [data-foto-izin]"); await bekle(1500); }
     const bak = () => kadar(async () => (await say("#app [data-pu]")) > 1 || /çözümlenemedi/.test(await yaz()), 90000, 1000); let t0 = Date.now(); if (s) await bak(); if (s && /çözümlenemedi/.test(await yaz())) { console.log("    çözümleme yetişmedi, kullanıcı gibi yeniden denenir"); await yaziyaDokun("#app button", "^Yeniden dene"); t0 = Date.now(); await bak(); } console.log("    fotoğraf çözümleme: " + Math.round((Date.now() - t0) / 1000) + " sn"); const r = s && (await say("#app [data-pu]")) > 1; await bekle(2000); await ekran("23-fotograftan"); ok("fotoğraftan kombin: galeriden seçilen fotoğraf parçalara ayrılır, ürün bulunur", r, (await yaz()).slice(0, 240));
+    if (r) { const x = JSON.parse(await p.js(`JSON.stringify((x=>x&&{u:x.u,n:x.n})(DEALS.find(x=>x.s==="koton"&&x.p==="elbise"&&/^20/.test(String(x.img).replace(/^https?:.*?products\\//,"")))))`)), l = JSON.parse(await p.js(`JSON.stringify([...new Set([...document.querySelectorAll("#app [data-pu]")].map(e=>e.dataset.pu))])`)); ok("290 fotoğraf: Koton ürününün kendi fotoğrafıyla o ürün bulunur", !!x && l.includes(x.u), J(x) + " · sırası " + (x ? l.indexOf(x.u) + 1 : 0) + "/" + l.length + " · " + (await yaz()).slice(0, 500)); }
   });
   // Her seferinde yeni bir fotoğraf seçilir: Android galerisi ilk verişte değişiklik saatini oynatıyor, dosya okunamıyordu
   if (fotoSec) await bol("fotoğraf tekrar", async () => {
