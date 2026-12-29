@@ -974,7 +974,7 @@ window.DIPBU_DRV = function (CFG) {
     var sec = y.filter(function (v) { return y.some(function (t) { return t.length > 8 && t !== v && fold(t) + " " + fold(v) === ad; }); });
     if (sec.length !== 1) return "";
     var k = sec[0].split(" "), b = k.pop();
-    if (!/^(\d?X{0,4}[SL]|M|[2-6]\d)$/i.test(b) || /\d/.test(k[k.length - 1] || "")) return "";
+    if (!/^((\d?X{0,4}[SL]|M)([-\/](\d?X{0,4}[SL]|M))?|[2-6]\d)$/i.test(b) || /\d/.test(k[k.length - 1] || "")) return "";
     return b;
   }
   function sepetBedenleri(it, st) {
