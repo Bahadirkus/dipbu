@@ -139,6 +139,7 @@ function adDuzelt(catOf, n, pt, p, bd) {
   return p === "malzeme" && /^kaleci eldiveni$/.test(kucuk(son)) && giysi(catOf(s)) && eldivenNo(bd) ? n.slice(0, i) + son + n.slice(i + s.length) : n;
 }
 const ZAYIF = new RegExp(`(?<![${HARF}])(knit|denim)(?![${HARF}])`, "gi");
+const KOT_UST = new RegExp(`${S0}(jean|denim|kot) (top|üstü?)$`);
 function kategori(catOf, cfg, n, pt, bd) {
   const son = pt[pt.length - 1] || "", yol = kucuk(pt.join(" > "));
   /* Mağazanın ana bölümü "Saat" ise ürün saattir; adındaki sözcük ("Kol Saati ve Cüzdan Seti", "Classic Oxford")
@@ -165,6 +166,8 @@ function kategori(catOf, cfg, n, pt, bd) {
      ayak bilekliği koruyucudur. Takı satan mağazanın bilekliği takı kalır. */
   if (p === "taki" && /bilekli[kğ]i?/.test(kucuk(n)) && (cfg.spor || /(?<![a-zçğıöşü])(antrenman|basketbol|tenis|tennis|futbol|koşu|spor) bilekli[kğ]/.test(kucuk(n)))) return /(ayak bilekli[kğ]|ankle)/.test(kucuk(n)) ? "malzeme" : "aksesuar";
   if (p === "aksesuar" && /jartiyer/.test(kucuk(n))) return "icgiyim";   // "Jartiyer Kemeri" [Külot]
+  // Kot kumaştan erkek üstü ("ERKEK JEAN TOP") bluz ya da tişört değil, kot gömlek gibi giyilen dokuma üsttür
+  if (/^(bluz|tisort)$/.test(p) && KOT_UST.test(kucuk(n).trim()) && /(?<![a-zçğıöşü])erkek(?! çocuk)/.test(kucuk(n) + " " + yol)) return "gomlek";
   const yp = catOf(son);
   if (yp && yp !== p && ((/^(çanta|cüzdan|atkı|şal)$/.test(kucuk(son).trim()) && (GIYIM.test(p) || p === "mont")) || (/ ve |&| - |-[a-zçğıöşü]+ se?t/.test(kucuk(n)) && /(?<![a-zçğıöşü])(set|seti|takım|takımı)(?![a-zçğıöşü])/.test(kucuk(n)) && (GIYIM.test(yp) || yp === "pijama") && /^(corap|aksesuar)$/.test(p)))) return yp;
   // Mağaza uyku giyimi diyorsa adında "Tişört Pantolon Takım" yazan ürün pijamadır (Dagi, M&S, GAP)

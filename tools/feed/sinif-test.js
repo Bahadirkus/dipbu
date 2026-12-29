@@ -103,6 +103,13 @@ K("Kadın Suni Kürk Mont Crop Uzun Kollu Düğmeli Cepli", "KADIN > Giyim > Mon
 K("Kadın Uzun Kollu Tişört Crop Bisiklet Yaka", "KADIN > Giyim > Tişört", "tisort");
 K("Lacivert Gingham Denim Crop Shell Kolsuz Üst", "Kadın > Bluz", "bluz");
 K("Kadın Triko Crop Top", "KADIN > Giyim > Bluz", "bluz");
+// Kot kumaştan üst pantolon değildir: Jeanslab "JEAN TOP" pantolon sayılıyor, yapay zekâ kombinine pantolon yerine kot üstü geliyordu (29 Aralık 2026)
+for (const [n, yol, p] of [
+  ["JEAN TOP", "KADIN > GİYİM > TOP", "bluz"], ["JEAN TOP", "KADIN > GİYİM > JEAN", "bluz"], ["MAVİ KADIN JEAN TOP", "", "bluz"], ["Kadın Denim Top", "Kadın > Jean", "bluz"], ["Kadın Mavi Kot Üst", "Kadın > Giyim", "bluz"], ["Jean Üstü", "KADIN > GİYİM", "bluz"],
+  ["Saf Pamuklu Denim Bandeau Top", "KADIN > Giyim > Bluz", "bluz"], ["ANTRASİT ERKEK JEAN TOP", "", "gomlek"], ["JEAN TOP", "ERKEK > GİYİM > TOP", "gomlek"], ["Erkek Çocuk Denim Top", "Çocuk > Giyim", "bluz"],
+  // Aynı sözcüklerle pantolon ve öteki türler yerinde kalır
+  ["MAVİ KADIN JEAN", "KADIN > GİYİM > JEAN", "pantolon"], ["Kadın Mavi Jean Pantolon", "Kadın > Jean", "pantolon"], ["Kadın Pamuklu İspanyol Paça Crop Jean Pantolon - Kick Flare Jeans", "KADIN > Giyim > Jean", "pantolon"], ["501 Crop Kadın Mavi Jean", "Kadın > Jean", "pantolon"], ["JEAN CEKET", "KADIN > GİYİM > CEKET", "ceket"], ["Yelek, Üst ve Jean Pantolon Takımı", "Bebek > Giyim", "pantolon"], ["Kadın Jean Topuklu Çizme", "Kadın > Ayakkabı", "bot"]
+]) K(n, yol, p);
 K("Kalp Desenli Bebek Elbise ve Külotlu Çorap Seti", "ÇOCUK ve BEBEK > Bebek (0-2 Yaş) > Elbise", "elbise");
 K("PUFFER REPORTER", "ERKEK > ÇANTA > ÇANTA", "canta");
 K("Cars Pamuklu Şapka", "ÇOCUK > Ayakkabı & Aksesuar", "aksesuar");
