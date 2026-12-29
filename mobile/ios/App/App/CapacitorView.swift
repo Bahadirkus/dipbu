@@ -265,7 +265,7 @@ public class StoreCartPlugin: CAPPlugin, CAPBridgedPlugin {
         // Bağlantıdaki {…} yer tutucuları iOS 16'da adres sayılmıyor: tarayıcının yaptığı gibi kodlanır, başka bir şeyi değişmez
         if let e = call.getString("entry"), let u = URL(string: e.replacingOccurrences(of: "{", with: "%7B").replacingOccurrences(of: "}", with: "%7D")), u.scheme == "https" { entryURL = u }
         // cover: hazırlık ekranının en uzun kalacağı süre (saniye). Ürünleri tek tek açan mağazalarda uzun tutulur.
-        let coverMax = min(max(call.getDouble("cover") ?? 45, 20), 480)
+        let coverMax = min(max(call.getDouble("cover") ?? 45, 20), 180)
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let top = self.bridge?.viewController else { call.reject("Ekran açılamadı"); return }
             if self.shown != nil { call.reject("Mağaza ekranı zaten açık"); return }
@@ -470,16 +470,11 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     private func kapakSuresi() {
         kapakNo += 1
         kapakDoldu = false
-        kapakBak(kapakNo, coverMax, min(coverMax, 480 - coverMax))
-    }
-
-    // Süre dolduğunda akış hâlâ ilerliyorsa (yavaş internet) yarıda kesilmez: en çok bir o kadar daha, toplam 480 saniyeyi geçmeden beklenir
-    private func kapakBak(_ no: Int, _ sure: TimeInterval, _ uzatma: TimeInterval) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + sure) { [weak self] in
+        let no = kapakNo
+        DispatchQueue.main.asyncAfter(deadline: .now() + coverMax) { [weak self] in
             guard let self = self, !self.closed, no == self.kapakNo, !self.cover.isHidden, self.devamNo == 0 else { return }
             if self.phase == 0 { self.kapakDoldu = true; if self.hataKutu.isHidden { self.hataGoster("Sayfa geç açılıyor", 0, nil) }; return }
             if !self.hataKutu.isHidden { return }
-            if self.phase == 2, uzatma >= 15, Date().timeIntervalSince(self.sonHareket) < 30 { self.kayit("sure uzatildi"); self.kapakBak(no, 15, uzatma - 15); return }
             self.stopBot()
             self.say("Kalan adım sende")
             self.uncover()
@@ -628,9 +623,14 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         web.evaluateJavaScript("try { delete window.__dipbuStop; sessionStorage.removeItem('dipbuStop'); } catch (e) {}") { [weak self] _, _ in
             guard let self = self, !self.closed, self.phase == 2 else { return }
             self.runFill()
-            // İlerleme olmadan 60 saniye geçerse kullanıcıya bırakılır
-            self.sonHareket = Date()
-            self.hareketBak(self.loadGen, self.devamNo, 60)
+            // Yeni sayfa açılmadan 60 saniye geçerse kullanıcıya bırakılır
+            let gen = self.loadGen, no = self.devamNo
+            DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
+                guard let self = self, !self.closed, gen == self.loadGen, no == self.devamNo, self.phase == 2 else { return }
+                self.stopBot()
+                self.say("Kalan adım sende")
+                self.uncover()
+            }
         }
     }
 
@@ -797,25 +797,15 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         }
     }
 
-    // Sürücüyü sayfada başlatır. Adımlar sürerken sayfa kapalı kalır; 40 saniye hiçbir ilerleme olmazsa sürücü durdurulup ekran açılır
+    // Sürücüyü sayfada başlatır. Adımlar sürerken sayfa kapalı kalır; son sayfa yüklenişinden 40 saniye sonra hâlâ bitmediyse sürücü durdurulup ekran açılır
     private func surucuBaslat() {
         let gen = loadGen
-        sonHareket = Date()
         runFill()
-        hareketBak(gen, devamNo, 40)
-    }
-
-    // İlerleme: yeni sayfanın gelmesi ya da sürücünün yeni adıma geçmesi. Yavaş internette sayfa hâlâ yükleniyorsa 75 saniye beklenir
-    // (Colin's: süre önceki sayfadan sayıldığı için geç gelen tek sayfa bütün sepeti durduruyordu). Bütün akışın sınırı kapakSuresi'dir
-    private var sonHareket = Date()
-    private func hareketBak(_ gen: Int, _ no: Int, _ sinir: TimeInterval) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-            guard let self = self, !self.closed, gen == self.loadGen, no == self.devamNo, self.phase == 2 else { return }
-            if Date().timeIntervalSince(self.sonHareket) >= (self.web.isLoading ? max(sinir, 75) : sinir) {
-                self.stopBot()
-                self.say("Kalan adım sende")
-                self.uncover()
-            } else { self.hareketBak(gen, no, sinir) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 40) { [weak self] in
+            guard let self = self, !self.closed, gen == self.loadGen, self.phase == 2 else { return }
+            self.stopBot()
+            self.say("Kalan adım sende")
+            self.uncover()
         }
     }
 
@@ -845,7 +835,6 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
         }
         let before = lastCode
         lastCode = code
-        if code != before || code == "add" { sonHareket = Date() }
         // "manual" eski sürümlerle uyum için her devirde ayrıca gönderilir; daha açıklayıcı bir ileti yazıldıysa onu ezme
         if code == "manual" && ["login", "self", "stuck", "cart", "sec", "bos"].contains(before) { lastCode = before; stopBot(); uncover(); return }
         switch code {
@@ -878,7 +867,6 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
     }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         commitNo += 1
-        sonHareket = Date()
         acikSayfa = webView.url
         adresYaz()
         odemedenCikti(webView.url)
@@ -912,9 +900,9 @@ final class StoreCartViewController: UIViewController, WKNavigationDelegate, WKU
                         self.hazirBak(nav, commitGen: commitGen, ilk: ilk)
                     }
                 }
-                else if self.phase == 2, sure >= (govde ? 25 : 12), okunuyor, self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
-                    // Belge 12 saniyedir (gövdesi gelmeye başladıysa 25 saniyedir) okunamıyor: aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
-                    self.yenidenAc += 1; self.sonHareket = Date(); self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
+                else if self.phase == 2, sure >= 12, okunuyor, self.yenidenAc < 2, let u = self.web.url, self.onStore(u) {
+                    // Belge 12 saniyedir okunamıyor (takılan bir betik): aynı adres bir kez daha açılır. Düz adres açılışıdır, form yeniden gönderilmez
+                    self.yenidenAc += 1; self.kayit("sayfa takildi, yeniden aciliyor"); self.web.load(URLRequest(url: u))
                 }
                 else { self.hazirBak(nav, commitGen: commitGen, ilk: ilk) }
             }

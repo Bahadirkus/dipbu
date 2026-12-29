@@ -56,7 +56,7 @@ KOMBİN
 • Kendinde gör: bir ürünü ya da kombini kendi avatarında gör.
 
 DİPBU PLUS VE JETON
-Uygulama ücretsizdir. Mankende gör (1 jeton) ve Kendinde gör (2 jeton) jetonla çalışır; üyelere her pazartesi ücretsiz jeton ve 1 avatar. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, her kişin için avatar ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
+Uygulama ücretsizdir. Mankende gör (1 jeton) ve Kendinde gör (2 jeton) jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton ve 1 avatar. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, her kişin için avatar ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
 Ödeme Apple hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Aboneliği App Store hesap ayarlarından yönetir ve iptal edersin.
 
 GİRİŞ İSTEĞE BAĞLI
@@ -90,7 +90,7 @@ KOMBİN
 • Kendinde gör: bir ürünü ya da kombini kendi avatarında gör.
 
 DİPBU PLUS VE JETON
-Uygulama ücretsizdir. Mankende gör (1 jeton) ve Kendinde gör (2 jeton) jetonla çalışır; üyelere her pazartesi ücretsiz jeton ve 1 avatar. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, her kişin için avatar ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
+Uygulama ücretsizdir. Mankende gör (1 jeton) ve Kendinde gör (2 jeton) jetonla çalışır; üyelere her pazartesi 3 ücretsiz jeton ve 1 avatar. Dipbu Plus aylık ya da yıllık abonelikle her ay 100 jeton, her kişin için avatar ve özel fiyat alarmı verir. Ek jeton ayrıca satın alınabilir.
 Ödeme Google Play hesabından alınır. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Aboneliği Google Play'deki Abonelikler sayfasından yönetir ve iptal edersin.
 
 GİRİŞ İSTEĞE BAĞLI

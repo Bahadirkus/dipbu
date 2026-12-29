@@ -84,9 +84,4 @@ function evOlcu(beden, ad, kat) {
   return "";
 }
 
-/* Ölçüye dikilen perde (28 Aralık 2026: Taç "Güneşlik Karartma Krem": sayfa "sana özel dikileceği" yazıyor; ölçü, pile, kanat ve astar seçtiriyor). Listedeki tutar ödenecek tutar
-   olmayabilir; ölçüsü yazmayan perde ve güneşlik gösterilmez. Addaki "Max Yükseklik : 280 cm" kumaşın sınırıdır, ölçü sayılmaz (evOlcu en × boy arar). Ölçüsü yazan ya da adı
-   "hazır" diyen perde kalır; feed ölçüyü yazmaya başlarsa ürün kendiliğinden döner. */
-const olcuyeDikilen = r => r.p === "evtekstil" && !(r.sz || []).some(Boolean) && /(?<![a-zçğıöşü])(perde(?!lik)|güneşli[kğ]|jaluzi)/.test(kucuk(r.n)) && !/(?<![a-zçğıöşü])hazır(?![a-zçğıöşü])|perde (askı|halka|toka|kanca|ray|püskül|mandal|bağ)|duş perde/.test(kucuk(r.n));
-
-module.exports = { evKat, evDisi, evOlcu, olcuyeDikilen };
+module.exports = { evKat, evDisi, evOlcu };

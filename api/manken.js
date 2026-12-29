@@ -30,7 +30,6 @@ import { mankenUsd, manken9Usd, metinUsd } from "./maliyet.js";
 import * as DEN from "./denetim.js"; import { cagir, yanit } from "./yapay.js";
 import { kendindeUcu } from "./avatar.js";
 import { yuzNakli } from "./yuz-nakil.js";
-import { izsiz } from "./avatar-iz.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
 import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi, ayakKaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
@@ -518,8 +517,6 @@ export class Manken extends DurableObject {
   async gkHarca(usd) { const v = ((await this.ctx.storage.get("usd")) || 0) + (usd || 0); if (usd) await this.ctx.storage.put("usd", v); return v; }
   async gkYaz(k) { await this.ctx.storage.put("d|" + k.gun + "|" + k.cins + "|" + k.anahtar, k); const son = "d|" + new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10), e = [...(await this.ctx.storage.list({ prefix: "d|", end: son })).keys()]; if (e.length) await this.ctx.storage.delete(e.slice(0, 100)); return true; }
   async gkSon(l) { if (l) await this.ctx.storage.put("son", { at: Date.now(), l }); return (await this.ctx.storage.get("son")) || null; }   // son turun sonucu
-  // Cevap alınamayan denemeler: { "<cins>|<anahtar>": { n, ne } }; yalnız o günün kaydı tutulur
-  async gkHata(gun, k, ne) { let h = (await this.ctx.storage.get("hata")) || {}; if (h.gun !== gun) h = { gun, l: {} }; if (k) { const e = h.l[k] || { n: 0 }; h.l[k] = { n: e.n + 1, ne: String(ne || "").slice(0, 80) }; await this.ctx.storage.put("hata", h); } return h.l; }
   async gkListe() { return [...(await this.ctx.storage.list({ prefix: "d|" })).values()]; }
   async kullanilan() { return (await this.ctx.storage.get("kul")) || null; }
   // Manken (taban): bir kez üretilir, sonra hep aynı görsel
@@ -564,7 +561,7 @@ export class Manken extends DurableObject {
           let cz; const renk = u => { try { if (u.rol === "ust" && l.some(y => y.rol === "dis" || y.rol === "ceket")) return false;
             if (!urunR.has(u)) { const p = P.findIndex(x => x.includes(u)), h = hucreYeri(panoB[p], P[p].length, P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); urunR.set(u, kes(coz(h.b), h.x, h.y, h.w, h.h).px); }
             cz = cz || coz(veri); return u.rol === "ayak" ? ayakKaydi(urunR.get(u), cz) : kaydi(renkOlc(urunR.get(u), bolge(cz, yer(u.rol)).px, u.rol)); } catch (e) { return false; } };
-          const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu, renk); if (!fark) { o.durum = "hata"; o.ayrinti = "denetim cevap vermedi"; continue; }
+          const fark = await DEN.denetle(l, T, adres(veri, "image/jpeg"), yakin, sorgu, renk); if (!fark) { o.durum = "hata"; continue; }
           o.fark = fark; if (fark.length) { o.durum = "red"; continue; }
           await sakla(veri); return o;
         }
@@ -615,7 +612,6 @@ export class Manken extends DurableObject {
             await sayac.say({ ucretsiz: fren ? deneme : 0 }); return { ok: false, durum: 503, usd, uymadi: 1, hata: UYMADI(istek.tek) }; }
         }
         if (istek.taban && !P.flat().some(u => u.rol === "sapka")) { const n = yuzNakli(istek.taban, veri); veri = n.veri; nk = n.r.ok ? Math.round(n.r.v * 100) / 100 : n.r.neden; }   // Kendinde gör: yüz avatarın kendisi (yuz-nakil.js)
-        else if (istek.taban) veri = izsiz(veri);
         const kul = P.flat().map(u => u.img);
         await this.ctx.storage.put({ img: tampon(veri), tip: "image/jpeg", at: Date.now(), kul });
         await sayac.say({ gorsel: 1, ucretsiz: fren ? deneme : 0 });
@@ -642,27 +638,19 @@ export class Manken extends DurableObject {
    kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymazsa "red" yazılır ve sıradaki yedek (V.yedek) denenir; ilk uyanda durulur. Uyan yedekse ya da
    hepsi uymadıysa "yayin" döner: site yeniden yayınlanır (api/guncelleme.js gkYayinTik), tools/gunun-kombini.js GET /manken/gk.json'dan okuyup uyanı günün kombini yapar ya da
    yenilerini kurar; bir gün için en çok GK_KOMBIN kombin denenir. Onaylanan görsel gün boyu kalır. Kişinin hakkından düşmez. Günde en çok GK_GUNLUK görsel ve butce(). */
-const GK_DENEME = 2, GK_KOMBIN = 8, GK_GUNLUK = 20, GK_HATA = 2, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
-// Onaylandıktan sonra göz kontrolünde ürüne benzemediği görülen görseller: bir kez kaldırılır (yönetimdeki "Değiştir" ile aynı yol), o gün yedeğe geçilir
-const GK_KALDIR = ["37b5f4e8e946b0164e437250b076fd99"];   // 29 Aralık 2026 kadın: loafer kızıl kahve, kısa paça jean uzun çizildi
-export async function gkMankenUret(env, kaynak, kaldir = GK_KALDIR) {
+const GK_DENEME = 2, GK_KOMBIN = 8, GK_GUNLUK = 20, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
+export async function gkMankenUret(env, kaynak) {
   if (!env.MANKEN || !env.IMAGES) return { atlandi: "manken kapalı" };
   const tr = t => new Date(t + 3 * 3600e3).toISOString().slice(0, 10), bugun = tr(Date.now());
   let V; try {
     const r = await fetch((kaynak || "https://dipbu.app/data/gunun-kombini.js") + "?v=" + Date.now(), { cf: { cacheTtl: 0 } });
     const t = await r.text(), i = t.indexOf("{"), j = t.lastIndexOf("}"); V = JSON.parse(t.slice(i, j + 1));
   } catch (e) { return { hata: "günün kombini okunamadı: " + String((e && e.message) || e).slice(0, 120) }; }
-  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), gun = bugun, sonuc = []; let yayin = "";
-  for (const k of await D.gkListe()) if (k.gun === gun && k.durum === "ok" && kaldir.includes(k.anahtar)) await gkYonetim(env, k);
-  const eski = await D.gkListe();
+  const sayac = env.MANKEN.get(env.MANKEN.idFromName("gk-sistem|" + bugun)), D = gkDen(env), gun = bugun, eski = await D.gkListe(), sonuc = []; let yayin = "";
   // Sabah olduğu hâlde bugünün kombini yayında yoksa site yeniden yayınlanır
   if (new Date(Date.now() + 3 * 3600e3).getUTCHours() >= 6 && ["kadin", "erkek"].some(c => !((V.gunler || {})[gun] || {})[c])) yayin = "kurulmadı";
   for (const cins of ["kadin", "erkek"]) { const ana = ((V.gunler || {})[gun] || {})[cins], ADAY = [ana, ...(((V.yedek || {})[gun] || {})[cins] || [])].filter(k => k && Array.isArray(k.mnk) && k.mnk.length > 1); let red = 0;
-   // Onaylı aday varsa o; yoksa GK_HATA kez cevap alınamayan aday sona kalır, sıradaki denenir (29 Aralık 2026: aynı aday her yarım saatte yeniden denenip para harcadı, kadın kombini saatlerce mankensiz kaldı)
-   const HT = await D.gkHata(gun), SIRA = []; for (const G of ADAY) { const i = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK), a = typeof i === "string" ? "" : await mankenAnahtar(i.cins, panolar(i.urunler).flat().map(u => u.img), GK_SURUM);
-    SIRA.push([eski.some(x => x.gun === gun && x.cins === cins && x.anahtar === a && x.durum === "ok" && DEN.gecerli(x.s, i.urunler.map(u => u.rol))) ? -1 : Math.floor(((HT[cins + "|" + a] || {}).n || 0) / GK_HATA), G]); }
-   SIRA.sort((a, b) => a[0] - b[0]);
-   for (const [, G] of SIRA) {
+   for (const G of ADAY) {
     const ist = mankenIstek({ cins, urunler: G.mnk }, aksIzin(env, false), env.MANKEN_AKS_EN_COK);
     if (typeof ist === "string") { sonuc.push({ gun, cins, red: ist }); continue; }
     const anahtar = await mankenAnahtar(ist.cins, panolar(ist.urunler).flat().map(u => u.img), GK_SURUM), nes = env.MANKEN.get(env.MANKEN.idFromName("k|" + anahtar));
@@ -678,8 +666,7 @@ export async function gkMankenUret(env, kaynak, kaldir = GK_KALDIR) {
     const s = await nes.gkOlustur(ist, adlar, GK_DENEME, kalan, renkler), ek = s.ekUsd + ((l.length || red) && s.deneme ? mankenUsd(4) : 0);
     if (s.deneme) await sayac.say({ gorsel: s.deneme }); await D.gkHarca(ek);
     if (s.usd) await hakTuket(env, "", { tur: "sistem", adet: s.deneme, gorsel: s.deneme, usd: s.usd });
-    if (s.durum === "hata") await D.gkHata(gun, cins + "|" + anahtar, s.ayrinti);
-    else { const P = Array.isArray(G.parcalar) ? G.parcalar : [], adr = i => (P.find(p => p.img === i) || {}).u;
+    if (s.durum !== "hata") { const P = Array.isArray(G.parcalar) ? G.parcalar : [], adr = i => (P.find(p => p.img === i) || {}).u;
       await D.gkYaz({ gun, cins, anahtar, s: DEN.SURUM, durum: s.durum, deneme: s.deneme, at: Date.now(), usd: s.usd, ad: G.baslik || "", moda: G.moda || "", cumle: G.modaCumle || "", toplam: P.reduce((t, p) => t + (+p.f || 0), 0),
         parcalar: P.map(p => ({ n: p.n, b: p.b, f: p.f, u: p.u, img: p.img })), fark: s.fark.map(f => ({ rol: f.rol, u: adr(f.img) || "", ne: f.ne })) }); }
     sonuc.push({ gun, cins, durum: s.durum, deneme: s.deneme, hata: s.ayrinti });
@@ -688,7 +675,7 @@ export async function gkMankenUret(env, kaynak, kaldir = GK_KALDIR) {
    // Hepsi uymadı: yeni kombin için hak ve para varsa site yeniden yayınlanır
    if (ADAY.length && red === ADAY.length && (await D.gkListe()).filter(x => x.gun === gun && x.cins === cins && x.durum === "red").length < GK_KOMBIN && DEN.butce(env, await D.gkHarca(0), bugun, true) >= 0.003) yayin = yayin === "yedek" ? yayin : "uymadı";
   }
-  kayit({ gk: sonuc }); await D.gkSon(sonuc.map(x => ({ gun: x.gun, cins: x.cins, sonuc: x.sinir || x.durum || x.var || "red", ...(x.hata ? { neden: String(x.hata).slice(0, 80) } : {}) })));
+  kayit({ gk: sonuc }); await D.gkSon(sonuc.map(x => ({ gun: x.gun, cins: x.cins, sonuc: x.sinir || x.durum || x.var || "red" })));
   return { sonuc, yayin };
 }
 

@@ -25,12 +25,11 @@
   Marka alanı "aff": satış ortaklığı (affiliate) linki — doluysa "Mağazaya git" bunu açar.
 */
 
-window.DATA_UPDATED = "2026-12-29";
+window.DATA_UPDATED = "2026-12-28";
 
 window.SITE = {
   name: "Dipbu",
   email: "info@dipbu.app", // iletişim e-postası — doldurulunca İletişim ve "Hata bildir" görünür
-  rizaForm: ["gap", "ms", "sportive"],   // misafir formunda açık rıza kutusu olan mağazalar: form atlanmaz, kutuyu kullanıcı görür (app.js INJ_CHECKOUT). Listeden çıkan mağazada giriş form açılmadan yapılır
   satici: { ad: "Bahadır Kuş", adres: "Yayla Mahallesi, Yozgat Blv. Bellis Kule No: 21, 06280 Keçiören/Ankara", tel: "+90 545 733 6508" }, // yasal kimlik (vergi, mersis, kep de olabilir): İletişim, Gizlilik ve Koşullar'da yazar; boş alan görünmez. T.C. kimlik no yazılmaz
   uye: { google: "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleusercontent.com", apple: "app.dipbu.web" }, // Giriş: Google web istemcisi (Google Cloud dipbu-42176) ve Apple Services ID; dönüşler dipbu-api /uye/donus/*
   ga4: "G-DDTZQGWCMH", // Google Analytics 4 ölçüm kimliği ("Dipbu web" akışı, dipbu.app@gmail.com hesabı). Yalnızca web sitesinde ve kullanıcı izin verirse yüklenir; uygulamada yüklenmez
@@ -220,16 +219,16 @@ const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL =
 
 /* KAMPANYA-BAŞ (tools/kampanya/yaz.js yazar, elle değiştirilmez) */
 window.CAMPAIGNS = [
-  {"brand":"hatemoglu","title":"Seçili ürünlerde ilk ürüne %20, sonrakilere %50 indirim","badge":"%20 + %50","pct":50,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/secili-urun-kampanyalari","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde sepette ilk ürüne %10, sonrakilere %15 indirim","badge":"%10 + %15","pct":15,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/yeni-sezon-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 gömlek alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["gomlek"],"channel":"belirsiz","src":"https://www.hatemoglu.com/gomlek-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 kazak alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["triko"],"channel":"belirsiz","src":"https://www.hatemoglu.com/kazak-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 pantolon alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["pantolon"],"channel":"belirsiz","src":"https://www.hatemoglu.com/pantolon-firsatlari-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 takım elbise alana 2.000 TL indirim","badge":"2.000 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["takim"],"channel":"belirsiz","src":"https://www.hatemoglu.com/takim-elbise-kampanyasi","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"koton","title":"Axess kartlara 6 aya varan taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["axess"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"koton","title":"QNB kartlara peşin fiyatına 6 taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["qnb"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.000 TL ve üzeri alışverişe tutara göre 100 TL ile 1.000 TL arası indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"},
-  {"brand":"saatsaat","title":"World kartla 15.000 TL ve üzeri alışverişe 3.035 TL puan (karta ait uygulamadan katılım gerekir)","badge":"3.035 TL puan","pct":0,"type":"kart","perk":["world"],"gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","start":"2026-12-01","end":"2026-12-31","checked":"2026-12-29","gor":"2026-12-29T12:31:24.392Z"}
+  {"brand":"hatemoglu","title":"Seçili ürünlerde ilk ürüne %20, sonrakilere %50 indirim","badge":"%20 + %50","pct":50,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/secili-urun-kampanyalari","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde sepette ilk ürüne %10, sonrakilere %15 indirim","badge":"%10 + %15","pct":15,"type":"indirim","gen":["erkek"],"prod":["Seçili ürünler"],"channel":"belirsiz","src":"https://www.hatemoglu.com/yeni-sezon-kampanyasi","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 gömlek alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["gomlek"],"channel":"belirsiz","src":"https://www.hatemoglu.com/gomlek-kampanyasi","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 kazak alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["triko"],"channel":"belirsiz","src":"https://www.hatemoglu.com/kazak-kampanyasi","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 pantolon alana 555 TL indirim","badge":"555 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["pantolon"],"channel":"belirsiz","src":"https://www.hatemoglu.com/pantolon-firsatlari-kampanyasi","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"hatemoglu","title":"Seçili ürünlerde 2 takım elbise alana 2.000 TL indirim","badge":"2.000 TL","pct":0,"type":"indirim","gen":["erkek"],"prod":["takim"],"channel":"belirsiz","src":"https://www.hatemoglu.com/takim-elbise-kampanyasi","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"koton","title":"Axess kartlara 6 aya varan taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["axess"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"koton","title":"QNB kartlara peşin fiyatına 6 taksit","badge":"6 taksit","pct":0,"type":"taksit","perk":["qnb"],"gen":["kadin","erkek","cocuk"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.koton.com/kampanyalarimiz","start":"2026-07-01","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.000 TL ve üzeri alışverişe tutara göre 100 TL ile 1.000 TL arası indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"},
+  {"brand":"saatsaat","title":"World kartla 15.000 TL ve üzeri alışverişe 3.035 TL puan (karta ait uygulamadan katılım gerekir)","badge":"3.035 TL puan","pct":0,"type":"kart","perk":["world"],"gen":["kadin","erkek"],"prod":["Kampanyaya dahil ürünler"],"channel":"her_ikisi","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","start":"2026-12-01","end":"2026-12-31","checked":"2026-12-28","gor":"2026-12-28T18:32:08.770Z"}
 ];
 /* KAMPANYA-SON */
 
@@ -253,11 +252,6 @@ window.TACTICS = [
    HIDDEN_BRANDS: affiliate programı onaylanana kadar sitede HİÇ görünmeyen markalar
            (kampanya, ürün, mağaza sayfası, arama). Onay gelince listeden çıkarılır.
    Bu blok dosyanın sonunda durur: aşağıdaki süzme, veriyi kullanan her yerde (site, uygulama, sayfa üretici) aynı sonucu verir. */
-/* TEK_INDIRIM: sepet indirimini yalnız bir ürüne yapan mağaza (ürün sayfasındaki "Sepette" tutarı tek ürün alınınca doğrudur). Sepette böyle birden çok ürün olunca toplam etiket fiyatıyla
-   yazılır (app.js tekIndirim: sepet ve kombinler). 1: bütün "Sepette" ürünleri; sayı: yalnız indirimi bu yüzde olanlar.
-   Hatemoğlu: 29 Aralık 2026'da iki sepette %10 tek ürüne düştü, üstüne 250 TL. Taç: "Tekli Alımda %25", ikinci üründe kampanya "2. ürüne %50" oluyor. */
-window.TEK_INDIRIM = { hatemoglu: 1, tac: 25 };
-
 // ReklamStore ortaklık (affiliate) bağlantıları: mağazaya giden her bağlantı bu takip linkinden geçer, satıştan komisyon alınır.
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
@@ -275,87 +269,4 @@ window.HIDDEN_BRANDS = Object.keys(window.BRANDS).filter(k => !window.AFF_OFFERS
   H.forEach(k => { delete W.BRANDS[k]; });
   W.CAMPAIGNS = (W.CAMPAIGNS || []).filter(c => !H.has(c.brand));
   W.TACTICS = (W.TACTICS || []).filter(t => !H.has(t.brand) && !(t.steps || []).some(s => H.has(s.b)));
-})();
-
-/* Mağazaya geçişin siteden gelen düzeltmesi (29 Aralık 2026). Bu dosya uygulamada her açılışta dipbu.app'ten okunur ve app.js'ten önce çalışır; paketteki
-   hızlı sepet betiğine (GAP, Koton, M&S, Sportive, Madame Coco) yeni sürüm beklemeden ekleme yapar.
-   Neden: Koton kotlarda bel ve boy iki ayrı seçenek ("31" ve "32"), Dipbu'da tek beden ("31/32"). Betik "31/32"yi bulamıyor, kot sepete girmeden ödemeye geçiliyordu.
-   Kopan istek de yeniden denenir.
-   Ürün bilgisindeki iki seçenek tek "beden" seçeneğine çevrilir: her beden, mağazanın o bel ve boy için yazdığı üründür (aynı renk). Eklenemeyen ürünler
-   sürücüye bırakılır (dipbuEksik), ödeme ekranında yazılır. app.js siteden gelmeye başlayınca bu parça oraya taşınır. */
-(function () {
-  const W = typeof window !== "undefined" ? window : globalThis, C = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.StoreCart;
-  const birlestir = async function (j, al) {
-    var V = j.variants || [], b = V.filter(function (v) { return /(^|_)size(_id)?$/.test(v.attribute_key) && !/secondary/.test(v.attribute_key); })[0], l = V.filter(function (v) { return /secondary_size/.test(v.attribute_key); })[0], r = V.filter(function (v) { return /colou?r/.test(v.attribute_key); })[0], p = j.product;
-    var iki = function (v) { return v && v.options && v.options.length && v.options.every(function (o) { return /^\d{2}$/.test(String(o.label).trim()); }); };
-    if (!p || !iki(b) || !iki(l)) return null;
-    var B = b.attribute_key, L = l.attribute_key, R = r && r.attribute_key, O = {}, git = [];
-    var ekle = function (x) {
-      (x.variants || []).forEach(function (v) { (v.options || []).forEach(function (o) {
-        var q = o.product, a = q && q.attributes; if (!a || a[B] == null || a[L] == null || R && a[R] !== p.attributes[R]) return;
-        var ad = a[B] + "/" + a[L], var_ = q.in_stock !== false && !(typeof q.stock === "number" && q.stock <= 0);
-        if (!O[ad]) O[ad] = { label: ad, product: q, is_selectable: var_ }; else if (O[ad].product.pk !== q.pk) O[ad].cift = 1;
-      }); });
-    };
-    ekle(j);
-    l.options.forEach(function (o) { if (o.product && o.product.pk !== p.pk && o.product.absolute_url) git.push(o.product.absolute_url); });
-    (await Promise.all(git.slice(0, 5).map(function (u) { return al(u).catch(function () { return null; }); }))).forEach(function (x) { if (x && x.product) ekle(x); });
-    return Object.assign({}, j, { variants: [{ attribute_key: "beden", options: Object.keys(O).map(function (k) { return O[k]; }).filter(function (o) { return !o.cift; }) }] });
-  };
-  /* Mağazanın bedeni başka yazışı (Sportive, 29 Aralık): "14-15 Yaş" mağazada "14-15"; "XS" mağazada boy ekiyle "XS7". Birebir ad yoksa ve tek seçenek
-     uyuyorsa o seçenek istenen adla gösterilir; betik onu ekler. Birden çok seçenek uyarsa dokunulmaz. Dönen: mağazanın yazdığı beden (yalnız boy ekliyse yazılır) */
-  const esle = function (j, sz) {
-    var N = function (v) { return String(v == null ? "" : v).toLocaleUpperCase("tr").replace(/\s+/g, "").replace(/(^|[\/-])([2-6])X(?=[SL])/g, function (m, b, n) { return b + Array(+n + 1).join("X"); }); };
-    var v = ((j && j.variants) || []).filter(function (q) { return /beden|numara|size|boy$|ebat/i.test(q.attribute_key || ""); })[0], w = N(sz), l = (v && v.options) || [];
-    if (!w || !l.length || l.some(function (o) { return N(o.label) === w; })) return null;
-    var yas = (w.match(/^(\d{1,2}(?:-\d{1,2})?)YAŞ$/) || [])[1], harf = /^(X{0,4}[SL]|M)$/.test(w);
-    if (yas && l.some(function (o) { return !/^\d{1,2}(-\d{1,2})?$/.test(N(o.label)); })) return null;      // yanında "9-12 Ay" yazan listede çıplak sayı yaş sayılmaz
-    var u = l.filter(function (o) { var t = N(o.label); return yas ? t === yas : harf && t.replace(/\d{1,2}$/, "") === w && t !== w; });
-    if (u.length !== 1) return null; var ad = String(u[0].label).trim(); u[0].label = sz; return yas ? "" : ad;
-  };
-  /* Betik çalışırken mağaza isteklerine süre sınırı ve yeniden deneme (betikte yok: tek kopan istek o ürünü eksik bırakıyordu). Okuma en çok 3 kez denenir.
-     Ekleme yanıtı gelmediyse önce sepet okunur; ürün oradaysa eklenmiş sayılır, yoksa bir kez daha eklenir: adet artmaz */
-  const kur = function (birlestir, esle, istenen) {
-    if (window.__dipbuF) return; var F = window.__dipbuF = window.fetch, H = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" };
-    var uyu = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-    var iste = function (u, o, ms) {
-      var c = window.AbortController ? new AbortController() : null, t, sinir = new Promise(function (ok, no) { t = setTimeout(function () { if (c) c.abort(); no(new Error("zaman")); }, ms); });
-      var is = F.call(window, u, Object.assign({}, o, c ? { signal: c.signal } : {})).then(function (r) { return r.text().then(function (m) { var j = null; try { j = JSON.parse(m); } catch (e) {} return { s: r.status, m: m, j: j }; }); });
-      return Promise.race([is, sinir]).then(function (x) { clearTimeout(t); return x; }, function (e) { clearTimeout(t); throw e; });
-    };
-    var gecici = function (x) { return !x || x.s >= 500 || x.s === 429 || x.s === 408; };
-    var oku = async function (u, o) { for (var k = 0, x, h; k < 3; k++) { if (k) await uyu(600 * k); x = h = null; try { x = await iste(u, o, 10000); } catch (e) { h = e; } if (!gecici(x)) return x; } if (h) throw h; return x; };
-    var yanit = function (x) { return new Response(x.m, { status: x.s, headers: { "Content-Type": "application/json" } }); };
-    var al = function (u) { return oku(String(u).split("?")[0] + "?format=json", { credentials: "same-origin", headers: H }).then(function (x) { return x.j; }); };
-    // Dipbu'da bedeni yazmayan ürünün mağazadaki tek seçeneği: gerçek bir bedense ("L", "43-46") ödeme ekranında yazılır
-    var tekBeden = function (u, j) {
-      var v = ((j && j.variants) || []).filter(function (q) { return /beden|numara|size|boy$|ebat/i.test(q.attribute_key || ""); })[0], l = v ? (v.options || []).filter(function (o) { return o.product && o.is_selectable !== false && o.in_stock !== false; }) : [];
-      if (l.length === 1 && /^((\d?X{0,4}[SL]|M)(\/(\d?X{0,4}[SL]|M))?|\d{2}([.,]5)?|\d{2}[-\/X]\d{2}|\d{1,2}(-\d{1,2})? ?(Y(AŞ)?|M|AY))$/i.test(String(l[0].label).trim())) (window.__dipbuTekB = window.__dipbuTekB || {})[u.split("?")[0]] = String(l[0].label).trim();
-    };
-    window.fetch = async function (u, o) {
-      if (typeof u !== "string") return F.apply(window, arguments);
-      if (/\?format=json$/.test(u)) { var x = await oku(u, o); try { tekBeden(u, x.j); } catch (e) {} try { var j = x.j && await birlestir(x.j, al) || x.j, yol = u.split("?")[0], sz = istenen.filter(function (i) { return i.u === yol && i.sz; });
-        sz.forEach(function (i) { var ad = esle(j, i.sz); if (ad) (window.__dipbuTekB = window.__dipbuTekB || {})[yol + "|" + i.sz] = ad; }); if (j) x.m = JSON.stringify(j); } catch (e) {} return yanit(x); }
-      if (!/\/baskets\/basket\//.test(u)) return F.apply(window, arguments);
-      if (!o || (o.method || "GET") !== "POST") return yanit(await oku(u, o));
-      var pk = null, r = null, n = 0; try { pk = JSON.parse(o.body).product; } catch (e) {}
-      for (;;) {
-        try { r = await iste(u, o, 12000); } catch (e) { r = null; }
-        if (r && r.s >= 200 && r.s < 300 && r.j && r.j.basket) return yanit(r);
-        var b = null; try { b = await oku(u.split("?")[0], { credentials: "same-origin", headers: H }); } catch (e) {}
-        var l = b && b.j && b.j.basket && b.j.basket.basketitem_set; if (l && l.some(function (i) { return i.product && i.product.pk === pk; })) return yanit(b);
-        if (!l || n++ || !gecici(r)) { if (r) return yanit(r); throw new Error("ekleme yanitsiz"); }
-      }
-    };
-  };
-  // Betiğin kendi ürün listesi (adres ve beden); okunamazsa beden eşleme yapılmaz
-  const istek = cart => { const m = cart.match(/\)\((\[\{"u":.*?\}\])\); try \{ var __j = /); try { return JSON.stringify(JSON.parse(m[1]).map(x => ({ u: x.u, sz: x.sz }))); } catch (e) { return "[]"; } };
-  const sarma = cart => "try { ['dipbuEksik', 'dipbuTek', 'dipbuFark'].forEach(function (k) { sessionStorage.removeItem(k); }); (" + kur + ")(" + birlestir + ", " + esle + ", " + istek(cart) + "); } catch (e) {} var __k = await (async function () { " + cart + "\n})(); try { if (window.__dipbuF) { window.fetch = window.__dipbuF; window.__dipbuF = null; } } catch (e) {} " +
-    "try { var __j2 = JSON.parse(__k), __t = window.__dipbuTekB || {}, __b = __j2.items.filter(function (x) { return x.ok && (x.sz ? __t[x.u + '|' + x.sz] : __t[x.u]); }).map(function (x) { return String(x.n || 'Ürün').slice(0, 46) + ': ' + (x.sz ? __t[x.u + '|' + x.sz] : __t[x.u]); }); if (__b.length) sessionStorage.setItem('dipbuTek', 'Mağazadaki beden\\n' + __b.join('\\n')); if (__j2.fark) sessionStorage.setItem('dipbuFark', __j2.fark); } catch (e) {} " +
-    "try { var __l = JSON.parse(__k).items, __y = __l.filter(function (x) { return !x.ok; }); if (__y.length && __y.length < __l.length) sessionStorage.setItem('dipbuEksik', JSON.stringify(__y.map(function (x) { return { n: x.n || '', sz: x.sz || '', err: x.err || '' }; }))); } catch (e) {} return __k;";
-  if (C && typeof C.open === "function") try {
-    const ac = C.__dipbuAsil || C.open; C.__dipbuAsil = ac;      // yeniden çalışırsa öncekinin yerine geçer
-    C.open = function (o) { try { if (o && typeof o.cart === "string" && o.cart.indexOf("?format=json") > 0) o = Object.assign({}, o, { cart: sarma(o.cart) }); } catch (e) {} return ac.call(C, o); };
-  } catch (e) {}
-  W.DIPBU_YAMA = { birlestir, sarma, esle };
 })();

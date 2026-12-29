@@ -35,7 +35,7 @@ let A; try {
   bak("oturumsuz 401, yeni hesapta liste boş", (await api("/uye/galeri", null, null, "GET")).st === 401 && (await liste(A)).length === 0);
   const m1 = await uret(A, "a"), i1 = no(m1), l1 = await liste(A);
   bak("Mankende gör sonucu kendiliğinden kaydolur: kombin, çizilen ürünler, adresler", l1.length === 1 && l1[0].id === i1 && l1[0].tur === "manken" && l1[0].k.slotlar.length === 2 && l1[0].kul.length === 2 && l1[0].k.slotlar[0].u === "https://www.koton.com/aust/", l1);
-  bak("kayıtta fiyat yok", !/[:"]999(\.\d+)?[",}]|"f"/.test(JSON.stringify(l1)));      // değer olarak aranır: saat damgasında ya da kimlikte rastlantıyla 999 geçebilir
+  bak("kayıtta fiyat yok", !/999|"f"/.test(JSON.stringify(l1)));
   const m2 = await uret(B, "a"); bak("hazır görsel başka hesapta da kaydolur (jeton harcamaz); hesaplar birbirini görmez", m2.j.yeni === false && (await liste(B)).length === 1 && (await uret(B, "b")).j.yeni === true && (await liste(B)).length === 2 && (await liste(A)).length === 1, m2);
   await uret(A, "c"); await uret(A, "a"); const l2 = await liste(A); bak("aynı görsel iki kez yazılmaz, öne gelir", l2.length === 2 && l2[0].id === i1, l2.map(x => x.k.t));
   await uret(A, "d", { gal: { k: { slotlar: "bozuk" } } }); await uret(A, "e", { gal: undefined }); await uret(A, "a", { varsa: 1 }); const buyuk = gal("f"); buyuk.k.slotlar[0].pc.x = "x".repeat(20000); const mf_ = await uret(A, "f", { gal: buyuk });

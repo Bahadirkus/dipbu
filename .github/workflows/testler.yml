@@ -23,10 +23,7 @@ jobs:
     outputs: { veri: "${{ steps.kapsam.outputs.veri }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref }}", fetch-depth: "${{ github.event_name == 'pull_request' && 2 || 1 }}" }
-      - name: Uygulama kodu değiştiyse sürüm numarası arttı mı?
-        if: github.event_name == 'pull_request'
-        run: node tools/surum-kapisi.js "HEAD^1" HEAD   # HEAD: pull request'in main ile birleşmiş hâli, HEAD^1: main
+        with: { ref: "${{ inputs.ref }}" }
       # Ürün yenilemenin başlattığı yayında: son başarılı yayından beri yalnız ürün verisi mi değişti? Öyleyse ürün, fiyat, stok ve sepetle
       # ilgisi olmayan bir test (ör. kombin önerisi) yeni fiyatları durdurmaz, yönetim sayfasında uyarı olur (tools/yayin-kapisi.js).
       # Kanıtlanamazsa, kod gönderiminde ve pull request'te bütün testler zorunludur.
@@ -76,9 +73,6 @@ jobs:
       # Ana sayfa bu küçük listeyle hemen açılır, tam liste arkadan iner.
       - name: İlk ekran listesini üret
         run: node tools/build-ilk.js
-      # Telefon uygulamasının siteden güncellenen kodu (mobile/acilis.js okur)
-      - name: Uygulama kodunu üret
-        run: node tools/uygulama-paketi.js
       # Telefondaki eski paketlerin kodu: test, bugünün listesini onunla da açar (tools/eski-surum.js)
       - name: Eski uygulama sürümlerini al
         run: |
@@ -162,5 +156,3 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
       # Tarayıcı makinede kurulu (Chrome); yalnız onu süren küçük paket iner
       - run: npm i --no-save --no-audit --no-fund playwright-core@1.63.0 && node tools/sepet-duzen-testi.js
-      # Uygulamanın kodunun siteden güncellenmesi: yarım indirme, bozuk kod, internetsiz açılış, geri dönüş (mobile/acilis.js)
-      - run: node tools/uygulama-guncelle-testi.js

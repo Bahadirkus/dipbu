@@ -23,7 +23,6 @@ import { DurableObject } from "cloudflare:workers";
 import { kimlikBul, dakikaAnahtari, defter, hakAl, hakTamam, hakGeri, hakTuket, ucretliHak, frenSiniri, avatarFreni } from "./hak.js";
 import { mankenIstek, panolar, aksIzin, tekTur, aiIsaret } from "./manken.js";
 import { giyilirRol, katalogUrun } from "./giyilir.js";
-import { izsiz } from "./avatar-iz.js";
 import { galeriYaz, galeriSatirSil } from "./galeri.js";
 
 export const MODEL_AVATAR = "@cf/black-forest-labs/flux-2-klein-9b"; // avatar oluşturma (21 Aralık 2026 kararı); Mankende/Kendinde gör 4B'de kalır (manken.js)
@@ -119,16 +118,9 @@ async function yanEkle(env, v) {
    "t|<t>"  : tek görsel (avatar ya da aday); adayda alarm silme zamanı */
 export class Avatar extends DurableObject {
   // --- görsel ---
-  async gorselYaz(veri, gecici) { await this.ctx.storage.delete("duz"); await this.ctx.storage.put("img", tampon(veri)); if (gecici) await this.ctx.storage.setAlarm(Date.now() + ADAY_SAKLA); else await this.ctx.storage.deleteAlarm(); return true; }
+  async gorselYaz(veri, gecici) { await this.ctx.storage.put("img", tampon(veri)); if (gecici) await this.ctx.storage.setAlarm(Date.now() + ADAY_SAKLA); else await this.ctx.storage.deleteAlarm(); return true; }
   async kalici() { await this.ctx.storage.deleteAlarm(); return !!(await this.ctx.storage.get("img")); }
-  // Tişörtteki dikey iz ilk okumada bir kez silinir (avatar-iz.js; ücretsiz), sonucu "duz"da kalır (0: iz yok). Önceden oluşturulmuş avatarlar da böyle düzelir;
-  // asıl görsel "img"de durur.
-  async gorsel() {
-    const v = await this.ctx.storage.get("img"); if (!v) return null;
-    let d = await this.ctx.storage.get("duz");
-    if (d === undefined) { const a = new Uint8Array(v), y = izsiz(a); d = y === a ? 0 : tampon(y); if (await this.ctx.storage.get("img")) await this.ctx.storage.put("duz", d); }   // bu sırada silindiyse geri yazılmaz
-    return new Uint8Array(d || v);
-  }
+  async gorsel() { const v = await this.ctx.storage.get("img"); return v ? new Uint8Array(v) : null; }
   async alarm() { await this.ctx.storage.deleteAll(); }
   async sil() { await this.ctx.storage.deleteAll(); return true; }
   // --- dizin ---

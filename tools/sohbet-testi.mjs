@@ -46,12 +46,6 @@ try {
   { const C = await giris("cem"), al = async () => (await api("/uye/veri", null, C, "GET")).j.veri.alarm, X = [{ id: "a_koton_g-M_k", s: "koton", b: "g:M", k: "kadin", t: 1 }];
     await api("/uye/veri", { veri: { like: [], alarm: X }, taban: 0 }, C, "PUT"); await api("/uye/veri", { veri: { like: ["u1"] }, taban: 1 }, C, "PUT"); bak("özel alarm hesapta durur; alanı bilmeyen eski sürüm yazınca silinmez", JSON.stringify(await al()) === JSON.stringify(X), await al());
     await api("/uye/veri", { veri: { like: ["u1"], alarm: [] }, taban: 2 }, C, "PUT"); bak("son özel alarm silinince hesaptan da silinir", JSON.stringify(await al()) === "[]", await al()); }
-  { const C = await giris("deniz"), oku = async t => (await api("/uye/veri", null, t || C, "GET")).j.veri, X = [{ id: "u1|M", u: "u1", sz: "M" }, { id: "u1|S", u: "u1", sz: "S" }, { id: "u2|", u: "u2" }];
-    const p = await api("/uye/veri", { veri: { like: [], sepet: X }, taban: 0 }, C, "PUT"); bak("sepetin yazıldığı uygulamaya bildirilir", p.j.sepet === 1, p.j); bak("sepet hesapta aynı sırayla durur", JSON.stringify((await oku()).sepet) === JSON.stringify(X), await oku());
-    await api("/uye/veri", { veri: { like: ["u9"] }, taban: 1 }, C, "PUT"); bak("sepet: alanı bilmeyen eski sürüm yazınca silinmez", JSON.stringify((await oku()).sepet) === JSON.stringify(X), await oku());
-    bak("sepet: başka hesap görmez", !(await oku(await giris("ece"))).sepet);
-    await api("/uye/veri", { veri: { like: ["u9"], sepet: [] }, taban: 2 }, C, "PUT"); bak("sepet boşalınca hesapta da boşalır", JSON.stringify((await oku()).sepet) === "[]");
-    await api("/uye/veri", { veri: { sepet: X }, taban: 3 }, C, "PUT"); await api("/uye/sil", {}, C); bak("hesap silinince sepet de silinir", !(await oku(await giris("deniz"))).sepet); }
   await api("/uye/veri", { veri: { like: ["u1"] }, taban: 0 }, A, "PUT"); bak("favori eşitlemesi etkilenmez", (await api("/uye/veri", null, A, "GET")).j.veri.like.join() === "u1" && no((await es(A)).yaz) === "yeni");
   bak("hesap silinince sohbetler de silinir", (await api("/uye/sil", {}, A)).st === 200 && (await api("/uye/sohbet", { surum: 0 }, A)).st === 401);
   const A2 = await giris("ayse"), r9 = await es(A2, { surum: 99 }); bak("yeniden açılan hesap boş başlar", r9.surum === 0 && !r9.yaz.length && !r9.sil.length, r9);
