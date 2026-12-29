@@ -78,6 +78,8 @@ export const mankenAnahtar = async (cins, imgs, surum) => {
 /* İsteği denetler: { cins, urunler } ya da hata metni. Fotoğrafı kullanılamayan ürün (katalog dışı sunucu) isteği bozmaz,
    yalnızca o ürün çıkar. Mankende giyim olmalı: üst, alt, tek parça ya da takımdan biri. */
 // Aynı fotoğrafın başka boyutu (mncdn mnresize, Shopify width, Puma /w/…/h/…) aynı ürün sayılır: iki kez gönderilse de bir parça
+/* Listede depodaki küçük kopyasıyla duran fotoğraf (tools/kucuk-foto.js, Pull&Bear ayakkabıları) → mağazadaki özgün adresi: maske özgün fotoğrafa göredir */
+export const asilFoto = url => { const m = /^https:\/\/dipbu\.app\/data\/gorsel\/pullbear\/[0-9a-f]{20}\.jpg\?k=(generated-images-\d+\/[\w-]+\/[\w-]+\.png)$/.exec(String(url || "")); return m ? "https://creatives-media.adsmurai.com/" + m[1] : url; };
 const gorselKimlik = a => { const b = new URL(a.toString()); b.pathname = b.pathname.replace(/^\/mnresize\/\d+\/(\d+|-)\//, "/").replace(/\/w\/\d+\/h\/\d+\//, "/"); b.searchParams.delete("width"); b.searchParams.delete("height"); return b.hostname + b.pathname + b.search; };
 /* İsteme giden ürün adı (v163): marka ve model kodları çıkar. Rakamlı ("1971", "BP3390C.330"), kısa çizgili büyük harfli
    ("D-SENT") ve tamamı büyük 2–4 harfli ("TH", "STUD") sözcükler; sözlükteki kısa Türkçe sözcükler (MAVİ, DERİ, KISA…) kalır.
@@ -102,13 +104,13 @@ export function mankenIstek(g, aks, aksEnCok, enAz = 2) {   // enAz 1: ürün sa
   const izin = new Set(aks || []), aksSinir = Math.max(0, Math.min(4, aksEnCok === undefined ? 2 : +aksEnCok || 0));
   const urunler = [], gorulen = new Set();
   for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 14) : [])) {
-    let a; try { a = new URL(String(u && u.img || "")); } catch (e) { continue; }
+    let a; try { a = new URL(asilFoto(String(u && u.img || ""))); } catch (e) { continue; }
     if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
     const tur = rol === "canta" ? cantaTuru(u.ad) : disTuru(k, u.ad);   // dış giyimin (v165) ve çantanın türü ürün adından
-    urunler.push(Object.assign({ img: a.toString(), ad: adTemizle(u.ad, u.m), k, rol }, tur ? { tur } : {}, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
+    urunler.push(Object.assign({ img: asilFoto(u.img) === u.img ? a.toString() : String(u.img), ad: adTemizle(u.ad, u.m), k, rol }, tur ? { tur } : {}, /^https:\/\/[a-z0-9.-]+$/i.test(u.o || "") ? { o: u.o } : {}));   // o: mağazanın adresi (Referer)
   }
   // Giysi, ayakkabı ve çanta en çok 6; aksesuar ayrıca (tür başına bir, izinli sırayla, en çok aksSinir)
   const giysi = urunler.filter(u => !aksMi(u.rol)).slice(0, EN_COK_URUN);
@@ -326,6 +328,7 @@ export async function depodan(url) {
 }
 // Sıra (v165): GitHub deposu (DEPO_MAGAZA) → bu Worker'ın 14 günlük deposu → mağaza (yeniden denemelerle) → "fotoğrafı alınamadı" hatası
 async function gorselAl(env, url, o) {
+  url = asilFoto(url);
   const d = await depodan(url); if (d) return new Response(d.veri, { headers: { "content-type": d.tip } });
   const nes = env && env.MANKEN ? env.MANKEN.get(env.MANKEN.idFromName("g|" + url)) : null;
   if (nes) try { const c = await nes.gorselOku(); if (c) return new Response(c.veri, { headers: { "content-type": c.tip } }); } catch (e) {}
@@ -372,7 +375,7 @@ export function tenAcik(a, h, k, rol, m) {
 }
 async function yuzPano(env, yuz, u, veri) {   // veri: ürünün fotoğrafı (yoksa alınır)
   try {
-    const m = (await maskeler(env, [u]))[0], k = yanKes(u.rol, m); if (k === null) return null;
+    const m = (await maskeler(env, [{ ...u, img: asilFoto(u.img) }]))[0], k = yanKes(u.rol, m); if (k === null) return null;
     const ham = veri || await bayt(await gorselAl(env, u.img, u.o)), b = await env.IMAGES.info(akis(ham)); if (!b || Math.abs(b.width / b.height / m.oran - 1) > 0.02) return null;
     const h = { width: 248, height: 496, fit: "pad", background: "#ffffff" };
     const v = await bayt((await env.IMAGES.input(akis(b64(BEYAZ))).draw(env.IMAGES.input(akis(yuz)).transform(h), { left: 4, top: 4 }).draw(env.IMAGES.input(akis(ham)).transform({ ...h, trim: { top: Math.round(b.height * k) } }), { left: 252, top: 4 }).output({ format: "image/jpeg", quality: 88 })).response());
@@ -388,7 +391,7 @@ async function pano(env, l, kirp, butun) {   // butun: kesilmeden, eski yol (flu
   const opt = { format: "image/jpeg", quality: 88 };
   /* Maskeli yol (24 Aralık 2026, api/maske.js): ürünün dışındaki her şey (fotoğraftaki kişi, öteki giysileri) beyaza boyanır ve ürün hücresini doldurur.
      Panoda maskesi olan bir ürün varsa pano elle dizilir; çıktı sayısı ve boyutu aynı: görsel başına maliyet ve küçültme kotası değişmez. */
-  const M = butun ? [] : await maskeler(env, l);
+  const M = butun ? [] : await maskeler(env, l.map(u => ({ ...u, img: asilFoto(u.img) })));
   if (M.some(Boolean)) { const ham = await Promise.all(r.map(bayt)); try {
     const n = r.length, ara = n > 1 ? (l.some(u => aksMi(u.rol)) ? (n === 2 ? 48 : 32) : 24) : 0, w = Math.floor((PANO - 8 - ara) / (n > 1 ? 2 : 1)), h = n > 2 ? w : PANO - 8;
     const H = await Promise.all(r.map(async (_, i) => { const veri = ham[i], hucre = { x: i % 2 ? 4 + w + ara : 4, y: i >= 2 ? 4 + h + ara : 4, w, h };
