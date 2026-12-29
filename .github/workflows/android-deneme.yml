@@ -59,6 +59,8 @@ jobs:
           [ -f android/app/google-services.json ] || echo '{"project_info":{"project_number":"1","project_id":"deneme","storage_bucket":"deneme"},"client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"app.dipbu"}},"oauth_client":[],"api_key":[{"current_key":"deneme"}],"services":{}}],"configuration_version":"1"}' > android/app/google-services.json
           node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f,"utf8"));delete c.android.includePlugins;fs.writeFileSync(f,JSON.stringify(c,null,2))'
           [ "$YALNIZ_MAGAZA" = uygulama ] && sed -i -E 's/versionCode [0-9]+/versionCode 9000/' android/app/build.gradle   # güncelleme denemesi: verilen paketten yeni olmalı
+          # güncelleme denemesinde yeni paket bu daldan derlenir: sürüm kodu sitenin sürüm numarası
+          [ "$YALNIZ_MAGAZA" = guncelleme ] && sed -i -E "s/versionCode [0-9]+/versionCode $(grep -oE 'var V ?= ?"[0-9]+' ../index.html | grep -oE '[0-9]+')/" android/app/build.gradle
           npx cap sync android && cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug assembleRelease lintVitalRelease
           ls -la app/build/outputs/apk/*/
       - name: Emülatörde dene
@@ -83,7 +85,7 @@ jobs:
           fi
           if [ "$YALNIZ_MAGAZA" = guncelleme ]; then
             BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"; keytool -genkeypair -keystore /tmp/g.jks -storepass android -alias deneme -keyalg RSA -validity 30 -dname CN=deneme
-            ham="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"; curl -sfL "$ham/106402f45daf6ac65068fe36ea46c4f7ab90091d/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; curl -sfL "$ham/5eb0a79026379d9de74a7fa8ad27d9c4d1e0e634/dipbu-imzasiz-hizali.apk" -o /tmp/yeni.apk
+            ham="https://raw.githubusercontent.com/$GITHUB_REPOSITORY"; curl -sfL "$ham/5eb0a79026379d9de74a7fa8ad27d9c4d1e0e634/dipbu-imzasiz-hizali.apk" -o /tmp/eski.apk; "$BT/zipalign" -f 4 mobile/android/app/build/outputs/apk/release/*.apk /tmp/yeni.apk
             for f in eski yeni; do "$BT/apksigner" sign --ks /tmp/g.jks --ks-pass pass:android /tmp/$f.apk; done; export ESKI=/tmp/eski.apk YENI=/tmp/yeni.apk
           fi
           adb install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk

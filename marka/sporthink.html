@@ -31,7 +31,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css?v=287">
+  <link rel="stylesheet" href="assets/style.css?v=290">
   <script>
     document.documentElement.className = "js";
     // Eski tarayıcılar için eksik işlevler; uygulama açılamazsa boş ekran yerine bağlantılı düz sayfa ve nedeni gösterilir
@@ -54,7 +54,7 @@
   <div id="app" class="app"><!--iskelet--><div class="iskelet" aria-hidden="true"><div class="isk-bar"><span class="isk-b isk-ara"></span></div><div class="isk-seg"><span class="isk-b"></span><span class="isk-b"></span></div><div class="isk-fbar"><span class="isk-b"></span><span class="isk-b"></span><span class="isk-b"></span></div><div class="isk-grid"><div class="isk-k"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div><div class="isk-k"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div><div class="isk-k"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div><div class="isk-k"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div><div class="isk-k"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div><div class="isk-k"><span class="isk-im"></span><span class="isk-s"></span><span class="isk-s kisa"></span></div></div></div><!--/iskelet--><!--seo--><div class="seo"><h1>Sporthink indirimleri</h1><p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/markalar">Markalar</a> · <a href="/magazalar">Mağazalar</a> · <a href="/dipbu">Dipbu'da buldum</a> · <a href="/hakkinda">Hakkımızda</a></p><p>Mağazanın sitesi: <a href="https://www.sporthink.com.tr" rel="nofollow noopener">sporthink.com.tr</a></p></div><!--/seo--></div>
   <noscript><p style="padding:24px;font-family:sans-serif">Dipbu'yu kullanmak için tarayıcında JavaScript'i aç.</p></noscript>
 
-  <nav class="tabbar" id="tabbar" aria-label="Ana menü">
+  <!--govde--><nav class="tabbar" id="tabbar" aria-label="Ana menü">
     <a href="/" data-tab="dipbu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="11" r="4.5"/><path d="M13.5 2.5v17"/><path d="m10 16.5 3.5 4 3.5-4"/></svg><span>Dipbu</span></a>
     <a href="/kategoriler" data-tab="kategoriler"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Kategoriler</span></a>
     <a href="/ai" data-tab="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3l4.6 1.6-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.4l-1.6-4.6A2 2 0 0 0 7.1 12.5L2.5 10.9l4.6-1.6A2 2 0 0 0 8.4 8z"/><path d="M18.5 3v4M16.5 5h4M19 16v3M17.5 17.5h3"/></svg><span>AI</span></a>
@@ -62,13 +62,13 @@
     <a href="/sepet" data-tab="sepet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg><span>Sepet</span><i class="tab-badge" id="cart-badge" hidden></i></a>
   </nav>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div><!--/govde-->
 
-  <script>
+  <script id="yukleyici">
     // Veri + uygulama yükleyici. Sitede: data/campaigns.js → app.js.
     // iOS/Android uygulamasında: en güncel veri dipbu.app'ten çekilir; internet yoksa son kopya, o da yoksa paketteki veri tarihiyle gösterilir.
     (function () {
-      var V = "287";
+      var V = "290";
       var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       function add(src, text, cb) {
         var s = document.createElement("script");
@@ -76,7 +76,10 @@
         s.src = src; s.onload = s.onerror = function () { if (cb) cb(); }; document.body.appendChild(s);
       }
       var cizildi = null;   // uygulama ilk ekranı çizince çağrılır
-      function app() { add("assets/app.js?v=" + V, null, function () { if (cizildi) setTimeout(cizildi, 100); }); }
+      function app() {
+        if (window.DIPBU_PAKET) { window.DIPBU_PAKET.calistir(); return; }   // uygulamada: kod siteden güncellendi (mobile/acilis.js)
+        add("assets/app.js?v=" + V, null, function () { if (cizildi) setTimeout(cizildi, 100); });
+      }
       function yerel(name, cb) { add("data/" + name + "?v=" + V + (name !== "campaigns.js" ? "." + Math.floor(Date.now() / 108e5) : ""), null, cb); }
       function indir(name, mark, sure) {   // dipbu.app'teki güncel dosya; sure (ms) dolarsa ya da dosya geçersizse hata
         var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, sure);
