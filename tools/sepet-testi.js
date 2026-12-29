@@ -26,7 +26,9 @@ function sayfa(url, html, onc) {
   w.eval(SRC);
   return { w, msj, dom };
 }
-const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));      // bütün sayfalar aynı anda çalışıyor: yavaş makinede uzun beklemelere pay
+/* Bütün sayfalar aynı anda çalışıyor. Bekleme 25 ms'lik parçalarla sayılır: makine yavaşlayıp zamanlayıcılar gecikince sürücününkiyle birlikte bekleme de uzar
+   (29 Aralık 2026: sabit 2,5 sn yetmeyince "devam et" testi kalıp site yayınını durdurdu) */
+const bekle = async ms => { for (let n = Math.ceil((ms >= 4000 ? ms * 1.5 : ms) / 25); n > 0; n--) await new Promise(r => setTimeout(r, 25)); };
 (async () => {
   const is = [];      // bölümler birbirinden bağımsız sayfalarda, aynı anda çalışır
   // 1) Dur işareti
