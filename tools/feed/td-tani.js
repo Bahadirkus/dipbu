@@ -1,39 +1,47 @@
 #!/usr/bin/env node
-/* Tradedoubler tanı aracı (elle, feed-tani.yml "td"): onaylı programların ürün feed'leri, alan adları, örnek ürünler.
-   Hiçbir şey kaydetmez. Anahtar ve onu taşıyan adres günlüğe yazılmaz. Ürünler arama servisinden (en çok 100) okunur:
-   tam dosyanın "sürüm başına 24 saatte 3 indirme" hakkı harcanmaz.
-     TRADEDOUBLER_TOKEN=... node tools/feed/td-tani.js 328076 392595 */
+/* Tradedoubler tanı aracı (elle, feed-tani.yml "td"): onaylı programların ürün feed'leri, alan adları ve fiyat/beden/stok sayımı.
+   Hiçbir şey kaydetmez. Anahtar ve onu taşıyan adres günlüğe yazılmaz.
+     TRADEDOUBLER_TOKEN=... node tools/feed/td-tani.js 44712 256829        (feed numaraları) */
 "use strict";
 const T = String(process.env.TRADEDOUBLER_TOKEN || "").trim(), API = "https://api.tradedoubler.com/1.0/";
 if (!/^[0-9a-f]{40}$/i.test(T)) { console.error(T ? "TRADEDOUBLER_TOKEN biçimi yanlış (40 haneli olmalı; gelen " + T.length + " hane)" : "TRADEDOUBLER_TOKEN yok"); process.exit(1); }
-const gizle = s => String(s).split(T).join("***"), yaz = s => console.log(gizle(s));
+const yaz = s => console.log(String(s).split(T).join("***")), bekle = ms => new Promise(r => setTimeout(r, ms));
 async function al(yol) {
-  const r = await fetch(API + yol + "?token=" + T, { headers: { "User-Agent": "Dipbu feed diagnostic" }, signal: AbortSignal.timeout(120000) }), t = await r.text();
+  const r = await fetch(API + yol + "?token=" + T, { headers: { "User-Agent": "Dipbu feed diagnostic" }, signal: AbortSignal.timeout(240000) }), t = await r.text();
   if (!r.ok) throw new Error("HTTP " + r.status + " " + t.slice(0, 300));
-  return JSON.parse(t);
+  yaz("   (" + yol.split("?")[0] + ": " + Math.round(t.length / 1024) + " KB · last-modified " + (r.headers.get("last-modified") || "-") + ")"); return JSON.parse(t);
+}
+const F = x => Object.fromEntries((x.fields || []).map(a => [a.name.replace(/^g:/, ""), a.value]));
+function say(P) {
+  const S = new Map(), ek = (k, v) => { const m = S.get(k) || S.set(k, new Map()).get(k); v = String(v); m.set(v, (m.get(v) || 0) + 1); }, orn = [], alan = new Map(), G = new Map(); let ind = 0;
+  for (const x of P) {
+    const f = F(x), o = (x.offers || [])[0] || {}, h = (o.priceHistory || [])[0] || {}, p = +((h.price || {}).value), sp = parseFloat(f.SalePrice) || 0, pp = parseFloat(f.PreviousPrice) || 0;
+    for (const k of Object.keys(f)) alan.set(k, (alan.get(k) || 0) + 1);
+    ek("teklif sayısı", (x.offers || []).length); ek("stok", o.availability); ek("para", (h.price || {}).currency); ek("beden", f.size || "(boş)"); ek("renk var", !!f.color); ek("cins", f.gender); ek("marka", x.brand); ek("etiket1", f.custom_label_1); ek("etiket2", f.custom_label_2);
+    (x.categories || []).forEach(c => ek("kategori", c.name)); ek("google", f.google_product_category); ek("foto sunucu", String((x.productImage || {}).url).split("/")[2]);
+    ek("kaynak adres", o.sourceProductUrl ? String(o.sourceProductUrl).split("/").slice(0, 4).join("/") : "(yok)"); ek("numaradaki sezon", String(o.sourceProductId).split("-")[1]);
+    ek("fiyat düzeni", (sp ? "SalePrice" : "") + (pp ? "+PreviousPrice" : "") + (sp ? (Math.abs(p - sp) < .01 ? " price=Sale" : Math.abs(p - pp) < .01 ? " price=Previous" : " price=başka") : pp ? " yalnız önceki" : "düz"));
+    if (sp || pp) { ind++; if (orn.length < 12 && ind % 40 === 1) orn.push(x.name + " · " + f.size + " · price " + p + " sale " + sp + " önceki " + pp + " %" + f.discount_percentage + " · " + o.sourceProductUrl); }
+    const k = f.MOCACO || f.mpn, g = G.get(k) || G.set(k, { b: new Set(), n: 0, f: new Set() }).get(k); g.n++; g.b.add(f.size); g.f.add(p);
+  }
+  yaz("satır " + P.length + " · indirimli satır " + ind + " · ürün+renk " + G.size + " · bedeni yinelenen " + [...G.values()].filter(g => g.b.size < g.n).length + " · bedenleri farklı fiyatlı " + [...G.values()].filter(g => g.f.size > 1).length);
+  yaz("alanlar: " + [...alan].sort((a, b) => b[1] - a[1]).map(a => a[0] + "(" + a[1] + ")").join(" "));
+  for (const [k, m] of S) yaz("· " + k + " [" + m.size + "]: " + [...m].sort((a, b) => b[1] - a[1]).slice(0, 90).map(a => a[0] + " (" + a[1] + ")").join(" | "));
+  orn.forEach(o => yaz("  indirim: " + o));
 }
 (async () => {
   let hata = 0;
-  for (const p of process.argv.slice(2).filter(x => /^\d+$/.test(x))) {
+  try { const j = await al("productFeeds.json"); for (const f of j.feeds || []) if ((f.programs || []).length && f.active) yaz("FEED " + f.feedId + " " + f.name + " · " + f.numberOfProducts + " · " + new Date(f.lastModifiedTime).toISOString() + " · " + (f.programs || []).map(p => p.programId + " " + p.name).join(", ").slice(0, 80)); } catch (e) { yaz("feed listesi: " + e.message); }
+  for (const id of process.argv.slice(2).filter(x => /^\d+$/.test(x))) {
+    yaz("\n=== feed " + id + " ===");
     try {
-      const j = await al("productFeeds.json;programId=" + p), F = j.feeds || j.productFeeds || [];
-      yaz("\n=== program " + p + ": " + F.length + " feed ==="); if (!F.length) yaz("cevap: " + JSON.stringify(j).slice(0, 600));
-      for (const f of F) {
-        const { secret, ...acik } = f; yaz("feed: " + JSON.stringify(acik).slice(0, 700));
-        const id = f.feedId || f.id;
-        try { yaz("son güncelleme: " + JSON.stringify(await al("productsUnlimited/lastUpdated.json;fid=" + id)).slice(0, 300)); } catch (e) { yaz("son güncelleme okunamadı: " + e.message); }
-        const u = await al("products.json;fid=" + id + ";page=1;pageSize=100;limit=100;priceHistory=true"), P = u.products || [], say = new Map(), deger = new Map();
-        const ek = (k, v) => { if (v === null || v === "" || v === undefined) return; say.set(k, (say.get(k) || 0) + 1); const d = deger.get(k) || deger.set(k, new Set()).get(k); if (d.size < 6) d.add(String(v).slice(0, 90)); };
-        for (const x of P) { for (const [k, v] of Object.entries(x)) if (typeof v !== "object") ek(k, v);
-          for (const k of ["identifiers", "productImage"]) for (const [a, v] of Object.entries(x[k] || {})) ek(k + "." + a, v);
-          for (const c of x.categories || []) ek("kategori", c.name);
-          for (const a of x.fields || []) ek("alan:" + a.name, a.value);
-          for (const o of x.offers || []) { for (const [k, v] of Object.entries(o)) if (typeof v !== "object") ek("offer." + k, v); const h = o.priceHistory || []; ek("offer.priceHistory.uzunluk", h.length); if (h[0]) ek("offer.price", JSON.stringify(h[0])); } }
-        yaz("okunan ürün: " + P.length + " · toplam: " + JSON.stringify(u.productHeader || {}));
-        for (const [k, n] of say) yaz("  " + k + " (" + n + "): " + [...deger.get(k)].join(" | "));
-        P.slice(0, 3).forEach((x, i) => yaz("ham ürün " + i + ": " + JSON.stringify(x).slice(0, 3500)));
-      }
-    } catch (e) { hata = 1; yaz("program " + p + " HATA: " + e.message); }
+      const u = await al("products.json;fid=" + id + ";page=1;pageSize=3;limit=3;sourceproducturl=true"); for (const x of u.products || []) yaz("teklif: " + JSON.stringify((x.offers || [])[0]).slice(0, 1200));
+      let P = null;
+      for (let i = 0; i < 8 && !P; i++) { try { P = (await al("productsUnlimited.json;fid=" + id + ";sourceproducturl=true")).products; } catch (e) { yaz("tam dosya " + (i + 1) + ". deneme: " + e.message); if (/HTTP (403|429|400)/.test(e.message)) break; await bekle(20000); } }
+      if (P) { try { yaz("son güncelleme: " + JSON.stringify(await al("productsUnlimited/lastUpdated.json;fid=" + id)).slice(0, 300)); } catch (e) { yaz("son güncelleme: " + e.message); } say(P); }
+    } catch (e) { hata = 1; yaz("HATA: " + e.message); }
   }
+  // Mağaza sayfası otomatik okumaya açık mı: yalnız robots.txt, sayfaya istek yok
+  for (const h of ["www.pullandbear.com", "www.stradivarius.com"]) { try { const r = await fetch("https://" + h + "/robots.txt", { headers: { "User-Agent": "DipbuBot/1.0 (+https://dipbu.app)" }, signal: AbortSignal.timeout(20000) }), t = await r.text(); yaz("\nrobots " + h + ": HTTP " + r.status + "\n" + t.slice(0, 1800)); } catch (e) { yaz("robots " + h + ": " + e.message); } }
   process.exit(hata);
 })();

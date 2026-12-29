@@ -41,7 +41,7 @@ on:
         required: false
         default: ""
       td:
-        description: "Tradedoubler program numaraları (boşlukla); doluysa yalnızca onların feed'i incelenir (tools/feed/td-tani.js), hiçbir şey kaydedilmez"
+        description: "Tradedoubler feed numaraları (boşlukla); doluysa yalnızca onların feed'i incelenir (tools/feed/td-tani.js), hiçbir şey kaydedilmez"
         required: false
         default: ""
 jobs:
