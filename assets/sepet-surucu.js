@@ -925,6 +925,12 @@ window.DIPBU_DRV = function (CFG) {
   }
   // Kart adımında yazılır: mağazanın sepetinde okunan tutar Dipbu'dakinden (CFG.dm; CFG.ind: beklenen sepet indirimi) farklıysa. Kural app.js SEPET_FARK
   // ile aynıdır. Tutar okunamadıysa ya da uygulama tutarı vermiyorsa, ölçüyü kullanıcının seçtiği üründe yalnızca kontrol etmesi istenir
+  // Sepeti mağazanın servisi kurduysa: sepete girmeyen ürünler (data/campaigns.js yazar). Ödeme ekranında adıyla söylenir, eksik ürünle sessizce ödemeye geçilmez
+  function eksikSoz() {
+    if (CFG.basla !== "pay") return ""; var l = null; try { l = JSON.parse(sessionStorage.getItem("dipbuEksik") || "null"); } catch (e) {} if (!l || !l.length) return "";
+    note("eksik urun yazildi: " + l.length);
+    return "Sepette " + l.length + " ürün eksik.\n" + l.slice(0, 3).map(function (x) { return String(x.n || "Ürün").slice(0, 46) + (x.sz ? " (" + x.sz + ")" : "") + ": " + (x.err || "eklenemedi"); }).join("\n");
+  }
   function tutarFarki() {
     var m = +S.tutar || 0, d = +CFG.dm || 0, y = function (v) { return v.toLocaleString("tr-TR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; };
     if (!(m > 0) || !(d > 0)) return S.it.some(function (x) { return x.elle === 1; }) ? "Fiyat ölçüye göre değişebilir. Ödemeden önce tutarı kontrol et." : "";
@@ -1759,7 +1765,7 @@ window.DIPBU_DRV = function (CFG) {
         if (akiSon === undefined) continue;
         S.akiPay = 1; dur("manual", "Sepetteki ürün doğrulanamadı. Adını ve fiyatını kontrol et" + (CFG.dvm ? ", doğruysa Devam et'e bas." : ".")); return;
       }
-      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); var tf = tutarFarki(); if (tf) note("tutar farki yazildi"); if (tf || gorulmedi || S.tcBos) banner([tf, gorulmedi ? "Teslimat adresini kontrol et." : "", S.tcBos ? "T.C. kimlik numarası boş bırakıldı. Mağaza isterse adresini düzenleyip yazabilirsin." : ""].filter(Boolean).join("\n")); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
+      if (pr && !left) { S.step = "done"; save(); if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true); say("pay"); note("kart adimi"); var es = document.getElementById("dipbu-serit"); if (es && !S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) es.remove(); var tf = tutarFarki(); if (tf) note("tutar farki yazildi"); var ks = eksikSoz(); if (tf || gorulmedi || S.tcBos || ks) banner([ks, tf, gorulmedi ? "Teslimat adresini kontrol et." : "", S.tcBos ? "T.C. kimlik numarası boş bırakıldı. Mağaza isterse adresini düzenleyip yazabilirsin." : ""].filter(Boolean).join("\n")); if (CFG.dry) { dry.push("kart adimi"); window.__dipbuDry = dry; } return; }
       if (EMPTY.test(fold((document.body && document.body.innerText) || "").slice(0, 3000)) && CART_RX.test(here())) { dur("manual"); banner("Mağazanın sepeti boş görünüyor.", "bad"); return; }
       var acted = false;
       // Ekran dışına atılmış şifre kutusu (Saat&Saat: tarayıcının kendiliğinden doldurmasına karşı, top:-6000px) giriş duvarı değildir

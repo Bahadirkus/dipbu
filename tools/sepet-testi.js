@@ -1017,6 +1017,44 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     p.w.DIPBU_DRV({ run, store: "tac", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 30 && !p.w.__dipbuNext; t++) await bekle(500);
     bak("tükenen ürün: nedeni yazılır", /Mağazada tükenmiş/.test(kayit(p)), kayit(p)); p.w.close();
   })());
+  // Koton kot: bel ve boy ayrı seçenek ("31" + "32"), Dipbu'da "31/32". Siteden gelen düzeltme (data/campaigns.js) tek bedene çevirir; başka renk ve başka ürünün bedeni alınmaz
+  is.push((async () => {
+    const acilan = [], SC = { open: async o => { acilan.push(o); }, addListener: () => {} }, W = { Capacitor: { Plugins: { StoreCart: SC } } };
+    new Function("window", fs.readFileSync(path.join(__dirname, "../data/campaigns.js"), "utf8"))(W);
+    const ur = (pk, b, l, r, var_) => ({ pk, in_stock: var_ !== false, stock: var_ === false ? 0 : 3, absolute_url: "/p" + pk + "/", attributes: { integration_size_id: b, integration_secondary_size_id: l, integration_color_desc: r || "MAVI" } });
+    const sf = (p, bl, ll) => ({ product: p, variants: [{ attribute_key: "integration_secondary_size_id", options: ll.map(x => ({ label: x.attributes.integration_secondary_size_id, product: x })) }, { attribute_key: "integration_color_desc", options: [{ label: "GRI", product: ur(99, "31", "32", "GRI") }] }, { attribute_key: "integration_size_id", options: bl.map(x => ({ label: x.attributes.integration_size_id, product: x })) }] });
+    const a = ur(1, "30", "30"), b = ur(2, "31", "30", "", false), c = ur(3, "31", "32"), d = ur(4, "30", "32"), alinan = [];
+    const j = await W.DIPBU_YAMA.birlestir(sf(a, [a, b], [a, c]), async u => { alinan.push(u); return sf(c, [d, c], [a, c]); }), o = {}; ((j && j.variants[0].options) || []).forEach(x => { o[x.label] = x.product.pk + (x.is_selectable ? "" : " yok"); });
+    bak("Koton kot: bel/boy tek bedene çevrilir", JSON.stringify(o) === '{"30/30":"1","31/32":"3","31/30":"2 yok","30/32":"4"}' || o["31/32"] === "3" && o["30/32"] === "4" && o["31/30"] === "2 yok" && o["30/30"] === "1" && Object.keys(o).length === 4, JSON.stringify(o) + " " + alinan);
+    const tek = await W.DIPBU_YAMA.birlestir({ product: { pk: 1, attributes: {} }, variants: [{ attribute_key: "integration_size_id", options: [{ label: "M", product: { pk: 1 } }] }] }, async () => null);
+    bak("tek beden seçenekli ürüne dokunulmaz", tek === null, JSON.stringify(tek));
+    SC.open({ cart: 'await fetch("/u?format=json"); return JSON.stringify({ items: [{ u: "/a", n: "Kot", sz: "31/32", err: "Stokta kalmamış" }, { u: "/b", ok: true }] });', url: "x" }); SC.open({ cart: "return 1;" });
+    const D = {}, w = { fetch: async () => new Response("{}") }, r = await new (Object.getPrototypeOf(async function () {}).constructor)("window", "sessionStorage", "fetch", acilan[0].cart)(w, { setItem: (k, v) => { D[k] = v; }, removeItem: k => { delete D[k]; } }, u => w.fetch(u));
+    bak("hızlı sepet: eksik ürün ödeme ekranına bırakılır, öteki mağazaların betiği değişmez", /"ok":true/.test(r) && /31\/32/.test(D.dipbuEksik || "") && !/"\/b"/.test(D.dipbuEksik) && acilan[1].cart === "return 1;" && acilan[0].url === "x", r + " " + D.dipbuEksik);
+  })());
+  // Kopan ve yanıtsız istek: okuma yeniden denenir; ekleme yanıtı kaybolduysa sepete bakılır, adet artmaz
+  is.push((async () => {
+    const SC = { open: async o => { SC.o = o; }, addListener: () => {} }; new Function("window", fs.readFileSync(path.join(__dirname, "../data/campaigns.js"), "utf8"))({ Capacitor: { Plugins: { StoreCart: SC } } });
+    const m = fs.readFileSync(path.join(__dirname, "../assets/app.js"), "utf8"), i0 = m.indexOf("const INJ_CART = "), inj = m.slice(i0 + 17, m.indexOf("\n  };", i0) + 4);
+    const dene = async kip => {
+      const sepet = [], say = {}; let post = 0, bir = 0;
+      const F = async (u, o) => {
+        const y = (s, j) => new Response(JSON.stringify(j), { status: s }), k = (o && o.method || "GET") + u.split("?")[0]; say[k] = (say[k] || 0) + 1; const bk = () => ({ basket: { basketitem_set: sepet.map(p => ({ product: { pk: p } })), total_quantity: sepet.length, total_amount: "10" } });
+        if (/format=json/.test(u)) { if (kip === "okuma" && /\/b\//.test(u) && !bir++) throw new TypeError("ag"); return y(200, { product: { pk: /\/a\//.test(u) ? 1 : 2, in_stock: true, attributes: {} }, variants: [] }); }
+        if (o && o.method === "POST") { const pk = JSON.parse(o.body).product; post++; if (pk === 2 && kip === "kayip" && !bir++) { sepet.push(pk); throw new TypeError("ag"); } if (pk === 2 && kip === "hata" && !bir++) return y(502, {}); if (pk === 2 && kip === "red") return y(400, {}); sepet.push(pk); }
+        return y(200, bk());
+      };
+      SC.open({ cart: "return await (" + inj + ")(" + JSON.stringify([{ u: "/a/", sz: "", n: "A" }, { u: "/b/", sz: "", n: "B" }]) + ");" });
+      const w = { fetch: F, AbortController }, D = {}, kod = SC.o.cart; const vm = require("vm"), bag = vm.createContext({ window: w, document: { cookie: "" }, sessionStorage: { setItem: (k, v) => { D[k] = v; }, removeItem: k => { delete D[k]; } }, setTimeout, clearTimeout, Response, AbortController, fetch: (u, o) => w.fetch(u, o) });
+      const r = JSON.parse(await vm.runInContext("(async function(){" + kod + "})()", bag)); return { ok: r.items.filter(x => x.ok).length, sepet: sepet.join(), post, geri: w.fetch === F, eksik: D.dipbuEksik || "" };
+    };
+    for (const [k, b] of [["okuma", '{"ok":2,"sepet":"1,2","post":2,"geri":true,"eksik":""}'], ["kayip", '{"ok":2,"sepet":"1,2","post":2,"geri":true,"eksik":""}'], ["hata", '{"ok":2,"sepet":"1,2","post":3,"geri":true,"eksik":""}']]) { const c = JSON.stringify(await dene(k)); bak("hızlı sepet, kopan istek (" + k + "): iki ürün de birer kez girer", c === b, c); }
+    const c = await dene("red"); bak("hızlı sepet: mağaza reddettiyse yeniden eklenmez, eksik yazılır", c.ok === 1 && c.post === 2 && /"n":"B"/.test(c.eksik), JSON.stringify(c));
+  })());
+  for (const eksik of [1, 0]) is.push((async () => {
+    const p = odeme('<p>' + ADR.adres + '</p><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { store: "koton" }, w => { if (eksik) w.sessionStorage.setItem("dipbuEksik", JSON.stringify([{ n: "Jean", sz: "31/32", err: "Stokta kalmamış" }])); }); p.basla(); for (let t = 0; t < 30 && !p.msj.includes("pay"); t++) await bekle(500);
+    const y = (p.w.document.getElementById("dipbu-serit") || {}).textContent || ""; bak("ödeme ekranı: eksik ürün " + (eksik ? "adıyla yazılır" : "yoksa yazılmaz"), p.msj.includes("pay") && (eksik ? /1 ürün eksik\.\s*Jean \(31\/32\): Stokta kalmamış/.test(y) : !/eksik/.test(y)), y + " " + p.msj.join(",")); await son(p);
+  })());
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
   process.exit(kalan ? 1 : 0);
