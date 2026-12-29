@@ -1495,6 +1495,8 @@ window.DIPBU_DRV = function (CFG) {
     var must = c.required || /confirm|agreement|sozlesme|contract|kvkk/.test(fold(c.getAttribute("name") || "")) || /okudum|onayliyorum|kabul ediyorum|aydinlatma|on bilgilendirme|mesafeli|sozlesme/.test(lab);
     return must && !soluk(c) ? lab : "";
   }
+  // Kullanıcının izin metninde sayılan kutular. Mağaza başka bir şeyi zorunlu tutuyorsa (yaş beyanı gibi) kullanıcı kendisi işaretler
+  function tanindi(lab) { return /aydinlatma|bilgilendirme|sozlesme|kosul|kullanim sart|gizlilik|kvkk|6698|(verilerin|verilerimin) korunmasi/.test(lab); }
   /* CFG.onay: 1 kullanıcı "zorunlu kutuları benim adıma işaretle" dedi, 0 demedi (kutular ona bırakılır), yok: eski uygulama (izin tek kutudaydı) */
   function consents(root) {
     [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).forEach(function (c) {
@@ -1502,6 +1504,7 @@ window.DIPBU_DRV = function (CFG) {
       var lab = zorunluKutu(c); if (!lab || arkaKutu(c)) return;
       if (rizaMi(lab)) { done.set(c, 1); note("veri onayi kullaniciya birakildi: " + lab.replace(/\s+/g, " ").trim().slice(0, 90)); return; }
       if (CFG.onay === 0) { done.set(c, 1); note("sozlesme kutusu kullaniciya birakildi"); return; }
+      if (!tanindi(lab)) { done.set(c, 1); note("taninmayan zorunlu kutu kullaniciya birakildi: " + lab.replace(/\s+/g, " ").trim().slice(0, 90)); return; }
       // Kart adımındaki satış sözleşmesi onayı siparişin son onayıdır: kullanıcı ödemeyi yaparken kendisi işaretler
       if (/mesafeli|on bilgilendirme|satis sozlesmesi/.test(lab) && (payReady() || siparisVar())) return;
       note("kutu isaretlendi (izin " + (CFG.onay === 1 ? "acik" : "sorulmamis") + "): " + lab.replace(/\s+/g, " ").trim().slice(0, 165));
@@ -1619,14 +1622,16 @@ window.DIPBU_DRV = function (CFG) {
   /* Kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza kullanıcının kendi kararıdır: hiçbir mağazada onun adına işaretlenmez.
      "Aydınlatma metnini okudum" bilgilendirmedir, rıza sayılmaz */
   function rizaMi(t) {
-    return /yurt ?disi|yurt ?ici\w*\W+(\w+\W+)?disi|acik riza/.test(t) || (/kisisel veri/.test(t) && /(islenmesi|aktarilmasi|paylasilmasi|aktarimi)/.test(t) && /(onay|izin|kabul|muvafakat|riza)/.test(t) && !/aydinlatma/.test(t));
+    return /yurt ?disi|yurt ?ici\w*\W+(\w+\W+)?disi|acik riza/.test(t) || (/kisisel veri/.test(t) && /(islenmesi|aktarilmasi|paylasilmasi|aktarimi)/.test(t) && /(onay|izin|kabul|muvafakat|riza)/.test(t) && !/aydinlatma/.test(t)) ||
+      // "Aydınlatma metni kapsamında kişisel verilerimin işlenmesine izin veriyorum": metin okundu demiyor, veri için izin istiyor
+      /verilerimin\W+(?:(?!aydinlatma|metn|okudum)\w+\W+){0,8}(islenmesi|aktarilmasi|paylasilmasi|aktarimi)\w*\W+(?:(?!aydinlatma|metn|okudum)\w+\W+){0,8}(onay|izin|kabul|muvafakat|riza)/.test(t);
   }
   function rizaYazi(c) { return fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || "")); }
   function rizaKutusu(root) {
-    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t) && !arkaKutu(c); })[0] || (CFG.onay === 0 ? onayKutusu(root) : null);
+    return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t) && !arkaKutu(c); })[0] || onayKutusu(root);
   }
   function onayKutusu(root) { return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) {
-    var l = !c.disabled && zorunluKutu(c); return l && !(/mesafeli|on bilgilendirme|satis sozlesmesi/.test(l) && (payReady() || siparisVar())) && !arkaKutu(c);      // siparişin son onayı: beklenmez, kullanıcı öderken işaretler
+    var l = !c.disabled && zorunluKutu(c); return l && (CFG.onay === 0 || !tanindi(l)) && !(/mesafeli|on bilgilendirme|satis sozlesmesi/.test(l) && (payReady() || siparisVar())) && !arkaKutu(c);      // siparişin son onayı: beklenmez, kullanıcı öderken işaretler
   })[0] || null; }
   function rizaZorunlu(c) { return !!c && ((CFG.onay === 0 && !rizaMi(rizaYazi(c))) || CFG.store === "sportive" || c.required || c.getAttribute("aria-required") === "true" || !!c.closest("[v-required]") || /\*|zorunlu/.test(((c.labels && c.labels[0]) || c.closest("label") || {}).textContent || "")); }
   // Mağazanın çerez penceresi onay kutusunu örtüyor mu (M&S). Çerez seçimi kullanıcınındır: pencereye dokunulmaz, önce onu kapatması söylenir

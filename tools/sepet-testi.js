@@ -825,6 +825,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     ["zorunlu değil, mağaza kabul ediyor", "Kişisel verilerimin yurt dışına aktarılmasını kabul ediyorum", 0, 1],
     ["zorunlu değil, mağaza ilerletmiyor", "Kişisel verilerimin yurtdışına aktarılmasını okudum, onaylıyorum", 0, 0],
     ["zorunlu", "Yurt içi ve dışına aktarım metnini okudum, kabul ediyorum", 1, 0],
+    ["aydınlatma kapsamında rıza", "Aydınlatma metni kapsamında kişisel verilerimin ticari amaçla işlenmesine izin veriyorum", 1, 0],
     ["kişisel veri rızası", "Kişisel verilerimin işlenmesine onay veriyorum, sözleşme", 1, 0]]) is.push((async () => {
     const p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="rz"' + (zorunlu ? " required" : "") + '>' + etiket + '</label><label><input type="checkbox" id="ay">Kişisel verilerin işlenmesine ilişkin aydınlatma metnini okudum, kabul ediyorum</label><button type="button">Devam Et</button></form>', { store: "ms" }), d = p.w.document, b = say(p, "button"), rz = d.getElementById("rz"), ay = d.getElementById("ay"); let rzTik = 0; rz.addEventListener("click", () => rzTik++);
     d.querySelector("button").addEventListener("click", () => { if (kabul) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
@@ -837,6 +838,22 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
     d.querySelector("button").addEventListener("click", () => { if (ay.checked) d.querySelector("form").outerHTML = '<h2>Ödeme</h2><form><input name="cardnumber"></form>'; });
     p.basla(); const bitti = () => onay === 0 ? p.msj.includes("manual") : /kart adimi/.test(kayit(p)); for (let t = 0; t < 40 && !bitti(); t++) await bekle(500);
     bak("zorunlu kutu: " + (onay === 0 ? "izin yoksa kullanıcıya bırakılır" : onay ? "izin verildiyse işaretlenir" : "eski uygulamada davranış aynı"), bitti() && (onay === 0 ? !ay.checked && b.n === 0 && /zorunlu kutuları senin onayın/.test(d.body.textContent) : b.n > 0), b.n + " " + ay.checked + " " + p.msj.join(",").slice(0, 200) + " " + kayit(p)); await son(p);
+  })());
+  // İzin metninde sayılmayan zorunlu kutu (yaş beyanı) izin verilmiş olsa da işaretlenmez, kullanıcı işaretleyince sürer; tanınanlar işaretlenir
+  is.push((async () => {
+    const run = "yas", p = odeme('<form><label>Adres *<textarea name="address"></textarea></label><label><input type="checkbox" id="ys" required>18 yaşından büyük olduğumu beyan ederim</label><label><input type="checkbox" id="kv" required>KVKK metnini okudum</label><label><input type="checkbox" id="gz" required>Gizlilik politikasını kabul ediyorum</label><button type="button">Devam Et</button></form>', { store: "puma", onay: 1, run }), d = p.w.document, b = say(p, "button"), g = i => d.getElementById(i).checked;
+    p.basla(); for (let t = 0; t < 30 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak("tanınmayan zorunlu kutu kullanıcıya kalır", p.msj.includes("manual") && !g("ys") && g("kv") && g("gz") && b.n === 0 && /zorunlu kutuları senin onayın/.test(d.body.textContent), [g("ys"), g("kv"), g("gz")] + " " + b.n + " " + p.msj.join() + kayit(p));
+    d.getElementById("ys").checked = true; p.w.DIPBU_DRV({ run, devam: 1, onay: 1, store: "puma", cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 20 && !b.n; t++) await bekle(500);
+    bak("tanınmayan kutu işaretlenince Devam et sürer", b.n > 0, b.n + kayit(p)); await son(p);
+  })());
+  // Misafir girişi mağazanın servisiyle yapılmadığında (GAP, M&S, Sportive; izin açık): aydınlatma işaretlenir, yurt dışı kutusunda durulur, kullanıcı işaretleyince sürer
+  for (const m of ["gap", "ms", "sportive"]) is.push((async () => {
+    const run = "mg" + m, p = odeme('<form id="f"><label>E-posta<input name="user_email" type="text"></label><label><input type="checkbox" id="ay" required>Kişisel verilerin işlenmesine ilişkin aydınlatma metnini okudum, kabul ediyorum</label><label><input type="checkbox" id="rz" required>Kişisel verilerimin yurt dışına aktarılmasına açık rıza veriyorum</label><button type="submit" id="g">Üye olmadan devam et</button></form>', { store: m, run, onay: 1 }), d = p.w.document; let gon = 0;
+    d.getElementById("g").addEventListener("click", ev => { ev.preventDefault(); gon++; }); p.basla(); for (let t = 0; t < 24 && !p.msj.includes("manual"); t++) await bekle(500);
+    bak(m + ", misafir formu: aydınlatma işaretlenir, yurt dışı kullanıcıya kalır", gon === 0 && d.getElementById("ay").checked && !d.getElementById("rz").checked && /Yurt dışına veri aktarımı/.test(d.body.textContent), gon + " " + d.getElementById("ay").checked + p.msj.join() + kayit(p));
+    d.getElementById("rz").checked = true; p.w.DIPBU_DRV({ run: run + "p", devam: 1, onay: 1, store: m, cart: "/sepet", basla: "pay", items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); for (let t = 0; t < 16 && !gon; t++) await bekle(500);
+    bak(m + ", misafir formu: işaretleyip Devam et'e basınca sürer", gon >= 1, gon + kayit(p)); await son(p);
   })());
   // Taç (25 Aralık, Android): ölçü battaniyenin adında, satırında ayrıca yazmıyor; yandaki satırın "8-10 Yaş"ı battaniyenin bedeni sanıldı. Beden yalnız ürünün kendi satırından okunur
   for (const [ad, adOlcu, sz0, urunAdi, ikinci, gecer, soz] of [["ölçü ürünün adında", "130X170", "130x170 cm", "Taç Galatasaray 130x170 cm Battaniye", "8-10 Yaş", 1], ["satırda ölçü yok", "", "130x170 cm", "Taç Galatasaray Battaniye", "8-10 Yaş", 0, /beden yazmıyor/i], ["yandaki satırın bedeni aynı: yine kanıt sayılmaz", "", "M", "Taç Galatasaray Eşofman", "M", 0, /beden yazmıyor/i], ["adda başka ölçü", "130X170", "130x170 cm", "Taç Galatasaray 160x220 cm Battaniye", "8-10 Yaş", 0, /beden yazmıyor/i]]) is.push((async () => {
