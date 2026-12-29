@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T02:59:09.522Z",
+ "at": "2026-12-29T05:13:33.092Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 4701,
     "feedBeden": 4695,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 2,
    "beden": {
     "bedenli": 5625,
     "feedBeden": 5625,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1283,
     "feedBeden": 0,
@@ -284,7 +284,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2770,
     "feedBeden": 2770,
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 3,
    "beden": {
     "bedenli": 8995,
     "feedBeden": 8991,
@@ -612,7 +612,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 13,
+   "secs": 7,
    "beden": {
     "bedenli": 19821,
     "feedBeden": 19813,
@@ -715,7 +715,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5512,
     "feedBeden": 0,
@@ -763,7 +763,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3618,
     "feedBeden": 3609,
@@ -853,7 +853,7 @@
    "items": 4182,
    "products": 4182,
    "rows": 900,
-   "kat": 4129,
+   "kat": 4128,
    "sayac": {
     "gercek": 678,
     "sahte": 0,
@@ -861,18 +861,18 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3382,
     "feedBeden": 0,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 3382,
-    "dolu": 3141,
+    "dolu": 3140,
     "sayfaTek": 0,
-    "gizli": 52,
+    "gizli": 53,
     "neden": {
-     "okuma-eski": 50,
+     "okuma-eski": 51,
      "sayfada-stok-yok": 2
     },
     "kat": {
@@ -883,8 +883,8 @@
      },
      "pantolon": {
       "toplam": 515,
-      "dolu": 484,
-      "gizli": 12
+      "dolu": 483,
+      "gizli": 13
      },
      "tisort": {
       "toplam": 886,
@@ -971,7 +971,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 7619,
     "feedBeden": 7614,
@@ -1072,7 +1072,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 3,
    "beden": {
     "bedenli": 8407,
     "feedBeden": 8401,
@@ -1178,7 +1178,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1208,7 +1208,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1238,7 +1238,7 @@
     "toplu": 68
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 40,
     "feedBeden": 0,
@@ -1301,7 +1301,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 5751,
     "feedBeden": 5749,
@@ -1397,7 +1397,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 5796,
     "feedBeden": 5796,
@@ -1483,7 +1483,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1606,7 +1606,6 @@
      6726,
      6726,
      6726,
-     6726,
      6725,
      6725,
      6724,
@@ -1615,6 +1614,7 @@
      6723,
      6723,
      6723,
+     6722,
      6722
     ]
    },
@@ -1624,7 +1624,6 @@
      1374,
      1374,
      1374,
-     1374,
      1371,
      1371,
      1371,
@@ -1633,6 +1632,7 @@
      1348,
      1348,
      1348,
+     1429,
      1429
     ]
    },
@@ -1646,7 +1646,7 @@
      3054,
      3054,
      3054,
-     3054,
+     3089,
      3089,
      3089,
      3089,
@@ -1664,7 +1664,7 @@
      10184,
      10184,
      10184,
-     10184,
+     10255,
      10255,
      10255,
      10255,
@@ -1674,7 +1674,6 @@
    },
    "hatemoglu": {
     "s": [
-     2020,
      2018,
      2018,
      2018,
@@ -1687,12 +1686,12 @@
      2068,
      2068,
      2068,
+     2068,
      2068
     ]
    },
    "hotic": {
     "s": [
-     2560,
      2560,
      2560,
      2559,
@@ -1705,6 +1704,7 @@
      2553,
      2553,
      2553,
+     2560,
      2560
     ]
    },
@@ -1718,7 +1718,7 @@
      23270,
      23270,
      23270,
-     23270,
+     22628,
      22628,
      22628,
      22628,
@@ -1736,7 +1736,7 @@
      7346,
      7346,
      7346,
-     7346,
+     7330,
      7330,
      7330,
      7330,
@@ -1754,7 +1754,7 @@
      3896,
      3896,
      3896,
-     3896,
+     3894,
      3894,
      3894,
      3894,
@@ -1764,7 +1764,6 @@
    },
    "jeanslab": {
     "s": [
-     4180,
      4180,
      4180,
      4154,
@@ -1777,7 +1776,8 @@
      1365,
      1387,
      1360,
-     4129
+     4129,
+     4128
     ]
    },
    "gap": {
@@ -1790,7 +1790,7 @@
      8248,
      8248,
      8248,
-     8248,
+     8184,
      8184,
      8184,
      8184,
@@ -1800,7 +1800,6 @@
    },
    "ms": {
     "s": [
-     9158,
      9157,
      9157,
      9156,
@@ -1813,6 +1812,7 @@
      9176,
      9176,
      9176,
+     9156,
      9156
     ]
    },
@@ -1822,11 +1822,11 @@
      12603,
      12603,
      12603,
-     12603,
      12594,
      12594,
      12594,
      12594,
+     12583,
      12583,
      12583,
      12583,
@@ -1844,7 +1844,7 @@
      8440,
      8440,
      8440,
-     8440,
+     8576,
      8576,
      8576,
      8576,
@@ -1862,7 +1862,7 @@
      72,
      72,
      72,
-     72,
+     70,
      70,
      70,
      70,
@@ -1880,11 +1880,11 @@
      6160,
      6160,
      6160,
-     6160,
      6171,
      6171,
      6171,
      6171,
+     6166,
      6166
     ]
    },
@@ -1898,7 +1898,7 @@
      6138,
      6138,
      6138,
-     6138,
+     6227,
      6227,
      6227,
      6227,
@@ -1919,7 +1919,7 @@
      1162,
      1162,
      1162,
-     1162,
+     1047,
      1047,
      1047
     ]
@@ -1930,7 +1930,6 @@
      1206,
      1206,
      1206,
-     1206,
      1204,
      1204,
      1204,
@@ -1939,6 +1938,7 @@
      1205,
      1205,
      1205,
+     1203,
      1203
     ]
    },
@@ -1952,7 +1952,7 @@
      3370,
      3370,
      3370,
-     3370,
+     3430,
      3430,
      3430,
      3430,
@@ -1966,7 +1966,6 @@
      512,
      512,
      512,
-     512,
      505,
      505,
      505,
@@ -1975,6 +1974,7 @@
      504,
      504,
      504,
+     502,
      502
     ]
    }
@@ -2006,262 +2006,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-29T02:52:02.242Z",
+ "bedenAt": "2026-12-29T05:11:01.640Z",
  "bedenGizle": "true",
- "dusen": 36,
- "dusenler": [
-  {
-   "s": "jeanslab",
-   "n": "DIESEL BEJ KADIN DESENLİ SLIM TOP",
-   "u": "https://www.jeanslab.com/bej-kadin-desenli-slim-top-p-391612",
-   "once": 7410,
-   "simdi": 5292.5
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL ANTRASİT KADIN LOGOLU TAYT",
-   "u": "https://www.jeanslab.com/antrasit-kadin-logolu-tayt-p-389884",
-   "once": 7837,
-   "simdi": 5597.5
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL T-SHIRT",
-   "u": "https://www.jeanslab.com/t-shirt-p-332054",
-   "once": 3346,
-   "simdi": 2390
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL T-SHIRT",
-   "u": "https://www.jeanslab.com/t-shirt-p-339739",
-   "once": 4165,
-   "simdi": 2975
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH KADIN MELISSA QUANTUM PLATFORM SANDALET",
-   "u": "https://www.jeanslab.com/siyah-kadin-melissa-quantum-platform-sandalet-p-359406",
-   "once": 8092,
-   "simdi": 5780
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL BEYAZ LOGOLU ERKEK T-SHIRT",
-   "u": "https://www.jeanslab.com/beyaz-logolu-erkek-t-shirt-p-364881",
-   "once": 4683,
-   "simdi": 3345
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL 2024 D-MACS LACİVERT ERKEK REGULAR JEAN PANTOLON",
-   "u": "https://www.jeanslab.com/2024-d-macs-lacivert-erkek-regular-jean-pantolon-p-371042",
-   "once": 9513,
-   "simdi": 6795
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH ERKEK LOGOLU POLO T-SHIRT",
-   "u": "https://www.jeanslab.com/siyah-erkek-logolu-polo-t-shirt-p-373065",
-   "once": 5215,
-   "simdi": 3725
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH ERKEK LOGOLU T-SHIRT",
-   "u": "https://www.jeanslab.com/siyah-erkek-logolu-t-shirt-p-373184",
-   "once": 3318,
-   "simdi": 2370
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH LOGOLU SUNİ DERİ YELEK",
-   "u": "https://www.jeanslab.com/siyah-logolu-suni-deri-yelek-p-374735",
-   "once": 12264,
-   "simdi": 8760
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL BEJ KADIN DESENLİ T-ELE-LONG-AA1 TOP",
-   "u": "https://www.jeanslab.com/bej-kadin-desenli-t-ele-long-aa1-top-p-389273",
-   "once": 4466,
-   "simdi": 3190
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL GÜMÜŞ KADIN MELISSA QUANTUM PLATFORM SANDALET",
-   "u": "https://www.jeanslab.com/gumus-kadin-melissa-quantum-platform-sandalet-p-389297",
-   "once": 8092,
-   "simdi": 5780
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SARI KADIN MELISSA QUANTUM PLATFORM SANDALET",
-   "u": "https://www.jeanslab.com/sari-kadin-melissa-quantum-platform-sandalet-p-389301",
-   "once": 8232,
-   "simdi": 5880
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL LİLA KADIN M-SARMANI TOP TRİKO",
-   "u": "https://www.jeanslab.com/lila-kadin-m-sarmani-top-triko-p-389306",
-   "once": 10794,
-   "simdi": 7710
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL BEYAZ LOGOLU ERKEK T-SHIRT",
-   "u": "https://www.jeanslab.com/beyaz-logolu-erkek-t-shirt-p-389787",
-   "once": 2765,
-   "simdi": 1975
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL KAHVERENGİ KADIN LOGOLU MONT",
-   "u": "https://www.jeanslab.com/kahverengi-kadin-logolu-mont-p-389806",
-   "once": 26075,
-   "simdi": 18625
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL ANTRASİT KADIN 1973 D-PARTT BOOTCUT JEAN PANTOLON",
-   "u": "https://www.jeanslab.com/antrasit-kadin-1973-d-partt-bootcut-jean-pantolon-p-389825",
-   "once": 9184,
-   "simdi": 6560
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL KAHVERENGİ ERKEK TRİKO KAZAK",
-   "u": "https://www.jeanslab.com/kahverengi-erkek-triko-kazak-p-389887",
-   "once": 12383,
-   "simdi": 8845
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL 2062 D-STRUKT-W JOGG",
-   "u": "https://www.jeanslab.com/2062-d-strukt-w-jogg-p-389890",
-   "once": 15134,
-   "simdi": 10810
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH LOGOLU ERKEK REGULAR JEAN PANTOLON",
-   "u": "https://www.jeanslab.com/siyah-logolu-erkek-regular-jean-pantolon-p-389898",
-   "once": 14868,
-   "simdi": 10620
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH LOGOLU RELAXED JEAN PANTOLON",
-   "u": "https://www.jeanslab.com/siyah-logolu-relaxed-jean-pantolon-p-389925",
-   "once": 13951,
-   "simdi": 9965
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL KOYU MAVİ ERKEK 2032 D-KROOLEY-BW JOGG REGULAR JEAN P",
-   "u": "https://www.jeanslab.com/koyu-mavi-erkek-2032-d-krooley-bw-jogg-regular-jean-pantolon-p-389935",
-   "once": 13265,
-   "simdi": 9475
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH ERKEK REGULAR T-SHIRT",
-   "u": "https://www.jeanslab.com/siyah-erkek-regular-t-shirt-p-389974",
-   "once": 2947,
-   "simdi": 2105
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH ERKEK LOGOLU T-SHIRT",
-   "u": "https://www.jeanslab.com/siyah-erkek-logolu-t-shirt-p-389995",
-   "once": 3458,
-   "simdi": 2470
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL MAVİ ERKEK REGULAR MONT",
-   "u": "https://www.jeanslab.com/mavi-erkek-regular-mont-p-391502",
-   "once": 20846,
-   "simdi": 14890
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL BEYAZ ERKEK RELAXED T-SHIRT",
-   "u": "https://www.jeanslab.com/beyaz-erkek-relaxed-t-shirt-p-391527",
-   "once": 4543,
-   "simdi": 3245
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL POLO",
-   "u": "https://www.jeanslab.com/polo-p-391535",
-   "once": 6965,
-   "simdi": 4975
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH ERKEK RELAXED T-SHIRT",
-   "u": "https://www.jeanslab.com/siyah-erkek-relaxed-t-shirt-p-391586",
-   "once": 5992,
-   "simdi": 4280
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL BEJ KADIN TRİKO",
-   "u": "https://www.jeanslab.com/bej-kadin-triko-p-391605",
-   "once": 12705,
-   "simdi": 9075
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL BEYAZ KADIN TOP",
-   "u": "https://www.jeanslab.com/beyaz-kadin-top-p-391709",
-   "once": 6888,
-   "simdi": 4920
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL TRİKO",
-   "u": "https://www.jeanslab.com/triko-p-393328",
-   "once": 15246,
-   "simdi": 10890
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL D-MATHIEU CH SHOES",
-   "u": "https://www.jeanslab.com/d-mathieu-ch-shoes-p-393348",
-   "once": 21301,
-   "simdi": 15215
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL ABSOLUTE SNEAKERS",
-   "u": "https://www.jeanslab.com/absolute-sneakers-p-393604",
-   "once": 9464,
-   "simdi": 6760
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL S-BRENTHA WL SNEAKERS",
-   "u": "https://www.jeanslab.com/s-brentha-wl-sneakers-p-393627",
-   "once": 10164,
-   "simdi": 7260
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL SİYAH LOGOLU ERKEK RELAXED JEAN PANTOLON",
-   "u": "https://www.jeanslab.com/siyah-logolu-erkek-relaxed-jean-pantolon-p-394564",
-   "once": 14910,
-   "simdi": 10650
-  },
-  {
-   "s": "jeanslab",
-   "n": "DIESEL KOYU MAVİ LOGOLU KADIN RELAXED JEAN PANTOLON",
-   "u": "https://www.jeanslab.com/koyu-mavi-logolu-kadin-relaxed-jean-pantolon-p-394659",
-   "once": 14595,
-   "simdi": 10425
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
