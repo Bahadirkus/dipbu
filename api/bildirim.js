@@ -58,6 +58,12 @@ export function kombinOzet(k) {
   for (const s of k.slotlar) { const f = +(s && s.f); if (!s || typeof s.u !== "string" || !/^https:\/\//.test(s.u) || !(f > 0) || f > 1e7) return null; taban += f; p.push(pidOf(s.u)); pf.push(f); }
   return { id: String(k.id).slice(0, 60), t: kisa(k.t, 60) || "Kombinin", at: +k.at || 0, taban: Math.round(taban * 100) / 100, p, pf };
 }
+/* Mağaza sepet indirimini yalnız bir ürüne yapıyorsa (data/campaigns.js TEK_INDIRIM, veriyi tools/feed/bildir.js yazar) aynı mağazadan böyle iki ürün etiket fiyatıyla
+   sayılır: toplama eklenecek fark. Uygulamadaki kural: assets/app.js tekIndirim. Taban kayıttaki fiyatlardır; yalnız bildirim eksik gider, düşük tutar yazılmaz. */
+export function tekFark(p, F, TEK) {
+  const m = {}; for (const x of new Set(p)) { const t = TEK.get(x); if (t) (m[t[0]] = m[t[0]] || []).push(t[1] - F.get(x)); }
+  return Object.values(m).filter(l => l.length > 1).flat().reduce((a, b) => a + b, 0);
+}
 /* Açılacak sayfa: yalnızca Dipbu'nun kendi sayfaları. "https://dipbu.app/marka/koton" ya da "/marka/koton" → "#/marka/koton" */
 export function yolTemiz(v) {
   let s = String(v || "").trim().replace(/^https:\/\/(www\.)?dipbu\.app/i, ""); if (!s) s = "/";
@@ -132,7 +138,7 @@ export class Bildirim extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
     q("CREATE TABLE IF NOT EXISTS gorsel (id TEXT PRIMARY KEY, veri BLOB NOT NULL, t INTEGER NOT NULL)");   // kampanya görselleri
     // Sonradan eklenen sütunlar. fiyat.g: ürün fotoğrafı · kombin.pf: parçaların kayıt anındaki fiyatı (hangisi ucuzladı) · kampanya.g: görsel adresi
-    for (const [tb, sutun] of [["fiyat", "g"], ["kombin", "pf"], ["kampanya", "g"]]) if (!q("PRAGMA table_info(" + tb + ")").toArray().some(r => r.name === sutun)) q("ALTER TABLE " + tb + " ADD COLUMN " + sutun + " TEXT");
+    for (const [tb, sutun] of [["fiyat", "g"], ["fiyat", "tek"], ["kombin", "pf"], ["kampanya", "g"]]) if (!q("PRAGMA table_info(" + tb + ")").toArray().some(r => r.name === sutun)) q("ALTER TABLE " + tb + " ADD COLUMN " + sutun + " TEXT");
   }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
   _bir(s, ...b) { return this._q(s, ...b)[0] || null; }
@@ -203,12 +209,12 @@ export class Bildirim extends DurableObject {
     for (const r of this._q("SELECT veri FROM kuyruk")) { const v = JSON.parse(r.veri); if (v.p) s.add(v.p); (v.l || []).forEach(x => s.add(x.p)); }
     return [...s];
   }
-  /* o: { at, fiyat: {pid: fiyat}, gorsel: {pid: fotoğraf adresi}, dusen: [{ p, u, s, n, once, simdi }], alarm: [{ konu, s, ad, b, k, l: [{ p, n, once, simdi }], cok }], dip: {...} } */
+  /* o: { at, fiyat: {pid: fiyat}, gorsel: {pid: fotoğraf adresi}, tek: {pid: [mağaza, etiket fiyatı]}, dusen: [{ p, u, s, n, once, simdi }], alarm: [{ konu, s, ad, b, k, l: [{ p, n, once, simdi }], cok }], dip: {...} } */
   async besle(o) {
     const t = this._simdi();
     this.ctx.storage.transactionSync(() => {
       this._q("DELETE FROM fiyat");
-      const G = o.gorsel || {}, l = Object.entries(o.fiyat || {}).map(([p, f]) => [p, f, gorselAdres(G[p])]); for (let i = 0; i < l.length; i += 500) this._q("INSERT OR REPLACE INTO fiyat (pid, f, g) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]') FROM json_each(?)", JSON.stringify(l.slice(i, i + 500)));
+      const G = o.gorsel || {}, K = o.tek || {}, l = Object.entries(o.fiyat || {}).map(([p, f]) => [p, f, gorselAdres(G[p]), Array.isArray(K[p]) && +K[p][1] > f ? JSON.stringify([String(K[p][0]), +K[p][1]]) : null]); for (let i = 0; i < l.length; i += 500) this._q("INSERT OR REPLACE INTO fiyat (pid, f, g, tek) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]'), json_extract(value, '$[2]'), json_extract(value, '$[3]') FROM json_each(?)", JSON.stringify(l.slice(i, i + 500)));
       this._ayarYaz("fiyat_at", Math.min(+o.at || 0, t)); this._ayarYaz("dip", JSON.stringify(o.dip || {}));
       const ekle = (konu, tur, v) => {
         const e = this._bir("SELECT veri FROM kuyruk WHERE konu = ?", konu);
@@ -314,13 +320,14 @@ export class Bildirim extends DurableObject {
   async _kombinler(t, tk) {
     const an = +this._ayar("kombin_an"); if (!an || an > t) return 0;
     if (!this._taze(t)) { this._ayarYaz("kombin_an", 0); return 0; }
-    const herkes = this._herkes(), F = new Map(this._q("SELECT pid, f FROM fiyat").map(r => [r.pid, r.f])), [k0, i0] = (this._ayar("kombin_imlec") || "\n").split("\n");
+    const herkes = this._herkes(), F = new Map(this._q("SELECT pid, f FROM fiyat").map(r => [r.pid, r.f])), TEK = new Map(this._q("SELECT pid, tek FROM fiyat WHERE tek IS NOT NULL").map(r => [r.pid, JSON.parse(r.tek)])), [k0, i0] = (this._ayar("kombin_imlec") || "\n").split("\n");
     const l = this._q("SELECT k.*, s.deneme, s.fiyat_kapali FROM kombin k LEFT JOIN kisi s ON s.kim = k.kim WHERE (k.kim, k.id) > (?, ?) ORDER BY k.kim, k.id LIMIT 3000", k0, i0 || "");
     let gonderim = 0, hata = 0, son = null, bitti = l.length < 3000;
     for (const r of l) {
       if (gonderim >= PARTI) { bitti = false; break; }
       son = r; if ((!herkes && !r.deneme) || r.fiyat_kapali) continue;
       let top = 0, tam = true; for (const p of JSON.parse(r.p)) { const f = F.get(p); if (!(f > 0)) { tam = false; break; } top += f; }
+      if (tam) top += tekFark(JSON.parse(r.p), F, TEK);
       if (!tam) continue;                                          // bir parça stokta değil ya da fiyatı doğrulanamıyor
       top = Math.round(top * 100) / 100;
       const dustu = (taban, yeni) => taban - yeni >= AYAR.KOMBIN_TL && (taban - yeni) / taban * 100 >= AYAR.KOMBIN_YUZDE;
