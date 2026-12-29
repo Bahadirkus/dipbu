@@ -1,0 +1,90 @@
+name: Uygulama siteden güncelleniyor mu (telefon denemesi)
+# Açılış bölümü (mobile/acilis.js) pakette donar, sonradan siteden düzeltilemez: değişince iPhone simülatöründe ve Android emülatöründe denenir.
+# 287 paketinin üstüne kurulum, internetsiz açılış, yarım indirme, bozuk koddan dönüş, kapatma (tools/uygulama-guncelle-telefon.mjs). Paket üretmez.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ["mobile/acilis.js", "mobile/build-www.js", "mobile/canli.json", "tools/uygulama-*", ".github/workflows/uygulama-guncelle.yml"]
+permissions:
+  contents: read
+concurrency: { group: "uygulama-guncelle-${{ github.ref }}", cancel-in-progress: true }
+env: { ESKI: 8b8a75a8c }   # 287: siteden güncelleme olmayan son paket
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 100 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Simülatörü aç (arkada)
+        run: |
+          U=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const l=Object.entries(d).filter(x=>/iOS/.test(x[0])).sort((a,b)=>a[0].localeCompare(b[0],"en",{numeric:true})).flatMap(x=>x[1]).filter(x=>/^iPhone/.test(x.name));console.log(l[l.length-1].udid)')
+          xcrun simctl boot "$U"; xcrun simctl list devices booted
+      - name: İki paketin web kısmı
+        run: |
+          cd mobile && npm ci --no-audit --no-fund && node build-www.js && cd ..
+          git worktree add -q /tmp/eski "$ESKI" && ln -s "$PWD/mobile/node_modules" /tmp/eski/mobile/node_modules && (cd /tmp/eski/mobile && node build-www.js)
+          echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > mobile/ios/App/App/GoogleService-Info.plist
+          (cd mobile && npx cap sync ios)
+          for w in mobile/www /tmp/eski/mobile/www; do node tools/uygulama-guncelle-telefon.mjs hazirla $w; done
+      - name: Derle
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          # Yalnız denemede: bu makinedeki sunucuya düz bağlantı
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" App/Info.plist
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > /tmp/derleme.txt 2>&1 || { tail -60 /tmp/derleme.txt; exit 1; }
+          A=/tmp/dd/Build/Products/Debug-iphonesimulator/App.app; mkdir -p /tmp/p/eski /tmp/p/yeni
+          for x in eski yeni; do cp -R $A /tmp/p/$x/; rm -rf /tmp/p/$x/App.app/public; done
+          cp -R /tmp/eski/mobile/www /tmp/p/eski/App.app/public; cp -R ../../www /tmp/p/yeni/App.app/public
+      - name: Dene
+        run: xcrun simctl bootstatus booted; node tools/uygulama-guncelle-telefon.mjs dene ios /tmp/p/eski/App.app /tmp/p/yeni/App.app cikti
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: guncelle-iphone, path: cikti, if-no-files-found: ignore }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { IMAJ: "system-images;android-36;google_apis;x86_64", ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 100 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Emülatör kurulumu (arkada)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1); AM=$(dirname "$SM")/avdmanager
+          mkdir -p "$ANDROID_AVD_HOME"
+          (yes | "$SM" "$IMAJ" emulator platform-tools > /tmp/sdk.log 2>&1; echo no | "$AM" create avd -n deneme -k "$IMAJ" -d pixel_6 >> /tmp/sdk.log 2>&1; echo $? > /tmp/avd.bitti) &
+      - name: İki paketi derle
+        run: |
+          cd mobile && npm ci --no-audit --no-fund && node build-www.js && cd ..
+          git worktree add -q /tmp/eski "$ESKI" && ln -s "$PWD/mobile/node_modules" /tmp/eski/mobile/node_modules && (cd /tmp/eski/mobile && node build-www.js)
+          for w in mobile/www /tmp/eski/mobile/www; do node tools/uygulama-guncelle-telefon.mjs hazirla $w; done
+          # Yalnız denemede: bu makinedeki sunucuya düz bağlantı
+          sed -i 's/android:allowBackup="true"/android:allowBackup="true" android:usesCleartextTraffic="true"/' mobile/android/app/src/main/AndroidManifest.xml
+          cd mobile; mkdir -p /tmp/p; mv www /tmp/yeni-www; chmod +x android/gradlew
+          for x in eski yeni; do
+            rm -rf www; [ $x = eski ] && cp -r /tmp/eski/mobile/www www || cp -r /tmp/yeni-www www
+            npx cap sync android > /dev/null && (cd android && ./gradlew --no-daemon -q assembleDebug) && cp android/app/build/outputs/apk/debug/app-debug.apk /tmp/p/$x.apk
+          done; ls -la /tmp/p
+      - name: Dene
+        run: |
+          for i in $(seq 120); do [ -f /tmp/avd.bitti ] && break; sleep 2; done
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          nohup emulator -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done' || { tail -40 /tmp/emu.log; exit 1; }
+          for i in $(seq 10); do adb root && break; sleep 3; adb wait-for-device; done; sleep 3; adb wait-for-device; adb shell 'setprop ro.hw_timeout_multiplier 6; setprop sys.boot_completed 0; stop; start'
+          timeout 200 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; sleep 10
+          adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000
+          node tools/uygulama-guncelle-telefon.mjs dene android /tmp/p/eski.apk /tmp/p/yeni.apk cikti
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: guncelle-android, path: cikti, if-no-files-found: ignore }
