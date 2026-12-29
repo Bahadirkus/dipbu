@@ -1048,8 +1048,8 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   })());
   // Mağazada durulurken tutar farkı, eksik ürün ve mağazadaki beden durma yazısının altında kalır
   is.push((async () => {
-    const p = odeme('<form><label>Ad<input name="firstName"></label></form><p>Aynı telefon numarasına sahip aktif kullanıcı mevcut!</p>', { store: "gap" }, w => { w.sessionStorage.setItem("dipbuFark", "Mağaza tutarı 100 TL, Dipbu'da 90 TL"); w.sessionStorage.setItem("dipbuTek", "Mağazadaki beden\nÇorap: L"); }); p.basla(); for (let i = 0; i < 20 && !p.msj.includes("manual"); i++) await bekle(500);
-    const y = (p.w.document.getElementById("dipbu-serit") || {}).textContent || ""; bak("durma yazısı tutar farkını örtmez", /kayıtlı\. Giriş yap\./.test(y) && /Dipbu'da 90 TL/.test(y) && /Çorap: L/.test(y), y); await son(p);
+    const p = odeme('<form><label>Ad<input name="firstName"></label></form><p>Aynı telefon numarasına sahip aktif kullanıcı mevcut!</p>', { store: "gap" }, w => { w.sessionStorage.setItem("dipbuFark", "Mağaza tutarı 100 TL, Dipbu'da 90 TL"); w.sessionStorage.setItem("dipbuTek", "Mağazadaki beden\nÇorap: L"); w.sessionStorage.setItem("dipbuEksik", JSON.stringify([{ n: "Jean", sz: "31/30", err: "Stokta kalmamış" }])); }); p.basla(); for (let i = 0; i < 20 && !p.msj.includes("manual"); i++) await bekle(500);
+    const y = (p.w.document.getElementById("dipbu-serit") || {}).textContent || ""; bak("durma yazısı tutar farkını örtmez", /kayıtlı\. Giriş yap\./.test(y) && /Dipbu'da 90 TL/.test(y) && /Çorap: L/.test(y) && /^Sepette 1 ürün eksik\.\s*Jean \(31\/30\)/.test(y) && p.w.document.getElementById("dipbu-serit").style.background.includes("rgb(122"), y); await son(p);
   })());
   // Mağazanın başka yazdığı beden: tek uyan seçenek alınır, emin olunmayan alınmaz; paketteki betiğin ürün listesi (assets/app.js cartAutoGo) okunabiliyor
   is.push((async () => {
@@ -1088,7 +1088,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms >= 4000 ? ms * 1.5 : ms));
   })());
   for (const eksik of [1, 0]) is.push((async () => {
     const p = odeme('<p>' + ADR.adres + '</p><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { store: "koton" }, w => { if (eksik) w.sessionStorage.setItem("dipbuEksik", JSON.stringify([{ n: "Jean", sz: "31/32", err: "Stokta kalmamış" }])); }); p.basla(); for (let t = 0; t < 30 && !p.msj.includes("pay"); t++) await bekle(500);
-    const y = (p.w.document.getElementById("dipbu-serit") || {}).textContent || ""; bak("ödeme ekranı: eksik ürün " + (eksik ? "adıyla yazılır" : "yoksa yazılmaz"), p.msj.includes("pay") && (eksik ? /1 ürün eksik\.\s*Jean \(31\/32\): Stokta kalmamış/.test(y) : !/eksik/.test(y)), y + " " + p.msj.join(",")); await son(p);
+    const y = (p.w.document.getElementById("dipbu-serit") || {}).textContent || ""; bak("ödeme ekranı: eksik ürün " + (eksik ? "adıyla yazılır" : "yoksa yazılmaz"), p.msj.includes("pay") && (eksik ? p.w.document.getElementById("dipbu-serit").style.background.includes("rgb(122") && /1 ürün eksik\.\s*Jean \(31\/32\): Stokta kalmamış/.test(y) : !/eksik/.test(y)), y + " " + p.msj.join(",")); await son(p);
   })());
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
