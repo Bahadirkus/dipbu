@@ -14,8 +14,7 @@ function kayitlar(klasor) {   // bozuk kayıt öbür sayfaları ve yayını durd
   return fs.readdirSync(klasor).filter(f => /^\d{1,6}\.json$/.test(f)).map(f => { try { const G = JSON.parse(fs.readFileSync(path.join(klasor, f), "utf8")); return G.no === parseInt(f) && Array.isArray(G.parcalar) && G.parcalar.length && G.baslik && /^\d{4}-\d\d-\d\d$/.test(G.gun) ? G : null; } catch (e) { return null; } })
     .filter(Boolean).sort((a, b) => b.no - a.no);
 }
-const tekIndirim = require("../tek-indirim");
-const toplam = G => { if (G.tur !== "kombin") return 0; const l = G.parcalar.filter(p => !p.yok), T = tekIndirim(l); return l.reduce((t, p) => t + (T.has(p) ? +p.et : +p.f || 0), 0); };
+const toplam = G => G.tur === "kombin" ? G.parcalar.filter(p => !p.yok).reduce((t, p) => t + (+p.f || 0), 0) : 0;
 function html(sablon, G) {
   const ad = esc(G.baslik + " · Dipbu"), t = toplam(G), adres = "https://dipbu.app/k/" + G.no, ilk = G.parcalar.map(p => p.b + " " + p.n).slice(0, 3).join(", ");
   const ac = esc((t ? "Toplam " + tl(t) + ". " : "") + ilk + (G.parcalar.length > 3 ? " ve " + (G.parcalar.length - 3) + " parça daha." : ".")), g = GORSEL.test(G.gorsel || "") ? G.gorsel : "";
@@ -42,7 +41,7 @@ function yaz(klasor, kok = KOK) {
 }
 /* Gönderiden sayfa kaydı. Sayfada yalnızca herkese açık ürün bilgisi durur. */
 function kayit(G, no, gorsel) {
-  const parcalar = G.ham.map(p => ({ pc: p.pc, u: p.u, img: p.img, n: p.n, b: p.b, s: p.s, id: p.id, p: p.p, f: p.f, old: p.old || 0, et: p.et || 0 }));
+  const parcalar = G.ham.map(p => ({ pc: p.pc, u: p.u, img: p.img, n: p.n, b: p.b, s: p.s, id: p.id, p: p.p, f: p.f, old: p.old || 0 }));
   return { no, tur: G.tur, gun: G.gun, cins: G.cins || "", baslik: G.baslik, k: G.k || "", ortam: G.ortam || "", stil: G.stil || "", gorsel: gorsel || "", parcalar };
 }
 module.exports = { yaz, kayit, html, toplam };

@@ -159,7 +159,6 @@
   "https://www.jeanslab.com/krem-kadin-topuklu-ayakkabi-yannicke2-p-387197": {"im":["FLT2CK.LEA05.NUDE-1-260825155504668.jpg","FLT2CK.LEA05.NUDE-2-260825155504732.jpg"]},
   "https://www.jeanslab.com/haki-kadin-platform-terlik-wenna2-p-387309": {"im":["FLTWN2.SUE01.DBROW-1-260825155507766.jpg","FLTWN2.SUE01.DBROW-2-260825155507838.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-bot-broxtin-p-387314": {"im":["FMFBRO.LEL11.BLAGM-1-261008114745502.jpg","FMFBRO.LEL11.BLAGM-2-261008114745774.jpg"]},
-  "https://www.jeanslab.com/bej-yesil-erkek-sneaker-squan2-p-387387": {"im":["FMTSQU.SUE12.GREEN-1-260807010037302.jpg","FMTSQU.SUE12.GREEN-2-260807010037472.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-baskili-cocuk-sweatshirt-p-387439": {"im":["H5YT00.KAX74.G012-1-260918143917989.jpg","H5YT00.KAX74.G012-2-260918143918154.jpg"]},
   "https://www.jeanslab.com/lacivert-logolu-baskili-cocuk-sweatshirt-p-387441": {"im":["H5YT00.KAX74.G7V2-1-260918143919064.jpg","H5YT00.KAX74.G7V2-2-260918143919247.jpg"]},
   "https://www.jeanslab.com/mont-p-387721": {"im":["K6BL04.W3965.G012-1-261125143701878.jpg","K6BL04.W3965.G012-2-261125143702037.jpg"]},
@@ -891,5 +890,6 @@
   "https://www.jeanslab.com/lacivert-logolu-erkek-gomlek-p-394365": {"im":["D30553.D553.J529-1-261117131050922.jpg","D30553.D553.J529-2-261117131051082.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-gomlek-p-394368": {"im":["D30553.E764.J521-1-261117131052102.jpg","D30553.E764.J521-2-261117131052508.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-kumas-pantolon-p-394771": {"im":["50567257.001-1-261120010046379.jpg","50567257.001-2-261120010046562.jpg"]},
-  "https://www.jeanslab.com/siyah-logolu-erkek-esofman-p-394796": {"im":["50568125.001-1-261120010052804.jpg","50568125.001-2-261120010052999.jpg"]}
+  "https://www.jeanslab.com/siyah-logolu-erkek-esofman-p-394796": {"im":["50568125.001-1-261120010052804.jpg","50568125.001-2-261120010052999.jpg"]},
+  "https://www.jeanslab.com/siyah-logolu-erkek-gomlek-p-347949": {"im":["50505315.001-1-250225010047036.jpg","50505315.001-2-250225010047153.jpg"]}
 } };
