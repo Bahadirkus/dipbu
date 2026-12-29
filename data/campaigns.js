@@ -310,9 +310,14 @@ window.HIDDEN_BRANDS = Object.keys(window.BRANDS).filter(k => !window.AFF_OFFERS
     var oku = async function (u, o) { for (var k = 0, x, h; k < 3; k++) { if (k) await uyu(600 * k); x = h = null; try { x = await iste(u, o, 10000); } catch (e) { h = e; } if (!gecici(x)) return x; } if (h) throw h; return x; };
     var yanit = function (x) { return new Response(x.m, { status: x.s, headers: { "Content-Type": "application/json" } }); };
     var al = function (u) { return oku(String(u).split("?")[0] + "?format=json", { credentials: "same-origin", headers: H }).then(function (x) { return x.j; }); };
+    // Dipbu'da bedeni yazmayan ürünün mağazadaki tek seçeneği: gerçek bir bedense ("L", "43-46") ödeme ekranında yazılır
+    var tekBeden = function (u, j) {
+      var v = ((j && j.variants) || []).filter(function (q) { return /beden|numara|size|boy$|ebat/i.test(q.attribute_key || ""); })[0], l = v ? (v.options || []).filter(function (o) { return o.product && o.is_selectable !== false && o.in_stock !== false; }) : [];
+      if (l.length === 1 && /^((\d?X{0,4}[SL]|M)(\/(\d?X{0,4}[SL]|M))?|\d{2}([.,]5)?|\d{2}[-\/X]\d{2}|\d{1,2}(-\d{1,2})? ?(Y(AŞ)?|M|AY))$/i.test(String(l[0].label).trim())) (window.__dipbuTekB = window.__dipbuTekB || {})[u.split("?")[0]] = String(l[0].label).trim();
+    };
     window.fetch = async function (u, o) {
       if (typeof u !== "string") return F.apply(window, arguments);
-      if (/\?format=json$/.test(u)) { var x = await oku(u, o); try { var j = x.j && await birlestir(x.j, al); if (j) x.m = JSON.stringify(j); } catch (e) {} return yanit(x); }
+      if (/\?format=json$/.test(u)) { var x = await oku(u, o); try { tekBeden(u, x.j); } catch (e) {} try { var j = x.j && await birlestir(x.j, al); if (j) x.m = JSON.stringify(j); } catch (e) {} return yanit(x); }
       if (!/\/baskets\/basket\//.test(u)) return F.apply(window, arguments);
       if (!o || (o.method || "GET") !== "POST") return yanit(await oku(u, o));
       var pk = null, r = null, n = 0; try { pk = JSON.parse(o.body).product; } catch (e) {}
@@ -325,7 +330,8 @@ window.HIDDEN_BRANDS = Object.keys(window.BRANDS).filter(k => !window.AFF_OFFERS
       }
     };
   };
-  const sarma = cart => "try { sessionStorage.removeItem('dipbuEksik'); (" + kur + ")(" + birlestir + "); } catch (e) {} var __k = await (async function () { " + cart + "\n})(); try { if (window.__dipbuF) { window.fetch = window.__dipbuF; window.__dipbuF = null; } } catch (e) {} " +
+  const sarma = cart => "try { ['dipbuEksik', 'dipbuTek', 'dipbuFark'].forEach(function (k) { sessionStorage.removeItem(k); }); (" + kur + ")(" + birlestir + "); } catch (e) {} var __k = await (async function () { " + cart + "\n})(); try { if (window.__dipbuF) { window.fetch = window.__dipbuF; window.__dipbuF = null; } } catch (e) {} " +
+    "try { var __j2 = JSON.parse(__k), __t = window.__dipbuTekB || {}, __b = __j2.items.filter(function (x) { return x.ok && !x.sz && __t[x.u]; }).map(function (x) { return String(x.n || 'Ürün').slice(0, 46) + ': ' + __t[x.u]; }); if (__b.length) sessionStorage.setItem('dipbuTek', 'Mağazadaki beden\\n' + __b.join('\\n')); if (__j2.fark) sessionStorage.setItem('dipbuFark', __j2.fark); } catch (e) {} " +
     "try { var __l = JSON.parse(__k).items, __y = __l.filter(function (x) { return !x.ok; }); if (__y.length && __y.length < __l.length) sessionStorage.setItem('dipbuEksik', JSON.stringify(__y.map(function (x) { return { n: x.n || '', sz: x.sz || '', err: x.err || '' }; }))); } catch (e) {} return __k;";
   if (C && typeof C.open === "function") try {
     const ac = C.__dipbuAsil || C.open; C.__dipbuAsil = ac;      // yeniden çalışırsa öncekinin yerine geçer
