@@ -2,7 +2,7 @@
    favori ve bildirim izni, kombin, AI sohbet, fotoğraftan kombin, kaydırma, adres, kişi, ayarlar, internetsiz kullanım, kapatıp açma, silme.
    Kullanan: tools/android-deneme.mjs. Dokunuşlar gerçektir; sonuç ekranda yazandan okunur. Sipariş verilmez, e-posta ya da kod gönderilmez. */
 // Odak kaybının nedeni: odak olayları, ekran boyu ve #app'i yeniden çizen çağrı
-import { sepet290 } from "./android-sepet290.mjs";
+import { sepet290, arama290 } from "./android-sepet290.mjs";
 import { hesap } from "./android-hesap.mjs";
 import { hesaplar, ikiParmak } from "./android-hesaplar.mjs";
 import { uyelik } from "./android-uyelik.mjs";
@@ -489,6 +489,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     }
   });
   if (/290 sunucu/.test(process.env.BOLUM || "")) await bol("290 sunucu", () => sepet290({ gercek: true, p, ok, ekran, bekle, kadar, dokun, parmak, git, yaz, say, kap, tus, cevrim }));
+  await bol("290 arama", async () => { if (await p.js("fetch('assets/app.js').then(r=>r.text()).then(t=>t.includes('ustKisim'))")) await arama290({ p, ok, ekran, bekle, kadar, dokun, parmak, git, yaz, say, kap, tus, klavyeKapat }); });
   // Yana kaydırma teşhisi: gerçek parmak (adb input swipe), her adımda sayfanın cevap süresi ve en uzun kare arası. Erişilebilirlik okuması (uiautomator dump) ayrı evrede açılır
   await bol("yana teshis", async () => {
     const eski = await p.js("JSON.stringify(Object.assign({},localStorage))"), S = "#app .cserit[data-serit=puma]";

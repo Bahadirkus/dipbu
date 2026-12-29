@@ -52,6 +52,11 @@ try {
     bak("sepet: başka hesap görmez", !(await oku(await giris("ece"))).sepet);
     await api("/uye/veri", { veri: { like: ["u9"], sepet: [] }, taban: 2 }, C, "PUT"); bak("sepet boşalınca hesapta da boşalır", JSON.stringify((await oku()).sepet) === "[]");
     await api("/uye/veri", { veri: { sepet: X }, taban: 3 }, C, "PUT"); await api("/uye/sil", {}, C); bak("hesap silinince sepet de silinir", !(await oku(await giris("deniz"))).sepet); }
+  { const C = await giris("derya"), oku = async t => (await api("/uye/veri", null, t || C, "GET")).j.veri, X = [{ id: "s2", s: "gap", no: "", t: 2, l: [{ u: "u2", sz: "M" }] }, { id: "s1", s: "koton", no: "77", t: 1, l: [{ u: "u1" }] }];
+    const p = await api("/uye/veri", { veri: { like: [], siparis: X }, taban: 0 }, C, "PUT"); bak("geçmiş siparişler hesapta durur, yazıldığı uygulamaya bildirilir", p.j.siparis === 1 && JSON.stringify((await oku()).siparis) === JSON.stringify(X), p.j);
+    await api("/uye/veri", { veri: { like: ["u9"], sepet: [] }, taban: 1 }, C, "PUT"); bak("geçmiş siparişler: alanı bilmeyen eski sürüm yazınca silinmez", JSON.stringify((await oku()).siparis) === JSON.stringify(X), await oku());
+    await api("/uye/veri", { veri: { siparis: Array.from({ length: 250 }, (_, i) => ({ id: "s" + i })) }, taban: 2 }, C, "PUT"); bak("geçmiş siparişler: en çok 200", (await oku()).siparis.length === 200);
+    await api("/uye/sil", {}, C); bak("hesap silinince geçmiş siparişler de silinir", !(await oku(await giris("derya"))).siparis); }
   await api("/uye/veri", { veri: { like: ["u1"] }, taban: 0 }, A, "PUT"); bak("favori eşitlemesi etkilenmez", (await api("/uye/veri", null, A, "GET")).j.veri.like.join() === "u1" && no((await es(A)).yaz) === "yeni");
   bak("hesap silinince sohbetler de silinir", (await api("/uye/sil", {}, A)).st === 200 && (await api("/uye/sohbet", { surum: 0 }, A)).st === 401);
   const A2 = await giris("ayse"), r9 = await es(A2, { surum: 99 }); bak("yeniden açılan hesap boş başlar", r9.surum === 0 && !r9.yaz.length && !r9.sil.length, r9);

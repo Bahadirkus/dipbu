@@ -533,7 +533,9 @@ body.sheet-open{overflow:hidden}
 
 /* ===== Dipbu'da buldum (ürünler) ===== */
 .p-price{font-size:14px;color:var(--muted);margin-top:1px}
-.p-price b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em;margin-left:3px}
+.p-price b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.p-price s:has(+b){margin-right:3px}   /* boşluk eski fiyatın sağında: fiyat alt satıra inince içeriden başlamasın */
+.p-price .pbk b{margin-left:3px}
 .p-price b,.p-price s,.pbk b{white-space:nowrap}   /* "2.999,99 TL" bölünmesin: dar ekranda fiyat bütün olarak alt satıra iner */
 .d-brand .via{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
 .chev.ext{width:16px;height:16px;margin-left:4px}
@@ -572,6 +574,8 @@ body.sheet-open{overflow:hidden}
 .brandmark.sm .wm{height:27px;margin-top:4px}
 .search-field.sm{height:40px;padding:0 14px;border-radius:20px;font-size:15px}
 .search-field.sm input{font-size:15px}
+/* Telefonda arama açıkken ya da yazılıyken logo yerini kutuya bırakır: küçük iPhone'da "siyah bot" sığmıyordu */
+@media (max-width:479px){.appbar.find:has(#pq:focus) .brandmark,.appbar.find:has(#pq:not(:placeholder-shown)) .brandmark{display:none}}
 /* Kimin için: filtre çubuğunun ilk öğesi, hiçbir ekranda kaydırmanın dışında kalmaz */
 .fbar .chip-select.who select{padding:0 32px 0 14px;min-height:40px;font-size:14px}
 .fbar .chip-select.who::after{right:13px}
@@ -1088,7 +1092,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .iskelet{display:none}
 .js .iskelet{display:block;padding-bottom:20px}
 .isk-b,.isk-im,.isk-s{display:block;background:var(--fog);border-radius:8px;position:relative;overflow:hidden}
-.isk-bar{min-height:52px;display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.isk-bar{min-height:52px;display:flex;align-items:center;padding:calc(8px + var(--safe-t)) 16px 8px;border-bottom:1px solid var(--line)}
 .isk-ara{height:38px;width:100%;border-radius:19px}
 .isk-seg{display:flex;gap:24px;margin:10px 16px 8px}
 .isk-seg .isk-b{height:17px;width:88px}
@@ -1503,7 +1507,7 @@ span.kb.on{cursor:default}
 .pimg.gal .ks-ne{bottom:auto}
 .ks-ust b{font-size:13.5px}
 /* Üyelik: Google ve Apple ile giriş (Apple düğmesi Apple'ın kurallarına göre siyah, Google'ınki beyaz çerçeveli) */
-.uye-giris{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 16px;max-width:420px}
+.uye-giris{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 16px;max-width:452px}
 .uye-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border-radius:999px;font:600 16px/1 var(--body,inherit);cursor:pointer}
 .uye-btn svg{width:18px;height:18px;flex:none}
 .uye-apple{background:#000;color:#fff;border:1px solid #000}

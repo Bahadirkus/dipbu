@@ -3104,7 +3104,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       cagri.push([y, yol, g, kim]);
       if (yol === "/uye/giris") { HESAP[g.token] = HESAP[g.token] || bos(); return J({ oturum: g.token, uye: { ad: AD[g.token], eposta: g.token + "@ornek.com", saglayici: "google" } }); }
       if (/^\/uye\//.test(yol) && (dusuk || !H)) return J({ oturum: false }, 401);
-      if (yol === "/uye/veri") { if (y === "GET") return J({ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }); if (g.taban !== H.surum) return J({ cakisma: true, veri: H.veri, surum: H.surum }, 409); H.veri = g.veri; H.surum++; if (eskiApi) { delete H.veri.sepet; return J({ surum: H.surum }); } return J({ surum: H.surum, sepet: 1 }); }
+      if (yol === "/uye/veri") { if (y === "GET") return J({ veri: H.veri, surum: H.surum, uye: { ad: AD[kim], eposta: kim + "@ornek.com" } }); if (g.taban !== H.surum) return J({ cakisma: true, veri: H.veri, surum: H.surum }, 409); H.veri = g.veri; H.surum++; if (eskiApi) { delete H.veri.sepet; delete H.veri.siparis; return J({ surum: H.surum }); } return J({ surum: H.surum, sepet: 1, siparis: 1 }); }
       if (yol === "/uye/sohbet") { g.yaz.forEach(s => { H.soh = H.soh.filter(x => x.id !== s.id).concat(s); }); return J({ surum: 1, yaz: g.surum ? [] : H.soh.filter(s => !g.yaz.some(x => x.id === s.id)), sil: [] }); }
       if (yol === "/uye/sil") { delete HESAP[kim]; return J({ ok: true }); }
       if (yol === "/bildirim/liste") { if (gec) await gec; return J({ l: [{ id: 5, t: Date.now(), b: "Alinin bildirimi", m: "x" }] }); }
@@ -3226,6 +3226,18 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         HESAP.ali = bos(); await gir(g, "ali");
         await git(g, "/profil"); await tik(g, "[data-uye-sil]", 900); bak("hesap silme: sepetin de silineceği yazar", /sepetin/.test(pencere(g)), pencere(g)); await tik(g, "#sheet [data-uye-sil-onay]", 900); await gir(g, "ali"); await git(g, "/sepet");
         bak("sepet hesapta: hesap silinince sepet de silinir, yeniden açılan hesapta yoktur", /Sepetin boş/.test(metin(g)) && !(HESAP.ali.veri.sepet || []).length, JSON.stringify(HESAP.ali)); } }
+    // 8) Geçmiş siparişler hesapla gelir (29 Aralık 2026): çıkışta cihazdan silinir, aynı hesapla geri gelir, başka hesap görmez, silinen geri gelmez
+    { const SP = [{ id: "s2", s: "gap", no: "", t: Date.now() - 1e6, l: [{ u: "https://gap.com.tr/product/2/", sz: "M", n: "Yolculuk Kazak", img: "" }] }, { id: "s1", s: "koton", no: "77123", t: Date.now() - 9e6, l: [{ u: "https://www.koton.com/product/1/", sz: "L", n: "Yolculuk Gömlek", img: "" }] }];
+      const ls = (t, k) => t.w.localStorage.getItem(k), gir = async (t, k) => { await t.w.DIPBU_TEST.uye.giris("google", k, ""); await bekle(500); }, cik = async t => { await git(t, "/profil"); await tik(t, "#app [data-uye-cikis]", 900); const y = pencere(t); if (t.d.querySelector("#sheet [data-uye-cikis]")) await tik(t, "#sheet [data-uye-cikis]", 900); return y; };
+      HESAP.ali = bos(); HESAP.ece = bos(); const s = await kur({ "ir-siparis": SP }, true); hata.push(s); await gir(s, "ali");
+      bak("geçmiş siparişler hesapta: girişsizken verilen siparişler girişte durur ve hesaba yazılır", ls(s, "ir-siparis") === JSON.stringify(SP) && (HESAP.ali.veri.siparis || []).map(o => o.id).join() === "s2,s1", JSON.stringify(HESAP.ali.veri));
+      const y1 = await cik(s); bak("geçmiş siparişler hesapta: yalnız sipariş varken çıkışta silinir diye uyarılmaz, cihazda kalmaz", !y1 && !ls(s, "ir-uye") && !ls(s, "ir-siparis"), y1);
+      await gir(s, "ece"); await git(s, "/siparisler"); bak("geçmiş siparişler hesapta: başka hesap görmez, ona yazılmaz", /Henüz siparişin yok/.test(metin(s)) && !(HESAP.ece.veri.siparis || []).length, JSON.stringify(HESAP.ece.veri)); await cik(s);
+      await gir(s, "ali"); await git(s, "/siparisler"); bak("geçmiş siparişler hesapta: aynı hesapla girince ürün, beden, numara ve sırayla geri gelir", ls(s, "ir-siparis") === JSON.stringify(SP) && /Yolculuk Kazak[\s\S]*Yolculuk Gömlek/.test(metin(s)) && /77123/.test(metin(s)), ls(s, "ir-siparis"));
+      { const v0 = HESAP.ali.surum; await s.w.DIPBU_TEST.uye.esitle(true); bak("geçmiş siparişler hesapta: değişiklik yokken boşuna yazılmaz", HESAP.ali.surum === v0); }
+      await tik(s, '#app [data-sip-sil="s2"]', 300); await cik(s); await gir(s, "ali"); bak("geçmiş siparişler hesapta: silinen sipariş yeniden girişte geri gelmez", (JSON.parse(ls(s, "ir-siparis")) || []).map(o => o.id).join() === "s1", ls(s, "ir-siparis"));
+      eskiApi = true; delete HESAP.ali.veri.siparis; await s.w.DIPBU_TEST.uye.esitle(true); const y2 = await (async () => { await git(s, "/profil"); await tik(s, "#app [data-uye-cikis]", 900); return pencere(s); })(); await tik(s, "#sheet .btn.line[data-close-sheet]"); eskiApi = false;
+      bak("geçmiş siparişler hesapta: sunucu yazmadıysa çıkış sorulur, Vazgeç silmez", /kaydedilemedi, çıkarsan silinir/.test(y2) && /"s1"/.test(ls(s, "ir-siparis") || ""), y2); }
     bak("çıkış: JS hatası yok", !hata.some(t => t.hatalar.length), hata.flatMap(t => t.hatalar).join(" · ")); hata.forEach(t => t.w.close());
   } });
   // 5h) Haklar: davet bağlantısı, cihaz kimliği, limit ekranı (ödeme anahtarı kapalı ve açık), satın alma ve geri yükleme, davet kodu
@@ -3243,6 +3255,20 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await bas('[data-fkisi="k1"]'); await bas("[data-fapply]"); await t.durul(); const adres = decodeURIComponent(t.w.location.search); await bas('.lbar [data-fopen=""]'); await bas('[data-fview="k"]');
     const s4 = sec(); await bas("[data-fclear]");
     bak("Filtrele: uygulanan kişi yeniden açınca seçili durur, Temizle bedenlerini de kaldırır", /b=[^&]*g:M/.test(adres) && /k=erkek/.test(adres) && s4 === "k1true" && !sec() && say() === n2 && !t.hatalar.length, [adres, s4, sec(), say(), n2, t.hatalar.join(" · ")].join(" ")); t.w.close();
+  } });
+  /* Yazarak arama (29 Aralık 2026): yazarken yalnız sonuçlar yenilenir; üstteki bölümler de aramaya göre değişmezse sonuçlar günün kombininin altında
+     kalıyor, Kadın'a basınca arama siliniyordu. Liste kaymışken yazınca sonuçlar baştan görünür, geri eski yerine döner. */
+  bolum(14, async () => { if (katVar) {
+    for (const [ad, yol, ust] of [["ana sayfa", "/", ".kdk, .kbub:not(.kbs)"], ["Dipbu Home", "/ev", ".kbub:not(.kbs)"], ["kategori", "/urun/elbise?k=all", ""], ["mağaza", "/marka/koton?k=all", ""]]) {
+      const t = await ac(yol, w => { w.localStorage.setItem("ir-onb", "true"); }); await t.durul(); const kay = []; let sy = 0; Object.defineProperty(t.w, "scrollY", { get: () => sy, configurable: true }); t.w.scrollTo = (x, y) => { sy = typeof x === "object" ? x.top : y; kay.push(sy); };
+      const yaz = async v => { const e = t.d.getElementById("pq"); e.focus(); e.value = v; e.dispatchEvent(new t.w.Event("input", { bubbles: true })); await bekle(600); await t.durul(); };
+      const once = ust ? t.d.querySelectorAll("#ustk " + ust.split(", ").join(", #ustk ")).length : 1, u0 = t.d.getElementById("ustk").innerHTML; sy = 3000; kay.length = 0;
+      await yaz("siyah"); const say = (t.d.querySelector(".lsay") || {}).textContent || "", son = ust ? t.d.querySelectorAll("#ustk " + ust.split(", ").join(", #ustk ")).length : 0;
+      bak("arama, " + ad + ": yazınca sonuçlar hemen kimin için ve kategori satırının altında", once > 0 && son === 0 && /ürün/.test(say) && !t.d.querySelector("#ustk [class^=gk]"), [once, son, say].join(" "));
+      bak("arama, " + ad + ": liste kaymışken yazınca sonuçlar baştan görünür, yazılan ve odak kutuda kalır", kay.length > 0 && kay.every(y => !y) && t.d.activeElement.id === "pq" && t.d.activeElement.value === "siyah", kay.join());
+      if (yol !== "/ev") { const k = [...t.d.querySelectorAll("#ustk .ltabs a")].find(a => /Kadın/.test(a.textContent)); bak("arama, " + ad + ": aradıktan sonra Kadın'a basınca arama durur", !!k && /q=siyah/.test(k.getAttribute("href")) && /k=kadin/.test(k.getAttribute("href")), k && k.getAttribute("href")); }
+      await yaz(""); bak("arama, " + ad + ": silinince üstteki bölümler geri gelir", t.d.getElementById("ustk").innerHTML.length === u0.length && !t.hatalar.length, t.d.getElementById("ustk").innerHTML.length + " / " + u0.length + " " + t.hatalar.join(" · ")); t.w.close();
+    }
   } });
   bolum(54, async () => { {
     const HAK0 = (o) => Object.assign({ plus: false, plusBitis: 0, odeme: false, jeton: 0, hediye: 0, kod: "", davet: false,
