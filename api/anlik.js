@@ -92,13 +92,15 @@ export function sepetFiyati(m, h, now) {
 }
 const yaz = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
 /* Linens bazı ürünlerde "Sepette" yazmadan indirimli tutarı, ardından üstü çizili etiketi yazar: "… Yüz Havlusu Ekru 559,00 TL 1.129,00 TL" (yapılandırılmış fiyat 1.129'dur; tek ürünlük
-   sepet 1.129'dan 570 düşer; 29 Aralık 2026: sepet tutarı bulunmayan 129 sayfanın 38'i). Yalnız ürünün kendi adının hemen ardındaysa alınır: öneri kartı karışmaz. */
+   sepet 1.129'dan 570 düşer; 29 Aralık 2026: sepet tutarı bulunmayan 129 sayfanın 38'i). Yalnız ürünün kendi adının hemen ardındaysa alınır: öneri kartı karışmaz. Yanında ya da rozetinde üyelik, kupon, kod, kart, uygulama,
+   en az tutar ya da adet şartı yazıyorsa alınmaz. */
+const KOSUL = /üye(?:ye|ler|lik|ne|si|\s|$)|kupon|indirim kod|promosyon|kod(?:u|uyla|unu)?(?:\s|$)|banka|kartı|kartlar|kredi kart|uygulama(?:ya|da)|ilk (?:alışveriş|sipariş)|yeni müşteri|üzeri|en az|adet/;   // herkese ve tek ürüne geçerli değil
 function cizili(h, y, now, f) {
   const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/), duz = v => v.replace(/&(?:#x27|#39|apos);/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " "); if (!m) return null;
   let ad = ""; try { ad = duz(String(JSON.parse(m[1]).props.pageProps.product.productName || "")).trim(); } catch (e) { return null; }
   const t = duz(y); for (let i = ad ? t.indexOf(ad) : -1; i >= 0; i = t.indexOf(ad, i + 1)) {
     const x = new RegExp("^ " + TLY + " " + TLY + "(?! \\d)").exec(t.slice(i + ad.length, i + ad.length + 60)), b = x && f(x[1]);
-    if (x && Math.abs(f(x[2]) - now) < 0.01 && b > now * 0.2 && b < now) return [b, now, { t, i }];
+    if (x && Math.abs(f(x[2]) - now) < 0.01 && b > now * 0.2 && b < now) return KOSUL.test(((urunYazisi(h) || "") + " | " + t.slice(i + ad.length + x[0].length, i + ad.length + 300).split(/Renk:|Beden|Ürün Detayları/)[0]).toLocaleLowerCase("tr")) ? null : [b, now, { t, i }];
   }
   return null;
 }
