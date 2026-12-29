@@ -270,3 +270,66 @@ window.HIDDEN_BRANDS = Object.keys(window.BRANDS).filter(k => !window.AFF_OFFERS
   W.CAMPAIGNS = (W.CAMPAIGNS || []).filter(c => !H.has(c.brand));
   W.TACTICS = (W.TACTICS || []).filter(t => !H.has(t.brand) && !(t.steps || []).some(s => H.has(s.b)));
 })();
+
+/* Mağazaya geçişin siteden gelen düzeltmesi (29 Aralık 2026). Bu dosya uygulamada her açılışta dipbu.app'ten okunur ve app.js'ten önce çalışır; paketteki
+   hızlı sepet betiğine (GAP, Koton, M&S, Sportive, Madame Coco) yeni sürüm beklemeden ekleme yapar.
+   Neden: Koton kotlarda bel ve boy iki ayrı seçenek ("31" ve "32"), Dipbu'da tek beden ("31/32"). Betik "31/32"yi bulamıyor, kot sepete girmeden ödemeye geçiliyordu.
+   Kopan istek de yeniden denenir.
+   Ürün bilgisindeki iki seçenek tek "beden" seçeneğine çevrilir: her beden, mağazanın o bel ve boy için yazdığı üründür (aynı renk). Eklenemeyen ürünler
+   sürücüye bırakılır (dipbuEksik), ödeme ekranında yazılır. app.js siteden gelmeye başlayınca bu parça oraya taşınır. */
+(function () {
+  const W = typeof window !== "undefined" ? window : globalThis, C = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.StoreCart;
+  const birlestir = async function (j, al) {
+    var V = j.variants || [], b = V.filter(function (v) { return /(^|_)size(_id)?$/.test(v.attribute_key) && !/secondary/.test(v.attribute_key); })[0], l = V.filter(function (v) { return /secondary_size/.test(v.attribute_key); })[0], r = V.filter(function (v) { return /colou?r/.test(v.attribute_key); })[0], p = j.product;
+    var iki = function (v) { return v && v.options && v.options.length && v.options.every(function (o) { return /^\d{2}$/.test(String(o.label).trim()); }); };
+    if (!p || !iki(b) || !iki(l)) return null;
+    var B = b.attribute_key, L = l.attribute_key, R = r && r.attribute_key, O = {}, git = [];
+    var ekle = function (x) {
+      (x.variants || []).forEach(function (v) { (v.options || []).forEach(function (o) {
+        var q = o.product, a = q && q.attributes; if (!a || a[B] == null || a[L] == null || R && a[R] !== p.attributes[R]) return;
+        var ad = a[B] + "/" + a[L], var_ = q.in_stock !== false && !(typeof q.stock === "number" && q.stock <= 0);
+        if (!O[ad]) O[ad] = { label: ad, product: q, is_selectable: var_ }; else if (O[ad].product.pk !== q.pk) O[ad].cift = 1;
+      }); });
+    };
+    ekle(j);
+    l.options.forEach(function (o) { if (o.product && o.product.pk !== p.pk && o.product.absolute_url) git.push(o.product.absolute_url); });
+    (await Promise.all(git.slice(0, 5).map(function (u) { return al(u).catch(function () { return null; }); }))).forEach(function (x) { if (x && x.product) ekle(x); });
+    return Object.assign({}, j, { variants: [{ attribute_key: "beden", options: Object.keys(O).map(function (k) { return O[k]; }).filter(function (o) { return !o.cift; }) }] });
+  };
+  /* Betik çalışırken mağaza isteklerine süre sınırı ve yeniden deneme (betikte yok: tek kopan istek o ürünü eksik bırakıyordu). Okuma en çok 3 kez denenir.
+     Ekleme yanıtı gelmediyse önce sepet okunur; ürün oradaysa eklenmiş sayılır, yoksa bir kez daha eklenir: adet artmaz */
+  const kur = function (birlestir) {
+    if (window.__dipbuF) return; var F = window.__dipbuF = window.fetch, H = { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" };
+    var uyu = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var iste = function (u, o, ms) {
+      var c = window.AbortController ? new AbortController() : null, t, sinir = new Promise(function (ok, no) { t = setTimeout(function () { if (c) c.abort(); no(new Error("zaman")); }, ms); });
+      var is = F.call(window, u, Object.assign({}, o, c ? { signal: c.signal } : {})).then(function (r) { return r.text().then(function (m) { var j = null; try { j = JSON.parse(m); } catch (e) {} return { s: r.status, m: m, j: j }; }); });
+      return Promise.race([is, sinir]).then(function (x) { clearTimeout(t); return x; }, function (e) { clearTimeout(t); throw e; });
+    };
+    var gecici = function (x) { return !x || x.s >= 500 || x.s === 429 || x.s === 408; };
+    var oku = async function (u, o) { for (var k = 0, x, h; k < 3; k++) { if (k) await uyu(600 * k); x = h = null; try { x = await iste(u, o, 10000); } catch (e) { h = e; } if (!gecici(x)) return x; } if (h) throw h; return x; };
+    var yanit = function (x) { return new Response(x.m, { status: x.s, headers: { "Content-Type": "application/json" } }); };
+    var al = function (u) { return oku(String(u).split("?")[0] + "?format=json", { credentials: "same-origin", headers: H }).then(function (x) { return x.j; }); };
+    window.fetch = async function (u, o) {
+      if (typeof u !== "string") return F.apply(window, arguments);
+      if (/\?format=json$/.test(u)) { var x = await oku(u, o); try { var j = x.j && await birlestir(x.j, al); if (j) x.m = JSON.stringify(j); } catch (e) {} return yanit(x); }
+      if (!/\/baskets\/basket\//.test(u)) return F.apply(window, arguments);
+      if (!o || (o.method || "GET") !== "POST") return yanit(await oku(u, o));
+      var pk = null, r = null, n = 0; try { pk = JSON.parse(o.body).product; } catch (e) {}
+      for (;;) {
+        try { r = await iste(u, o, 12000); } catch (e) { r = null; }
+        if (r && r.s >= 200 && r.s < 300 && r.j && r.j.basket) return yanit(r);
+        var b = null; try { b = await oku(u.split("?")[0], { credentials: "same-origin", headers: H }); } catch (e) {}
+        var l = b && b.j && b.j.basket && b.j.basket.basketitem_set; if (l && l.some(function (i) { return i.product && i.product.pk === pk; })) return yanit(b);
+        if (!l || n++ || !gecici(r)) { if (r) return yanit(r); throw new Error("ekleme yanitsiz"); }
+      }
+    };
+  };
+  const sarma = cart => "try { sessionStorage.removeItem('dipbuEksik'); (" + kur + ")(" + birlestir + "); } catch (e) {} var __k = await (async function () { " + cart + "\n})(); try { if (window.__dipbuF) { window.fetch = window.__dipbuF; window.__dipbuF = null; } } catch (e) {} " +
+    "try { var __l = JSON.parse(__k).items, __y = __l.filter(function (x) { return !x.ok; }); if (__y.length && __y.length < __l.length) sessionStorage.setItem('dipbuEksik', JSON.stringify(__y.map(function (x) { return { n: x.n || '', sz: x.sz || '', err: x.err || '' }; }))); } catch (e) {} return __k;";
+  if (C && typeof C.open === "function") try {
+    const ac = C.__dipbuAsil || C.open; C.__dipbuAsil = ac;      // yeniden çalışırsa öncekinin yerine geçer
+    C.open = function (o) { try { if (o && typeof o.cart === "string" && o.cart.indexOf("?format=json") > 0) o = Object.assign({}, o, { cart: sarma(o.cart) }); } catch (e) {} return ac.call(C, o); };
+  } catch (e) {}
+  W.DIPBU_YAMA = { birlestir, sarma };
+})();
