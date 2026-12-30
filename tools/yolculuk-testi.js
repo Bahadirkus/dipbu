@@ -267,5 +267,31 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     bak("her sayfada yollar denendi, JS hatası yok" + yer, denenen > (site ? 25 : 45) && !t.hata.length, [denenen, t.hata]); await t.c.close();
   })));
 
+  /* Yana kayan satırlar (Bahadır, 30 Aralık 2026: "kategorileri sağa doğru kaydırdığımda bir anda başa geliyor"): liste arkadan yenilenince satır
+     yerinde kalır, parmak satırdayken ekran yenilenmez, seçince sayfa yine en başa çıkar. */
+  await bolum("yana kayan satır", async () => {
+    const t = await ac("/", {}), p = t.p, cdp = await t.c.newCDPSession(p), kotu = [];
+    const yer = s => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const x = e.getBoundingClientRect().left, c = [...e.children].find(c => c.getBoundingClientRect().right > x + 1); return { x: Math.round(e.scrollLeft), ad: c.textContent.replace(/[\d.\s]+$/, ""), sol: Math.round(c.getBoundingClientRect().left) }; }, s);
+    const kay = async (s, dx, tut) => { const y = await p.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return r.top + r.height / 2; }, s);
+      const d = (type, x) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x == null ? [] : [{ x, y }] });
+      await d("touchStart", 340); for (let i = 1; i <= 10; i++) { await d("touchMove", 340 - dx * i / 10); await t.w(16); } const r = tut && await tut(); await d("touchEnd"); await t.w(600); return r; };
+    const ayni = (a, b) => !!a && !!b && a.x > 100 && a.ad === b.ad && Math.abs(a.sol - b.sol) < 3;
+    // Asıl şikâyet: ürün sayıları kişi kategorileri kaydırdıktan sonra iner
+    { let birak, istendi = 0; const bek = new Promise(r => { birak = r; }); await p.route(/\/suzgec\.js/, async r => { istendi++; await bek; return r.fallback(); });
+      await p.evaluate(() => { location.hash = "#/marka/koton"; }); await p.waitForSelector("#app .mkat"); await t.w(700); await kay("#app .mkat", 220); const a = await yer("#app .mkat"), once = await p.locator("#app .mkat .n").count();
+      birak(); await p.waitForSelector("#app .mkat .n", { state: "attached" }); await t.w(500); const b = await yer("#app .mkat"); await p.unroute(/\/suzgec\.js/);
+      bak("mağazada kategoriler kaydırıldıktan sonra ürün sayıları inince satır başa dönmez", istendi > 0 && !once && ayni(a, b), [istendi, once, a, b]); }
+    for (const [h, s] of [["/marka/koton", ".mkat"], ["/marka/gap", ".mkat"], ["/marka/koton", ".lbar"], ["/indirim/nike", ".lbar"], ["/urun/ayakkabi?k=kadin", ".falt"], ["/", ".kbub"], ["/", ".rail"]]) {
+      await t.git(h); await p.waitForSelector("#app " + s); await t.w(900); await kay("#app " + s, 220); const a = await yer("#app " + s);
+      await p.evaluate(() => window.DIPBU_VERI()); await t.w(500); const b = await yer("#app " + s); if (!ayni(a, b)) kotu.push([h, s, a, b]); }
+    bak("liste arkadan yenilenince yana kaydırılan satır yerinde kalır (mağaza, marka, kategori, ana sayfa)", !kotu.length, kotu);
+    await t.git("/marka/koton"); await t.w(900); await p.evaluate(() => { window.__satir = document.querySelector("#app .mkat"); });
+    const el = await kay("#app .mkat", 220, async () => { await p.evaluate(() => window.DIPBU_VERI()); await t.w(300); return p.evaluate(() => window.__satir.isConnected); }), son = await p.evaluate(() => window.__satir.isConnected);
+    bak("parmak satırdayken ekran yenilenmez, bırakınca yenilenir", el === true && son === false, [el, son]);
+    await p.evaluate(() => window.scrollTo(0, 2500)); await t.w(300); const a = await yer("#app .mkat"); await p.evaluate(() => [...document.querySelectorAll("#app .mkat .ac")][4].click()); await t.w(1200);
+    const b = await yer("#app .mkat"), y = await p.evaluate(() => window.scrollY); bak("mağazada kategori seçince sayfa en başa çıkar, kategori satırı yerinde kalır", y === 0 && !!b && b.x > 100, [a, b, y]);
+    bak("yana kayan satırlarda JS hatası yok", !t.hata.length, t.hata); await t.c.close();
+  });
+
   await br.close(); srv.close(); console.log(kalan.length ? "SONUÇ: " + kalan.length + " yolculuk kırık:\n  " + kalan.join("\n  ") : "Yolculuklar tamam: " + gecen + " kontrol"); process.exit(kalan.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
