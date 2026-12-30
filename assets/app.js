@@ -2436,12 +2436,14 @@
   /* Mağazanın kategorileri: listenin üstünde tek dokunuşluk çipler. Sıra mağazadaki ürün sayısına göredir ve süzgeçle değişmez;
      yanındaki sayı diğer süzgeçlerle birlikte kesindir, ürünü kalmayan kategori gizlenir. Birden çok kategori Filtrele'den seçilir. */
   function magazaKat(F) {
-    const l = katCats(FCTX.store).map(x => x[0]); if (l.length < 2) return "";
+    const evK = (BRANDS[FCTX.store] || {}).kind !== "ev" && evSecili(F) ? evKatlari(F) : null, tumu = evK || [];      // Home sekmesinde yalnız mağazanın ev kategorileri
+    const l = evK || katCats(FCTX.store).map(x => x[0]); if (l.length < 2) return "";
+    const hepsi = evK && F.u.length >= evK.length, secili = hepsi ? [] : F.u;
     katKaynakKur(""); FCTX.dizin = true; FCTX.metin = qMetin(qParse(F.q)); FCTX.gerek = Infinity;
     const r = fApply(F, "u"), bekle = FCTX.yukleniyor, c = bekle ? {} : cntM(r, x => [x.p]);
-    const cip = l.filter(k => bekle || c[k] || F.u.includes(k)).map(k => { const on = F.u.includes(k);
-      return '<a class="ac' + (on ? " on" : "") + '" href="' + findsLink(F, { u: on ? F.u.filter(x => x !== k) : [k], t: "", n: 0 }) + '"' + (on ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + (bekle ? "" : ' <span class="n">' + (c[k] || 0).toLocaleString("tr-TR") + "</span>") + "</a>"; }).join("");
-    return cip ? '<nav class="falt mkat" aria-label="Mağazanın kategorileri"><a class="ac' + (F.u.length ? "" : " on") + '" href="' + findsLink(F, { u: [], t: "", n: 0 }) + '">Tümü</a>' + cip + "</nav>" : "";
+    const cip = l.filter(k => bekle || c[k] || secili.includes(k)).map(k => { const on = secili.includes(k), kalan = secili.filter(x => x !== k);
+      return '<a class="ac' + (on ? " on" : "") + '" href="' + findsLink(F, { u: on ? (kalan.length ? kalan : tumu) : [k], t: "", n: 0 }) + '"' + (on ? ' aria-current="true"' : "") + ">" + esc(PMAP[k].name) + (bekle ? "" : ' <span class="n">' + (c[k] || 0).toLocaleString("tr-TR") + "</span>") + "</a>"; }).join("");
+    return cip ? '<nav class="falt mkat" aria-label="Mağazanın kategorileri"><a class="ac' + (secili.length ? "" : " on") + '" href="' + findsLink(F, { u: tumu, t: "", n: 0 }) + '">Tümü</a>' + cip + "</nav>" : "";
   }
   // Çocuk seçiliyken Kız / Erkek: sayılar diğer süzgeçlerle birlikte kesindir; ikisinin de ürünü yoksa satır gösterilmez
   function listeCocuk(F) {
@@ -2475,16 +2477,30 @@
     if (MKIM.src !== Z) MKIM = { src: Z, m: {} };
     let o = MKIM.m[s]; if (!o) { o = MKIM.m[s] = {}; const d = (Z.m || {})[s]; let b = 0; if (d) d.p.forEach(e => { if (!EVK.has(e[0])) for (let i = b; i < b + e[2]; i++) { const g = d.r[i][2] || "ke"; if (g.includes("k")) o.kadin = 1; if (g.includes("e")) o.erkek = 1; if (g.includes("c")) o.cocuk = 1; } b += e[2]; }); o.var = !!d; }
     return !o.var || !!o[k]; };
+  /* Mağaza ve marka sayfasında Home o mağazanın (markanın) ev ürünleridir: ev ürünü yoksa sekme çıkmaz, varsa sayfadan çıkarmadan yalnız onları
+     listeler (Bahadır, 30 Aralık 2026: Stradivarius'ta Home vardı ve bütün siteye götürüyordu). Giyim kategorisinde, aramada ve marka süzgecinde de
+     seçimi bırakıp başka bölüme götüren Home çıkmaz. Dizin inmeden ev ürünü bilinmez: sekme o zamana kadar yok. */
+  const evSecili = F => F.u.length > 0 && F.u.every(k => EVK.has(k));
+  function evKatlari(F) {      // bu sayfadaki ev kategorileri
+    if (FCTX.store) return katCats(FCTX.store).filter(x => x[1] > 0 && EVK.has(x[0])).map(x => x[0]);
+    const say = {}; fApply(fNorm({ k: "all" }), "u").forEach(x => { if (EVK.has(x.p)) say[x.p] = (say[x.p] || 0) + 1; });
+    return Object.keys(say).sort((a, b) => say[b] - say[a]);
+  }
   const kimSekme = F => {
-    const ev = !FCTX.store && !FCTX.br && kapsamEv(F);
-    return '<nav class="ltabs" aria-label="Bölüm">' + WHO.map(w => { const on = !ev && F.k === w[0]; if (FCTX.store && w[0] !== "all" && !on && !magazaKim(FCTX.store, w[0])) return "";
+    const yerel = !!(FCTX.store || FCTX.br), ev = yerel ? evSecili(F) : kapsamEv(F), evK = yerel && !FCTX.cat ? evKatlari(F) : [];
+    if (FCTX.br && FCTX.cat && ev) return "";      // markanın ev kategorisi: kadın/erkek ayrımı yok
+    const evYol = yerel ? (evK.length ? findsLink(F, { u: evK, t: "", b: [], y: [], cc: "", n: 0 }) : "") : ev || (evVar() && !FCTX.cat && !F.q && !F.m.length) ? "#/ev" : "";
+    const kim = WHO.filter(w => w[0] !== "all" && (!FCTX.store || magazaKim(FCTX.store, w[0]))).map(w => w[0]);
+    const cocuk = F.k === "cocuk" && !ev ? '<div id="fcc">' + listeCocuk(F) + "</div>" : "";
+    if (FCTX.store && !evYol && kim.length < 2 && (F.k === "all" || kim.includes(F.k))) return cocuk;      // tek cinsiyetli mağaza: seçilecek bir şey yok
+    return '<nav class="ltabs" aria-label="Bölüm">' + WHO.map(w => { const on = !ev && F.k === w[0]; if (w[0] !== "all" && !on && !kim.includes(w[0])) return "";
       // Kategori sayfasında: kategori o cinsiyetin kategori satırında yoksa Dipbu sayfası o cinsiyetle açılır (v167)
       const yok = !ev && w[0] !== "all" && FCTX.cat && !EVK.has(FCTX.cat) && !kisayolKatlar(w[0]).keys.includes(FCTX.cat);
-      return '<a class="lt' + (on ? " on" : "") + '" href="' + (ev ? "#/" + (w[0] !== gender ? "?k=" + w[0] : "") : yok ? "#/?k=" + w[0] : findsLink(F, { k: w[0], cc: "", y: [], n: 0 })) + '" data-gtab="' + w[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + w[1] + "</a>"; }).join("") +
-      (ev || evVar() ? '<a class="lt lt-ev' + (ev ? " on" : "") + '" href="#/ev"' + (ev ? ' aria-current="page"' : "") + ">Home</a>" : "") + "</nav>" + (F.k === "cocuk" && !ev ? '<div id="fcc">' + listeCocuk(F) + "</div>" : "");
+      return '<a class="lt' + (on ? " on" : "") + '" href="' + (ev && !yerel ? "#/" + (w[0] !== gender ? "?k=" + w[0] : "") : yok ? "#/?k=" + w[0] : findsLink(F, Object.assign({ k: w[0], cc: "", y: [], n: 0 }, ev ? { u: [], t: "", b: [] } : {}))) + '" data-gtab="' + w[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + w[1] + "</a>"; }).join("") +
+      (evYol ? '<a class="lt lt-ev' + (ev ? " on" : "") + '" href="' + evYol + '"' + (ev ? ' aria-current="page"' : "") + ">Home</a>" : "") + "</nav>" + cocuk;
   };
   // Ev ürünlerinde beden yerine ölçü yazılır; ev bölümünde "Kimin için" sorulmaz
-  const olcuMu = F => { if (FCTX.cat) return EVK.has(FCTX.cat); if (FCTX.store) return (BRANDS[FCTX.store] || {}).kind === "ev"; if (FCTX.br) { const l = fApply(F, "b"); return l.length > 0 && l.every(evMi); } return kapsamEv(F); };
+  const olcuMu = F => { if (F.u.length && evSecili(F)) return true; if (FCTX.cat) return EVK.has(FCTX.cat); if (FCTX.store) return (BRANDS[FCTX.store] || {}).kind === "ev"; if (FCTX.br) { const l = fApply(F, "b"); return l.length > 0 && l.every(evMi); } return kapsamEv(F); };
   const bedenAd = F => olcuMu(F) ? "Ölçü" : "Beden";
   /* ===== Filtrele ve Sırala sayfaları =====
      Filtrele iki katlıdır: önce süzgeç başlıkları (seçili olan sağda yazar), dokununca o süzgecin seçenekleri.
