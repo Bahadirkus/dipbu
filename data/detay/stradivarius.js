@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (stradivarius): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["stradivarius"] = { at: "2026-12-30T18:21", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["stradivarius"] = { at: "2026-12-30T19:42", base: "", items: {
   "https://www.stradivarius.com/tr/reglan-kollu-kapusonlu-sweatshirt-l08731301?colorId=100": {"d":"Bisiklet yaka, ipli ayarlanabilir kapüşonlu sweatshirt. Reglan kollu, fitilli kenarlı, önü grafik detaylı. Farklı renk seçenekleri mevcuttur."},
   "https://www.stradivarius.com/tr/dik-yaka-trenckot-l01844465?colorId=450": {"d":"Dik yaka ve uzun kollu, bant ve düğme detaylı kısa trençkot. Yan cepli. Kruvaze düğmeli ve ton sür ton kemerli. Farklı renk seçenekleriyle."},
   "https://www.stradivarius.com/tr/basic-blazer-ceket-l01900173?colorId=250": {"d":"Katlı yaka, çizgili astar detaylı, kıvrılabilen uzun kollu blazer ceket. Ön kısımda kapaklı cepler. Önden düğmeli kapama. Farklı renk seçenekleri mevcuttur."},
