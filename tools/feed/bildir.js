@@ -105,7 +105,7 @@ function katalogFiyat(izle, dir, kat, gorsel, izinli, tek) {   // tek: sepet ind
   }
   return out;
 }
-/* Haftalık özet: son 7 günde düşüp ölçtüğümüz en düşük fiyatta olan ürünler. Bağlantısı (z=d) uygulamada "Dipbu onaylı" listesini açar
+/* Haftalık özet: son 7 günde düşüp ölçtüğümüz en düşük fiyatta olan ürünler. Bildirim uygulamada "Dipbu onaylı" ve "Bu hafta düşenler" listesini açar
    (en az 14 gündür ölçülen ürün). Satır: [mağaza, marka, kategori, cinsiyet harfleri] (yer numarasıyla). */
 function haftaDip() {
   const w = {}; pencere(path.join(ROOT, "data", "campaigns.js"), w); pencere(path.join(ROOT, "data", "products.js"), w);
