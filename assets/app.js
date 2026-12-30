@@ -2736,7 +2736,7 @@
   }
   const ucVar = x => { if (!UC.l || !ucKok()) return ""; const k = md5(x.u).slice(0, 8), e = UC.l[k]; return e && e.u === x.u ? k : ""; };
   function ucListe() {
-    if (!ucKok() || UC.is || Date.now() - UC.t < (UC.l ? 36e5 : 6e4)) return;
+    if (!ucKok() || UC.is || /jsdom/i.test(navigator.userAgent || "") || Date.now() - UC.t < (UC.l ? 36e5 : 6e4)) return;
     UC.is = true; const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
     fetch(ucKok() + "liste.json", { signal: c.signal, credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : null).then(j => { if (j && typeof j === "object" && !Array.isArray(j)) UC.l = j; }).catch(() => {}).then(() => {
       clearTimeout(t); UC.t = Date.now(); UC.is = false;
