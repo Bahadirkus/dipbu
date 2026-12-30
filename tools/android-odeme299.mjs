@@ -60,10 +60,12 @@ export async function odeme299(g) {
   // Bu daldaki izin metni sürümü
   const MS = (fs.readFileSync("assets/app.js", "utf8").match(/const MKUTU = \{ s: "([^"]+)"/) || [])[1]; console.log("  izin metni sürümü: " + MS);
   const katalog = {}; const urunler = m => { if (katalog[m]) return katalog[m]; const r = spawnSync(process.execPath, ["tools/sepet-olcum.js", m, m === "dagi" ? "1" : "2"], { encoding: "utf8", env: Object.assign({}, process.env, { CESIT: "1", KENDI_ADRES: "1", ORTAK: "", TOHUM: "odeme299", DIPBU_URUN: "" }) }); if (r.status) throw new Error(r.stderr); const b = Buffer.from(r.stdout, "base64").toString("utf8"), K = new Function("return " + b.slice(b.indexOf("K={") + 2, b.indexOf("};\nif") + 1))(), l = JSON.parse(r.stderr.slice(r.stderr.indexOf("URUN ") + 5)); return katalog[m] = { K, l: l.map(x => ({ u: x.u, n: x.n, f: x.f, sz: x.sz, szs: ((K["ir-katsnap"][x.u] || {}).sz || []) })) }; };
-  let p = null;
+  let p = null, SUR = 0;
   const ac = async (m, izin, ek) => {      // izin: 1 yeni metne verilmiş, "eski" 29 Aralık metnine verilmiş, 0 kapalı
     const u = urunler(m), a = Object.assign({}, (ek || {}).a || NORMAL); Object.assign(S, { urun: u.l, sepet: [], olay: [], post: [], istek: [], a, mah: a.mahalle.toLocaleUpperCase("tr"), adim: "misafir", host: Object.keys(ALAN).find(h => ALAN[h] === m), kapali: 0, gec: 0, cerez: 0, adr: "" }, (ek || {}).S);
     adb("shell", "am", "force-stop", PK); await durul(); baslat(); await bekle(5000); p = await uyg(); await p.gonder("Page.enable");
+    // Gerçek kullanıcı gibi (ölçüm kipi kapalı) sürücü siteden okunur, sitede henüz eskisi var: bu daldaki, paketteki kopya verilir
+    await p.gonder("Page.addScriptToEvaluateOnNewDocument", { source: `(()=>{const f=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&/^https:\\/\\/dipbu\\.app\\/assets\\/(sepet-surucu|siparis-izle)\\.js/.test(u)){window.__yeniSur=(window.__yeniSur||0)+1;u=u.replace("https://dipbu.app","")}return f.call(this,u,o)}})()` });
     const adr = { s: 2, l: [a], v: "a1", ep: [a.eposta], on: izin ? 1 : 0 }; if (izin) adr.os = izin === "eski" ? "2026-12-29" : MS;
     const K = Object.assign({}, u.K, { "ir-addr": adr, "ir-kayit": 0, "ir-tam": 0, "ir-ortak": 0, "ir-push": { ok: 0, kam: 0, sor: Date.now(), ilk: Date.now(), t: [] } });
     await p.js(`(()=>{const K=${J(K)};["ir-siparis","ir-sip-bek"].forEach(k=>localStorage.removeItem(k));for(const k in K)localStorage.setItem(k,JSON.stringify(K[k]))})()`); await bekle(800); await p.gonder("Page.reload"); await bekle(7000);
@@ -71,7 +73,7 @@ export async function odeme299(g) {
   };
   // Güvenlik: web görünümünün istekleri gerçekten bu makineye geliyor mu, her alan adı için kanıtlanır. Biri bile gelmezse hiçbir mağaza açılmaz
   { baslat(); await bekle(9000); p = await uyg(); const yok = []; for (const h of Object.keys(ALAN)) { const t = "/__kanit" + h.replace(/\W/g, ""); S.istek = []; await p.js(`fetch("https://${h}${t}",{mode:"no-cors"}).catch(()=>0)`); if (!await kadar(() => S.istek.some(x => x.includes(h + t)), 15000, 300)) yok.push(h); } p.kapat(); ok("299: web görünümünün istekleri taklit mağazaya geliyor (" + Object.keys(ALAN).length + " ad)", !yok.length, yok.join()); if (yok.length) { sv.close(); return; } }
-  const pencere = () => p.js(`((document.querySelector("#sheet")||{}).innerText||"").replace(/\\s+/g," ").trim()`), bas1 = async m => { await parmak(p, `[data-cart-auto="${m}"]`); await bekle(1800); return pencere(); };
+  const pencere = () => p.js(`((document.querySelector("#sheet")||{}).innerText||"").replace(/\\s+/g," ").trim()`), bas1 = async m => { { const n = await p.js("window.__yeniSur||0"); if (n) SUR = 1; else if (!SUR) console.log("    dikkat: sürücü siteden okundu"); } await parmak(p, `[data-cart-auto="${m}"]`); await bekle(1800); return pencere(); };
   const yazi = () => (ekranXml().match(/text="[^"]+"/g) || []).map(t => t.slice(6, -1)), SON = /Ödemeye hazır|Kalan adım sende|farkl|fark /;
   const sonuc = async ms => { let y = []; await kadar(() => { y = yazi(); return y.some(t => SON.test(t)); }, ms || 150000, 2500); await bekle(2500); return y.filter(t => SON.test(t))[0] || "bitmedi: " + y.slice(0, 5).join(" | "); };
   const mag = () => kadar(() => Sayfa.bagla(x => /^https:/.test(x.url) && !/localhost/.test(x.url)), 20000, 800);
@@ -112,5 +114,6 @@ export async function odeme299(g) {
     for (const [ad, ek] of [["düzgün adres", {}], ["posta kodu boş, Mah, tekrarlı adres", { a: BOZUK }], ["düzgün adres, posta kodu boş", { a: Object.assign({}, NORMAL, { pk: "" }) }], ["bozuk adres, form 20 sn geç", { a: BOZUK, S: { gec: 20000 } }]]) await bolum("Dagi " + ad, async () => {
       await ac("dagi", 1, ek); const sh = await bas1("dagi"); const s = await sonuc(200000), d = await durum(); foto("odeme-6-dagi-" + ad.replace(/[^a-zçğıöşü0-9]+/gi, "-")); const x = d.alan || {}, a = S.a; console.log("    Dagi " + ad + ": " + J([sh, s, d.yol, d.serit, x, d.log]));
       ok("299 Dagi " + ad + ": ad, adres, ilçe, il, telefon dolar", x.firstName === a.ad && x.lastName === a.soyad && x.city === a.ilce && x.zone === a.il && /5000000000$/.test((x.phone || "").replace(/\D/g, "")) && (x.address1 || "").includes(a.adres), J(x)); ok("299 Dagi " + ad + ": posta kodu", a.pk ? x.postalCode === a.pk : true, x.postalCode || "boş"); ok("299 Dagi " + ad + ": kart ekranı", /Ödemeye hazır/.test(s), J([s, d.serit])); ok("299 Dagi " + ad + ": siparişe basılmaz", temiz(), S.olay.join()); await kapat(); });
+  ok("299: bu daldaki sürücü denendi", !!SUR);
   } finally { try { p.kapat(); } catch (e) {} sv.close(); }
 }
