@@ -639,7 +639,7 @@
     if (x.sz && x.sz.length && x.sz.some(yerTutucu)) {
       const tek = x.sz.every(v => TEK_EBAT.test(String(v).trim())); x.sz = x.sz.filter(v => !yerTutucu(v));
       // saat, çanta, takı, aksesuarda beden konusu açılmaz; giyim ve ayakkabıda "bedeni mağazada seç" ya da "tek ebat" yazılır
-      if (!x.sz.length) x.szYok = /^(aksesuar|canta|taki|kozmetik|malzeme)$/.test(x.p || "") ? 0 : tek ? 2 : 1;
+      if (!x.sz.length) { x.szYok = /^(aksesuar|canta|taki|kozmetik|malzeme)$/.test(x.p || "") ? 0 : tek ? 2 : 1; if (tek) x.tekB = 1; }   // tekB: mağaza "tek beden" yazdı (rehberli yol)
     } else if ((!x.sz || !x.sz.length) && x.szYok == null && x.p)   // feed hiç beden vermemiş (Hotiç, Jeanslab, Columbia…): aynı açıklama
       x.szYok = /^(aksesuar|canta|taki|kozmetik|malzeme)$/.test(x.p) ? 0 : 1;
     return x;
@@ -1418,7 +1418,7 @@
   // Sepete eklenen katalog ürününün küçük kopyası saklanır: dosya yüklenmemişken de sepette görünsün
   function katNot(x, zorla) {
     if (!x || (!x.kat && !zorla)) return;
-    katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.kat ? x.eff : x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1 };
+    katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.kat ? x.eff : x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1, ...(x.tekB ? { tekB: 1 } : {}) };
     // Favorinin ve sepetin kopyası, bakılıp geçilen ürününkinden sonra silinir: kopyasız favorinin dosyası yeniden aranır
     const ks = Object.keys(katSnap); if (ks.length > 120) { const eski = ks.find(u => u !== x.u && !likes.has(u) && !cart.some(c => c.u === u)); if (eski || ks.length > 400) delete katSnap[eski || ks[0]]; }
     save("ir-katsnap", katSnap);
@@ -3516,7 +3516,7 @@
     const onayVar = kutuVar() ? 1 : 0;
     // Misafir formunda açık rıza kutusu olan mağaza: servis formu atlardı, kutu kullanıcıya gösterilsin diye giriş sayfada yapılır (data/campaigns.js rizaForm)
     const rizaForm = (SITE.rizaForm || ["gap", "ms", "sportive", "madamecoco"]).indexOf(s) >= 0 ? 1 : 0;
-    const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(reh && (r.x.sz || []).length === 1 ? { bir: 1 } : {}) })),
+    const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: reh && r.x.tekB && !(r.x.sz || []).length ? "OS" : yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(reh && (r.x.sz || []).length === 1 ? { bir: 1 } : {}) })),
       addr: !sadece && !reh && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
