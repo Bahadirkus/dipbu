@@ -1,0 +1,5 @@
+Dipbu, ürünlerin fiyatını her gün kaydeder.
+
+Bir ürünün fiyatı son 30 günde düştüyse o ürün "Dipbu onaylı" rozetini alır. Böylece gerçek indirimi kolayca görürsün.
+
+#indirim #alışveriş #dipbu
