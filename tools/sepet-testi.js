@@ -1137,6 +1137,50 @@ const bekle = async ms => { for (let n = Math.ceil((ms >= 4000 ? ms * 1.5 : ms) 
     const p = odeme('<p>' + ADR.adres + '</p><h2>Ödeme yöntemi</h2><form><input name="cardnumber"></form>', { store: "koton" }, w => { if (eksik) w.sessionStorage.setItem("dipbuEksik", JSON.stringify([{ n: "Jean", sz: "31/32", err: "Stokta kalmamış" }])); }); p.basla(); for (let t = 0; t < 30 && !p.msj.includes("pay"); t++) await bekle(500);
     const y = (p.w.document.getElementById("dipbu-serit") || {}).textContent || ""; bak("ödeme ekranı: eksik ürün " + (eksik ? "adıyla yazılır" : "yoksa yazılmaz"), p.msj.includes("pay") && (eksik ? p.w.document.getElementById("dipbu-serit").style.background.includes("rgb(122") && /1 ürün eksik\.\s*Jean \(31\/32\): Stokta kalmamış/.test(y) : !/eksik/.test(y)), y + " " + p.msj.join(",")); await son(p);
   })());
+  /* Rehberli mağaza (Pull&Bear): sürücü hiçbir düğmeye basmaz; DIPBU_REHBER ekrandaki yazıyı okur, yalnız doğru ürün, renk ve beden görülünce sıradakini açar.
+     Sayfa taklidi gerçek mağazanın 30 Aralık 2026'da görülen yapısıdır: iç içe gölge ağaçları, "Beden:" ve "Renk:" yazıları, sepet aynı sayfada açılan panel */
+  {
+    const IZ = fs.readFileSync(path.join(__dirname, "..", "assets", "siparis-izle.js"), "utf8"), K = "https://www.pullandbear.com/tr/";
+    const U = [{ u: K + "pullu-halter-top-l07460303?cS=982", sz: "M", n: "Pullu Halter Top" }, { u: K + "duz-jean-l03666507?cS=251", sz: "38", n: "Düz Jean" }];
+    const kabuk = (w, kap, html) => { const e = w.document.createElement("x-kabuk"); kap.appendChild(e); const r = e.attachShadow({ mode: "open" }); r.innerHTML = html; return r; };
+    const urun = (w, ad, ref, renk) => kabuk(w, kabuk(w, w.document.body, "<div id=ic></div>").querySelector("#ic"), '<h1 class="short-description">' + ad + "</h1><span>Ref. " + ref + " · " + renk + "</span><button-element>Ekle</button-element>");
+    const eklendi = (w, ad, bd, renk, f) => kabuk(w, w.document.body, "<div role=dialog><h2>Sepete ekle</h2><p>" + ad + "</p><p>" + (f || "850,00 TL") + "</p><span>Beden:</span><span>" + bd + "</span><span>Renk:</span><span>" + renk + "</span><button-element>Şimdi satın al</button-element><button-element>Sepete git</button-element><p>Bunu beğenebilirsin</p><p>Etek</p></div>");
+    const sepet = (w, l, tut) => { const d = w.document.createElement("div"); d.innerHTML = '<div id="items-container"></div><div id="linePrice"><span>Toplam</span><span>' + tut + "</span></div>"; w.document.body.appendChild(d); const k = d.querySelector("#items-container"); l.forEach(x => kabuk(w, k, "<p>" + x[0] + "</p><p>Mevcut fiyat</p><p>850,00 TL</p><span>1 adet</span><span>Beden:</span><span>" + x[1] + "</span><span>Renk:</span><span>Mavi</span>")); kabuk(w, k, "<button>Kampanya kodunuz var mı?</button>"); };
+    const ac = (url, items, dolu, G0) => {
+      const bas = [], s = sayfa(url, "", w => { w.document.addEventListener("click", e => bas.push(e.target.tagName), true); if (G0) w.sessionStorage.setItem("dipbuRehber", JSON.stringify(Object.assign({ run: "r1", i: 0, dm: 1700, dvm: 1, it: items.map(x => ({ ...x })) }, G0))); });
+      if (dolu) dolu(s.w); s.w.eval(IZ); s.bas = bas; s.G = () => JSON.parse(s.w.sessionStorage.getItem("dipbuRehber") || "null"); s.y = () => { const b = s.w.document.getElementById("dipbu-serit"); return b ? b.querySelector("span").textContent : ""; };
+      s.kotu = () => /122/.test((s.w.document.getElementById("dipbu-serit") || { style: { background: "" } }).style.background); return s;
+    };
+    const cfg = (o) => ({ run: "r1", store: "pullbear", items: U, cart: "", dm: 1700, dvm: 1, hold: 1, ...o });
+    is.push((async () => {
+      let s = ac(U[0].u + "&tduid=1", U, w => urun(w, "Pullu halter top", "7460303982", "Su yeşili")); s.w.DIPBU_DRV(cfg()); await new Promise(r => setTimeout(r, 1200));
+      bak("rehber: sürücü hiçbir düğmeye basmaz, ekranı kullanıcıya bırakır", s.msj.join() === "stuck" && !s.bas.length && s.G().it.length === 2 && !s.G().git, s.msj.join());
+      bak("rehber: sipariş betiği şeridi yazar", s.w.DIPBU_SIP() === "" && s.y() === "1/2 · M bedeni seçip sepete ekle", s.y());
+      s = ac(K, U); s.w.DIPBU_DRV(cfg()); await new Promise(r => setTimeout(r, 1200)); bak("rehber: başka sayfadaysa ürünün sayfası bir kez açılır", s.G().git === 1 && !s.bas.length);
+      s = ac(U[0].u, U, null, {}); s.w.DIPBU_DRV(cfg({ devam: "d1" })); await new Promise(r => setTimeout(r, 1200)); bak("rehber: Devam et ürünü geçer, sıradaki açılır", s.G().it[0].gec === 1 && s.G().i === 1 && !s.G().it[0].ok, JSON.stringify(s.G()));
+      s = ac(U[0].u, U); s.w.DIPBU_DRV(cfg({ store: "koton" })); bak("rehber: öteki mağazalarda çalışmaz", !s.G());
+      s.w.sessionStorage.setItem("dipbuStop", "1");
+    })());
+    const don = (ad, url, G0, dolu, f, items) => { const s = ac(url, items || U, dolu, G0); s.w.DIPBU_REHBER(); bak("rehber: " + ad, f(s) && !s.bas.length, s.y() + " " + JSON.stringify(s.G().it)); s.w.close(); };
+    const P = (bd, renk, ad, f) => w => { urun(w, "Pullu halter top", "7460303982", "Su yeşili"); eklendi(w, ad || "Pullu halter top", bd, renk || "Su yeşili", f); };
+    don("doğru ürün ve beden girince sıradaki açılır", U[0].u, {}, P("M"), s => s.G().it[0].ok === 1 && s.G().i === 1 && s.w.__dipbuRehberGit === 1);
+    don("yanlış bedende geçilmez, söylenir", U[0].u, {}, P("S"), s => !s.G().it[0].ok && !s.w.__dipbuRehberGit && s.kotu() && /Sepete S girdi, seçtiğin beden M/.test(s.y()));
+    don("başka renkte geçilmez", U[0].u, {}, P("M", "Kahverengi"), s => !s.G().it[0].ok && !s.w.__dipbuRehberGit);
+    don("önerilen başka ürün eklenince geçilmez", U[0].u, {}, P("M", "", "Payetli etek"), s => !s.G().it[0].ok && !s.w.__dipbuRehberGit);
+    don("sayfanın kodu başka renkse geçilmez", U[0].u, {}, w => { urun(w, "Pullu halter top", "7460303700", "Kahverengi"); eklendi(w, "Pullu halter top", "M", "Kahverengi"); }, s => !s.G().it[0].ok);
+    don("beden okunamazsa geçilmez", U[0].u, {}, w => { urun(w, "Pullu halter top", "7460303982", "Su yeşili"); kabuk(w, w.document.body, "<h2>Sepete ekle</h2><p>Pullu halter top</p><button-element>Sepete git</button-element>"); }, s => !s.G().it[0].ok && !s.w.__dipbuRehberGit && /M bedeni/.test(s.y()));
+    don("son ürün: hepsi eklendi, tutar aynı", U[0].u, { i: 0, it: [{ ...U[0] }, { ...U[1], ok: 1, f: 850 }] }, P("M"), s => s.y() === "Hepsi eklendi" && !s.kotu() && !s.w.__dipbuRehberGit);
+    don("son ürün: farklı fiyat söylenir", U[0].u, { dm: 850, it: [{ ...U[0] }] }, P("M", "", "", "1.090,00 TL"), s => s.kotu() && /Mağaza tutarı 1\.090 TL, Dipbu'da 850 TL/.test(s.y()));
+    don("mağaza hata gösterirse şerit kalkar", U[0].u, {}, w => { urun(w, "Pullu halter top", "7460303982", "Su yeşili"); const m = w.document.createElement("modal-element"); m.setAttribute("type", "error"); w.document.body.appendChild(m); }, s => !s.y() && !s.w.__dipbuRehberGit);
+    don("adres yoksa şeritte Sıradaki düğmesi var, Devam et varken yok", U[0].u, { dvm: 0 }, null, s => [...s.w.document.querySelectorAll("#dipbu-serit button")].some(b => b.textContent === "Sıradaki"));
+    don("Devam et varken Sıradaki düğmesi yok", U[0].u, {}, null, s => s.y() && ![...s.w.document.querySelectorAll("#dipbu-serit button")].some(b => b.textContent === "Sıradaki"));
+    don("ürün sayfası dışında şerit yok", K + "odeme", {}, null, s => !s.y());
+    don("sepet doğruysa yazı yok", U[0].u, {}, w => sepet(w, [["Pullu halter top", "M"], ["Düz jean", "38"]], "1.700,00 TL"), s => !s.y());
+    don("sepette yanlış beden söylenir", U[0].u, {}, w => sepet(w, [["Pullu halter top", "S"], ["Düz jean", "38"]], "1.700,00 TL"), s => s.kotu() && /seçtiğin beden M, sepette S/.test(s.y()));
+    don("sepette eksik ürün söylenir", U[0].u, {}, w => sepet(w, [["Pullu halter top", "M"]], "850,00 TL"), s => /Sepette yok: Düz Jean, 38/.test(s.y()));
+    don("sepette fazla ürün söylenir", U[0].u, {}, w => sepet(w, [["Pullu halter top", "M"], ["Düz jean", "38"], ["Kemer", "S"]], "2.000,00 TL"), s => /başka ürün/.test(s.y()));
+    don("sepette farklı tutar söylenir", U[0].u, {}, w => sepet(w, [["Pullu halter top", "M"], ["Düz jean", "38"]], "1.900,00 TL"), s => /Mağaza tutarı 1\.900 TL, Dipbu'da 1\.700 TL/.test(s.y()));
+  }
   await Promise.all(is);
   console.log(kalan ? kalan + " test kaldı, " + gecen + " geçti" : "hepsi geçti (" + gecen + ")");
   process.exit(kalan ? 1 : 0);

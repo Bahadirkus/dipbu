@@ -18,6 +18,31 @@ window.DIPBU_DRV = function (CFG) {
   // Uygulama ekranı kullanıcıya açtığında sürücüyü tamamen durdurur (dipbuStop): ondan sonra hiçbir şeye dokunulmaz
   var durdu = function () { try { return !!(window.__dipbuStop || sessionStorage.getItem("dipbuStop")); } catch (e) { return !!window.__dipbuStop; } };
   if (durdu()) return;
+  /* Rehberli mağaza (Pull&Bear, 30 Aralık 2026): mağaza betikle basmayı reddediyor (temiz oturumda sepete ekleme 403), kullanıcının kendi dokunuşunu kabul ediyor.
+     Burada hiçbir düğmeye basılmaz: ürünün sayfası açılır, ekran kullanıcıya bırakılır. Bedeni ve "Ekle"yi o seçer; ekrandaki sonucu okuyup sıradaki ürünü açan
+     yer assets/siparis-izle.js DIPBU_REHBER. Bugünkü listeye döndürmek için: data/campaigns.js, mağazaya yeni:true */
+  if (/^(pullbear)$/.test(CFG.store || "") && CFG.items && CFG.items.length) {
+    if (window.__dipbuDrvOn === CFG.run + "/" + (CFG.devam || 0)) return; window.__dipbuDrvOn = CFG.run + "/" + (CFG.devam || 0);
+    (async function () {
+      var de = function (c) { try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} }, G = null, i, yer = function (u) { try { var x = new URL(u, location.href); return decodeURIComponent(x.pathname).toLowerCase().replace(/\/+$/, "") + "#" + (x.searchParams.get("cS") || ""); } catch (e) { return ""; } };
+      try { G = JSON.parse(sessionStorage.getItem("dipbuRehber") || "null"); } catch (e) {}
+      if (!G || G.run !== CFG.run) G = { run: CFG.run, i: 0, dm: CFG.dm || 0, dvm: CFG.dvm ? 1 : 0, it: CFG.items.map(function (x) { return { u: x.u, sz: x.sz || "", n: x.n || "" }; }) };
+      // "Devam et": kullanıcı bu ürünü geçiyor, sıradaki açılır
+      if (CFG.devam && G.devam !== CFG.devam) {
+        G.devam = CFG.devam; if (!G.it[G.i].ok) G.it[G.i].gec = 1;
+        for (i = 0; i < G.it.length && (G.it[i].ok || G.it[i].gec); i++); if (i < G.it.length) { G.i = i; G.git = 0; } else G.git = 1;
+      }
+      try { sessionStorage.setItem("dipbuRehber", JSON.stringify(G)); } catch (e) { de("stuck"); return; }
+      for (i = 0; i < 40 && document.readyState !== "complete"; i++) await new Promise(function (r) { setTimeout(r, 200); });
+      if (durdu()) return;
+      if (yer(location.href) !== yer(G.it[G.i].u) && !G.git) {
+        G.git = 1; try { sessionStorage.setItem("dipbuRehber", JSON.stringify(G)); } catch (e) {}      // bir kez: mağaza başka sayfaya yönlendiriyorsa orada kalınır
+        if (!CFG.hold) { location.assign(G.it[G.i].u); return; }
+      }
+      de("stuck");
+    })();
+    return;
+  }
   // Sepeti ayrı alt alanda olan mağaza (FLO: checkout.flo.com.tr): sessionStorage alanlar arasında geçmez, adım durumu mağazanın ortak
   // alanında kısa ömürlü bir çerezle taşınır (ürün sırası ve adım; adres ya da kişisel bilgi yazılmaz)
   var ORTAK = /^https:/.test(CFG.cart || ""), ALAN = location.hostname.split(".").slice(/\.(com|net|org|gen|web)\.tr$/.test(location.hostname) ? -3 : -2).join(".");
