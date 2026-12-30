@@ -3859,7 +3859,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       await bekle(800); await m.durul(); await tk(m, "[data-magkombin]", 600); await bekle(1500); await m.durul();
       const L = () => m.w.DIPBU_TEST.ai.durum().kb.slotlar.filter(sl => sl.s), ayak = () => L().filter(sl => m.w.DIPBU_TEST.ai.rol(sl.pc) === "ayak");
       bak("yalnız mağazadan: bütün parçalar Koton'dan, olmayan ayakkabı eklenmez", L().length >= 1 && L().every(sl => sl.s === "koton") && (ayak().length > 0 || /Koton mağazasında uygun ayakkabı yok\./.test(yazi(m.d))), L().map(sl => sl.pc.kategori + ":" + sl.s).join(","));
-      if (!ayak().length) { await tk(m, ".pano [data-magdis]", 1500); await bekle(1200); await m.durul();
+      if (!ayak().length) { const once = L().map(sl => sl.u); await tk(m, ".pano [data-magdis]", 1500); await bekle(1200); await m.durul();
+        // Görünen ürün aday listesinin dışında kalsa da değişmez (8 denemenin 1'inde jean değişiyordu): seçili ürün parçaya sabitlenir
+        bak("yalnız mağazadan: ayakkabı eklenince öteki parçalar aynı kalır", once.length > 0 && once.every(u => L().some(sl => sl.u === u && sl.uX)), L().map(sl => sl.pc.kategori + ":" + !!sl.uX).join(","));
         bak("yalnız mağazadan: “Başka mağazadan ekle” deyince ayakkabı gelir, giysiler Koton'da kalır", ayak().length === 1 && L().filter(sl => /^(ust|alt|tek|takim)$/.test(m.w.DIPBU_TEST.ai.rol(sl.pc))).every(sl => sl.s === "koton"), L().map(sl => sl.pc.kategori + ":" + sl.s).join(",")); }
       bak("yalnız mağazadan (ayakkabı): JS hatası yok", !m.hatalar.length, m.hatalar.join(" · ")); m.w.close(); }
     // Giyim satmayan mağazada düğme yok

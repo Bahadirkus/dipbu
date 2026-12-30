@@ -10903,7 +10903,9 @@
     if (d.aigonder !== undefined) { aiGonder(d.aigonder, true); return; }
     // Kimin için: soruda seçince kombin kurulur; Düzenle penceresinde kombin o kişi için yeniden kurulur
     if (d.magkim) { if (!AI.bekliyor) kimDegis(d.magkim, true); return; }
-    if (d.magdis !== undefined && AI.kb) { const kb = AI.kb; kb.magDis = 1; kb.sec = false; AI.odak = true; track("ai_magaza_dis", {}); aiDegisti(); aiKaydet(); soft(); return; }
+    if (d.magdis !== undefined && AI.kb) { const kb = AI.kb; kb.magDis = 1; kb.sec = false;
+      kb.slotlar.forEach(s => { const t = s._x && katCoz(s._x); if (s.u && t && t.u === s.u) Object.assign(s, { uX: s._x, sec: 0, uOk: 1, uAra: 0 }); });   // görünen parçalar değişmez, yalnız eksik olan eklenir
+      AI.odak = true; track("ai_magaza_dis", {}); aiDegisti(); aiKaydet(); soft(); return; }
     if (d.kurkim !== undefined) {
       const m = AI.m[AI.m.length - 1]; if (AI.bekliyor) return;
       if (m && m.soru && m.soru.alan === "kur" && !m.cevaplandi) { m.soru.kim = d.kurkim; if (kurKisi(d.kurkim)) { AI.m.pop(); kurUygula(m, true, true); } return; }   // soru kalkar: istek ve hemen altında cevabı
