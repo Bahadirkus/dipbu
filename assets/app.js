@@ -3516,7 +3516,7 @@
     const onayVar = kutuVar() ? 1 : 0;
     // Misafir formunda açık rıza kutusu olan mağaza: servis formu atlardı, kutu kullanıcıya gösterilsin diye giriş sayfada yapılır (data/campaigns.js rizaForm)
     const rizaForm = (SITE.rizaForm || ["gap", "ms", "sportive", "madamecoco"]).indexOf(s) >= 0 ? 1 : 0;
-    const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
+    const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(reh && (r.x.sz || []).length === 1 ? { bir: 1 } : {}) })),
       addr: !sadece && !reh && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";

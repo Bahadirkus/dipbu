@@ -26,7 +26,7 @@ window.DIPBU_DRV = function (CFG) {
     (async function () {
       var de = function (c) { try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} }, G = null, i, yer = function (u) { try { var x = new URL(u, location.href); return decodeURIComponent(x.pathname).toLowerCase().replace(/\/+$/, "") + "#" + (x.searchParams.get("cS") || x.searchParams.get("colorId") || ""); } catch (e) { return ""; } };
       try { G = JSON.parse(sessionStorage.getItem("dipbuRehber") || "null"); } catch (e) {}
-      if (!G || G.run !== CFG.run) G = { run: CFG.run, i: 0, dm: CFG.dm || 0, dvm: CFG.dvm ? 1 : 0, lst: CFG.liste ? 1 : 0, it: CFG.items.map(function (x) { return { u: x.u, sz: x.sz || "", n: x.n || "" }; }) };
+      if (!G || G.run !== CFG.run) G = { run: CFG.run, i: 0, dm: CFG.dm || 0, dvm: CFG.dvm ? 1 : 0, lst: CFG.liste ? 1 : 0, it: CFG.items.map(function (x) { return { u: x.u, sz: x.sz || "", n: x.n || "", bir: x.bir ? 1 : 0 }; }) };
       // "Devam et": kullanıcı bu ürünü geçiyor, sıradaki açılır
       if (CFG.devam && G.devam !== CFG.devam) {
         G.devam = CFG.devam; if (!G.it[G.i].ok) G.it[G.i].gec = 1;
