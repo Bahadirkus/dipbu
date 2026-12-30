@@ -7845,7 +7845,7 @@
       let ust = ustYap();
       if (bekle) return '<div class="ks bek">' + ust + ISK_KART + '<span class="ks-bad">' + esc(parcaEtiketi(s.pc, null)) + "</span></div>";
       const l = slotListe(s, kb, src);
-      if (!l.length) { if (s.pc.yaz) yokAd.push(istekAd(s)); else if (kb.cins === "cocuk" && kb.yas && !s.kilit && !EVK.has(s.pc.kategori)) yasYok.push(pSlotAd(s).toLocaleLowerCase("tr-TR")); else if (s.pc.st && STIL_TANIM[s.pc.st]) stilYok.push(pSlotAd(s).toLocaleLowerCase("tr-TR")); return ""; }   // bu kişiye ve ortama (ve stile) uygun ürün yoksa parça gösterilmez
+      if (!l.length) { if (s.pc.yaz) yokAd.push(istekAd(s)); else if (kb.cins === "cocuk" && kb.yas && !s.kilit && !EVK.has(s.pc.kategori)) { if (!(magYalniz(kb) && rolBul(s.pc) === "ayak")) yasYok.push(pSlotAd(s).toLocaleLowerCase("tr-TR")); } else if (s.pc.st && STIL_TANIM[s.pc.st]) stilYok.push(pSlotAd(s).toLocaleLowerCase("tr-TR")); return ""; }   // bu kişiye ve ortama (ve stile) uygun ürün yoksa parça gösterilmez
       // Kayıtlı ya da paylaşılan kombinin ürünü: dosyası sonradan inse de seçili ürün o olur (seçim değişince u silinir)
       if (s.u && !s.uOk) { let iniyor = false; const ix = l.findIndex(x => { const t2 = katCoz(x); if (t2 === null) iniyor = true; return t2 && t2.u === s.u; });
         if (ix >= 0) { s.sec = ix; s.uOk = 1; }
