@@ -27,13 +27,14 @@ function adaylar(sozluk, trendler, cins, gun, kul) {
 const ZOR = /\b(kemerli|kusakli|tokali|zincirli?|toka detayli|gold detayli|metal detayli|tasli|puskullu|asimetrik|simli|sim|glitter|parlak|metalik|rugan|corap bot|strec bot|corap|strec cizme|buzgulu|drapeli|firfirli|volanli|islemeli|nakisli|payetli|boncuklu|kapitone detayli|bagcik detayli|fiyonk|fiyonklu|pilili|cift renkli|renk bloklu|garnili|biyeli|kontrast|peluslu|kurklu|kat kat|yirtmacli|metal aksesuarli|suslu|sus dugmeli)\b/, BAGCIKLI = /\bbagcikli\b/;
 /* Manken görselinde birebir çizilemeyen ayrıntılar: trendi taşıyan parçada da, yalnız adreste yazsa da seçilmez (27 Aralık 2026: jean'deki yırtık ve ekosenin
    çizgileri ürüne benzemedi, görsel denetimi bunları ayıramadı). Adında yazmayanı api/denetim.js fotoğraftan eler. */
-const CIZILMEZ = /\b(yirtikl?i?|yipratilmis|yamali|patchwork|kolaj|parcali|ripped|distressed|destroyed|nakis|nakisli|islemeli|isleme|aplikeli|aplike|armali|baskili|baski|slogan|sloganli|yazili|grafik|tasli|payet|payetli|pullu|boncuklu|incili|zimbali|simli|glitter|dantel|dantelli|gupur|gupurlu|tul|tullu|file|fileli|transparan|ajurlu|delikli|lazer kesim|asimetrik|puskullu|puskul|firfirli|volanli|drapeli|buzgulu|fiyonklu|renk bloklu|cift renkli|batik|degrade|culotte|kapri|(?:krop|crop) (?:[a-z]+ ){0,3}(?:paca|pantolon|jean))\b/;
+const CIZILMEZ = /\b(yirtikl?i?|yipratilmis|yamali|patchwork|kolaj|parcali|ripped|distressed|destroyed|nakis|nakisli|islemeli|isleme|aplikeli|aplike|armali|baskili|baski|slogan|sloganli|yazili|grafik|tasli|payet|payetli|pullu|boncuklu|incili|zimbali|simli|glitter|dantel|dantelli|gupur|gupurlu|tul|tullu|file|fileli|transparan|ajurlu|delikli|lazer kesim|asimetrik|puskullu|puskul|firfirli|volanli|drapeli|buzgulu|fiyonklu|renk bloklu|cift renkli|batik|degrade|culotte|kapri|atkili|suslu dugmeli|(?:renk )?kontrastli|(?:krop|crop) (?:[a-z]+ ){0,3}(?:paca|pantolon|jean))\b/;
 function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   const P = T.renkler(), bit = r => { const i = P.indexOf(r); return i < 0 ? 0 : 1 << i; }, CB = CANLI.reduce((m, r) => m | bit(r), 0);
   const gor = W.PRODUCT_SEEN || {}, simdi = Date.now(), taze = s => gor[s] && simdi - new Date(gor[s] + ":00+03:00").getTime() <= TAZE_SAAT * 3600e3;
   const soz = t => Object.keys(RENK_SOZ).reduce((k, r) => k | (RENK_SOZ[r].test(t) ? bit(r) : 0), 0);
   const m = [12, 1, 2].includes(+gun.slice(5, 7)) ? "kis" : [3, 4, 5].includes(+gun.slice(5, 7)) ? "ilkbahar" : [6, 7, 8].includes(+gun.slice(5, 7)) ? "yaz" : "sonbahar";
-  const parca = A.r.p.filter(q => !(q[3] && q[3].dis && !q[3].t && hava && hava.ust >= 17));
+  const kis = kisMi(gun), parca = A.r.p.filter(q => !(q[3] && q[3].dis && !q[3].t && hava && hava.ust >= (kis ? 20 : 17)));
+  if (kis && !parca.some(q => DIS.has(q[0]))) return false;
   // Kışın dış giyimi olmayan tarif (blazer, deri ceket) ancak hava elveriyorsa
   const disVar = parca.some(q => q[0] === "mont"); if (!disVar && hava && hava.ust < 9) return false;
   const secim = [], once = [...parca.keys()].sort((a, b) => (parca[b][3] && parca[b][3].t ? 1 : 0) - (parca[a][3] && parca[a][3].t ? 1 : 0));
@@ -70,12 +71,13 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
       if (y && (!en || p.f - y.f > en.p.f - en.y.f)) en = { p, y }; }
     if (!en) break; secim[secim.indexOf(en.p)] = Object.assign(en.y, { _l: en.p._l, _et: en.p._et });
   }
-  /* Hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar, hava soğuk olsa da (kazak, alt ve ayakkabı kalır). Bahadir, 27 Aralık 2026: kombinler 2-3 bin TL olsun,
-     5.000 TL aşılmasın; mont kombini tek başına 1.500 TL pahalılaştırıyordu */
-  if (top() > hedefTL) { const i = parca.findIndex(q => q[0] === "mont" && q[3] && !q[3].t), sicak = parca.some(q => q[0] === "triko" || q[0] === "sweat" || q[0] === "gomlek"); if (i >= 0 && sicak && secim.length > 3) secim.splice(i, 1); }
+  // Kış dışında hedef hâlâ tutmuyorsa trendi taşımayan kaban/mont çıkar (kazak, alt ve ayakkabı kalır)
+  if (!kis && top() > hedefTL) { const i = parca.findIndex(q => q[0] === "mont" && q[3] && !q[3].t), sicak = parca.some(q => q[0] === "triko" || q[0] === "sweat" || q[0] === "gomlek"); if (i >= 0 && sicak && secim.length > 3) secim.splice(i, 1); }
   if (top() > enCokTL || desen > 1 || canli > 1) return { eksik: "bütçe " + top() };
   secim.forEach(p => { delete p._l; });
   return { cins, gun, baslik: A.r.baslik, k: A.r.o === "sik" ? "sik" : "gunluk", ortam: A.r.o || "gunluk", stil: "", moda: A.s.ad.charAt(0).toLocaleUpperCase("tr-TR") + A.s.ad.slice(1), modaCumle: A.r.moda, trend: A.s.id, tarif: A.i, parcalar: secim.map(p => { p.pc = { kategori: p.pc.kategori, arama: p._et ? p._et + " " + p.pc.arama.replace(/^\S+ /, "") : p.pc.arama, renk: p.pc.renk, yok: "", o: p.pc.o === undefined ? null : p.pc.o, m: p.pc.m, sade: 0, ana: true }; delete p._et; return p; }) };
 }
+/* Kasım-mart: kombinde dış giyim (kaban, mont, ceket, blazer) şarttır; bütçe için çıkarılmaz (Bahadir, 30 Aralık 2026: 3.000 TL hedefi yüzünden kaban çıkıyor, kombinler ceketsiz kalıyordu) */
+const kisMi = gun => [11, 12, 1, 2, 3].includes(+gun.slice(5, 7)), DIS = new Set(["mont", "ceket"]), disli = (k, gun) => !kisMi(gun) || k.parcalar.some(p => DIS.has((p.pc || {}).kategori || p.p));
 const adKod = p => p.b + "|" + p.n;   // aynı ürünün başka renk ya da adresi de aynı hafta yinelenmesin
-module.exports = { adKod, adaylar, sec, tohum, CIZILMEZ };
+module.exports = { adKod, adaylar, sec, tohum, CIZILMEZ, disli };
