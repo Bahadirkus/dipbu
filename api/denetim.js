@@ -20,14 +20,15 @@ const ad = u => u.k === "elbise" && u.rol === "alt" ? "skirt" : AD_ROL[u.rol] ||
 const ISINIF = { dis: "outermost coat or jacket", ceket: "jacket", ust: "top worn under the jacket or coat (or the only top)" };
 /* Görsel modelinin birebir tekrarlayamadığı ayrıntı: ürün fotoğrafında varsa kombinin görseli hiç çizilmez (adında yazan tools/moda/kur.js CIZILMEZ ile seçimde elenir) */
 const AYRINTI = ["none", "rips or holes", "embroidery", "large print or text", "stones or sequins", "lace or mesh", "patchwork or color blocks", "asymmetric cut", "fringe or ruffles"];
-const AYRINTI_SORU = "The detail is the most noticeable special decoration of the item; a small logo, normal seams, buttons, zips, pockets, laces, ribbed cuffs, knit texture and faded denim count as none. ";
+const METAL = ["metal chain or link", "metal buckle", "bow or tassel"];   // yalnız ayakkabıda sorulur (30 Aralık 2026: zincirli loafer mankende düz bantlı çizildi, adında zincir yazmıyordu)
+const AYRINTI_SORU = "The detail is the most noticeable special decoration of the item; a small logo, normal seams, buttons, zips, pockets, laces, ribbed cuffs, knit texture and faded denim count as none. ", METAL_SORU = "A chain, link, horsebit, buckle, bow or tassel on the shoe is a detail even if it is black; a plain leather strap is none. ";
 /* u: { ad, k, rol } · resim: data adresi · urun: mağaza fotoğrafı mı (yoksa üretilen manken görseli) */
 export function tarifIstek(u, resim, urun) {   // u.rol "ek": görselin tamamında kombinde olmayan aksesuar aranır
   if (u.rol === "ek") return sor("This is a full-body picture of one person. For each item, is it visible on the person? Look at the shoulders, neck, wrists, hands and waist. {" + EK.map(k => "\"" + k + "\": one of [no, yes]").join(", ") + ", \"bags\": the exact number of separate bags in the picture, one of [0, 1, 2, 3]}. Count every bag: one may hang from the shoulder while another is held in the hand. Answer only with that JSON object.", resim, 120);
   const a = ad(u), o = Object.assign({ color: RENK, color2: RENK2, pattern: DESEN }, alan(u)), s = Object.entries(o).map(([k, v]) => "\"" + k + "\": one of [" + v.join(", ") + "]").join(", ");
   const t = urun ? "This is a shop photo of one product: " + a + ", named " + JSON.stringify(String(u.ad || "").slice(0, 120)) + ". Other clothes in the photo are not the product. Describe only the " + a + "."
     : "This is a full-body picture of a person. Look only at the " + (ISINIF[u.rol] || a) + ". Describe it exactly as drawn.";
-  return sor(t + " The color is the largest (background) color of the item; color2 is the second most visible color of its pattern, or none if it is plain. Look carefully at every detail. " + (urun ? AYRINTI_SORU : "") + "Answer only with one JSON object: {" + s + (urun ? ", \"detail\": one of [" + AYRINTI.join(", ") + "]" : "") + "}", resim, 180);
+  return sor(t + " The color is the largest (background) color of the item; color2 is the second most visible color of its pattern, or none if it is plain. Look carefully at every detail. " + (urun ? AYRINTI_SORU + (u.rol === "ayak" ? METAL_SORU : "") : "") + "Answer only with one JSON object: {" + s + (urun ? ", \"detail\": one of [" + AYRINTI.concat(u.rol === "ayak" ? METAL : []).join(", ") + "]" : "") + "}", resim, 180);
 }
 const sor = (text, url, max_tokens) => ({ max_tokens, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text }, { type: "image_url", image_url: { url } }] }] });
 const EK = ["bag or bag strap", "scarf", "hat", "gloves", "wristband or watch", "sunglasses", "necklace"], EK_ROL = { "bag or bag strap": "canta", scarf: "atki", hat: "sapka", "wristband or watch": "saat", necklace: "kolye" };
@@ -63,7 +64,7 @@ export function tarifCoz(u, yanit) {
   let j = yanit; if (typeof j === "string") { const a = j.indexOf("{"), b = j.lastIndexOf("}"); try { j = JSON.parse(j.slice(a, b + 1)); } catch (e) { return null; } }
   if (!j || typeof j !== "object") return null; const c = {};
   for (const [k, v] of Object.entries(Object.assign({ color: RENK, color2: RENK2, pattern: DESEN }, alan(u)))) { const d = String(j[k] === undefined ? "" : j[k]).toLowerCase().trim(); if (!v.includes(d)) return null; c[k] = d; }
-  const y = String(j.detail === undefined ? "" : j.detail).toLowerCase().trim(); if (AYRINTI.includes(y) && y !== "none") c.detail = y;
+  const y = String(j.detail === undefined ? "" : j.detail).toLowerCase().trim(); if (AYRINTI.concat(u.rol === "ayak" ? METAL : []).includes(y) && y !== "none") c.detail = y;
   return c;
 }
 // Üretimin istemine yazılan cümle: fotoğraftan okunan kesim (yalnız boy, yaka, kapama gibi biçim ve renk)

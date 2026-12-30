@@ -1917,10 +1917,10 @@ body.tr-acik{overflow:hidden}
 .bil-r.yeni b{font-weight:700}
 .bil-r span{display:block;margin-top:3px;font-size:14.5px;line-height:1.4;color:var(--ink-2)}
 .bil-r small{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
-#bil-ilk{display:contents}   /* sarmalayıcı düzeni bozmasın: kısa ekranda metin kayar, düğmeler altta kalır */
-.bil-ilk .fsr{padding:9px 0}
-.bil-ilk .fsr:last-of-type{border-bottom:0}
 .push-p a{text-decoration:underline;color:inherit}
+[data-push-ok]{padding-left:8px;padding-right:8px}
+[data-push-ok].ikinci{background:var(--fog);color:var(--ink)}
+@media (max-width:339px){[data-push-ok]{font-size:14px}}
 .bil-ilk-m .push-p{font-size:13.5px;line-height:1.45}
 
 /* =====================================================================================================
