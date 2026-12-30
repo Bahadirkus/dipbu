@@ -18,7 +18,7 @@
    Tek Durable Object ("merkez", SQLite) + kendi alarmı: sıradaki işin saatinde uyanır. Worker'ın yarım saatlik zamanlanmış işi yedektir.
 
    Uç noktalar (JSON):
-     PUT  /bildirim/kayit     { token, platform, fiyat, kampanya, cins?, ilgi?, kombinler? }   cihaz kaydı; iki izin de kapalıysa siler
+     PUT  /bildirim/kayit     { token, platform, fiyat, kampanya, onay?, cins?, ilgi?, kombinler? }   cihaz kaydı; iki izin de kapalıysa siler
      POST /bildirim/liste     { konular: [[konu, t], …] }     son 30 günün bildirimleri ve okunma anı (konular saklanmaz)
      POST /bildirim/okundu    { t }
      GET/POST /bildirim/besleme                               ürün yenileme (imzalı; aşağıda beslemeImza)
@@ -138,7 +138,8 @@ export class Bildirim extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
     q("CREATE TABLE IF NOT EXISTS gorsel (id TEXT PRIMARY KEY, veri BLOB NOT NULL, t INTEGER NOT NULL)");   // kampanya görselleri
     // Sonradan eklenen sütunlar. fiyat.g: ürün fotoğrafı · kombin.pf: parçaların kayıt anındaki fiyatı (hangisi ucuzladı) · kampanya.g: görsel adresi
-    for (const [tb, sutun] of [["fiyat", "g"], ["fiyat", "tek"], ["kombin", "pf"], ["kampanya", "g"]]) if (!q("PRAGMA table_info(" + tb + ")").toArray().some(r => r.name === sutun)) q("ALTER TABLE " + tb + " ADD COLUMN " + sutun + " TEXT");
+    // cihaz.onay: kampanya onayı "an|onay yazısının sürümü"; izin kapanınca boşalır, kayıt silinince gider
+    for (const [tb, sutun] of [["fiyat", "g"], ["fiyat", "tek"], ["kombin", "pf"], ["kampanya", "g"], ["cihaz", "onay"]]) if (!q("PRAGMA table_info(" + tb + ")").toArray().some(r => r.name === sutun)) q("ALTER TABLE " + tb + " ADD COLUMN " + sutun + " TEXT");
   }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
   _bir(s, ...b) { return this._q(s, ...b)[0] || null; }
@@ -151,11 +152,12 @@ export class Bildirim extends DurableObject {
 
   // --- Cihaz ve kişi kaydı ---
   async kaydet(o) {
-    const t = this._simdi(), eski = this._bir("SELECT kim FROM cihaz WHERE cihaz = ?", o.cihaz);
+    const t = this._simdi(), eski = this._bir("SELECT kim, kampanya, onay FROM cihaz WHERE cihaz = ?", o.cihaz);
     if (!o.token || (!o.fiyat && !o.kampanya)) this._q("DELETE FROM cihaz WHERE cihaz = ?", o.cihaz);
     else {
       this._q("DELETE FROM cihaz WHERE token = ? AND cihaz <> ?", o.token, o.cihaz);   // aynı telefon yeniden kurulmuş
-      this._q("INSERT OR REPLACE INTO cihaz (cihaz, kim, token, platform, fiyat, kampanya, t) VALUES (?, ?, ?, ?, ?, ?, ?)", o.cihaz, o.kim, o.token, o.platform, o.fiyat ? 1 : 0, o.kampanya ? 1 : 0, t);
+      this._q("INSERT OR REPLACE INTO cihaz (cihaz, kim, token, platform, fiyat, kampanya, t, onay) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", o.cihaz, o.kim, o.token, o.platform, o.fiyat ? 1 : 0, o.kampanya ? 1 : 0, t,
+        o.kampanya ? o.onay || (eski && eski.kim === o.kim && eski.kampanya ? eski.onay : null) : null);
     }
     this._kisi(o.kim);
     // Girişsiz cihaz üye olunca: girişsizken gelen bildirimleri hesabının listesine geçer; girişsiz kaydı kalmaz
@@ -531,10 +533,11 @@ export async function bildirimIstek(req, env, url, cevap, izinli) {
     if (yol === "/bildirim/kayit" && req.method === "PUT") {
       if (!K.cihaz) return cevap({ hata: "Cihaz kimliği yok." }, 400, izinli);
       if (g.sil) { await B.cihazSil(K.cihaz); return cevap({ ok: true }, 200, izinli); }
-      const token = String(g.token || ""), fiyat = !!g.fiyat, kampanya = !!g.kampanya, i = g.ilgi || {};
+      const token = String(g.token || ""), fiyat = !!g.fiyat, kampanya = !!g.kampanya, i = g.ilgi || {}, on = g.onay || {};
+      const onay = kampanya && Number.isInteger(on.t) && on.t > 1.7e12 && on.t < Date.now() + 6e5 && /^[a-z0-9-]{1,40}$/.test(on.m || "") ? on.t + "|" + on.m : null;
       if ((fiyat || kampanya) && !/^[A-Za-z0-9_:\-.]{1,400}$/.test(token)) return cevap({ hata: "Bildirim adresi geçersiz." }, 400, izinli);
       const kombinler = V ? (V.kombinler || []).map(kombinOzet).filter(Boolean) : (Array.isArray(g.kombinler) ? g.kombinler : []).slice(0, 40).map(kombinOzet).filter(Boolean);
-      const r = await B.kaydet({ cihaz: K.cihaz, kim: K.kim, token, platform: g.platform === "android" ? "android" : "ios", fiyat, kampanya, deneme: V ? testMi(env, V.eposta) : false, kombinler: kombinler.slice(0, 60),
+      const r = await B.kaydet({ cihaz: K.cihaz, kim: K.kim, token, platform: g.platform === "android" ? "android" : "ios", fiyat, kampanya, onay, deneme: V ? testMi(env, V.eposta) : false, kombinler: kombinler.slice(0, 60),
         cins: kampanya && /^(kadin|erkek)$/.test(g.cins || "") ? g.cins : "", ilgi: kampanya ? { mag: dizi(i.mag, 60, /^[a-z0-9_-]{1,40}$/i), mar: dizi(i.mar, 40, /^.{1,40}$/), kat: dizi(i.kat, 30, /^[a-z]{2,20}$/) } : null });
       if (!fiyat) await B.fiyatKapat(K.kim);
       return cevap(r, 200, izinli);
