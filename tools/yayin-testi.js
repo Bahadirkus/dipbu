@@ -2237,11 +2237,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     await sor("spor kombin", "kadin"); bak("AI tür: spor kombinde tür sırası yok", !!e.d.querySelector(".pano .ks") && !e.d.querySelector(".pano-tur"));
     await sor("kırmızı elbiseyle akşam yemeği kombini", "kadin"); bak("AI tür: giysiyi kendisi yazana tür sırası çıkmaz", !!e.d.querySelector(".pano .ks") && !e.d.querySelector(".pano-tur"));
     /* Söylenen seçim uygulanır, uygulanamayan panoda yazılır (22 Aralık 2026: 846 kombinin çoğunda yazılan mağaza, marka, bütçe, beden sessizce atlanıyordu) */
-    const G = () => e.w.DIPBU_TEST.ai.gercek(), nt = () => [...e.d.querySelectorAll(".pano .qnot")].map(x => x.textContent).join(" / "), yaz = l => l.map(p => p.arama + ":" + p.s + ":" + p.ad.trim().slice(0, 24)).join(" | ") + " · not " + nt(), tam = l => l.some(p => p.rol === "ayak") && (l.some(p => /^(tek|takim)$/.test(p.rol)) || (l.some(p => p.rol === "ust") && l.some(p => p.rol === "alt")));
+    const G = () => e.w.DIPBU_TEST.ai.gercek(), nt = () => [...e.d.querySelectorAll(".pano .qnot")].map(x => x.textContent).join(" / "), yaz = l => l.map(p => p.arama + ":" + p.s + ":" + p.ad.trim().slice(0, 24)).join(" | ") + " · not " + nt(), tam = l => (l.some(p => p.rol === "ayak") || (e.w.DIPBU_TEST.ai.durum().kb.magS && /mağazasında uygun ayakkabı yok/.test(nt()))) && (l.some(p => /^(tek|takim)$/.test(p.rol)) || (l.some(p => p.rol === "ust") && l.some(p => p.rol === "alt")));
     for (const kim of ["kadin", "erkek", "cocuk-kiz", "cocuk-erkek"]) { await sor("flodan günlük kombin", kim); const l = G();
       bak("AI seçim: FLO yazınca kombin FLO'dan · " + kim, tam(l) && l.filter(p => /^(ust|alt|tek|takim|ayak)$/.test(p.rol)).every(p => p.s === "flo") && (l.every(p => p.s === "flo") || /FLO/.test(nt())), yaz(l)); }
     for (const [q, kim, ad, uyar] of [
-      ["Koton'dan günlük kombin", "kadin", "başka mağazadan gelen parça yazılır", l => l.some(p => p.s === "koton") && (l.every(p => p.s === "koton") || /Koton/.test(nt()))],
+      ["Koton'dan günlük kombin", "kadin", "bütün parçalar o mağazadan", l => l.every(p => p.s === "koton")],
       ["nike spor kombin", "erkek", "yazılan marka", l => l.every(p => p.b.includes("nike")) || /Nike/.test(nt())],
       ["adidas ayakkabı ile spor kombin", "kadin", "yalnız o parçanın markası", l => l.some(p => p.rol === "ayak" && p.b === "adidas")],
       ["3000 TL'ye günlük kombin", "kadin", "yazılan tutar bütçedir ve aşılmaz", l => e.w.DIPBU_TEST.ai.durum().kb.butce === 3000 && l.reduce((t, p) => t + p.f, 0) <= 3000],
@@ -2255,7 +2255,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // Kurulmuş kombine sonradan yazılan seçim
     const ekle = async yazi => { const q = e.d.getElementById("aiq"); q.value = yazi; q.closest("form").dispatchEvent(new e.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(600); await e.durul(); };
     await sor("günlük kombin", "kadin");
-    for (const [q, ad, uyar] of [["koton'dan olsun", "mağaza değişir", l => l.some(p => p.s === "koton") && (l.every(p => p.s === "koton") || /Koton/.test(nt()))], ["jean olmasın", "yerine başka alt gelir", l => !l.some(p => /\b(jean|kot|denim)\b/.test(p.ad))], ["elbise istiyorum", "elbiseyle kurulur", l => l.some(p => p.rol === "tek")]]) {
+    for (const [q, ad, uyar] of [["koton'dan olsun", "mağaza değişir", l => l.every(p => p.s === "koton")], ["jean olmasın", "yerine başka alt gelir", l => !l.some(p => /\b(jean|kot|denim)\b/.test(p.ad))], ["elbise istiyorum", "elbiseyle kurulur", l => l.some(p => p.rol === "tek")]]) {
       await ekle(q); const l = G(); bak("AI seçim (kurulmuş kombinde): " + q + " · " + ad, tam(l) && uyar(l), yaz(l)); }
     bak("AI tür: JS hatası yok", !e.hatalar.length, e.hatalar.join(" | ")); }
   // Dipbu AI'a ulaşılamazsa (günlük sınır): kombin kendi kurallarımızla, ürün araması kendi motorumuzla; boş ekran yok
@@ -2731,7 +2731,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         const kat = p.map(x => x.pc.kategori); if (!kat.includes("pantolon") || !kat.includes("ayakkabi") || !kat.some(k => /^(triko|ceket|gomlek|tisort)$/.test(k))) kotu.push(ad + ": " + kat.join()); p.forEach(x => { if (OLMAZ.test(x.ad)) kotu.push(ad + ": " + x.ad); }); };
       for (const [kisi, kim] of [["kadin", "kadın"], ["erkek", "erkek"]]) for (const [soz, stil, ss] of [["spor şık", ["spor", "şık"], 1], ["sportif şık", ["sportif", "şık"], 1], ["rahat ama şık", ["rahat", "şık"], 1], ["smart casual", ["smart casual"], 1], ["sokak ama şık", ["sokak", "şık"]], ["klasik spor", ["klasik", "spor"]], ["sade spor", ["sade", "spor"]]])
         for (const cv of [J({ is: "yeni", kisi, stil }), null]) { await tik("[data-aiyeni]", 150); await yaz(kim + " " + soz + " kombin", cv); const ad = kim + " " + soz + (cv ? "" : " (AI yok)"); bak1(ad, ss); if (ss) for (let i = 0; i < 2; i++) { await tik("[data-kskaristir]", 250); bak1(ad + " Karıştır", ss); } }
-      for (const m of ["Koton", "FLO"]) { await tik("[data-aiyeni]", 150); await yaz("erkek " + m + "'dan spor şık kombin", J({ is: "yeni", kisi: "erkek", stil: ["spor", "şık"], magaza: m })); bak1("erkek " + m, 1); }
+      for (const m of ["Koton", "FLO"]) { await tik("[data-aiyeni]", 150); await yaz("erkek " + m + "'dan spor şık kombin", J({ is: "yeni", kisi: "erkek", stil: ["spor", "şık"], magaza: m })); 
+        // Mağaza seçilince parça yalnız oradan: o tarzda giysisi yoksa kombin kurulmaz ve yazar, ayakkabısı yoksa o yazar
+        await bekle(600); await y.durul(); const g = kb() ? A().gercek() : [], K = m.toLowerCase(), ek = y.d.getElementById("app").textContent, dolu = g.some(x => x.rol === "ust") && g.some(x => x.rol === "alt") && (g.some(x => x.rol === "ayak") || /mağazasında uygun ayakkabı yok/.test(ek)); n++;
+        if (/mağazasında bu tarzda erkek kombini yok/.test(ek) ? y.d.querySelector(".pano .ks") : !dolu || g.some(x => x.s !== K || OLMAZ.test(x.ad))) kotu.push("erkek " + m + ": " + ek.slice(-160) + " " + g.map(x => x.rol + ":" + x.s + ":" + x.ad).join()); }
       await tik("[data-aiyeni]", 150); await yaz("kadın düğün kombini", J({ is: "yeni", kisi: "kadin", yer: "düğün" })); await yaz("daha spor şık olsun", J({ stil: ["spor", "şık"] })); bak1("düğünden sonra spor şık", 1);
       bak("Okuma: “spor şık”, “rahat ama şık” günlük şık kombin kurar; çelişen iki stil boş kalmaz (yapay zekâyla ve onsuz)", n >= 40 && !kotu.length, n + " · " + kotu.slice(0, 6).join(" | ")); }
     /* Gidilen yer mevsimin önüne geçer (28 Aralık 2026: aralıkta "bali kombini yap" mont ve bot getiriyordu). AI alanlarıyla (gidilen, mevsim: api/anla.js),
@@ -3840,6 +3843,30 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("AI: yeni sohbet düğmesi yazılı, yalnızca üst çubukta (sade sayfa)", /Yeni sohbet/.test((t.d.querySelector(".ai-bar [data-aiyeni]") || {}).textContent || "") && !t.d.querySelector(".ai-yeni-alt [data-aiyeni]"));
     bak("mağazadan kombin: JS hatası yok", t.hatalar.length === 0, t.hatalar.join(" · "));
     t.w.close();
+    // 30 Aralık: "Bu mağazadan" denince başka mağazaya geçilmez. Hatemoğlu'nda kız çocuk ürünü yok: neden yazar, erkek tek dokunuşla; kayıtlı kişi değişmez
+    { const m = await ac("/marka/hatemoglu", w => { w.DIPBU_TEST = {}; w.localStorage.setItem("ir-ai-tercih", JSON.stringify({ mag: "", kim: "cocuk-kiz", sec: 1, beden: {} })); });
+      const D = () => m.w.DIPBU_TEST.ai.durum(), kim = () => JSON.parse(m.w.localStorage.getItem("ir-ai-tercih")).kim;
+      await bekle(800); await m.durul(); await tk(m, "[data-magkombin]", 600); await bekle(1500); await m.durul();
+      const y = yazi(m.d), c = [...m.d.querySelectorAll("#app [data-magkim]")];
+      bak("yalnız mağazadan: kişiye uygun ürün yoksa neden yazar, ürün gösterilmez", /Hatemoğlu mağazasında kız çocuk (giyim ürünü yok|için uygun kombin yok)\./.test(y) && !m.d.querySelector(".pano .ks .pcard"), y.slice(-250));
+      bak("yalnız mağazadan: kurulabilen kişi tek dokunuşla (Erkek)", c.some(b => b.dataset.magkim === "erkek" && b.textContent === "Erkek kombini oluştur"), c.map(b => b.textContent).join(","));
+      await tk(m, '#app [data-magkim="erkek"]', 1500); await bekle(1200); await m.durul();
+      const kb = D().kb, L = kb ? kb.slotlar.filter(sl => sl.s) : [];
+      bak("yalnız mağazadan: dokununca erkek kombini, bütün parçalar Hatemoğlu'ndan", !!kb && kb.cins === "erkek" && L.length >= 2 && L.every(sl => sl.s === "hatemoglu"), kb ? kb.cins + " " + kb.slotlar.map(sl => sl.s).join(",") : "kombin yok");
+      bak("yalnız mağazadan: kayıtlı kişi tercihi değişmedi, JS hatası yok", kim() === "cocuk-kiz" && !m.hatalar.length, kim() + " " + m.hatalar.join(" · ")); m.w.close(); }
+    // Mağazada ayakkabı yoksa sessizce eklenmez; kişi isterse başka mağazadan gelir (Koton ayakkabı satmıyor)
+    { const m = await ac("/marka/koton", w => { w.DIPBU_TEST = {}; w.localStorage.setItem("ir-ai-tercih", JSON.stringify({ mag: "", kim: "kadin", sec: 1, beden: {} })); });
+      await bekle(800); await m.durul(); await tk(m, "[data-magkombin]", 600); await bekle(1500); await m.durul();
+      const L = () => m.w.DIPBU_TEST.ai.durum().kb.slotlar.filter(sl => sl.s), ayak = () => L().filter(sl => m.w.DIPBU_TEST.ai.rol(sl.pc) === "ayak");
+      bak("yalnız mağazadan: bütün parçalar Koton'dan, olmayan ayakkabı eklenmez", L().length >= 1 && L().every(sl => sl.s === "koton") && (ayak().length > 0 || /Koton mağazasında uygun ayakkabı yok\./.test(yazi(m.d))), L().map(sl => sl.pc.kategori + ":" + sl.s).join(","));
+      if (!ayak().length) { const once = L().map(sl => sl.u); await tk(m, ".pano [data-magdis]", 1500); await bekle(1200); await m.durul();
+        // Görünen ürün aday listesinin dışında kalsa da değişmez (8 denemenin 1'inde jean değişiyordu): seçili ürün parçaya sabitlenir
+        bak("yalnız mağazadan: ayakkabı eklenince öteki parçalar aynı kalır", once.length > 0 && once.every(u => L().some(sl => sl.u === u && sl.uX)), L().map(sl => sl.pc.kategori + ":" + !!sl.uX).join(","));
+        bak("yalnız mağazadan: “Başka mağazadan ekle” deyince ayakkabı gelir, giysiler Koton'da kalır", ayak().length === 1 && L().filter(sl => /^(ust|alt|tek|takim)$/.test(m.w.DIPBU_TEST.ai.rol(sl.pc))).every(sl => sl.s === "koton"), L().map(sl => sl.pc.kategori + ":" + sl.s).join(",")); }
+      bak("yalnız mağazadan (ayakkabı): JS hatası yok", !m.hatalar.length, m.hatalar.join(" · ")); m.w.close(); }
+    // Giyim satmayan mağazada düğme yok
+    { const m = await ac("/marka/hotic", w => { w.DIPBU_TEST = {}; }); await bekle(800); await m.durul();
+      bak("giyim olmayan mağazada (Hotiç) kombin düğmesi yok", !!m.d.querySelector(".store-head") && !m.d.querySelector("[data-magkombin]")); m.w.close(); }
     // Kayıtlı beden profili "Kimin için"de seçenek; seçilince bedenleri kombine gelir
     const t2 = await ac("/ai", w => { w.DIPBU_TEST = {}; w.localStorage.setItem("ir-kisiler", JSON.stringify([{ id: "p1", ad: "Ayşe", k: "kadin", g: ["g:M"], a: ["a:38"] }])); });
     await tk(t2, '[data-aigonder="Sade bir mezuniyet kombini"]', 300);
