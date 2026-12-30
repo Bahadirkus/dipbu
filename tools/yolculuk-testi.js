@@ -293,5 +293,32 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     bak("yana kayan satırlarda JS hatası yok", !t.hata.length, t.hata); await t.c.close();
   });
 
+  // 3D gör: 3D sunucusu burada taklit edilir (liste ve örnek sayfa); ayar deneme için sayfada değiştirilir
+  await bolum("3D gör", async () => {
+    const md = u => require("crypto").createHash("md5").update(u).digest("hex").slice(0, 8), l = w.DEALS.filter(x => x.n && x.sz && x.sz.length && !x.u.includes("#")), A = l[0], B = l[1], C = l[2], X = { liste: 0, sayfa: 0, ag: 1, mesaj: "" };
+    const kur = async (acik, site) => { const t = await ac("/", {}, 390, 844, site), id = u => t.p.evaluate(u => { const y = window.DIPBU_TEST.uc.urun(u); return y && y.id; }, u);
+      await t.c.route("https://dipbu-caddesi.web.app/**", r => { const u = new URL(r.request().url()); if (!X.ag) return r.abort();
+        if (/liste\.json$/.test(u.pathname)) { X.liste++; return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ [md(A.u)]: { u: A.u }, [md(B.u)]: { u: A.u } }) }); }   // B: anahtarı tutan ama başka ürüne ait kayıt
+        X.sayfa++; X.adres = u.href; return r.fulfill({ status: 200, contentType: "text/html", body: "<body>örnek 3D<script>" + (X.mesaj ? "parent.postMessage('" + X.mesaj + "','*')" : "") + "</script>" }); });
+      await t.c.route(/\/data\/campaigns\.js/, r => r.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: fs.readFileSync(path.join(KOK, "data/campaigns.js"), "utf8").replace(/(ucBoyut: \{ acik: )"\w*"/, '$1"' + acik + '"') }));
+      t.ur = async (x, w) => { const i = await id(x.u); await t.p.evaluate(h => { if (window.Capacitor) location.hash = h; else { const a = document.createElement("a"); a.href = h; document.body.appendChild(a); a.click(); a.remove(); } }, "#/dipbu?p=" + i); await t.w(w || 1800); return t.p.locator("#app .uc-ac").count(); };
+      await t.p.addInitScript(() => { window.DIPBU_TEST = window.DIPBU_TEST || {}; }); await t.p.reload(); await t.p.waitForSelector("#app .appbar"); await t.w(1500); await t.hazir(); return t; };
+    let t = await kur("", false); bak("3D: ayar kapalıyken düğme de istek de yok", await t.ur(A) === 0 && !X.liste, X); await t.c.close();
+    t = await kur("site", false); bak("3D: yalnız site açıkken uygulamada yok", await t.ur(A) === 0 && !X.liste, X); await t.c.close();
+    t = await kur("site", true); bak("3D: sitede modeli olan üründe düğme var", await t.ur(A) === 1, X); await t.p.locator("#app .uc-ac").click(); await t.w(700); bak("3D: sitede görünüm sayfanın içinde açılır, Geri ürüne döner", await t.p.locator("#app iframe[data-uc]").count() === 1 && (await t.p.goBack(), await t.w(700), await t.p.locator("#app .it").count() === 1 && await t.p.locator("#app iframe").count() === 0)); await t.c.close();
+    X.liste = X.sayfa = 0; t = await kur("hepsi", false); const p = t.p;
+    bak("3D: md5 doğru", await p.evaluate(l => l.map(u => window.DIPBU_TEST.uc.md5(u)).join(), ["", "abc", "ş".repeat(40), A.u]) === ["", "abc", "ş".repeat(40), A.u].map(u => require("crypto").createHash("md5").update(u).digest("hex")).join());
+    bak("3D: modeli olmayan üründe düğme yok", await t.ur(C) === 0 && X.liste === 1, X); bak("3D: anahtarı tutan ama adresi başka ürünün olan kayıtta düğme yok", await t.ur(B) === 0);
+    bak("3D: modeli olan üründe düğme var, liste bir kez iner", await t.ur(A) === 1 && X.liste === 1, X); const kutu = await p.locator("#app .uc-ac").boundingBox(); bak("3D: düğmenin dokunma alanı en az 44 px", kutu.height >= 44 && kutu.width >= 44, kutu);
+    await p.evaluate(() => window.scrollTo(0, 120)); await t.w(200); const y0 = await p.evaluate(() => window.scrollY); await p.locator("#app .uc-ac").click(); await p.waitForSelector("#app iframe[data-uc]"); await t.w(700);
+    bak("3D: doğru ürünün modeli istenir", X.adres === "https://dipbu-caddesi.web.app/urun3d/?i=" + md(A.u) && X.sayfa === 1, X); bak("3D: yüklenince bekleme yazısı kalkar, temsilî olduğu yazar", !/Yükleniyor/.test(await t.yazi()) && /Temsilî/.test(await t.yazi()));
+    await p.evaluate(() => { window.DIPBU_VERI(); window.DIPBU_VERI(true); }); await t.w(800); bak("3D: arkadan liste gelince görünüm yeniden yüklenmez", X.sayfa === 1 && await p.locator("#app iframe[data-uc]").count() === 1, X);
+    await p.locator("#app .appbar [data-back]").click(); await t.w(900); const y1 = await p.evaluate(() => window.scrollY); bak("3D: Geri ürünü eski yerinde açar", await p.locator("#app .it").count() === 1 && await p.locator("#app iframe").count() === 0 && Math.abs(y1 - y0) < 3, [y0, y1]);
+    await p.locator("#app .uc-ac").click(); await t.w(500); await p.goBack(); await t.w(700); bak("3D: telefonun geri tuşu tek basışta ürüne döner", await p.locator("#app .it").count() === 1 && await p.locator("#app iframe").count() === 0);
+    X.mesaj = "dipbu3d:yok"; await p.locator("#app .uc-ac").click(); await t.w(800); bak("3D: model açılamazsa yazı ve Yeniden dene", /3D görünüm açılamadı/.test(await t.yazi())); X.mesaj = ""; await p.locator("#app [data-yeniden]").click(); await t.w(800); bak("3D: Yeniden dene görünümü açar", await p.locator("#app iframe[data-uc]").count() === 1 && !/açılamadı/.test(await t.yazi()));
+    bak("3D: JS hatası yok", !t.hata.length, t.hata); await t.c.close();
+    X.ag = 0; t = await kur("hepsi", false); bak("3D: liste inmezse düğme yok, ürün sayfası çalışır", await t.ur(A) === 0 && await t.p.locator("#app .it-sep").count() === 1); await t.git("/dipbu?p=" + await t.p.evaluate(u => window.DIPBU_TEST.uc.urun(u).id, A.u) + "&uc=1"); await t.w(700); bak("3D: liste yokken 3D adresi ürün sayfasını açar", await t.p.locator("#app .it-sep").count() === 1); await t.c.close();
+  });
+
   await br.close(); srv.close(); console.log(kalan.length ? "SONUÇ: " + kalan.length + " yolculuk kırık:\n  " + kalan.join("\n  ") : "Yolculuklar tamam: " + gecen + " kontrol"); process.exit(kalan.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
