@@ -1317,6 +1317,9 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- ödeme adımları: giriş duvarı, adres, kargo; kartta dur ---------- */
   var a = CFG.addr || null;
+  // Posta kodu isteğe bağlıdır. Boşsa ve kullanıcı açık adresine il ya da ilçesiyle yan yana yazdıysa ("34710 Kadıköy/İstanbul") oradan alınır; iki ayrı kod varsa alınmaz
+  if (a && !a.pk) { var pkl = [], pt = " " + fold(a.adres).replace(/[^a-z0-9]+/g, " ") + " ", yan = [a.il, a.ilce].filter(Boolean).map(function (x) { return fold(x).replace(/[^a-z0-9]+/g, " "); }).join("|");
+    if (yan) pt.replace(new RegExp(" (\\d{5})(?= (?:" + yan + ") )| (?:" + yan + ") (\\d{5})(?= )", "g"), function (h, x, y) { if (pkl.indexOf(x || y) < 0) pkl.push(x || y); }); if (pkl.length === 1) a.pk = pkl[0]; }
   /* Adres satırı: kullanıcı mahalle, ilçe ve ili adresin içine de yazdıysa tekrar etmez. Baştaki "X Mah." ile sondaki "İlçe / İl" ayıklanır;
      cadde adının içindeki ("Ankara Caddesi") ellenmez. Metin hiçbir zaman kesilmez: bina ve daire numarası kaybolmasın */
   function adresSade(x) {
@@ -1675,7 +1678,8 @@ window.DIPBU_DRV = function (CFG) {
     }
     return null;
   }
-  /* Kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza kullanıcının kendi kararıdır: hiçbir mağazada onun adına işaretlenmez.
+  /* Kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza: kullanıcı bunu da kapsayan izni verdiyse (CFG.riza, app.js MKUTU 30 Aralık) mağazanın
+     ilerlemek için istediği kutu onun adına işaretlenir (rizaVer); vermediyse hiçbir mağazada işaretlenmez, ona bırakılır.
      "Aydınlatma metnini okudum" bilgilendirmedir, rıza sayılmaz */
   function rizaMi(t) {
     return /yurt ?disi|yurt ?ici\w*\W+(\w+\W+)?disi|acik riza/.test(t) || (/kisisel veri/.test(t) && /(islenmesi|aktarilmasi|paylasilmasi|aktarimi)/.test(t) && /(onay|izin|kabul|muvafakat|riza)/.test(t) && !/aydinlatma/.test(t)) ||
@@ -1685,6 +1689,13 @@ window.DIPBU_DRV = function (CFG) {
   function rizaYazi(c) { return fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || "")); }
   function rizaKutusu(root) {
     return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t) && !arkaKutu(c); })[0] || onayKutusu(root);
+  }
+  // Bir kutu bir kez işaretlenir; tutmazsa kullanıcıya bırakılır. İleti ve üyelik izni karışık kutuya, tanınmayan kutuya (yaş beyanı) dokunulmaz
+  function rizaVer(c) {
+    if (CFG.riza !== 1 || CFG.onay !== 1 || CFG.dry || c.__dipbuRiza) return false;
+    var t = rizaYazi(c); if (!rizaMi(t) || /ticari ileti|pazarlama|kampanya|bulten|sms|haberdar|uye ol|uyelik/.test(t)) return false;
+    c.__dipbuRiza = 1; c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
+    note("veri onayi isaretlendi (izin acik): " + t.replace(/\s+/g, " ").trim().slice(0, 150)); return true;
   }
   function onayKutusu(root) { return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) {
     var l = !c.disabled && zorunluKutu(c); return l && (CFG.onay === 0 || !tanindi(l)) && !(/mesafeli|on bilgilendirme|satis sozlesmesi/.test(l) && (payReady() || siparisVar())) && !arkaKutu(c);      // siparişin son onayı: beklenmez, kullanıcı öderken işaretler
@@ -1705,7 +1716,7 @@ window.DIPBU_DRV = function (CFG) {
     var cz = cerezOrtuyor(c); note("veri onayi bekleniyor" + (cz ? " (cerez penceresi ustunde)" : ""));
     bas += cz ? "Önce çerez penceresini kapat. " : "";
     if (!rizaMi(rizaYazi(c))) return bas + "Mağazanın zorunlu kutuları senin onayın: okuyup işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
-    return bas + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup " + (CFG.onay === 0 ? "öteki zorunlu kutularla birlikte " : "") + "işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
+    return bas + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup " + (CFG.onay === 0 && [].slice.call(document.querySelectorAll("input[type=checkbox]")).some(function (x) { return x !== c && !x.checked && !x.disabled && (vis(x) || vis(x.closest("label") || x.parentElement)) && !x.closest("header,footer,nav") && zorunluKutu(x); }) ? "öteki zorunlu kutularla birlikte " : "") + "işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
   }
   function girisDuvari() {
     var dg = [].slice.call(document.querySelectorAll("button,a,pz-button,[role=button],[role=tab]")).filter(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(giris|giris yap|uye ol|uye girisi|kayit ol|sms ile giris|telefon ile giris)$/.test(txt(b)); });
@@ -1715,6 +1726,10 @@ window.DIPBU_DRV = function (CFG) {
     if (findBtn(document, GO)) return false;
     return ![].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && /^(ad|soyad|adsoyad|adres|il|ilce|ilyazi|ilceyazi)$/.test(kindOf(el)); });
   }
+  /* Dagi (30 Aralık): adreste posta kodu yoksa kutusu boş kalıyor, "doldurulacak alan var" sanılıp kart ekranı açıkken 15 sn beklenip "Adresini kontrol et" deniyordu.
+     Mağazanın zorunlu saymadığı posta kodu kutusu boş geçilir */
+  function pkZorunlu(el) { return kindOf(el) === "pk" && (el.required || el.getAttribute("aria-required") === "true"); }
+  function pkGecilir(el) { return !!a && !a.pk && kindOf(el) === "pk" && !pkZorunlu(el); }
   // Kart bölümü göründüğü hâlde adres formu hâlâ açık mı: "Kaydet" düğmesi olan form kaydedilmeden kart adımı sayılmaz.
   // Tek sayfalık ödemede (Shopify: Dagi) adres kutuları dolu olarak açık kalır, kaydet düğmesi yoktur: kutular doluysa ve
   // birkaç tur yapılacak iş kalmadıysa (kargo da seçildiyse) kart adımıdır
@@ -1820,7 +1835,7 @@ window.DIPBU_DRV = function (CFG) {
       // Kart kutusu görünmüyor ve "Kaydet ve devam et" duruyorsa önceki adımdayız (Koton: ödeme bölümü kargo adımında da sayfada yazıyor)
       if (pr && !kartKutusu() && findBtn(document, /^kaydet ve devam( et)?$/)) pr = false;
       var ahk = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea")).filter(function (x) { return gorunur(x) && kindOf(x) === "adres" && x.value; })[0] : null;
-      var left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value; }).length + acilirlar().length + (adresAcik(idle) ? 1 : 0) : 0;
+      var left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value && !pkGecilir(el); }).length + acilirlar().length + (adresAcik(idle) ? 1 : 0) : 0;
       if (ahk && (adresUzun || (ahk.__dipbuAh || 0) < 2 && adresHata(ahk))) left++;      // tek sayfalık ödemede (Dagi) adres kutusu hata veriyorsa kart adımı sayılmaz
       // Kart bölümü göründü ama teslimat adresi henüz eklenmemiş ("Adres ekle"): önce adres eklenir
       if (pr && a && !CFG.dry && !left && !adresYazili()) {
@@ -1961,14 +1976,14 @@ window.DIPBU_DRV = function (CFG) {
         var eb = ef && [].slice.call(ef.querySelectorAll("button,input[type=submit],pz-button")).filter(function (b) { return vis(b) && (b.type === "submit" || b.getAttribute("type") === "submit"); })[0];
         if (eb && /^(giris|giris yap|uye girisi|uye ol|kayit ol)$/.test(txt(eb))) eb = null;      // üye girişinin düğmesi misafir yolu değildir (FLO, 28 Aralık): önce buna basılıyordu
         var rk = eb && rizaKutusu(ef);
-        if (rk && (rizaZorunlu(rk) || idle >= 12)) { dur("manual", rizaSoz(rk, "E-postan yazıldı. ")); return; }
+        if (rk && (rizaZorunlu(rk) || idle >= 12)) { if (rizaVer(rk)) { idle = 0; await sleep(300); continue; } dur("manual", rizaSoz(rk, "E-postan yazıldı. ")); return; }
         if (eb && SIPARIS.test(txt(eb))) { if (ef.querySelector(":invalid")) { idle++; if (idle < 10) continue; } dur("manual", "Bilgilerin yazıldı. “" + String(eb.innerText || eb.textContent || eb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas. Mağaza giriş isterse giriş yap."); return; }
         if (eb && basBir(eb, "eposta-gonder")) { say("guest"); await sleep(600); await sakin(15000); idle = 0; continue; }
       }
       // 3) misafir yolu: alanlar yazıldıktan sonra bir kez basılır
       // Üyeliksiz formun içinde işaretlenmemiş veri onayı varsa (Madame Coco): zorunluysa hemen, değilse bir basış sonuç vermediyse kullanıcıya bırakılır
       var mk = gb && !mf && !acted && gb.closest("form") ? rizaKutusu(gb.closest("form")) : null;
-      if (mk && (rizaZorunlu(mk) || S.misafir)) { dur("manual", rizaSoz(mk, "")); return; }
+      if (mk && (rizaZorunlu(mk) || S.misafir)) { if (rizaVer(mk)) { idle = 0; delete S.bas[ekran() + "@misafir"]; save(); await sleep(300); continue; } dur("manual", rizaSoz(mk, "")); return; }
       if (gb && !mf && !acted) { if (basBir(gb, "misafir")) { S.misafir = 1; save(); say("guest"); await gecis(gb); await sleep(600); await sakin(15000); idle = 0; continue; } }
       // 4) kayıtlı adres / kargo seçimi
       var rad = [].slice.call(document.querySelectorAll('input[type=radio][name*="address" i],input[type=radio][name*="adres" i]')).filter(function (r) { return (vis(r) || vis(r.closest("label") || r.parentElement)) && !/invoice|fatura|type|tip|kurumsal|bireysel|company|corporate/i.test(r.name + " " + (r.id || "") + " " + ((r.closest("label") || r.parentElement || {}).innerText || "")); });      // fatura tipi (bireysel/kurumsal) adres seçimi değildir
@@ -2037,7 +2052,7 @@ window.DIPBU_DRV = function (CFG) {
         if (go && !pr && !tesAlan && (S.adEkle || yeniAdresBtn()) && !S.adYaz && !S.adGor && !adresYazili()) { go = null; if (idle >= 12) { S.adKontrol = 1; dur("manual", "Teslimat adresini seç ya da ekle."); return; } }
         // Veri onayı işaretsiz: zorunluysa hemen, değilse onaysız denenip ~5 sn ilerlemezse kullanıcıya bırakılır
         var rz = !pr && !CART_RX.test(here()) ? rizaKutusu(document) : null;
-        if (rz && (go ? rizaZorunlu(rz) || (basilan.has(go) && idle >= 12) : idle >= 12)) { dur("manual", rizaSoz(rz, "Bilgilerin yazıldı. ")); return; }
+        if (rz && (go ? rizaZorunlu(rz) || (basilan.has(go) && idle >= 12) : idle >= 12)) { if (rizaVer(rz)) { idle = 0; if (go) { basilan.delete(go); delete S.bas[ekran() + "@ilerle"]; save(); } await sleep(300); continue; } dur("manual", rizaSoz(rz, "Bilgilerin yazıldı. ")); return; }
         if (go && basBir(go, "ilerle")) { basilan.add(go); acted = true; await sleep(600); await sakin(15000); }
       }
       // Colin's (28 Aralık): mağazaya ilk girişte "Sepeti Onayla" bağlantısı basılınca hiçbir şey yapmıyor. 6 sn'de sayfa değişmediyse mağazanın kendi sepet formundaki gizli "ödemeye başla" düğmesi bir kez kullanılır
@@ -2053,7 +2068,8 @@ window.DIPBU_DRV = function (CFG) {
       if (idle >= 38) {      // ~15 sn yapacak bir şey kalmadı: dur, arkada denemeye devam etme
         if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true);
         // Açık kalan adres formunda neyin eksik olduğu ve ne yapılacağı yazılır
-        var bosl = req.filter(function (el) { return !el.value; }).map(kindOf), adl = [], AD = { ad: "ad", soyad: "soyad", adsoyad: "ad soyad", eposta: "e-posta", tel: "telefon", telkod: "telefon kodu", ulke: "ülke", il: "il", ilyazi: "il", ilce: "ilçe", ilceyazi: "ilçe", mahalle: "mahalle", adres: "adres" };
+        var bosl = req.filter(function (el) { return !el.value; }).map(kindOf), adl = [], AD = { ad: "ad", soyad: "soyad", adsoyad: "ad soyad", eposta: "e-posta", tel: "telefon", telkod: "telefon kodu", ulke: "ülke", il: "il", ilyazi: "il", ilce: "ilçe", ilceyazi: "ilçe", mahalle: "mahalle", adres: "adres", pk: "posta kodu" };
+        [].slice.call(document.querySelectorAll("input")).forEach(function (el) { if (gorunur(el) && !el.value && pkZorunlu(el)) bosl.push("pk"); });
         eksikAlanlar().forEach(function (x) { if (bosl.indexOf(x.tip) < 0) bosl.push(x.tip); });
         bosl.concat(acilirlar().map(function (x) { return x.tur[0]; })).forEach(function (t) { if (AD[t] && adl.indexOf(AD[t]) < 0) adl.push(AD[t]); });
         note("ilerlenemedi: bos " + (bosl.join(",") || "yok") + (wait ? " bekleyen secim" : "") + " dugme " + txt(findBtn(document, GO) || document.createElement("i")).slice(0, 24));
@@ -2062,7 +2078,7 @@ window.DIPBU_DRV = function (CFG) {
         var sb = !adrF && [].slice.call(document.querySelectorAll("button,a,input[type=submit]")).filter(function (b) { return gorunur(b) && !b.disabled && SIPARIS.test(txt(b)); })[0];
         // Üyeliksiz devam düğmesi hâlâ duruyor (Madame Coco, 25 Aralık): ekran geçmedi. Hangi durumda olursa olsun yazısız durulmaz
         var ge = !adrF && !sb && misafirBul(), gr = ge && rizaKutusu(document), ds = CFG.dvm ? " Sonra Devam et'e bas." : "";
-        if (gr && uye !== "1") { dur("manual", rizaSoz(gr, "")); return; }
+        if (gr && uye !== "1") { if (rizaVer(gr)) { idle = 0; delete S.bas[ekran() + "@misafir"]; save(); await sleep(300); continue; } dur("manual", rizaSoz(gr, "")); return; }
         var bilgi = ge ? "Mağazanın giriş ekranı geçilmedi. “" + String(ge.innerText || ge.textContent || ge.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas, olmazsa giriş yap." + ds : "Bu adımı mağazanın sayfasında tamamla." + ds;
         if (uye === "1") dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); else dur("stuck", !adrF ? (sb ? "Bilgilerin yazıldı. Kontrol et, sonra “" + String(sb.innerText || sb.textContent || sb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas." : bilgi) : (adl.length ? "Eksik kalan: " + adl.join(", ") + "." : "Adresini kontrol et.") + sn);
         return;
