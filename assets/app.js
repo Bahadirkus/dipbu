@@ -3414,9 +3414,12 @@
     // kimliğinde de "cookie" geçer: en yakın kutuda durulmaz, "çerez" yazan kutuya kadar çıkılır
     var cerezMi = function (e) {
       if (e.id === "CybotCookiebotDialogBodyButtonDecline") return true;
-      for (var p = e.parentElement; p && p !== document.body; p = p.parentElement || (p.getRootNode() || {}).host)
-        // GAP (30 Aralık, "Çerez alır mıydın?"): kutunun adından anlaşılmıyor. Çerezden söz eden ve yanında "Kabul Et" de duran küçük kutu çerez penceresidir
-        if (/çerez/i.test(p.textContent || "") && (p.textContent || "").length < 1500 && /kabul et/i.test(p.textContent || "")) return true; else if (/çerez/i.test((p.textContent || "").slice(0, 3000)) && (p === e.parentElement || p.matches("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form"))) return true;
+      for (var p = e.parentElement; p && p !== document.body; p = p.parentElement || (p.getRootNode() || {}).host) {
+        // GAP (30 Aralık, "Çerez alır mıydın?", düğmesi "Kabul  Et"): kutunun adından anlaşılmıyor. Çerezden söz eden ve yanında "Kabul Et" de duran küçük kutu çerez penceresidir
+        if (/^efilli/i.test(p.tagName)) return true;
+        var pt = String(p.textContent || "").replace(/\s+/g, " ").trim(); if (/çerez/i.test(pt) && pt.length < 1500 && /kabul ?et/i.test(pt)) return true;
+        if (/çerez/i.test((p.textContent || "").slice(0, 3000)) && (p === e.parentElement || p.matches("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form"))) return true;
+      }
       return false;
     };
     var n = 0, tm = setInterval(function () {

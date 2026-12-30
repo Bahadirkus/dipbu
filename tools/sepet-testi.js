@@ -704,7 +704,7 @@ const bekle = async ms => { for (let n = Math.ceil((ms >= 4000 ? ms * 1.5 : ms) 
     cerez("servis çalışırken basılmaz", "/", "r5", 0, w => { w.__dipbuBek = Date.now(); }, 0), cerez("servis bitince sonraki sayfada reddedilir", "/orders/checkout/", "r5", 0, null, 1),
     cerez("yalnız bağlantıyla sepet kuran mağazada reddedilir", "/", null, 0, null, 1),
     cerez("Cookiebot: düğme ve sarmalayanının kimliğinde cookie geçer, reddedilir", "/urun-1", null, 0, null, 1, '<div id="CybotCookiebotDialog"><p>Çerezleri kullanıyoruz</p><div id="CookiebotButtons"><button data-r id="CookiebotDecline">Reddet</button></div></div>'),
-    cerez("GAP: 'Çerez alır mıydın?', kutunun adında cookie geçmez, reddedilir", "/urun-1", null, 0, null, 1, '<div class="x1"><h3>Çerez alır mıydın?</h3><div class="x2"><button>Kabul Et</button><button data-r>Reddet</button><button>Kişiselleştir</button></div></div>'),
+    cerez("GAP: 'Çerez alır mıydın?', kutunun adında cookie geçmez, reddedilir", "/urun-1", null, 0, null, 1, '<div class="x1"><h3>Çerez alır mıydın?</h3><div class="x2"><button>Kabul  Et</button><button data-r> Reddet\n </button><button>Kişiselleştir</button></div></div>'),
     cerez("çerezle ilgisi olmayan Reddet'e basılmaz", "/urun-1", null, 0, null, 0, '<div role="dialog"><p>Bildirim almak ister misin?</p><button id="r">Reddet</button></div><footer>Çerez politikası</footer>'));
   // Saat&Saat (23 Aralık): giriş formundaki boş kutu ve ekran dışı tuzak kutu adres adımını durdurmaz; eksik alan varsa adı yazılır
   for (const [ad, ek, metin] of [["giriş formunda boş kutu", "", /gelen kodu gir/], ["adreste eksik alan", '<label>İlçe<input name="county" disabled></label>', /Eksik kalan: ilçe\. Kaydet'e bas/]]) is.push((async () => {

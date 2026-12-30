@@ -2,7 +2,8 @@
    Uygulamanın gerçek kodu (assets/app.js cartAutoGo) mağaza ekranına ne gönderiyorsa o, taklit mağazada çalıştırılır: üyeliksiz giriş, zorunlu kutular, adres, kargo, kart.
    Bir mağaza tablodaki yerden geriye düşerse test kalır, yayın durur. Gerçek mağazanın sayfası değildir; mağaza sayfasını değiştirirse bunu göremez.
    kart: kart ekranı · kod: mağaza telefona ya da e-postaya kod gönderir, kullanıcı girip "Devam et" deyince kart ekranı · adres: adresi dolar, kodu gönderen Kaydet'e kullanıcı basar, sonra kart · sepet: yalnız sepet · musteri: ürünü müşteri ekler
-   DIPBU_KOK=<klasör> ile başka bir sürümün dosyaları denenir (önce / sonra). Gerekli: jsdom */
+   Sürücü siteden hemen, app.js iki açılışta gelir: "eski uygulama" satırı, yeni metni görmemiş (CFG.riza göndermeyen) app.js ile yeni sürücüdür; açık rıza kutusu işaretlenmemeli.
+   DIPBU_APP=<app.js> yalnız uygulamayı başka sürümden alır. DIPBU_KOK=<klasör> ile başka bir sürümün dosyaları denenir (önce / sonra). Gerekli: jsdom */
 const fs = require("fs"), path = require("path"), KOK = process.env.DIPBU_KOK || path.join(__dirname, "..");
 let J; try { J = require("jsdom"); } catch (e) { console.log("ATLANDI: jsdom kurulu değil"); process.exit(0); }
 const TABLO = {
@@ -12,7 +13,7 @@ const TABLO = {
   tac: "kod", linens: "kod", fitmoda: "kod",
   kutahyaporselen: "sepet", pullbear: "musteri", stradivarius: "musteri"
 };
-const oku = f => fs.readFileSync(path.join(KOK, f), "utf8"), APP = oku("assets/app.js"), SRC = oku("assets/sepet-surucu.js");
+const oku = f => fs.readFileSync(path.join(KOK, f), "utf8"), APP = process.env.DIPBU_APP ? fs.readFileSync(process.env.DIPBU_APP, "utf8") : oku("assets/app.js"), SRC = oku("assets/sepet-surucu.js");
 const C = {}; new Function("window", oku("data/campaigns.js"))(C);
 let gecen = 0, kalan = 0; const bak = (ad, ok, ek) => { if (ok) gecen++; else { kalan++; console.log("KALDI: " + ad + (ek ? " — " + ek : "")); } };
 const al = (bas, son) => { const i = APP.indexOf(bas); if (i < 0) throw new Error("app.js'te yok: " + bas); const j = APP.indexOf(son, i); return APP.slice(i, j + son.length); };
@@ -93,6 +94,12 @@ async function servis(o) {
     else bak(ad + ": kart ekranına varır", yer === "kart" && p.msj.includes("pay") && p.kutu.rz !== false && !p.kutu.son, y0 + " | " + JSON.stringify(p.kutu) + " " + p.msj.slice(-4).join() + " | " + kayit(p));
     if (!(sonuc[s] || {})[izin]) yaz(y0 + (el ? " > " + yer : "")); else sonuc[s][izin] += " · form: " + y0;
     bak(ad + ": sipariş verilmez, ileti kutusuna ve son onaya dokunulmaz", !p.iz.includes("SİPARİŞ") && !p.kutu.ti && !(p.g("son") && p.g("son").checked));
+    p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(300); p.w.close();
+  })());
+  // Eski uygulama + yeni sürücü
+  for (const s of Object.keys(TABLO).filter(s => C.BRANDS[s] && !/musteri|sepet/.test(TABLO[s]))) is.push((async () => {
+    const o = uygulama(s, 1), p = odeme(o, s), cfg = o.fill.split('"riza":1').join('"eski":1'); p.w.sessionStorage.setItem("dipbuCo", "0"); p.calis(cfg.replace('"items":', '"basla":"pay","items":')); await bekleSon(p);
+    bak(C.BRANDS[s].name + ", eski uygulama: açık rıza işaretlenmez, kullanıcıya söylenir", p.iz.length === 1 && !p.g("rz").checked && /onayı senin kararın/.test(serit(p)), p.iz.join() + " " + serit(p) + " | " + kayit(p));
     p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(300); p.w.close();
   })());
   await Promise.all(is);
