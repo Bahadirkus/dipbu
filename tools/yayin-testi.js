@@ -1016,8 +1016,9 @@ const kizErkekVeri = () => {
     const t = await kur("/"), kart = (t2, ad) => [...t2.d.querySelectorAll(".pcard")].find(k => k.textContent.includes(ad)), roz = k => k ? ((k.querySelector(".pver") || {}).textContent || "").trim() : "kart yok";
     const [A, B, C, D, E] = ["A", "B", "C", "D", "E"].map(h => kart(t, "DENEME" + h));
     bak("düşüşü ölçülmeyen ürün: 8 ve 20 gün izlense de mağazanın yüzdesiyle görünür", !!A && !!B && /%50/.test(A.textContent) && /%50/.test(B.textContent), [A, B].map(k => k ? k.textContent.slice(0, 80) : "kart yok").join(" | "));
-    bak("düşüşü ölçülmeyen ürün: Dipbu onaylı ya da Dip fiyat rozeti yok", roz(A) === "" && roz(B) === "", roz(A) + " | " + roz(B));
-    bak("düşüşü ölçülen ürün: rozet kalır, yüzde kendi ölçümümüzden", /Dipbu onaylı/.test(roz(C)) && /%20/.test(C.textContent) && /Dip fiyat/.test(roz(E)), roz(C) + " | " + roz(E));
+    bak("düşüşü ölçülmeyen ürün: Dipbu onaylı rozeti yok", roz(A) === "" && roz(B) === "", roz(A) + " | " + roz(B));
+    bak("düşüşü ölçülen ürün: rozet kalır, yüzde kendi ölçümümüzden", /Dipbu onaylı/.test(roz(C)) && /%20/.test(C.textContent) && /^Dipbu onaylı$/.test(roz(E)) && ![...t.d.querySelectorAll(".pver")].some(x => /dip fiyat/i.test(x.textContent)), roz(C) + " | " + roz(E));
+    { const e1 = await kur("/dipbu?k=all&z=d"), e2 = await kur("/dipbu?k=all&d=1"), ad = x => [...x.d.querySelectorAll(".lbar .on")].map(b => b.textContent.replace(/[\d.\s]+$/, "").trim()).join(); bak("eski \"Dip fiyat\" bağlantısı (z=d) Dipbu onaylı listesini açar, boş kalmaz", e1.kart() > 0 && e1.adet() === e2.adet() && ad(e1) === ad(e2) && !/Dip fiyat/.test(e1.d.getElementById("app").textContent) && !e1.hatalar.length, [e1.adet(), e2.adet(), ad(e1), ad(e2)].join(" | ")); e1.w.close(); e2.w.close(); }
     bak("indirimi olmayan ürün indirim listesine girmez", !D && t.hatalar.length === 0, t.hatalar.join(" · "));
     const Fk = kart(t, "DENEMEF"); bak("düşüşü 30 günden eski ürün: mağazanın yüzdesiyle, onaysız", !!Fk && /%50/.test(Fk.textContent) && roz(Fk) === "", Fk ? Fk.textContent.slice(0, 80) : "kart yok");
     if (A) { A.click(); await bekle(1500); }
@@ -1842,7 +1843,8 @@ const kizErkekVeri = () => {
       } })();
       await (async () => { {
         const t = await ac("/kategoriler");
-        bak("Dipbu Home: Kategoriler'de ayrı bölüm", /Dipbu Home/.test(metin(t.d)) && !!t.d.querySelector('a[href$="/ev"]'));
+        const evSek = t.d.querySelector("[data-set-ev]"), once = !t.d.querySelector('#app a.kt[href*="/urun/ev"]'); if (evSek) evSek.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(300);
+        bak("Dipbu Home: Kategoriler'de Kadın, Erkek, Çocuk gibi sekme; ev kategorileri yalnız orada", !!evSek && once && (t.d.querySelector("#app .ltabs .on") || {}).textContent === "Home" && [...t.d.querySelectorAll("#app a.kt")].every(x => /\/urun\/ev/.test(x.getAttribute("href"))) && !!t.d.querySelector('#app a[href$="/ev"]') && !t.hatalar.length, t.hatalar.join(" · "));
         t.w.close();
       } })();
     } else bak("Dipbu Home: katalogda ev ürünü yok, Home testleri atlandı", true); })();
