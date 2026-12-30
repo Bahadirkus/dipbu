@@ -1,0 +1,87 @@
+name: 3D görünüm telefondaki 291 paketinde açılıyor mu (geçici deneme)
+# Birleşmeden önce silinir. 291'in Swift/Java kodu + bu dalın sayfası; gerçek 3D sayfası uygulamanın içinde açılır, geri denenir.
+on:
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/uc-deneme.yml"]
+permissions: { contents: read }
+concurrency: { group: "uc-${{ github.ref }}", cancel-in-progress: true }
+env: { P291: c6dff61038dc680ef07590b079dfcf5dc55f1357 }
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - &hazirla
+        name: 291 paketi, bu dalın sayfası
+        run: |
+          git fetch -q --depth 1 origin $P291 && git worktree add -q /tmp/p291 $P291
+          cd /tmp/p291/mobile && npm ci --no-audit --no-fund && ln -s "$PWD/node_modules" "$GITHUB_WORKSPACE/mobile/node_modules"
+          (cd "$GITHUB_WORKSPACE/mobile" && node build-www.js) && cp -R "$GITHUB_WORKSPACE/mobile/www" www
+          node - <<'JS'
+          const fs = require("fs"), f = "www/assets/app.js"; let s = fs.readFileSync(f, "utf8");
+          const r = (a, b) => { if (s.split(a).length !== 2) throw new Error("yok: " + a); s = s.replace(a, () => b); };
+          r("const a = SITE.ucBoyut;", 'const a = { acik: "hepsi", kok: "https://dipbu-caddesi.web.app/urun3d/" };');
+          fs.writeFileSync(f, s);
+          const D = `<script>localStorage.setItem("ir-onb","true");localStorage.setItem("ir-consent",'"no"');(function(){var n=0,y=[],t0=0;addEventListener("message",function(e){if(e.data&&e.data.kaynak==="dipbu3d")y.push(e.data.durum+" "+(Date.now()-t0)+"ms "+(e.data.neden||""))});setInterval(function(){var b=document.getElementById("dnm");if(!b&&document.body){b=document.createElement("pre");b.id="dnm";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:999;margin:0;padding:50px 6px 2px;font:10px monospace;background:#ff0;pointer-events:none;white-space:pre-wrap";document.body.appendChild(b)}
+          var f=document.querySelector("iframe[data-uc]");if(f&&!f.dn){f.dn=1;}
+          if(b)b.textContent=location.origin+" "+location.hash.slice(0,40)+" paket "+window.DIPBU_PAKET_V+" kabuk "+window.DIPBU_KABUK+" cerceve "+(f?1:0)+" gecmis "+history.length+" "+y.join();
+          if(!window.DEALS||window.DIPBU_ILK||!document.querySelector("#app .appbar"))return;n++;var u=document.querySelector(".uc-ac");
+          if(n===4){var x=window.DEALS.filter(function(d){return d.u==="https://tr.puma.com/mayze-mix-kadin-ayakkabi-387468-12.html"})[0],a=document.createElement("a");var h=5381;y.push(x?"urun var":"urun yok");if(x){var g=setInterval(function(){var q=document.querySelector('#app a[data-pu="'+x.u+'"]');if(q){clearInterval(g);q.click()}else if(!/q=/.test(location.hash))location.hash="#/?q=mayze+mix"},1500)}}
+          if(n>10&&u&&!window.acildi){window.acildi=1;setTimeout(function(){t0=Date.now();document.querySelector(".uc-ac").click()},9000)}},1000)})()<\/script>`;
+          fs.writeFileSync("www/index.html", fs.readFileSync("www/index.html", "utf8").replace("</head>", () => D + "</head>"));
+          JS
+      - name: Derle
+        run: |
+          cd /tmp/p291/mobile
+          node -e 'const d={API_KEY:"A"+"deneme0".repeat(5)+"abc",GCM_SENDER_ID:"123456789012",PLIST_VERSION:"1",BUNDLE_ID:"app.dipbu",PROJECT_ID:"deneme",STORAGE_BUCKET:"deneme",GOOGLE_APP_ID:"1:123456789012:ios:0123456789abcdef012345"};console.log("<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>"+Object.entries(d).map(([k,v])=>"<key>"+k+"</key><string>"+v+"</string>").join("")+"</dict></plist>")' > ios/App/App/GoogleService-Info.plist
+          npx cap sync ios; cd ios/App
+          (python3 -m pip install --break-system-packages -q fb-idb; brew tap facebook/fb; brew install idb-companion) > /tmp/idb.log 2>&1 &
+          U=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const l=Object.entries(d).filter(x=>/iOS/.test(x[0])).sort((a,b)=>a[0].localeCompare(b[0],"en",{numeric:true})).flatMap(x=>x[1]).filter(x=>/^iPhone/.test(x.name));console.log(l[l.length-1].udid)'); xcrun simctl boot "$U"; echo "U=$U" >> $GITHUB_ENV
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > /tmp/derleme.txt 2>&1 || { tail -60 /tmp/derleme.txt; exit 1; }
+          wait; tail -5 /tmp/idb.log
+      - name: Dene
+        run: |
+          mkdir -p cikti; xcrun simctl bootstatus booted | tail -1; xcrun simctl install booted /tmp/dd/Build/Products/Debug-iphonesimulator/App.app; xcrun simctl launch booted app.dipbu
+          for i in 1 2 3 4 5 6 7 8 9; do sleep 9; xcrun simctl io booted screenshot cikti/a$i.png; done
+          idb ui swipe 120 450 300 480 --duration 0.4 --udid $U || echo "idb calismadi"; sleep 2; xcrun simctl io booted screenshot cikti/b1-dondurme.png
+          idb ui swipe 2 450 330 450 --duration 0.25 --udid $U || echo "idb calismadi"; sleep 4; xcrun simctl io booted screenshot cikti/b2-kenardan-geri.png
+          for f in cikti/*.png; do sips -Z 900 -s format jpeg -s formatOptions 45 $f --out /tmp/k.jpg > /dev/null; echo "GORUNTU $(basename $f) $(base64 -i /tmp/k.jpg | tr -d '\n')"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: uc-iphone, path: cikti, if-no-files-found: ignore }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { IMAJ: "system-images;android-36;google_apis;x86_64", ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - *hazirla
+      - name: Derle
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1); mkdir -p "$ANDROID_AVD_HOME"
+          (yes | "$SM" "$IMAJ" emulator platform-tools; echo no | "$(dirname "$SM")/avdmanager" create avd -n deneme -k "$IMAJ" -d pixel_6) > /tmp/sdk.log 2>&1 &
+          cd /tmp/p291/mobile; chmod +x android/gradlew; npx cap sync android > /dev/null; (cd android && ./gradlew --no-daemon -q assembleDebug); wait
+      - name: Dene
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"; mkdir -p cikti
+          nohup emulator -avd deneme -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'; sleep 15
+          adb shell settings put global hide_error_dialogs 1; adb install -r /tmp/p291/mobile/android/app/build/outputs/apk/debug/app-debug.apk; adb shell am start -W -n app.dipbu/.MainActivity
+          for i in 1 2 3 4 5 6 7 8 9; do sleep 12; adb exec-out screencap -p > cikti/a$i.png; done
+          adb shell input swipe 350 1200 800 1260 400; sleep 2; adb exec-out screencap -p > cikti/b1-dondurme.png
+          adb shell input keyevent BACK; sleep 4; adb exec-out screencap -p > cikti/b2-geri.png
+          which convert || sudo apt-get install -y -q imagemagick > /dev/null; for f in cikti/*.png; do convert $f -resize x900 -quality 45 /tmp/k.jpg; echo "GORUNTU $(basename $f) $(base64 -w0 /tmp/k.jpg)"; done
+          adb shell dumpsys activity activities | grep -m2 -i "ResumedActivity"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: uc-android, path: cikti, if-no-files-found: ignore }

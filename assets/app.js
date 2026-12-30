@@ -428,6 +428,7 @@
   const sv = (d, cls) => '<svg' + (cls ? ' class="' + cls + '"' : "") + ' viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
   const I = {
     back: sv('<path d="m15 18-6-6 6-6"/>'),
+    kup: sv('<path d="M12 2.8 20 7.3v9.4l-8 4.5-8-4.5V7.3z"/><path d="m4 7.3 8 4.6 8-4.6M12 11.9v9.3"/>'),
     user: sv('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),
     search: sv('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>'),
     cam: sv('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/>'),
@@ -2713,6 +2714,56 @@
   // Kimliğinden ürün: Dipbu listesi, inmiş katalog, indirimi bitmiş ama satışta olan (sepetten açılan) ürün. Ürün sayfası ve düğmeleri ortak kullanır
   const indirimsizVar = u => { const x = INDIRIMSIZ[u]; return x && !x.tuk ? x : null; };   // indirimi biten ürün favoride durur, mağazada tükenen durmaz
   const urunId = id => FBYID[id] || KBYID[id] || Object.values(INDIRIMSIZ).find(y => y.id === id) || null;
+  /* 3D gör (Bahadır, 30 Aralık 2026): yalnız 3D modeli olan üründe fotoğrafın köşesinde düğme. Tek ayar: data/campaigns.js SITE.ucBoyut.acik
+     ("" kapalı, "site" yalnız dipbu.app, "hepsi" uygulama da). Modeli olan ürünler liste.json'da: { anahtar: { u: ürün adresi } }; anahtar, adresin md5'inin
+     ilk 8 hanesi. Kısa anahtar iki üründe aynı çıkabilir: adres de birebir tutmazsa düğme çıkmaz (yanlış ürün gösterilmez).
+     Liste sayfa çizildikten sonra arkadan iner; inmezse düğme yok. Görünüm ürünün adresine &uc=1 eklenmiş ayrı kayıttır: Geri, kenardan kaydırma ve Android geri tuşu onu kapatır. */
+  const UC = { l: null, t: 0, is: false };
+  const ucKok = () => { const a = SITE.ucBoyut; return a && /^https:\/\/[^?#]+\/$/.test(a.kok || "") && (a.acik === "hepsi" || (a.acik === "site" && !NATIVE)) ? a.kok : ""; };
+  function md5(t) {
+    const b = [...new TextEncoder().encode(t)], n = b.length * 8, K = [], S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]; let h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476];
+    for (let i = 0; i < 64; i++) K.push(Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296));
+    b.push(128); while (b.length % 64 !== 56) b.push(0); for (let i = 0; i < 8; i++) b.push(i < 4 ? (n >>> (8 * i)) & 255 : 0);
+    for (let o = 0; o < b.length; o += 64) {
+      let [A, B, C, D] = h;
+      for (let i = 0; i < 64; i++) {
+        const q = i >> 4, g = [i, 5 * i + 1, 3 * i + 5, 7 * i][q] % 16, j = o + g * 4, F = [(B & C) | (~B & D), (D & B) | (~D & C), B ^ C ^ D, C ^ (B | ~D)][q];
+        const x = (A + F + K[i] + (b[j] | b[j + 1] << 8 | b[j + 2] << 16 | b[j + 3] << 24)) | 0, y = S[q * 4 + i % 4]; A = D; D = C; C = B; B = (B + (x << y | x >>> (32 - y))) | 0;
+      }
+      h = [h[0] + A, h[1] + B, h[2] + C, h[3] + D].map(v => v | 0);
+    }
+    return h.map(v => [0, 8, 16, 24].map(k => ((v >>> k) & 255).toString(16).padStart(2, "0")).join("")).join("");
+  }
+  const ucVar = x => { if (!UC.l || !ucKok()) return ""; const k = md5(x.u).slice(0, 8), e = UC.l[k]; return e && e.u === x.u ? k : ""; };
+  function ucListe() {
+    if (!ucKok() || UC.is || /jsdom/i.test(navigator.userAgent || "") || Date.now() - UC.t < (UC.l ? 36e5 : 6e4)) return;
+    UC.is = true; const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+    fetch(ucKok() + "liste.json", { signal: c.signal, credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : null).then(j => { if (j && typeof j === "object" && !Array.isArray(j)) UC.l = j; }).catch(() => {}).then(() => {
+      clearTimeout(t); UC.t = Date.now(); UC.is = false;
+      const p = parse(routeNow()).params, x = p.p && urunId(p.p); if (x && (p.uc || ucVar(x) && !document.querySelector("#app .uc-ac"))) soft();
+    });
+  }
+  const ucDugme = x => ucVar(x) ? '<a class="uc-ac" href="' + itemHref(x) + '&uc=1"><span>' + I.kup + "3D gör</span></a>" : "";
+  // Açık 3D görünüm: ekran arkadan yenilenince (liste, fiyat) yeniden yüklenmesin
+  const ucEkranda = p => { const f = p.uc && document.querySelector("#app iframe[data-uc]"); return !!f && f.dataset.uc === p.p; };
+  function scrUc(x, k) {
+    return { noTab: true, title: x.b + " " + x.n + ": 3D görünüm", html: appbarBack("3D görünüm", itemHref(x)) + '<div class="uc"><div class="uc-ic"><p class="uc-bek" role="status">Yükleniyor…</p>' +
+        '<iframe data-uc="' + esc(x.id) + '" title="' + esc(x.b + " " + x.n) + ', 3D görünüm" src="' + esc(ucKok() + "?i=" + k) + '" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>' +
+        (NATIVE ? '<i class="uc-kenar" aria-hidden="true"></i>' : "") +      // sol kenar: dokunuşu 3D sayfa almasın, iPhone'un kenardan geri hareketi çalışsın
+        '</div><p class="uc-not">Temsilî görünüm. Renk ve ayrıntılar üründen farklı olabilir.</p></div>',
+      after: () => {
+        const f = document.querySelector("#app iframe[data-uc]"), ic = f.parentNode, hazir = () => { clearTimeout(t); const b = ic.querySelector(".uc-bek"); if (b) b.remove(); };
+        const yok = () => { if (!f.isConnected) return; clearTimeout(t); ic.innerHTML = yuklenemedi("3D görünüm açılamadı"); }, t = setTimeout(yok, 30000);
+        f.ucYok = yok; f.ucHazir = hazir; if (navigator.onLine === false) yok();
+      } };
+  }
+  /* 3D sayfa model ekrana gelince { kaynak: "dipbu3d", durum: "hazir" }, açamayınca durum: "hata" (ve "dipbu3d:yok") iletir. "hazir" gelene kadar üstünde
+     bizim bekleme yazımız durur: sunucunun hata sayfası (günlük sınır dolunca) ya da boş ekran hiç görünmez. */
+  window.addEventListener("message", e => {
+    const d = e.data, durum = d === "dipbu3d:yok" ? "hata" : d && d.kaynak === "dipbu3d" ? d.durum : "", f = durum && document.querySelector("#app iframe[data-uc]");
+    if (f && e.source === f.contentWindow) { if (durum === "hazir") f.ucHazir(); else if (durum === "hata") f.ucYok(); }
+  });
+  if (window.DIPBU_TEST) window.DIPBU_TEST.uc = { md5, urun: u => findsRaw().find(y => y.u === u) };
   function scrItem(id, params) {
     findsRaw(); let x = urunId(id);
     // Paylaşılan katalog ürünü: mağazanın o kategorideki dosyaları istenir, gelince sayfa kendini tazeler
@@ -2733,6 +2784,11 @@
     if (x && seenP[0] !== x.u) { seenP = [x.u].concat(seenP.filter(u => u !== x.u)).slice(0, 24); save("ir-seenp", seenP); tasteAdd(x, 1); }
     if (!x) dusenYok(id); else { if (DUSEN === id) DUSEN = ""; bilFiyatBak(x); }
     if (!x) return { tab: "dipbu", html: appbarBack("Ürün", "#/dipbu") + empty("", "Bu ürün artık listede yok", "", "#/dipbu", "İndirimli ürünlere dön") };
+    if (params && params.uc && ucKok()) {
+      const k = ucVar(x); if (k) return scrUc(x, k);
+      ucListe(); if (UC.is) return { noTab: true, html: appbarBack("3D görünüm", itemHref(x)) + '<p class="count" style="padding-top:18px">Yükleniyor…</p>' };
+    }
+    setTimeout(ucListe, 600);
     loadDetail(x.s); anlSor(x); const an = anlOf(x);
     const D = Object.assign({}, detailOf(x) || {}), st = D.st || {};
     // Katalog ürününün (dip listesinde olmayan) diğer fotoğrafları renk dosyasından gelir
@@ -2754,11 +2810,11 @@
         ? '<div class="it-media"><div class="it-gal" id="it-gal" data-id="' + x.id + '" tabindex="0" aria-label="Ürün fotoğrafları, ' + D.im.length + ' adet">' +
             D.im.map((u, i) => '<img src="' + esc(u) + '" alt="' + esc(x.b + " " + x.n) + ", fotoğraf " + (i + 1) + '"' + (i ? ' loading="lazy"' : "") + ' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">').join("") + "</div>" +
             (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") +
-            '<span class="it-cnt" id="it-cnt" aria-hidden="true">1 / ' + D.im.length + "</span>" +
+            '<span class="it-cnt" id="it-cnt" aria-hidden="true">1 / ' + D.im.length + "</span>" + ucDugme(x) +
             '<div class="it-thumbs">' + D.im.map((u, i) => '<button data-gal="' + i + '" aria-label="Fotoğraf ' + (i + 1) + '"><img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>').join("") + "</div></div>"
         : '<div class="it-img">' + logoOpen(x.s, " lg") + "</span>" +
           (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(x.b + " " + x.n) + '" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add(\'ld\')" onerror="this.remove()">' : "") +
-          (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + "</div>") +
+          (x.pct > 0 ? '<span class="pct fig">' + fig("%" + x.pct) + "</span>" : "") + ucDugme(x) + "</div>") +
       '<div class="it-main">' + rozetler(x) + '<p class="it-brand"><a href="#/indirim/' + bslug(x.b) + '">' + esc(x.b) + "</a>" + viaTxt(x) + '</p><h2 class="it-name">' + esc(x.n) + "</h2>" +
         (x.eff < x.now
           ? '<p class="it-price">' + ((x.ref || x.old) > x.now ? "<s>" + tlx(x.ref || x.old) + "</s> " : "") + '<span class="pl">' + tlx(x.now) + '</span></p><p class="pbk it-bk"><i>Sepette</i> <b>' + tlx(x.eff) + "</b></p>"
@@ -10233,6 +10289,7 @@
         "<h3>Cihazında kalanlar</h3><p>Tercihlerin, favorilerin, kombinlerin, sepetin, geçmiş siparişlerin, kaydettiğin kampanyalar ve son aramaların cihazında saklanır" + (uyelikAcik() || UYE ? "; giriş yaptıysan yukarıda sayılanlar hesabına da yazılır." : ".") + " Seçtiğin kart yalnızca kart programının adıdır, kart bilgisi değildir. Uygulamada verdiğin siparişi geçmiş siparişlerine eklemek için mağazanın onay sayfası cihazında okunur, sayfa bize gönderilmez.</p>" +
         "<h3>Çerezler</h3><p>" + (SITE.ga4 && !NATIVE ? "İzin verirsen siteyi geliştirmek için çerez kullanırız: hangi sayfaların açıldığını ve mağaza bağlantılarına kaç kez tıklandığını sayarız. Kararını Profil &gt; İzinlerim'den değiştirirsin." : "Uygulamada çerez kullanmıyoruz ve reklam amaçlı takip yapmıyoruz.") + "</p>" +
         (SITE.logos ? "<h3>Mağaza logoları</h3><p>Logolar Google'dan yüklenir; bu sırada Google IP adresini görür, kimliğin ve tercihlerin gönderilmez.</p>" : "") +
+        (ucKok() ? "<h3>3D görünüm</h3><p>3D modeller Google'ın sunucusundan yüklenir; bu sırada Google IP adresini görür, kimliğin ve tercihlerin gönderilmez.</p>" : "") +
         "<h3>Fotoğrafla arama</h3><p>Seçtiğin fotoğraf, izin verirsen, içindeki kıyafetleri bulmak için yapay zekâ hizmetine gönderilir; saklanmaz. İznini Profil &gt; İzinlerim'den geri alırsın. Yüzünün görünmesini istemiyorsan yalnızca kıyafetlerin göründüğü bir fotoğraf seç.</p>" +
         "<h3>Dipbu AI</h3><p>Yazdığın istek, cevapların ve kombinindeki parçalar yapay zekâ hizmetine gönderilir; o hizmet yazdıklarını saklamaz. Son 30 sohbetin cihazında, giriş yaptıysan hesabında da durur; Geçmiş'ten silersin. İsteğine kişisel bilgi yazma.</p>" +
         "<h3>Yapay zekâ sonucunu bildirme</h3><p>“Bildir” ile yalnızca özelliğin adı, seçtiğin neden ve kombindeki ürünlerin adları gönderilir; kimin bildirdiği yazılmaz. Kötüye kullanıma karşı o gün kaç bildirim gönderdiğin sayılır. Bildirimler 180 gün sonra silinir.</p>" +
@@ -10559,6 +10616,7 @@
     if (k.x && e.classList.contains("cgal")) e.querySelectorAll("img[data-src]").forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); });      // bakılan fotoğraf boş kalmaz
   }
   function renderHam(opts) {
+    if (ucEkranda(parse(routeNow()).params)) return;
     refresh();
     // yana kayan satırlar (süzgeç çubuğu, alt türler, kategori kısa yolları…) aynı ekranda yenilenince yerinde kalır
     const cipYer = opts && opts.satir || (opts && opts.keepChips ? kayanlar() : null);

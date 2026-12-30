@@ -65,6 +65,8 @@ const ul = (items, max) => items.length ? "<ul>" + items.slice(0, max || 400).jo
 /* Yasal kimlik (6563 sayılı Kanun m.3, KVKK m.10): SITE.satici doluysa İletişim sayfasına ve gizlilik.html'e yazılır */
 const SAT = W.SITE.satici || {}, saticiHtml = [SAT.ad || W.SITE.name, SAT.adres, SAT.tel, SAT.vergi && "Vergi no: " + SAT.vergi, SAT.mersis && "MERSİS: " + SAT.mersis, SAT.kep && "KEP: " + SAT.kep, W.SITE.email].filter(Boolean).map(esc).join("<br>");
 { const f = path.join(ROOT, "gizlilik.html"), g = fs.readFileSync(f, "utf8"), y = g.replace(/<!--satici-->[\s\S]*?<!--\/satici-->/, () => "<!--satici-->" + saticiHtml + "<!--/satici-->"); if (y !== g) fs.writeFileSync(f, y); }
+// "3D gör" açıksa (SITE.ucBoyut.acik) gizlilik.html'e paragrafı yazılır, kapanınca kalkar; metin assets/app.js'tekiyle aynı
+{ const f = path.join(ROOT, "gizlilik.html"), g = fs.readFileSync(f, "utf8"), m = (W.SITE.ucBoyut || {}).acik ? "<h2>3D görünüm</h2>\n<p>3D modeller Google'ın sunucusundan yüklenir; bu sırada Google IP adresini görür, kimliğin ve tercihlerin gönderilmez.</p>" : "", y = g.replace(/<!--uc-->[\s\S]*?<!--\/uc-->/, () => "<!--uc-->" + m + "<!--/uc-->"); if (y !== g) fs.writeFileSync(f, y); }
 const NAV = '<p><a href="/">Ana sayfa</a> · <a href="/kategoriler">Kategoriler</a> · <a href="/markalar">Markalar</a> · <a href="/magazalar">Mağazalar</a> · <a href="/dipbu">Dipbu\'da buldum</a> · <a href="/hakkinda">Hakkımızda</a></p>';
 const crumbsLd = list => ({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x[0], item: ORIGIN + x[1] })) });

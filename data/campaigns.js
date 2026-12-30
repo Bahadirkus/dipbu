@@ -35,6 +35,8 @@ window.SITE = {
   uye: { google: "411241411761-p13g795b7bdhds3fh10bj71mmassusso.apps.googleusercontent.com", apple: "app.dipbu.web" }, // Giriş: Google web istemcisi (Google Cloud dipbu-42176) ve Apple Services ID; dönüşler dipbu-api /uye/donus/*
   ga4: "G-DDTZQGWCMH", // Google Analytics 4 ölçüm kimliği ("Dipbu web" akışı, dipbu.app@gmail.com hesabı). Yalnızca web sitesinde ve kullanıcı izin verirse yüklenir; uygulamada yüklenmez
   updateEveryDays: 1, // kampanyalar kaç günde bir yenileniyor (1–7). Otomatik güncelleme sıklığıyla aynı tutulmalı; "eski veri" uyarısı buna göre çıkar
+  // Ürün sayfasında "3D gör". acik: "" kapalı · "site" yalnız dipbu.app · "hepsi" uygulamada da. Açılınca node tools/build-pages.js gizlilik.html paragrafını yazar (ürün güncellemesinde kendiliğinden)
+  ucBoyut: { acik: "", kok: "https://dipbu-caddesi.web.app/urun3d/" },
   logos: true       // mağaza logoları (mağazanın kendi site simgesi); false yapılırsa harf kutuları kalır
 };
 
