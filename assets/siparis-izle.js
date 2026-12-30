@@ -129,7 +129,7 @@ window.DIPBU_REHBER = function () {
       if (!satir.length) { serit(""); return; } var eksik = [], yanlis = [], kul = [];
       var kalan = G.it.filter(function (x) { return !(x.yok && !x.ok); });      // bedeni kalmamış, eklenmemiş ürün eksik sayılmaz, tutar o zaman karşılaştırılmaz
       kalan.forEach(function (x) {
-        var ay = satir.filter(function (r) { return kul.indexOf(r) < 0 && (r.t.indexOf(duz(x.ad || x.n)) >= 0 || r.t.indexOf(duz(x.n)) >= 0); }), r = ay.filter(function (r) { return !x.sz || (tek(x.sz) ? !BEDEN.test(r.sz) : r.sz === bed(x.sz)); })[0];
+        var ay = satir.filter(function (r) { return kul.indexOf(r) < 0 && (r.t.indexOf(duz(x.ad || x.n)) >= 0 || r.t.indexOf(duz(x.n)) >= 0); }), r = ay.filter(function (r) { return !x.sz || (r.sz === bed(x.sz) || (tek(x.sz) || x.bir) && !BEDEN.test(r.sz)); })[0];
         if (r) kul.push(r); else if (ay.length) yanlis.push(x.n.slice(0, 40) + ": seçtiğin beden " + x.sz + ", sepette " + ay[0].sz); else eksik.push("Sepette yok: " + x.n.slice(0, 40) + (x.sz && !tek(x.sz) ? ", " + x.sz : ""));
       });
       var u = yanlis.concat(eksik); if (!u.length) { if (say > kalan.length) u.push("Sepette başka ürün de var"); else if (kalan.length === G.it.length && fark(tut)) u.push(fark(tut)); }
@@ -194,7 +194,7 @@ window.DIPBU_REHBER = function () {
     // Tek bedenli üründe mağaza yine de liste açıyorsa düğmenin adı "Ekle" değildir
     var tekSec = bl.length || STR && hepsi.some(function (e) { return e.matches("#addCartButton button") && duz(e.textContent) === "beden sec"; }) ? "tek bedeni seç" : "";
     // Beden kalmamışsa müşteri mağazada bilerek başkasını seçebilir: o beden artık onun seçimidir
-    var uyar = function (b) { if (!it.sz || bed(b) === bed(it.sz) || !isz && !BEDEN.test(bed(b))) return false; if (it.yok) { it.sz = String(b).trim(); it.yok = ""; yaz(); return false; } serit("Sepete " + b + " girdi, seçtiğin beden " + it.sz, 1, dugme); return true; };
+    var uyar = function (b) { if (!it.sz || bed(b) === bed(it.sz) || bsz && !BEDEN.test(bed(b))) return false; if (it.yok) { it.sz = String(b).trim(); it.yok = ""; yaz(); return false; } serit("Sepete " + b + " girdi, seçtiğin beden " + it.sz, 1, dugme); return true; };
     var yonlendir = function (y) { if (it.yok) serit(sira + it.yok + ". Başka beden seç" + (n > 1 && bekleyen2() ? G.dvm ? " ya da Devam et'e dokun" : " ya da sıradakine geç" : ""), 1, dugme); else serit(sira + (once ? once + y : y.charAt(0).toLocaleUpperCase("tr") + y.slice(1)), 0, dugme); };
     var bekleyen2 = function () { return G.it.some(function (x, k) { return k !== j && !x.ok && !x.gec; }); };
     // Mağaza eklemeyi reddetti: yeniden denenmez, telefonun tarayıcısında açan bağlantı (Sepetim > Mağazada gör) söylenir
