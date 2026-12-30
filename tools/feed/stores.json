@@ -32,5 +32,6 @@
   { "store": "madamecoco",      "slug": "madame-cocodanda", "offer": 61826, "bolum": "ev", "tipKategori": true },
   { "store": "kutahyaporselen", "slug": "kutahya-porselen", "offer": 62144, "sepetSayfa": "hepsi", "bolum": "ev", "tipKategori": true,
     "markaOnek": ["Kütahya Porselen", "English Home"] },
-  { "store": "pullbear", "ag": "td", "feed": 44712, "slug": "pull-and-bear", "offer": 328076, "renkKodu": "mpn", "linkAynen": true, "derinGizle": true, "sayfaYok": "robots.txt dahil her isteğe 403 veriyor (29 Aralık 2026); feed'de beden var" }
+  { "store": "pullbear", "ag": "td", "feed": 44712, "slug": "pull-and-bear", "offer": 328076, "renkKodu": "mpn", "linkAynen": true, "derinGizle": true, "sayfaYok": "robots.txt dahil her isteğe 403 veriyor (29 Aralık 2026); feed'de beden var" },
+  { "store": "stradivarius", "ag": "td", "feed": 256829, "slug": "stradivarius", "offer": 392595, "renkKodu": "mpn", "linkAynen": true, "derinGizle": true, "giydirYok": ["elbise", "bluz", "tisort", "gomlek", "triko", "sweat", "altust", "takim", "tesettur", "spor"], "sayfaYok": "Pull&Bear ile aynı grup, sitesi otomatik okumaya kapalı; feed'de beden var (30 Aralık 2026)" }
 ]

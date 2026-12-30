@@ -17,7 +17,11 @@ const tradedoubler = url => {
   const P = [["S"], ["M"]].flatMap(([b]) => [tdUrun(7232920, "Basic Kısa Kollu Tişört", "Siyah", "800", b, 850, 1590), tdUrun(7232920, "Basic Kısa Kollu Tişört", "Beyaz", "250", b, 1290)]).concat(tdUrun(7232921, "Yanlış Fiyat Tişört", "Siyah", "800", "S", 500, 900));
   P[4].offers[0].priceHistory[0].price.value = "700"; P.push(tdUrun(7232922, "Euro Tişört", "Siyah", "800", "S", 30)); P[5].offers[0].priceHistory[0].price.currency = "EUR";
   P.push(tdUrun(7232923, "İki Fiyatlı Tişört", "Siyah", "800", "S", 700), tdUrun(7232923, "İki Fiyatlı Tişört", "Siyah", "800", "M", 800));
-  const j = /productFeeds/.test(url) ? { feeds: [{ feedId: 44712, active: true, currencyISOCode: "TRY", numberOfProducts: P.length, lastModifiedTime: new Date(+(process.env.TD_SURUM || Date.now() - 3600e3)).toISOString() }] } : { products: P };
+  const SR = [["S"], ["M"]].map(([b]) => { const x = tdUrun(1416566, "Barrel Jean", "KOYU MAVİ", "703", b, 1290); x.name = "Stradivarius Barrel Jean Koyu Mavi " + b; x.brand = "Stradivarius"; x.size = b; x.categories = [{ name: "WOMEN > Pantolon > Jeans" }];   // Stradivarius: alan düzeni başka
+    x.fields = Object.entries({ PreviousPRICE: "1290.00", color: "KOYU MAVİ", gender: "female" }).map(([name, value]) => ({ name, value })); x.productImage.url = "https://static.e-stradivarius.net/a/01416566703-c1.jpg?ts=1&w=746";
+    const o = x.offers[0], u = "https://www.stradivarius.com/tr/barrel-jean-l01416566?pelement=9&colorId=703"; o.sourceProductUrl = u; o.productUrl = "https://pdt.tradedoubler.com/click?a(3513599)p(392595)product(256829-" + b + ")ttid(19)url(" + encodeURIComponent(u) + ")"; return x; });
+  const j = /productFeeds/.test(url) ? { feeds: [{ feedId: 44712, active: true, currencyISOCode: "TRY", numberOfProducts: P.length, lastModifiedTime: new Date(+(process.env.TD_SURUM || Date.now() - 3600e3)).toISOString() }] } : { products: /fid=256829/.test(url) ? SR : P };
+  if (j.feeds) j.feeds.push({ ...j.feeds[0], feedId: 256829, numberOfProducts: SR.length });
   return new Response(JSON.stringify(j), { status: 200 });
 };
 global.fetch = async (url) => {
