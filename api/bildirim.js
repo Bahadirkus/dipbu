@@ -447,20 +447,22 @@ export class Bildirim extends DurableObject {
 }
 
 /* Özet metni. d: { s: [mağaza…], ad: {mağaza: ad}, b: [marka…], p: [kategori…], pad: {kategori: ad}, l: [[s, b, p, "ke"]…] } (sayılar dizideki yer);
-   ilgi: { mag, mar, kat }. Bir ürün birden çok favoriye uysa da bir kez sayılır. */
+   ilgi: { mag, mar, kat }. Bir ürün birden çok favoriye uysa da bir kez sayılır.
+   Yazı ile açılan liste aynıdır (30 Aralık 2026): yalnız adı geçen mağaza, en çok 3 marka ya da en çok 3 kategori, uygulamadaki "Dipbu onaylı" ve
+   "Bu hafta düşenler" süzgeciyle açılır. Sayı yazılmaz: liste gönderimden sonra da yenilenir, renkler tek kartta toplanır, sayı tutmazdı. */
 export function ozetMetin(d, ilgi, cins) {
-  const M = new Set(ilgi.mag || []), B = new Set(ilgi.mar || []), K = new Set(ilgi.kat || []), c = cins === "kadin" ? "k" : cins === "erkek" ? "e" : "", say = new Map(); let n = 0;
+  const M = new Set(ilgi.mag || []), B = new Set(ilgi.mar || []), K = new Set(ilgi.kat || []), c = cins === "kadin" ? "k" : cins === "erkek" ? "e" : "", say = { m: new Map(), b: new Map(), k: new Map(), e: new Map() }; let n = 0;
   for (const [s, b, p, g] of d.l || []) {
     if (c && g && !g.includes(c)) continue;
-    const S = d.s[s], X = d.b[b], P = d.p[p], ad = M.has(S) ? "m|" + S : B.has(X) ? "b|" + X : K.has(P) ? "k|" + P : ""; if (!ad) continue;
-    n++; say.set(ad, (say.get(ad) || 0) + 1);
+    const S = d.s[s], X = d.b[b], P = d.p[p], ev = /^ev/.test(P), t = M.has(S) ? "m" : B.has(X) && !ev ? "b" : K.has(P) ? ev ? "e" : "k" : ""; if (!t) continue;   // e: ev ürünleri uygulamada ayrı bölüm (#/ev)
+    const v = t === "m" ? S : t === "b" ? X : P; n++; say[t].set(v, (say[t].get(v) || 0) + 1);
   }
   if (n < AYAR.OZET_EN_AZ) return null;
-  const l = [...say.entries()].sort((a, b) => b[1] - a[1]), adi = a => { const v = a.slice(2); return a[0] === "m" ? (d.ad || {})[v] || v : a[0] === "k" ? (d.pad || {})[v] || v : v; };
-  const ek = "z=d" + (c ? "&k=" + cins : ""), tek = l.length === 1 ? l[0][0] : "";
-  const yol = tek[0] === "m" ? "#/marka/" + tek.slice(2) + "?" + ek : tek[0] === "k" ? "#/urun/" + tek.slice(2) + "?" + ek : tek[0] === "b" ? "#/dipbu?" + ek + "&m=" + encodeURIComponent(tek.slice(2)) : "#/dipbu?" + ek;
-  const g = l.slice(0, 3).map(([a, x]) => adi(a) + " " + x), kalan = l.length - g.length;
-  return { b: "Favorilerinde bu hafta " + n + " ürün en düşük fiyatında", m: g.join(", ") + (kalan > 0 ? " ve " + kalan + " favorin daha" : "") + ".", yol, n };
+  const top = t => [...say[t].values()].reduce((a, x) => a + x, 0), tur = ["m", "b", "k", "e"].sort((a, b) => top(b) - top(a))[0];
+  const l = [...say[tur].entries()].sort((a, b) => b[1] - a[1]).slice(0, tur === "m" ? 1 : 3).map(x => x[0]), ad = l.map(v => tur === "m" ? (d.ad || {})[v] || v : tur === "b" ? v : (d.pad || {})[v] || v);
+  const ek = "d=1&z=h" + (c ? "&k=" + cins : ""), cok = encodeURIComponent(l.join("~"));
+  const yol = tur === "m" ? "#/marka/" + l[0] + "?" + ek : tur === "b" ? "#/dipbu?" + ek + "&m=" + cok : l.length === 1 ? "#/urun/" + l[0] + "?" + ek : (tur === "e" ? "#/ev?" : "#/dipbu?") + ek + "&u=" + cok;
+  return { b: "Favorilerinde bu hafta fiyatı düşenler var", m: ad.join(", ") + ": Dipbu onaylı indirimleri gör.", yol, n };
 }
 
 /* ---- Ürün yenilemenin imzası: iki tarafta da bulunan Firebase anahtarından türetilir; ayrı bir parola gerekmez.
