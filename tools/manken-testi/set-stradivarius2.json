@@ -1,0 +1,482 @@
+[
+ {
+  "id": "t9",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/c702/ad6b/3daf4ff98582/d254d2da189e/08146120402-c1/08146120402-c1.jpg?ts=1781530015197&w=746",
+    "ad": "Poliamid Askılı Top",
+    "m": "Stradivarius",
+    "k": "bluz",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t125",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/35ba/efba/86ae408c8001/6f0611a1e641/06377165550-c1/06377165550-c1.jpg?ts=1790320562167&w=746",
+    "ad": "Kısa Desenli Tül Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "t640",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/19e6/e16b/56f34c4bb029/2456dcea6dd5/06529408004-c1/06529408004-c1.jpg?ts=1790938522401&w=746",
+    "ad": "Basic Dik Yaka T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t337",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/eef3/6152/c06b4cb2be46/eb2ada8b82c3/02075137430-c/02075137430-c.jpg?ts=1778490396157&w=746",
+    "ad": "Göğüs Altı Kesim Kısa Kollu Gömlek",
+    "m": "Stradivarius",
+    "k": "gomlek",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t156",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/23e8/36b0/b27149a0b438/cc4945267e47/04799551400-c1/04799551400-c1.jpg?ts=1792506433163&w=746",
+    "ad": "Yan Yırtmaçlı Şort Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "t927",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/598d/f389/be8746108f99/5beff8d6954e/06555405401-c1/06555405401-c1.jpg?ts=1790178686659&w=746",
+    "ad": "Kayık Yaka Kuşaklı T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t1102",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/09a6/37c4/bc164803ad3e/9e51de4c1864/05041432001-c1/05041432001-c1.jpg?ts=1788172147040&w=746",
+    "ad": "Geniş Kollu Crop Kazak",
+    "m": "Stradivarius",
+    "k": "triko",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t577",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/c3cd/dd61/42e543b5b078/2995b49385ad/02744320151-c1/02744320151-c1.jpg?ts=1795445928960&w=746",
+    "ad": "Harry Potter Sweatshirt",
+    "m": "Stradivarius",
+    "k": "sweat",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t401",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/247c/0e62/3e4f423faeb7/9c3aa8e9a1d6/06032224001-c1/06032224001-c1.jpg?ts=1788172161863&w=746",
+    "ad": "Ayarlanabilir Normal Kesim Gömlek",
+    "m": "Stradivarius",
+    "k": "gomlek",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t190",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/40b2/29ee/246f438fad59/da545736b4c2/04680132250-c1/04680132250-c1.jpg?ts=1787586592814&w=746",
+    "ad": "Düğmeli Mini Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "t953",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/76ee/ba22/97e44576ba11/547724b0d501/06535501146-c1/06535501146-c1.jpg?ts=1795708784643&w=746",
+    "ad": "Bisiklet Yaka Triko T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t308",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/12d9/6a08/16354a3a9e6b/69c4b0bdee42/07405236400-c1/07405236400-c1.jpg?ts=1796388238860&w=746",
+    "ad": "Kareli Sivri Uçlu A Kesim Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "t910",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/bbc3/397e/ca274397bc04/3bd62003b903/08072550400-c1/08072550400-c1.jpg?ts=1795428151694&w=746",
+    "ad": "Uzun Kollu Çizgili Boxy T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t934",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/7521/b248/cdf3472cb6d7/6a28ed03a898/06617266001-c1/06617266001-c1.jpg?ts=1783604041884&w=746",
+    "ad": "Mini Kollu Peplum Top",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t907",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/a5e3/d59b/687845f1b48a/581b2e057a07/08691300506-c1/08691300506-c1.jpg?ts=1794998926686&w=746",
+    "ad": "Asimetrik Uzun Kollu Çizgili T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t1050",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/e62f/881c/af204d31aa71/f4701e26d8c8/05040702006-c1/05040702006-c1.jpg?ts=1785912008796&w=746",
+    "ad": "Çizgili Crop Triko Kazak",
+    "m": "Stradivarius",
+    "k": "triko",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t330",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/7448/e3a0/883a4856ac6a/1224407a7c41/08149227001-c1/08149227001-c1.jpg?ts=1790320571218&w=746",
+    "ad": "Asimetrik Tül Paçalı Top",
+    "m": "Stradivarius",
+    "k": "gomlek",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t324",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/4842/091b/37bd42d1a1c3/eafca33725ca/06352705650-c/06352705650-c.jpg?ts=1780904112618&w=746",
+    "ad": "Sırt Dekolteli, Dökümlü Uzun Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "t1075",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/db1c/bcdd/132c4fb8ac22/22ae1456d05c/08546550652-c1/08546550652-c1.jpg?ts=1795002325695&w=746",
+    "ad": "Kruvaze Düğmeli Triko Hırka",
+    "m": "Stradivarius",
+    "k": "triko",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t958",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/a553/03d0/d4e94de48dd3/8c8a414fb843/06535502651-c1/06535502651-c1.jpg?ts=1792399660675&w=746",
+    "ad": "Bisiklet Yaka Triko T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t325",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/d065/056b/7a0a40dba800/fffe5a6c32c9/08192555001-c1/08192555001-c1.jpg?ts=1790607394578&w=746",
+    "ad": "Işıltılı Kısa Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "t183",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/79fd/1725/cce248e7a514/a7bba2a6207b/08416702652-c1/08416702652-c1.jpg?ts=1796902386884&w=746",
+    "ad": "Dantel Midi Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "t899",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/7575/3a05/c6864076b871/813c4d03bbb1/06609148660-c1/06609148660-c1.jpg?ts=1782229510790&w=746",
+    "ad": "Halter Yaka Işıltılı Işlemeli Üst",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t609",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/b05f/ddd2/58024182a85d/b13317ed036a/06523875001-c1/06523875001-c1.jpg?ts=1794392740914&w=746",
+    "ad": "Uzun Kollu Basic T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t263",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/a52c/2bcc/858f459db713/0349806ea0d9/07712636004-c1/07712636004-c1.jpg?ts=1773043675822&w=746",
+    "ad": "Sırtı Bağcıklı Dökümlü Mini Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "t172",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/a728/9c34/413f4ffca13f/398d89c656fa/01283698702-c1/01283698702-c1.jpg?ts=1787046079899&w=746",
+    "ad": "D62 Denim Şort Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "t1149",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/0d44/8af5/d9974b858e96/ad0eea8f40f4/05008121400-c1/05008121400-c1.jpg?ts=1793866199955&w=746",
+    "ad": "Yumuşak Dokulu Basic Triko Kazak",
+    "m": "Stradivarius",
+    "k": "triko",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t70",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/21ea/5cf7/b0b3470e9f33/7f094b6afe61/06519208250-c1/06519208250-c1.jpg?ts=1790697250905&w=746",
+    "ad": "Göğüs Altı Kesimli V Yaka Body",
+    "m": "Stradivarius",
+    "k": "bluz",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t762",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/6272/7433/ecc1430ca6ae/d451b3cb3956/08048625001-c1/08048625001-c1.jpg?ts=1792580472529&w=746",
+    "ad": "Asimetrik Kuşak Etkili T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "t284",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/0f24/330e/a98748b187df/565584334178/07189682550-c1/07189682550-c1.jpg?ts=1780901574740&w=746",
+    "ad": "V Yaka Kısa Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ }
+]
