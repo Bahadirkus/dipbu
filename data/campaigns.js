@@ -261,7 +261,7 @@ window.TEK_INDIRIM = { hatemoglu: 1, tac: 25 };
 // ReklamStore ortaklık (affiliate) bağlantıları: mağazaya giden her bağlantı bu takip linkinden geçer, satıştan komisyon alınır.
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
-  koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61796,
+  koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61790,
   modanisa: 580, fitmoda: 61275, slazenger: 61650, flo: 62376, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144, pullbear: 328076, stradivarius: 392595 };
 /* Tradedoubler mağazaları (tools/feed/tradedoubler.js): numara Tradedoubler program numarasıdır, bağlantı o ağın biçimindedir.
    sale: 289 ve önceki uygulamalar bağlantıyı yalnız mağazaların url, aff ve sale alanlarındaki alan adlarına açar (app.js DIS_ALAN); ağın alan adı onlara böyle ulaşır.
