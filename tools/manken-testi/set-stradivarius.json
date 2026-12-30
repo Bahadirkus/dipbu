@@ -197,5 +197,373 @@
     "rol": "canta"
    }
   ]
+ },
+ {
+  "id": "st-elbise1",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/fb06/ee2b/78224b71bfc8/2d717c54226c/06377169451-c1/06377169451-c1.jpg?ts=1788779424518&w=746",
+    "ad": "Desenli Tül Kısa Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise2",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/6cb4/7569/e73d4325bc29/9e9431b50bac/06388531250-c1/06388531250-c1.jpg?ts=1787554885152&w=746",
+    "ad": "Askılı Bengalin Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise3",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/c719/d7ab/6c1645dbb993/8150817fa892/06261458650-c1/06261458650-c1.jpg?ts=1786091745859&w=746",
+    "ad": "Floklu Askılı Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise4",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/0bdc/77a5/11314813995d/f75d18db972a/06354617650-c1/06354617650-c1.jpg?ts=1783604012972&w=746",
+    "ad": "Jakarlı Kumaş Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise5",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/2dd8/ac77/c0824be9bd3e/c12d6c8ae9bd/06402342401-c1/06402342401-c1.jpg?ts=1793015297647&w=746",
+    "ad": "Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise6",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/03d2/09ac/d5f0410bb1cf/96fd0a01822a/08173669001-c1/08173669001-c1.jpg?ts=1773993331589&w=746",
+    "ad": "Sırtı Düğümlü Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise7",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/6d9e/7ef7/333b40de8b46/a5a2556bb725/06308657401-c1/06308657401-c1.jpg?ts=1789976540984&w=746",
+    "ad": "Uzun Kollu Tül Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise8",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/7681/b762/73c941929b9b/c85178f82b7e/07186747001-c1/07186747001-c1.jpg?ts=1782814550420&w=746",
+    "ad": "Boncuk Detaylı Askılı Uzun Bambula Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise9",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/6794/4922/b2e747ba8040/d88a9c653fae/06380186650-c1/06380186650-c1.jpg?ts=1784533845818&w=746",
+    "ad": "Pötikareli Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise10",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/8801/afe8/d5cc4d7bb653/4fbe2dd7c8bc/06352705003-c1/06352705003-c1.jpg?ts=1785311871413&w=746",
+    "ad": "Dökümlü Uzun Sırt Dekolteli Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise1b",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/8106/446f/db5a4ae59c2f/377b0aae97bb/04691150001-c1/04691150001-c1.jpg?ts=1789375670014&w=746",
+    "ad": "Düz Tül Mini Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise2b",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/020e/46e6/30974356bde4/d0b7256542df/01283746703-c1/01283746703-c1.jpg?ts=1796634988387&w=746",
+    "ad": "D62 Denim Şort Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise3b",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/7176/7abb/269549bf8152/31bc8da55c67/04677164550-c1/04677164550-c1.jpg?ts=1786962112036&w=746",
+    "ad": "Pileli Midi Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise4b",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/7dca/8ef8/eb79489d88cd/5e8e0089c2ee/04684133400-c1/04684133400-c1.jpg?ts=1790674774861&w=746",
+    "ad": "Suni Deri Balon Etek",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "st-tisort1",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/966e/ed82/3c314d9ea7c6/3100b5815bcc/06580458101-c1/06580458101-c1.jpg?ts=1787585003205&w=746",
+    "ad": "B03 Stretch Polo T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-tisort2",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/bac4/3d40/ebe1466dac92/338908bbbf5f/02504747550-c1/02504747550-c1.jpg?ts=1788858282614&w=746",
+    "ad": "B06 Çizgili Düşük Kollu T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-tisort3",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/51a7/f828/2b674a2e8fa7/0082420ffcf7/08081680004-c1/08081680004-c1.jpg?ts=1790839464930&w=746",
+    "ad": "Uzun Kollu Bisiklet Yaka T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-tisort4",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/2a6e/ee9c/5faf48b09c30/492ad49bc55a/08046525550-c1/08046525550-c1.jpg?ts=1791378811645&w=746",
+    "ad": "Uzun Kollu Beyzbol T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-tisort5",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/c10a/c995/db854e79ba61/1ed97d094cfd/06535525004-c1/06535525004-c1.jpg?ts=1792395339520&w=746",
+    "ad": "Bisiklet Yaka Triko T-Shirt",
+    "m": "Stradivarius",
+    "k": "tisort",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-bluz1",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/b4e7/868d/db134848a854/97d37aa88641/08146135706-c1/08146135706-c1.jpg?ts=1779263406097&w=746",
+    "ad": "Poliamid Askılı Top",
+    "m": "Stradivarius",
+    "k": "bluz",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-bluz2",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/3c2d/d23f/60e6441f82c6/ecf3de74d28f/08709196004-c1/08709196004-c1.jpg?ts=1784640864390&w=746",
+    "ad": "Vücuda Oturan Dikiş Detaylı Kalın Askılı Top",
+    "m": "Stradivarius",
+    "k": "bluz",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-bluz3",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/62a7/6f8a/d2634df8b1ce/d121b6d6a658/08708200001-c1/08708200001-c1.jpg?ts=1788191505692&w=746",
+    "ad": "Biye Detaylı Crop Top",
+    "m": "Stradivarius",
+    "k": "bluz",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-bluz4",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/8750/0ed5/a13e47369373/04dae6cdcc91/02722708650-c1/02722708650-c1.jpg?ts=1782718175510&w=746",
+    "ad": "Toparlayıcı Body",
+    "m": "Stradivarius",
+    "k": "bluz",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
  }
 ]
