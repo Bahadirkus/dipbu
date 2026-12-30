@@ -18,7 +18,7 @@
    Tek Durable Object ("merkez", SQLite) + kendi alarmı: sıradaki işin saatinde uyanır. Worker'ın yarım saatlik zamanlanmış işi yedektir.
 
    Uç noktalar (JSON):
-     PUT  /bildirim/kayit     { token, platform, fiyat, kampanya, cins?, ilgi?, kombinler? }   cihaz kaydı; iki izin de kapalıysa siler
+     PUT  /bildirim/kayit     { token, platform, fiyat, kampanya, onay?, cins?, ilgi?, kombinler? }   cihaz kaydı; iki izin de kapalıysa siler
      POST /bildirim/liste     { konular: [[konu, t], …] }     son 30 günün bildirimleri ve okunma anı (konular saklanmaz)
      POST /bildirim/okundu    { t }
      GET/POST /bildirim/besleme                               ürün yenileme (imzalı; aşağıda beslemeImza)
@@ -138,7 +138,8 @@ export class Bildirim extends DurableObject {
     q("CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT)");
     q("CREATE TABLE IF NOT EXISTS gorsel (id TEXT PRIMARY KEY, veri BLOB NOT NULL, t INTEGER NOT NULL)");   // kampanya görselleri
     // Sonradan eklenen sütunlar. fiyat.g: ürün fotoğrafı · kombin.pf: parçaların kayıt anındaki fiyatı (hangisi ucuzladı) · kampanya.g: görsel adresi
-    for (const [tb, sutun] of [["fiyat", "g"], ["fiyat", "tek"], ["kombin", "pf"], ["kampanya", "g"]]) if (!q("PRAGMA table_info(" + tb + ")").toArray().some(r => r.name === sutun)) q("ALTER TABLE " + tb + " ADD COLUMN " + sutun + " TEXT");
+    // cihaz.onay: kampanya onayı "an|onay yazısının sürümü"; izin kapanınca boşalır, kayıt silinince gider
+    for (const [tb, sutun] of [["fiyat", "g"], ["fiyat", "tek"], ["kombin", "pf"], ["kampanya", "g"], ["cihaz", "onay"]]) if (!q("PRAGMA table_info(" + tb + ")").toArray().some(r => r.name === sutun)) q("ALTER TABLE " + tb + " ADD COLUMN " + sutun + " TEXT");
   }
   _q(s, ...b) { return this.ctx.storage.sql.exec(s, ...b).toArray(); }
   _bir(s, ...b) { return this._q(s, ...b)[0] || null; }
@@ -151,11 +152,12 @@ export class Bildirim extends DurableObject {
 
   // --- Cihaz ve kişi kaydı ---
   async kaydet(o) {
-    const t = this._simdi(), eski = this._bir("SELECT kim FROM cihaz WHERE cihaz = ?", o.cihaz);
+    const t = this._simdi(), eski = this._bir("SELECT kim, kampanya, onay FROM cihaz WHERE cihaz = ?", o.cihaz);
     if (!o.token || (!o.fiyat && !o.kampanya)) this._q("DELETE FROM cihaz WHERE cihaz = ?", o.cihaz);
     else {
       this._q("DELETE FROM cihaz WHERE token = ? AND cihaz <> ?", o.token, o.cihaz);   // aynı telefon yeniden kurulmuş
-      this._q("INSERT OR REPLACE INTO cihaz (cihaz, kim, token, platform, fiyat, kampanya, t) VALUES (?, ?, ?, ?, ?, ?, ?)", o.cihaz, o.kim, o.token, o.platform, o.fiyat ? 1 : 0, o.kampanya ? 1 : 0, t);
+      this._q("INSERT OR REPLACE INTO cihaz (cihaz, kim, token, platform, fiyat, kampanya, t, onay) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", o.cihaz, o.kim, o.token, o.platform, o.fiyat ? 1 : 0, o.kampanya ? 1 : 0, t,
+        o.kampanya ? o.onay || (eski && eski.kim === o.kim && eski.kampanya ? eski.onay : null) : null);
     }
     this._kisi(o.kim);
     // Girişsiz cihaz üye olunca: girişsizken gelen bildirimleri hesabının listesine geçer; girişsiz kaydı kalmaz
@@ -445,20 +447,22 @@ export class Bildirim extends DurableObject {
 }
 
 /* Özet metni. d: { s: [mağaza…], ad: {mağaza: ad}, b: [marka…], p: [kategori…], pad: {kategori: ad}, l: [[s, b, p, "ke"]…] } (sayılar dizideki yer);
-   ilgi: { mag, mar, kat }. Bir ürün birden çok favoriye uysa da bir kez sayılır. */
+   ilgi: { mag, mar, kat }. Bir ürün birden çok favoriye uysa da bir kez sayılır.
+   Yazı ile açılan liste aynıdır (30 Aralık 2026): yalnız adı geçen mağaza, en çok 3 marka ya da en çok 3 kategori, uygulamadaki "Dipbu onaylı" ve
+   "Bu hafta düşenler" süzgeciyle açılır. Sayı yazılmaz: liste gönderimden sonra da yenilenir, renkler tek kartta toplanır, sayı tutmazdı. */
 export function ozetMetin(d, ilgi, cins) {
-  const M = new Set(ilgi.mag || []), B = new Set(ilgi.mar || []), K = new Set(ilgi.kat || []), c = cins === "kadin" ? "k" : cins === "erkek" ? "e" : "", say = new Map(); let n = 0;
+  const M = new Set(ilgi.mag || []), B = new Set(ilgi.mar || []), K = new Set(ilgi.kat || []), c = cins === "kadin" ? "k" : cins === "erkek" ? "e" : "", say = { m: new Map(), b: new Map(), k: new Map(), e: new Map() }; let n = 0;
   for (const [s, b, p, g] of d.l || []) {
     if (c && g && !g.includes(c)) continue;
-    const S = d.s[s], X = d.b[b], P = d.p[p], ad = M.has(S) ? "m|" + S : B.has(X) ? "b|" + X : K.has(P) ? "k|" + P : ""; if (!ad) continue;
-    n++; say.set(ad, (say.get(ad) || 0) + 1);
+    const S = d.s[s], X = d.b[b], P = d.p[p], ev = /^ev/.test(P), t = M.has(S) ? "m" : B.has(X) && !ev ? "b" : K.has(P) ? ev ? "e" : "k" : ""; if (!t) continue;   // e: ev ürünleri uygulamada ayrı bölüm (#/ev)
+    const v = t === "m" ? S : t === "b" ? X : P; n++; say[t].set(v, (say[t].get(v) || 0) + 1);
   }
   if (n < AYAR.OZET_EN_AZ) return null;
-  const l = [...say.entries()].sort((a, b) => b[1] - a[1]), adi = a => { const v = a.slice(2); return a[0] === "m" ? (d.ad || {})[v] || v : a[0] === "k" ? (d.pad || {})[v] || v : v; };
-  const ek = "z=d" + (c ? "&k=" + cins : ""), tek = l.length === 1 ? l[0][0] : "";
-  const yol = tek[0] === "m" ? "#/marka/" + tek.slice(2) + "?" + ek : tek[0] === "k" ? "#/urun/" + tek.slice(2) + "?" + ek : tek[0] === "b" ? "#/dipbu?" + ek + "&m=" + encodeURIComponent(tek.slice(2)) : "#/dipbu?" + ek;
-  const g = l.slice(0, 3).map(([a, x]) => adi(a) + " " + x), kalan = l.length - g.length;
-  return { b: "Favorilerinde bu hafta " + n + " ürün en düşük fiyatında", m: g.join(", ") + (kalan > 0 ? " ve " + kalan + " favorin daha" : "") + ".", yol, n };
+  const top = t => [...say[t].values()].reduce((a, x) => a + x, 0), tur = ["m", "b", "k", "e"].sort((a, b) => top(b) - top(a))[0];
+  const l = [...say[tur].entries()].sort((a, b) => b[1] - a[1]).slice(0, tur === "m" ? 1 : 3).map(x => x[0]), ad = l.map(v => tur === "m" ? (d.ad || {})[v] || v : tur === "b" ? v : (d.pad || {})[v] || v);
+  const ek = "d=1&z=h" + (c ? "&k=" + cins : ""), cok = encodeURIComponent(l.join("~"));
+  const yol = tur === "m" ? "#/marka/" + l[0] + "?" + ek : tur === "b" ? "#/dipbu?" + ek + "&m=" + cok : l.length === 1 ? "#/urun/" + l[0] + "?" + ek : (tur === "e" ? "#/ev?" : "#/dipbu?") + ek + "&u=" + cok;
+  return { b: "Favorilerinde bu hafta fiyatı düşenler var", m: ad.join(", ") + ": Dipbu onaylı indirimleri gör.", yol, n };
 }
 
 /* ---- Ürün yenilemenin imzası: iki tarafta da bulunan Firebase anahtarından türetilir; ayrı bir parola gerekmez.
@@ -531,10 +535,11 @@ export async function bildirimIstek(req, env, url, cevap, izinli) {
     if (yol === "/bildirim/kayit" && req.method === "PUT") {
       if (!K.cihaz) return cevap({ hata: "Cihaz kimliği yok." }, 400, izinli);
       if (g.sil) { await B.cihazSil(K.cihaz); return cevap({ ok: true }, 200, izinli); }
-      const token = String(g.token || ""), fiyat = !!g.fiyat, kampanya = !!g.kampanya, i = g.ilgi || {};
+      const token = String(g.token || ""), fiyat = !!g.fiyat, kampanya = !!g.kampanya, i = g.ilgi || {}, on = g.onay || {};
+      const onay = kampanya && Number.isInteger(on.t) && on.t > 1.7e12 && on.t < Date.now() + 6e5 && /^[a-z0-9-]{1,40}$/.test(on.m || "") ? on.t + "|" + on.m : null;
       if ((fiyat || kampanya) && !/^[A-Za-z0-9_:\-.]{1,400}$/.test(token)) return cevap({ hata: "Bildirim adresi geçersiz." }, 400, izinli);
       const kombinler = V ? (V.kombinler || []).map(kombinOzet).filter(Boolean) : (Array.isArray(g.kombinler) ? g.kombinler : []).slice(0, 40).map(kombinOzet).filter(Boolean);
-      const r = await B.kaydet({ cihaz: K.cihaz, kim: K.kim, token, platform: g.platform === "android" ? "android" : "ios", fiyat, kampanya, deneme: V ? testMi(env, V.eposta) : false, kombinler: kombinler.slice(0, 60),
+      const r = await B.kaydet({ cihaz: K.cihaz, kim: K.kim, token, platform: g.platform === "android" ? "android" : "ios", fiyat, kampanya, onay, deneme: V ? testMi(env, V.eposta) : false, kombinler: kombinler.slice(0, 60),
         cins: kampanya && /^(kadin|erkek)$/.test(g.cins || "") ? g.cins : "", ilgi: kampanya ? { mag: dizi(i.mag, 60, /^[a-z0-9_-]{1,40}$/i), mar: dizi(i.mar, 40, /^.{1,40}$/), kat: dizi(i.kat, 30, /^[a-z]{2,20}$/) } : null });
       if (!fiyat) await B.fiyatKapat(K.kim);
       return cevap(r, 200, izinli);

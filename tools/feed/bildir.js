@@ -105,8 +105,8 @@ function katalogFiyat(izle, dir, kat, gorsel, izinli, tek) {   // tek: sepet ind
   }
   return out;
 }
-/* Haftalık özet: son 7 günde düşüp ölçtüğümüz en düşük fiyatta olan ürünler. Ölçüt uygulamadaki "Dip fiyat" süzgeciyle aynı
-   (assets/app.js dipmi: en az 14 gündür ölçülen ürün). Satır: [mağaza, marka, kategori, cinsiyet harfleri] (yer numarasıyla). */
+/* Haftalık özet: son 7 günde düşüp ölçtüğümüz en düşük fiyatta olan ürünler. Bildirim uygulamada "Dipbu onaylı" ve "Bu hafta düşenler" listesini açar
+   (en az 14 gündür ölçülen ürün). Satır: [mağaza, marka, kategori, cinsiyet harfleri] (yer numarasıyla). */
 function haftaDip() {
   const w = {}; pencere(path.join(ROOT, "data", "campaigns.js"), w); pencere(path.join(ROOT, "data", "products.js"), w);
   const B = w.BRANDS || {}, S = w.PRODUCT_SEEN || {}, yer = () => { const m = new Map(); return { l: m, no: v => { if (!m.has(v)) m.set(v, m.size); return m.get(v); } }; }, s = yer(), b = yer(), p = yer(), l = [];
