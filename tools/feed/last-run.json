@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T22:21:31.197Z",
+ "at": "2026-12-30T22:26:21.140Z",
  "stores": [
   {
    "store": "colins",
@@ -99,13 +99,13 @@
    "rows": 1400,
    "kat": 6477,
    "sayac": {
-    "gercek": 1699,
+    "gercek": 1695,
     "sahte": 75,
-    "yeni": 4704,
+    "yeni": 4708,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5398,
     "feedBeden": 5397,
@@ -198,7 +198,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 1238,
     "feedBeden": 0,
@@ -287,7 +287,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 2753,
     "feedBeden": 2753,
@@ -383,7 +383,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 6,
    "beden": {
     "bedenli": 8917,
     "feedBeden": 8915,
@@ -616,7 +616,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 9,
+   "secs": 12,
    "beden": {
     "bedenli": 20081,
     "feedBeden": 20073,
@@ -719,7 +719,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 5489,
     "feedBeden": 0,
@@ -767,7 +767,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 3537,
     "feedBeden": 3528,
@@ -975,7 +975,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 7932,
     "feedBeden": 7927,
@@ -1068,15 +1068,15 @@
    "items": 42472,
    "products": 6978,
    "rows": 900,
-   "kat": 9112,
+   "kat": 9111,
    "sayac": {
     "gercek": 6,
     "sahte": 0,
-    "yeni": 9106,
+    "yeni": 9105,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8350,
     "feedBeden": 8344,
@@ -1182,7 +1182,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1212,7 +1212,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1305,7 +1305,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 5760,
     "feedBeden": 5758,
@@ -1401,7 +1401,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 5932,
     "feedBeden": 5932,
@@ -1559,7 +1559,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 3181,
     "feedBeden": 3181,
@@ -1660,7 +1660,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 2328,
     "feedBeden": 2316,
@@ -1785,7 +1785,7 @@
    "colins": {
     "s": [
      5443,
-     5443,
+     5466,
      5466,
      5466,
      5466,
@@ -1803,7 +1803,6 @@
    "sportive": {
     "s": [
      6296,
-     6296,
      6295,
      6295,
      6295,
@@ -1815,12 +1814,12 @@
      6293,
      6293,
      6475,
+     6478,
      6478
     ]
    },
    "columbia": {
     "s": [
-     1367,
      1367,
      1367,
      1367,
@@ -1833,12 +1832,12 @@
      1360,
      1360,
      1328,
+     1328,
      1328
     ]
    },
    "puma": {
     "s": [
-     3080,
      3080,
      3066,
      3066,
@@ -1851,12 +1850,12 @@
      3066,
      3066,
      3069,
+     3069,
      3069
     ]
    },
    "sporthink": {
     "s": [
-     10207,
      10207,
      10202,
      10202,
@@ -1869,12 +1868,12 @@
      10202,
      10202,
      10162,
+     10162,
      10162
     ]
    },
    "hatemoglu": {
     "s": [
-     2049,
      2049,
      2046,
      2046,
@@ -1887,12 +1886,12 @@
      2046,
      2046,
      2061,
+     2061,
      2061
     ]
    },
    "hotic": {
     "s": [
-     2560,
      2560,
      2556,
      2554,
@@ -1905,12 +1904,12 @@
      2552,
      2552,
      2549,
+     2549,
      2549
     ]
    },
    "koton": {
     "s": [
-     22848,
      22848,
      22840,
      22840,
@@ -1923,12 +1922,12 @@
      22840,
      22840,
      22929,
+     22929,
      22929
     ]
    },
    "ayakkabidunyasi": {
     "s": [
-     7339,
      7339,
      7304,
      7304,
@@ -1941,12 +1940,12 @@
      7304,
      7304,
      7299,
+     7299,
      7299
     ]
    },
    "dagi": {
     "s": [
-     3834,
      3834,
      3821,
      3821,
@@ -1959,12 +1958,12 @@
      3821,
      3821,
      3808,
+     3808,
      3808
     ]
    },
    "jeanslab": {
     "s": [
-     4230,
      4230,
      4226,
      4226,
@@ -1977,12 +1976,12 @@
      4227,
      4227,
      4172,
+     4172,
      4172
     ]
    },
    "gap": {
     "s": [
-     8555,
      8555,
      8534,
      8534,
@@ -1995,12 +1994,12 @@
      8534,
      8534,
      8532,
+     8532,
      8532
     ]
    },
    "ms": {
     "s": [
-     9124,
      9124,
      9116,
      9116,
@@ -2013,12 +2012,12 @@
      9115,
      9114,
      9114,
-     9112
+     9112,
+     9111
     ]
    },
    "saatsaat": {
     "s": [
-     12594,
      12593,
      12625,
      12625,
@@ -2031,12 +2030,12 @@
      12620,
      12620,
      12626,
+     12626,
      12626
     ]
    },
    "konyalisaat": {
     "s": [
-     8634,
      8634,
      8628,
      8628,
@@ -2049,12 +2048,12 @@
      8628,
      8628,
      8601,
+     8601,
      8601
     ]
    },
    "fitmoda": {
     "s": [
-     68,
      68,
      67,
      67,
@@ -2067,12 +2066,12 @@
      67,
      67,
      65,
+     65,
      65
     ]
    },
    "slazenger": {
     "s": [
-     6173,
      6173,
      6196,
      6196,
@@ -2085,12 +2084,12 @@
      6194,
      6194,
      6176,
+     6176,
      6176
     ]
    },
    "flo": {
     "s": [
-     6559,
      6559,
      6447,
      6447,
@@ -2103,12 +2102,12 @@
      6447,
      6447,
      6446,
+     6446,
      6446
     ]
    },
    "tac": {
     "s": [
-     1036,
      1029,
      1030,
      1030,
@@ -2121,12 +2120,12 @@
      1014,
      1014,
      1020,
+     1023,
      1023
     ]
    },
    "linens": {
     "s": [
-     1196,
      1190,
      1191,
      1191,
@@ -2139,12 +2138,12 @@
      1176,
      1176,
      1180,
+     1184,
      1184
     ]
    },
    "madamecoco": {
     "s": [
-     3431,
      3431,
      3385,
      3385,
@@ -2157,18 +2156,19 @@
      3385,
      3385,
      3525,
+     3525,
      3525
     ]
    },
    "kutahyaporselen": {
     "s": [
-     499,
      498,
      498,
      498,
      498,
      497,
      497,
+     496,
      496,
      496,
      496,
@@ -2256,52 +2256,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-30T22:19:25.622Z",
+ "bedenAt": "2026-12-30T22:22:57.773Z",
  "bedenGizle": "true",
- "dusen": 6,
- "dusenler": [
-  {
-   "s": "sportive",
-   "n": "Puma Puma Tad Essentials Erkek Siyah Antrenman Sweatshirt 52",
-   "u": "https://www.sportive.com.tr/puma-tad-essentials-erkek-siyah-antrenman-sweatshirt-52591801/",
-   "once": 4199,
-   "simdi": 3149.25
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Ess Light Padded Erkek Siyah Günlük Stil Mont 6882",
-   "u": "https://www.sportive.com.tr/puma-ess-light-padded-erkek-siyah-gunluk-stil-mont-68829601/",
-   "once": 5999,
-   "simdi": 4499.25
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Park Luna Kadın Beyaz Sneaker Ayakkabı 40250902",
-   "u": "https://www.sportive.com.tr/puma-park-luna-kadin-beyaz-sneaker-ayakkabi-40250902-1/",
-   "once": 4699,
-   "simdi": 3524.25
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Classic Bars Unisex Siyah Günlük Stil Sırt Çan",
-   "u": "https://www.sportive.com.tr/adidas-classic-bars-unisex-siyah-gunluk-stil-sirt-cantasi-ji6953/",
-   "once": 1699,
-   "simdi": 1359.2
-  },
-  {
-   "s": "sportive",
-   "n": "adidas adidas Deportivo III Tf Çocuk Siyah Halı Saha Ayakkab",
-   "u": "https://www.sportive.com.tr/adidas-deportivo-iii-tf-cocuk-siyah-hali-saha-ayakkabisi-jh9117-2/",
-   "once": 2399,
-   "simdi": 1919.2
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Saikuru Erkek Siyah Outdoor Mo",
-   "u": "https://www.sportive.com.tr/the-north-face-saikuru-erkek-siyah-outdoor-mont-nf0a853ijk31/",
-   "once": 16499,
-   "simdi": 13199.2
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
