@@ -7249,6 +7249,7 @@
     const kur = async () => {
       await new Promise(c => setTimeout(c, 30));   // önce bekleme ekranı çizilir
       const A = await yzAday(kb, src, surer, metin); if (!A || A.length < 4 || !surer()) return false;
+      if (window.DIPBU_TEST && window.DIPBU_TEST.ai) window.DIPBU_TEST.ai.yzKod = A.map(a => a.kod);
       const r = await fetch(KUR_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined, body: JSON.stringify({ metin: kb.yzS || metin, cinsiyet: kb.cins, cocuk: kb.cc || "", mevsim: kb.mevsim || MEVSIM(), butce: +kb.butce || 0, urunler: A.map(a => ({ r: a.r, ad: a.ad, rk: a.rk, f: a.f })) }) });
       const j = r.ok ? await r.json() : null; if (!j || !Array.isArray(j.urunler) || !surer()) return false;
       const rows = suzRows(); return Array.isArray(rows) && yzUygula(kb, rows, A, j.urunler, metin);

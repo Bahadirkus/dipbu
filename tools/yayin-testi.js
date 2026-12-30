@@ -2523,7 +2523,7 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     bak("Karma: cevap beklenirken kuralların kombini gösterilmez (sonradan değişmesin)", !!kb().yz && y.d.querySelectorAll(".pano .ks[data-kp], .pano .ks img").length === 0, y.d.querySelectorAll(".pano .ks").length);
     { let pay = 0; y.w.navigator.share = async () => { pay = 1; }; const k0 = y.w.localStorage.getItem("ir-kombinler"); await tik("[data-kskaydet]", 200); await tik("[data-kspaylas]", 200);
       bak("Karma: cevap beklenirken kombin kaydedilmez ve paylaşılmaz", y.w.localStorage.getItem("ir-kombinler") === k0 && !pay && !!kb().yz && !kb().kid, [pay, kb().kid].join()); }
-    const u1 = iyi(g1); birak(u1); await hazir();
+    const kod1 = (D().yzKod || []).slice(), u1 = iyi(g1); birak(u1); await hazir();
     bak("Karma: yapay zekânın seçtiği ürünler panoda", ad().sort().join("|") === sec(g1, u1.urunler), ad().join(" | ") + " ≠ " + sec(g1, u1.urunler));
     bak("Karma: yapay zekânın kombininde giysiler tek kişiye uyar", D().ortakBeden() > 0, D().ortakBeden());
     { const f = D().bedenKisi, kot = [];   // yalnız XL kazak ile yalnız S mont (29 Aralık)
@@ -2532,12 +2532,11 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
         ["32-32 bel ile XXL", "erkek", [["pantolon", "32-32"], ["triko", "XXL"]], 0], ["okunamayan beden", "erkek", [["pantolon", "38", "40", "42", "44"], ["triko", "XL"]], 1], ["bedensiz", "kadin", [["triko"], ["pantolon", "36"]], 1],
         ["GAP 24SHORT ile S-XL ve XS, L (iPhone, 29 Aralık)", "kadin", [["triko", "S", "M", "L", "XL"], ["mont", "XS", "L"], ["pantolon", "24SHORT", "25SHORT"]], 0], ["24SHORT ile XS", "kadin", [["triko", "XS"], ["pantolon", "24SHORT"]], 1], ["32LONG ile XS", "kadin", [["triko", "XS"], ["pantolon", "32LONG", "31TALL"]], 0], ["REG34 ile S", "erkek", [["triko", "S"], ["pantolon", "REG34"]], 0], ["38XL (uzun boy) ile XXL", "erkek", [["triko", "XXL"], ["pantolon", "38XL"]], 1], ["SM ile XL", "kadin", [["triko", "SM"], ["bluz", "XL"]], 0]]) if ((f(c, l) > 0 ? 1 : 0) !== uyar) kot.push(ne);
       bak("kombin: beden uyumu harf, sayı, bel ve İngiliz bedenini okur", !kot.length, kot.join(" · ")); }
-    { let n = 0; const kot = []; for (const [c, t] of [["kadin", "günlük kombin"], ["kadin", "kışlık kombin"], ["kadin", "ofis kombini"], ["kadin", "kabanlı kombin"], ["erkek", "günlük kombin"], ["erkek", "kışlık kombin"], ["erkek", "ofis kombini"], ["erkek", "montlu kombin"]]) for (let i = 0; i < 10; i++) {
-        const k = D().kur(t, c, "", i / 10 + .03, 4001 + i * 7919, i % 2); if (!k || k[0].kisi === null) continue; n++; if (!k[0].kisi) kot.push(t + ": " + k.map(x => x.ad.trim()).join(", ")); }
-      bak("kombin: beden seçilmeden kurulan yetişkin kombinlerinde giysiler tek kişiye uyar", n >= 60 && kot.length <= 1, n + " kombinde " + kot.length + " · " + kot.slice(0, 3).join(" | ")); }
     // Aynı istek yeniden: gösterilen ürünler aday değil
     await kur("erkek için günlük kış kombini", iyi); await hazir();
-    const g2 = gov[1]; { const once = u1.urunler.map(i => g1.urunler[i - 1].ad + g1.urunler[i - 1].f); bak("Karma: az önce gösterilen ürünler yeniden aday olmaz", !!g2 && g2 !== g1 && !g2.urunler.some(x => once.includes(x.ad + x.f)), g2 && g2.urunler.filter(x => once.includes(x.ad + x.f)).map(x => x.ad).join()); }
+    const g2 = gov[1]; { // Ürün koduyla bakılır: adı ve fiyatı aynı iki ayrı ürün olabilir (Hotiç'te iki "Erkek Deri Beyaz Spor Ayakkabı", 30 Aralık)
+      const kod2 = D().yzKod || [], once = u1.urunler.map(i => kod1[i - 1]), yine = g2 ? g2.urunler.filter((x, i) => once.includes(kod2[i])) : [];
+      bak("Karma: az önce gösterilen ürünler yeniden aday olmaz", !!g2 && g2 !== g1 && kod1.length === g1.urunler.length && kod2.length === g2.urunler.length && once.length === 3 && once.every(Boolean) && kod1.join() !== kod2.join() && !yine.length, [kod1.length, kod2.length, once.join("/"), yine.map(x => x.ad).join()].join(" · ")); }
     // Rengi yazılan parça: adaylarda yalnızca ana rengi o olanlar (modele giden renk listesinde ana renk başta)
     await kur("erkek için siyah ayakkabılı günlük kış kombini", iyi); await hazir();
     { const l = gov[gov.length - 1].urunler.filter(x => x.r === "ayak"); bak("Karma: siyah ayakkabı istenince adayların ana rengi siyah", l.length > 0 && l.every(x => /^siyah(\/|$)/.test(x.rk)), l.map(x => x.ad + " [" + x.rk + "]").slice(0, 4).join(" | ")); }
@@ -2569,6 +2568,10 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
     // İnternet yoksa istek gitmez
     { const n = gov.length; Object.defineProperty(y.w.navigator, "onLine", { value: false, configurable: true }); cevapla = iyi; await tik("[data-aiyeni]", 150); await gonder("erkek için günlük kış kombini"); if (y.d.querySelector('[data-kurkim="erkek"]')) { await tik('[data-kurkim="erkek"]', 300); } await hazir();
       bak("Karma: internet yokken istek gitmez, kuralların kombini hemen gelir", gov.length === n && D().gercek().length >= 3, gov.length - n); }
+    // En sonda: 80 kombin kurar, "son gösterilen 90 ürün" kaydını doldurur; önce koşunca yukarıdaki "yeniden aday olmaz" şansa kalıyordu (30 Aralık)
+    { let n = 0; const kot = []; for (const [c, t] of [["kadin", "günlük kombin"], ["kadin", "kışlık kombin"], ["kadin", "ofis kombini"], ["kadin", "kabanlı kombin"], ["erkek", "günlük kombin"], ["erkek", "kışlık kombin"], ["erkek", "ofis kombini"], ["erkek", "montlu kombin"]]) for (let i = 0; i < 10; i++) {
+        const k = D().kur(t, c, "", i / 10 + .03, 4001 + i * 7919, i % 2); if (!k || k[0].kisi === null) continue; n++; if (!k[0].kisi) kot.push(t + ": " + k.map(x => x.ad.trim()).join(", ")); }
+      bak("kombin: beden seçilmeden kurulan yetişkin kombinlerinde giysiler tek kişiye uyar", n >= 60 && kot.length <= 1, n + " kombinde " + kot.length + " · " + kot.slice(0, 3).join(" | ")); }
     bak("Karma: JS hatası yok", y.hatalar.length === 0, y.hatalar.join(" · "));
     y.w.close();
   } });
