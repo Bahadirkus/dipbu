@@ -388,11 +388,12 @@
   };
   /* Mağazaya geçişte ne yapıldığı: metin sürücünün (assets/sepet-surucu.js: consents, rizaMi) ve INJ_PREP'in gerçekte yaptığıyla aynı olmalı.
      Kapsam değişirse s artırılır: eski izin geçersiz olur, yeniden sorulur. Yalnız yazım düzeltmesinde s değişmez. */
-  const MKUTU = { s: "2026-12-29", kisa: "Mağazanın zorunlu aydınlatma ve sözleşme kutularını benim adıma işaretle.", detay: [
+  const MKUTU = { s: "2026-12-30", kisa: "Mağazanın zorunlu aydınlatma, sözleşme ve kişisel veri onayı kutularını benim adıma işaretle.", detay: [
     "İşaretlediklerimiz: mağazanın ödeme adımlarındaki aydınlatma metni, kullanım koşulları, ön bilgilendirme formu ve satış sözleşmesi kutuları. Metinler mağazanın sayfasında durur.",
-    "Bazı mağazalarda üyeliksiz giriş, form açılmadan yapılır. O formdaki bilgilendirme kutusu sana ayrıca gösterilmez.",
-    "Sana bıraktıklarımız: kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza, üyelik, kampanya, SMS ve e-posta izinleri. Ödeme sayfasındaki son sözleşme onayı ve ödeme düğmesi de sende."],
-    soru: "Mağazaların zorunlu aydınlatma ve sözleşme kutularını senin adına işaretleriz. Siparişi sen onaylarsın.",
+    "Kişisel veri onayı: mağaza zorunlu tutuyorsa (GAP, M&S, Sportive ve Madame Coco gibi) kişisel verinin o mağazada işlenmesine ve yurt dışına aktarılmasına açık rızanı da senin adına veririz.",
+    "Bazı mağazalarda üyeliksiz giriş, form açılmadan yapılır. O formdaki bilgilendirme ve kişisel veri onayı kutuları sana ayrıca gösterilmez; bu izin onları da kapsar.",
+    "Sana bıraktıklarımız: üyelik, kampanya, SMS ve e-posta izinleri. Ödeme sayfasındaki son sözleşme onayı ve ödeme düğmesi de sende."],
+    soru: "Mağazaların zorunlu aydınlatma, sözleşme ve kişisel veri onayı kutularını senin adına işaretleriz. Veri onayı yurt dışına aktarımı da kapsayabilir. Siparişi sen onaylarsın.",
     geri: "Bu izni Profil > İzinlerim'den kapatabilirsin; o zaman kutuları sen işaretlersin." };
   const CEREZ_MAGAZA = "Uygulamada açılan mağazanın çerez penceresinde “reddet” ya da “yalnızca zorunlu” seçeneği varsa senin adına onu seçeriz. Analitik ve reklam çerezlerini kabul etmeyiz. Bu seçenek yoksa pencereye dokunmayız, karar senindir.";
   /* Yönetimden değiştirilen yasal metinler (yonetim.html > Metinler, api/metin.js). Değişiklik paragrafın koddaki hâline bağlıdır (metinNo):
@@ -3413,8 +3414,9 @@
     // kimliğinde de "cookie" geçer: en yakın kutuda durulmaz, "çerez" yazan kutuya kadar çıkılır
     var cerezMi = function (e) {
       if (e.id === "CybotCookiebotDialogBodyButtonDecline") return true;
-      for (var p = e.parentElement; p && p !== document.body; p = p.parentElement)
-        if (/çerez/i.test((p.textContent || "").slice(0, 3000)) && (p === e.parentElement || p.matches("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form"))) return true;
+      for (var p = e.parentElement; p && p !== document.body; p = p.parentElement || (p.getRootNode() || {}).host)
+        // GAP (30 Aralık, "Çerez alır mıydın?"): kutunun adından anlaşılmıyor. Çerezden söz eden ve yanında "Kabul Et" de duran küçük kutu çerez penceresidir
+        if (/çerez/i.test(p.textContent || "") && (p.textContent || "").length < 1500 && /kabul et/i.test(p.textContent || "")) return true; else if (/çerez/i.test((p.textContent || "").slice(0, 3000)) && (p === e.parentElement || p.matches("[role=dialog],[aria-modal=true],[class*=cookie i],[class*=cerez i],[id*=cookie i],[class*=modal i],form"))) return true;
       return false;
     };
     var n = 0, tm = setInterval(function () {
@@ -3514,9 +3516,10 @@
     const dm = Math.round(rows.reduce((t, r) => t + r.f, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
     // Mağazanın zorunlu kutuları: yalnız kullanıcı izin verdiyse (kutuSor) onun adına işaretlenir, vermediyse sürücü durup söyler
     const onayVar = kutuVar() ? 1 : 0;
-    // Misafir formunda açık rıza kutusu olan mağaza: servis formu atlardı, kutu kullanıcıya gösterilsin diye giriş sayfada yapılır (data/campaigns.js rizaForm)
-    const rizaForm = (SITE.rizaForm || ["gap", "ms", "sportive", "madamecoco"]).indexOf(s) >= 0 ? 1 : 0;
-    const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: reh && r.x.tekB && !(r.x.sz || []).length ? "OS" : yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(reh && (r.x.sz || []).length === 1 ? { bir: 1 } : {}) })),
+    // Misafir formunda açık rıza kutusu olan mağaza (data/campaigns.js rizaForm): izin yoksa servis formu atlamaz, kutu sayfada kullanıcıya kalır. İzin metni
+    // açık rızayı da kapsıyorsa (MKUTU 30 Aralık; Bahadır: "herkesin yerine işaretle") form atlanır, sayfadaki zorunlu rıza kutusunu sürücü işaretler (rizaVer)
+    const rizaVar = onayVar && izinGecerli(ADR.os, MKUTU.s, "kutu") ? 1 : 0, rizaForm = !rizaVar && (SITE.rizaForm || ["gap", "ms", "sportive", "madamecoco"]).indexOf(s) >= 0 ? 1 : 0;
+    const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, riza: rizaVar, items: rows.map(r => ({ u: r.x.u, sz: reh && r.x.tekB && !(r.x.sz || []).length ? "OS" : yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(reh && (r.x.sz || []).length === 1 ? { bir: 1 } : {}) })),
       addr: !sadece && !reh && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
@@ -7249,6 +7252,7 @@
     const kur = async () => {
       await new Promise(c => setTimeout(c, 30));   // önce bekleme ekranı çizilir
       const A = await yzAday(kb, src, surer, metin); if (!A || A.length < 4 || !surer()) return false;
+      if (window.DIPBU_TEST && window.DIPBU_TEST.ai) window.DIPBU_TEST.ai.yzKod = A.map(a => a.kod);
       const r = await fetch(KUR_API, { method: "POST", headers: apiBaslik(), signal: ctrl ? ctrl.signal : undefined, body: JSON.stringify({ metin: kb.yzS || metin, cinsiyet: kb.cins, cocuk: kb.cc || "", mevsim: kb.mevsim || MEVSIM(), butce: +kb.butce || 0, urunler: A.map(a => ({ r: a.r, ad: a.ad, rk: a.rk, f: a.f })) }) });
       const j = r.ok ? await r.json() : null; if (!j || !Array.isArray(j.urunler) || !surer()) return false;
       const rows = suzRows(); return Array.isArray(rows) && yzUygula(kb, rows, A, j.urunler, metin);

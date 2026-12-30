@@ -106,6 +106,8 @@ jobs:
           npm i --no-save --no-audit --no-fund jsdom || echo "jsdom kurulamadı: tarayıcı testleri atlanacak"
           # Sepet sürücüsü güvenlik testi: dur işareti, kart kutularına dokunmama, yalnızca sepet (ağ yok)
           node tools/sepet-testi.js
+          # Hangi mağaza ödemede nereye varmalı (kart ekranı, kod, sepet): biri geriye düşerse yayın durur (ağ yok)
+          node tools/odeme-tablosu.js
           # Sipariş onayı: verilmemiş sipariş "alındı" sayılmaz (ağ yok)
           node tools/siparis-testi.js
           node tools/site/test.mjs

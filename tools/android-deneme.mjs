@@ -8,7 +8,7 @@ import { spawnSync, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { gezinti } from "./android-gezinti.mjs";
-import { rehber296 } from "./android-rehber296.mjs";
+import { rehber296 } from "./android-rehber296.mjs"; import { odeme299 } from "./android-odeme299.mjs";
 import { SUNUCU } from "./android-hesap.mjs";
 
 const OUT = process.argv[2] || "android-cikti", MAGAZA = process.argv.slice(3), PK = "app.dipbu", ADB = process.env.ADB || "adb";
@@ -389,6 +389,7 @@ async function coklu(l) {
   } finally { fs.writeFileSync(path.join(OUT, "coklu.log"), hep); lc.kill(); TUR = ""; }
 }
 async function magaza(m) {
+  if (m === "odeme-taklit") return odeme299({ ok, bekle, kadar, adb, adbS, foto, tus, uyg, baslat, parmak, Sayfa, ekranXml, ekrandaDokun, PK, durul });
   if (/^rehber-(taklit|gercek)$/.test(m)) return rehber296({ ok, bekle, kadar, adb, adbS, foto, tus, onde, uyg, baslat, parmak, Sayfa, ekranXml, ekrandaDokun, OUT, PK, ADB, durul }, m.slice(7));
   if (m.includes("+")) return sirali(m); if (m.includes(",")) return coklu(m.split(","));
   const zn = ZIYARET[m] = (ZIYARET[m] || 0) + 1, UR = (process.env.URUN || "").split(";;"), on = UR.some(x => x.startsWith(m + "#" + zn + ">")) ? m + "#" + zn + ">" : m + ">"; TUR = zn > 1 ? zn + "-" : "";
