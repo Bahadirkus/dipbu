@@ -7833,7 +7833,7 @@
     const kartlar = kb.slotlar.map((s, i) => {
       const ustYap = () => '<div class="ks-ust"><b>' + esc(pSlotAd(s)) + '</b><span><button class="ks-ic' + (s.kilit ? " on" : "") + '" data-kskilit="' + i + '" aria-pressed="' + !!s.kilit + '" aria-label="' + (s.kilit ? "Kilidi aç" : "Bu parçayı kilitle") + '">' + I.kilit + "</button></span></div>";
       // Parçanın türü kartın ilk satırında görünür ("Gömlek", "Kumaş pantolon"): isteğin sözünden değil, ürünün kendisinden okunur
-      const cik = kb.slotlar.length > 1 ? '<button class="ks-cik" data-kssil="' + i + '">' + I.x + '<span class="sr">' + esc(pSlotAd(s)) + " parçasını çıkar</span></button>" : "";
+      const cik = () => kb.slotlar.length > 1 ? '<button class="ks-cik" data-kssil="' + i + '">' + I.x + '<span class="sr">' + esc(pSlotAd(s)) + " parçasını çıkar</span></button>" : "";
       const turYaz = x => '<span class="ks-tur">' + esc(parcaEtiketi(s.pc, x)) + "</span>";
       let ust = ustYap();
       if (bekle) return '<div class="ks bek">' + ust + ISK_KART + '<span class="ks-bad">' + esc(parcaEtiketi(s.pc, null)) + "</span></div>";
@@ -7848,7 +7848,7 @@
            Kesinse (ürün artık satışta değil; v163): listenin ilki konur (liste kararlı sıralı: aynı bağlantı aynı ürünü verir), o ürün
            sabitlenir ve panoda tek satır yazar. Katalogdaki ürün süzgeçlere uymasa da slotListe onu bulup başa koyar, değiştirilmez. */
         else if (s.s && !(Array.isArray(rows) && s.uAra && !iniyor && !s.uIn)) { s.sec = -1;
-          return '<div class="ks yok">' + ust + '<div class="ks-yok" role="status"><span>' + turYaz(null) + 'Şu an gösterilemiyor</span></div><div class="ks-alt"><button class="ks-deg" data-ksdeg="' + i + '">' + I.degis + '<span class="sr">Değiştir</span></button></div>' + cik + "</div>"; }
+          return '<div class="ks yok">' + ust + '<div class="ks-yok" role="status"><span>' + turYaz(null) + 'Şu an gösterilemiyor</span></div><div class="ks-alt"><button class="ks-deg" data-ksdeg="' + i + '">' + I.degis + '<span class="sr">Değiştir</span></button></div>' + cik() + "</div>"; }
         else if (Array.isArray(rows) && !iniyor) { s.sec = 0; s.uOk = 1; s.yerineBekle = 1; }
       }
       let j = Math.min(s.sec || 0, l.length - 1), t = katCoz(l[j]), d = 0;
@@ -7862,7 +7862,7 @@
       const once = kbOnce(kb, t), kart = findCard(t); if (once) ucuzN++;
       const fotoYok = s.fotoYok && s.fotoYok === t.img;   // Mankende gör: bu parçanın fotoğrafı mağazadan alınamadı (v163)
       return '<div class="ks' + (s.kilit ? " kilit" : "") + (fotoYok ? " foto-yok" : "") + '">' + ust + (once ? onceliKart(kart, t, once) : kart).replace('<span class="pb">', m => turYaz(l[j]) + m) + (once ? '<p class="ks-ucuz">Kaydettiğinden beri düştü</p>' : "") + (fotoYok ? '<p class="ks-uyari" role="status">Fotoğrafı mağazadan alınamadı</p>' : "") +
-        '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + l.length + " seçenekten " + (j + 1) + '.</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">' + I.degis + '<span class="sr">Değiştir</span></button></div>' + cik + "</div>";
+        '<div class="ks-alt"><button class="ks-ok" data-ksgec="' + i + '|-1" aria-label="Önceki ürün">' + I.back + '</button><span class="ks-sira">' + l.length + " seçenekten " + (j + 1) + '.</span><button class="ks-ok sag" data-ksgec="' + i + '|1" aria-label="Sonraki ürün">' + I.back + '</button><button class="ks-deg" data-ksdeg="' + i + '">' + I.degis + '<span class="sr">Değiştir</span></button></div>' + cik() + "</div>";
     }).join("");
     top = birlikteTop(fiy); const tekN = bekle || eksik ? "" : tekNot(fiy);
     const yerineN = kb.slotlar.filter(sl => sl.yerineU && sl.u === sl.yerineU).length;
@@ -10541,11 +10541,26 @@
       y.replaceWith(im);
     });
   }
-  const KAYAN = ".chips, .lbar, .falt, .kbub, .lact, .ltabs";
+  const KAYAN = ".chips, .lbar, .falt, .kbub, .lact, .ltabs", KAYAN2 = ".rail, .gk-rail, .rn-l, .it-thumbs, .mnk-sr, .pano-tur, .pano-is, .ai-ekle, .ai-sec, .kb-magl-i, .kur-mlc, .cgal";
+  /* Yana kayan satırın yeri: adı ve ekranda görünen ilk öğesiyle tutulur. Sayılar sonradan gelince öğeler genişler, ürünü kalmayan kategori çıkar;
+     yalnız piksel saklansa satır yine kayardı. KAYAN2'nin içeriği değişebilir (öneriler, benzer ürünler): ilk öğesi aynıysa aynı satırdır. */
+  const kayanAd = e => { const k = e.classList.contains("cgal") && e.closest("[data-pu]"), b = !k && e.matches(KAYAN2) && e.querySelector("a[href], button, li");
+    return e.className + "|" + (e.getAttribute("aria-label") || "") + "|" + (k ? k.dataset.pu : b ? b.getAttribute("href") || b.textContent : ""); };
+  const kayanSol = (e, c) => c.offsetLeft - e.firstElementChild.offsetLeft, ogeAd = c => c.textContent.replace(/[\d.\s]+$/, "");
+  function kayanAl(e) {
+    const x = e.scrollLeft, c = x > 0 && [...e.children].find(c => kayanSol(e, c) + c.offsetWidth > x);
+    return { ad: kayanAd(e), x, n: e.children.length, og: c ? ogeAd(c) : "", fark: c ? kayanSol(e, c) - x : 0 };
+  }
+  function kayanKoy(e, k) {
+    const c = k.og && !e.classList.contains("cgal") && [...e.children].find(c => ogeAd(c) === k.og);
+    e.scrollLeft = c ? kayanSol(e, c) - k.fark : k.x;
+    if (k.x && e.classList.contains("cgal")) e.querySelectorAll("img[data-src]").forEach(im => { im.src = im.dataset.src; im.removeAttribute("data-src"); });      // bakılan fotoğraf boş kalmaz
+  }
   function renderHam(opts) {
     refresh();
     // yana kayan satırlar (süzgeç çubuğu, alt türler, kategori kısa yolları…) aynı ekranda yenilenince yerinde kalır
-    const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app " + KAYAN.split(", ").join(", #app "))].map(e => [e.classList[0], e.scrollLeft]) : null;
+    const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app " + (KAYAN + ", " + KAYAN2).split(", ").join(", #app "))].filter(e => e.scrollLeft > 0 || e.matches(KAYAN)).map(kayanAl) : null;
+    KAY.el = null; KAY.parmak = false;
     const seritYer = [...document.querySelectorAll("#app [data-serit]")].map(e => [e.dataset.serit, e.scrollLeft]),
       odemeAcik = [...document.querySelectorAll("#app [data-odeme][open]")].map(e => e.dataset.odeme);      // sepette fiyat tazelenince kaydırılan ürün yerinde, açılan döküm açık kalır
     const { parts, params } = parse(routeNow());
@@ -10659,9 +10674,9 @@
     })();
     galeriBagla(app);
     const itg = document.getElementById("it-gal"); if (itg) galeriDokunus(itg, null);
-    const satirlar = [...app.querySelectorAll(KAYAN)];
-    if (cipYer) { const kul = new Set(); satirlar.forEach(row => { const i = cipYer.findIndex((c, j) => !kul.has(j) && c[0] === row.classList[0]); if (i >= 0) { kul.add(i); row.scrollLeft = cipYer[i][1]; } }); }
-    else satirlar.forEach(row => { if (row.classList.contains("lbar")) return; const on = row.querySelector(".chip.on, .ac.on, .lt.on, .kb.on"); if (!on) return;
+    const kul = new Set(), yerinde = e => { const ad = cipYer && kayanAd(e), i = cipYer ? cipYer.findIndex((c, j) => !kul.has(j) && c.ad === ad) : -1; if (i < 0) return false; kul.add(i); kayanKoy(e, cipYer[i]); return !!cipYer[i].x || cipYer[i].n === e.children.length; };
+    if (cipYer && cipYer.some(c => c.x)) app.querySelectorAll(KAYAN2).forEach(yerinde);
+    app.querySelectorAll(KAYAN).forEach(row => { if (yerinde(row) || row.classList.contains("lbar")) return; const on = row.querySelector(".chip.on, .ac.on, .lt.on, .kb.on"); if (!on) return;      // yeni gelen satır: seçili öğe görünsün
       // konum satıra göre (offsetLeft geniş ekranda ortalanmış kabın kenarından ölçüyordu, seçili öğe kaçıyordu)
       const x = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; if (x + on.offsetWidth > row.clientWidth) row.scrollLeft = x - 16; });
     seritYer.forEach(([s, x]) => { const e = x && app.querySelector('[data-serit="' + s + '"]'); if (e) { e.scrollLeft = x; seritNokta(e); } });
@@ -10788,10 +10803,26 @@
   function aiqBoy(el) { el.style.height = "auto"; el.style.height = Math.min(140, el.scrollHeight) + "px"; }
   // aynı ekranı yenile, konumu koru
   if (window.DIPBU_TEST) window.DIPBU_TEST.metin = () => scrInfo("metin-listesi");
+  /* Kişi bir satırı yana kaydırırken ekran arkadan yenilenmez: satır değişince parmağın altındaki kaydırma yarıda kesiliyordu. Kaydırma durunca
+     çizilir. Dokunup seçmek bekletilmez. Yalnız kişinin tuttuğu satır sayılır, kodun kaydırdığı sayılmaz. */
+  const KAY = { el: null, parmak: false, t: 0, bek: false, s: 0 };
+  const kayiyor = () => !!KAY.el && KAY.el.isConnected && (KAY.parmak || Date.now() - KAY.t < 200);
+  function kayBekle() {
+    clearTimeout(KAY.s); KAY.s = setTimeout(() => { if (!KAY.bek) return; if (kayiyor() || document.getElementById("sheet")) return kayBekle(); KAY.bek = false; soft(); }, 150);
+  }
+  ["touchstart", "wheel"].forEach(o => document.addEventListener(o, e => {
+    const el = e.target.closest && e.target.closest("#app :is(" + KAYAN + ", " + KAYAN2 + ", .it-gal)");
+    KAY.el = el && el.scrollWidth > el.clientWidth + 1 ? el : null; KAY.parmak = !!KAY.el && o === "touchstart";
+  }, { capture: true, passive: true }));
+  ["touchend", "touchcancel"].forEach(o => document.addEventListener(o, e => { if (!e.touches || !e.touches.length) { KAY.parmak = false; KAY.t = Date.now(); } }, { capture: true, passive: true }));
+  document.addEventListener("scroll", e => { if (KAY.el && e.target === KAY.el) KAY.t = Date.now(); }, { capture: true, passive: true });
+  ["click", "change", "submit"].forEach(o => document.addEventListener(o, () => { KAY.el = null; }, true));
   function soft() {
     if (!YAZ.eylem && yaziyor()) { YAZ.bek = true; return; }
+    if (kayiyor()) { KAY.bek = true; kayBekle(); return; }
+    KAY.bek = false;
     const y = window.scrollY, eski = YAZ.eylem ? [] : ["davet-k"].map(k => [k, (document.getElementById(k) || {}).value]);
-    render({ scroll: y });
+    render({ scroll: y, keepChips: true });
     eski.forEach(([k, v]) => { const e = document.getElementById(k); if (e && v && !e.value) e.value = v; });      // yarım kalan yazı
   }
 
@@ -10928,6 +10959,7 @@
     // Kimin için: soruda seçince kombin kurulur; Düzenle penceresinde kombin o kişi için yeniden kurulur
     if (d.magkim) { if (!AI.bekliyor) kimDegis(d.magkim, true); return; }
     if (d.magdis !== undefined && AI.kb) { const kb = AI.kb; kb.magDis = 1; kb.sec = false;
+      if (kb.slotlar.some(s => s.u)) kb.slotlar = kb.slotlar.filter(s => s.u || rolBul(s.pc) === "ayak");   // yazıda yalnız ayakkabı var: atkı, çanta kendiliğinden eklenmez
       kb.slotlar.forEach(s => { const t = s._x && katCoz(s._x); if (s.u && t && t.u === s.u) Object.assign(s, { uX: s._x, sec: 0, uOk: 1, uAra: 0 }); });   // görünen parçalar değişmez, yalnız eksik olan eklenir
       AI.odak = true; track("ai_magaza_dis", {}); aiDegisti(); aiKaydet(); soft(); return; }
     if (d.kurkim !== undefined) {
