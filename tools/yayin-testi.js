@@ -1137,7 +1137,7 @@ const kizErkekVeri = () => {
       const olcumYok = !t.d.getElementById("consent") && t.d.querySelectorAll('script[src*="googletagmanager"]').length === 0 && typeof t.w.gtag !== "function";
       const acilista = cagri.length;                       // açılışta izin/adres istenmemeli
       tik(t, t.d.querySelector(".pcard [data-like]")); await bekle(300);
-      const soru = t.d.querySelector("[data-push-ok]");
+      const soru = t.d.querySelector('[data-push-ok="fiyat"]');
       tik(t, soru); await bekle(500);
       const durum = JSON.parse(t.w.localStorage.getItem("ir-push") || "{}"), yazi = (t.d.getElementById("toast") || {}).textContent || "";
       const r = { olcumYok, acilista, soru: !!soru, cagri, durum, yazi, hatalar: t.hatalar };
@@ -4275,25 +4275,29 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       // Ucuzlayan parça başka ürünle değiştirilince işaret kalkar
       await tikla(a, '.pano [data-ksgec="0|1"]', 900); await a.durul(); bak("kombin: yerine başka ürün konan parçada düştü işareti kalkar", !a.d.querySelector(".pano .ks-ucuz, .pano .ks-once") && !/Şu an fiyatı düşen parça yok/.test(a.d.querySelector(".pano").textContent), (a.d.querySelector(".pano") || {}).textContent.slice(0, 200)); a.w.close();
     }
-    /* İlk açılış: önce kendi ekranımız, telefonun izin sorusu ancak "Devam"dan sonra. "Şimdi değil" diyene ilk favoride bir kez daha
-       sorulur; kampanya kapalı gelir ve onay metni görünmeden açılmaz. Telefon izni kapalıysa ya da başka sayfadaysa ekran çıkmaz. */
+    /* İlk açılış: önce kendi ekranımız, telefonun izin sorusu ancak düğmeden sonra. "Şimdi değil" diyene ilk favoride aynı pencere bir kez daha
+       çıkar. Kampanya yalnız adını taşıyan düğmeyle açılır; daha önce kampanyayı kapatmış kişiye sorulmaz, kapalı kalır. */
+    const metin = a => (a.d.querySelector("#sheet") || {}).textContent || "", dg = a => [...a.d.querySelectorAll("#sheet .fs-foot .btn")].map(e => e.textContent).join("|"), ac_ = ne => a => tikla(a, '#sheet [data-push-ok="' + ne + '"]', 700);
+    const IKI = "Fiyat ve kampanya bildirimlerini aç|Yalnız fiyat düşünce haber ver|Şimdi değil", TEK = "Haber ver|Şimdi değil";
     const ilk = async (izin, yap, yol, st) => {
       istek.length = 0; const cagri = [];
       const FM = { addListener: () => ({ remove() {} }), requestPermissions: async () => { cagri.push("izin"); return { receive: izin === "prompt" ? "granted" : "denied" }; }, checkPermissions: async () => ({ receive: izin === "ret" ? "prompt" : izin }), getToken: async () => ({ token: "tok" }), deleteToken: async () => {}, subscribeToTopic: async o => { cagri.push("+" + o.topic); }, unsubscribeFromTopic: async () => {} };
       const a = await ac(yol || "/", once(w => { w.DIPBU_TEST_BILILK = true; if (st) w.localStorage.setItem("ir-push", JSON.stringify(st)); w.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: FM } }; }));
       for (let n = 0; n < 40 && !a.d.querySelector("#bil-ilk"); n++) await bekle(100);
-      const r = { var_: !!a.d.querySelector("#bil-ilk"), once: cagri.length, an: [...a.d.querySelectorAll("[data-bil-ilk-sec]")].map(e => e.getAttribute("aria-checked")).join() };
+      const r = { var_: !!a.d.querySelector("#bil-ilk"), once: cagri.length, an: dg(a), tan: /tanıtım amaçlı/i.test(metin(a)) };
       if (yap) await yap(a, r, cagri);
       r.cagri = cagri.join(); r.st = JSON.parse(a.w.localStorage.getItem("ir-push") || "{}"); r.kay = istek.filter(i => i.y === "/bildirim/kayit").map(i => i.g).slice(-1)[0] || null; r.hata = a.hatalar.join(" · "); a.w.close(); return r;
     };
-    const devam = a => tikla(a, "[data-bil-ilk-ok]", 700), metin = a => (a.d.querySelector("#sheet") || {}).textContent || "";
-    const i1 = await ilk("prompt", devam);
-    bak("ilk açılış izni: ekran çıkar, telefonun sorusu ancak Devam'dan sonra; yalnızca fiyat alarmı açılır", i1.var_ && i1.once === 0 && i1.an === "true,false" && /^izin,\+u_/.test(i1.cagri) && i1.st.ok === 1 && !i1.st.kam && !!i1.kay && i1.kay.fiyat === true && i1.kay.kampanya === false && !i1.hata, JSON.stringify(i1));
-    const i2 = await ilk("prompt", async (a, r) => { r.yok = !/Tanıtım amaçlı/.test(metin(a)); await tikla(a, '[data-bil-ilk-sec="kampanya"]', 100); r.var2 = /Tanıtım amaçlı/.test(metin(a)) && /Kabul ediyorum, aç/.test(metin(a)); await devam(a); });
-    bak("ilk açılış izni: kampanya seçilince onay metni görünür, sonra ikisi de açılır", i2.yok && i2.var2 && i2.st.ok === 1 && i2.st.kam === 1 && !!i2.kay && i2.kay.kampanya === true && !i2.hata, JSON.stringify(i2));
-    const i3 = await ilk("prompt", async (a, r, c) => { await tikla(a, "#sheet .btn[data-close-sheet]", 400); r.sessiz = !c.length; const b = () => a.d.querySelector('.pcard [data-like][aria-pressed="false"], .pcard [data-like]:not(.on)'); await tikla(a, b(), 400); r.hatirlat = !!a.d.querySelector("[data-push-ok]"); await tikla(a, "#sheet .btn[data-close-sheet]", 400); await tikla(a, b(), 400); r.ucuncu = !!a.d.querySelector("[data-push-ok]"); });
+    const i1 = await ilk("prompt", ac_("fiyat"));
+    bak("bildirim penceresi: telefonun sorusu ancak düğmeden sonra; 'Yalnız fiyat' kampanyayı kapalı bırakır", i1.var_ && i1.once === 0 && i1.an === IKI && i1.tan && /^izin,\+u_/.test(i1.cagri) && i1.st.ok === 1 && !i1.st.kam && !!i1.kay && i1.kay.fiyat === true && i1.kay.kampanya === false && !i1.kay.onay && !i1.st.kamO && !i1.hata, JSON.stringify(i1));
+    const i2 = await ilk("prompt", ac_("hepsi"));
+    bak("bildirim penceresi: büyük düğme ikisini birden açar, tanıtım olduğu basmadan önce yazar", i2.tan && i2.once === 0 && i2.st.ok === 1 && i2.st.kam === 1 && !!i2.kay && i2.kay.fiyat === true && i2.kay.kampanya === true && /pencere$/.test((i2.kay.onay || {}).m) && Math.abs(Date.now() - i2.kay.onay.t) < 6e4 && !i2.hata, JSON.stringify(i2));
+    const favori = async (a, r) => { await tikla(a, a.d.querySelector('.pcard [data-like][aria-pressed="false"], .pcard [data-like]:not(.on)'), 400); r.an2 = dg(a); await ac_("fiyat")(a); };
+    const i8 = await ilk("prompt", favori, "/", { ilk: 5, kap: 1, kam: 0 }), i9 = await ilk("prompt", favori, "/", { ilk: 5, kap: 1, kam: 1 });
+    bak("bildirim penceresi: kampanyayı kapatmış kişiye sorulmaz, kapalı kalır; açık olanınki açık kalır", i8.an2 === TEK && i8.st.ok === 1 && !i8.st.kam && i9.an2 === TEK && i9.st.ok === 1 && i9.st.kam === 1 && !i8.hata && !i9.hata, JSON.stringify([i8, i9]));
+    const i3 = await ilk("prompt", async (a, r, c) => { await tikla(a, "#sheet .btn[data-close-sheet]", 400); r.sessiz = !c.length; const b = () => a.d.querySelector('.pcard [data-like][aria-pressed="false"], .pcard [data-like]:not(.on)'); await tikla(a, b(), 400); r.hatirlat = dg(a) === IKI; await tikla(a, "#sheet .btn[data-close-sheet]", 400); await tikla(a, b(), 400); r.ucuncu = !!a.d.querySelector("[data-push-ok]"); });
     bak("ilk açılış izni: Şimdi değil telefon iznini harcamaz, ilk favoride bir kez daha sorulur, üçüncüsü yok", i3.sessiz && i3.hatirlat && !i3.ucuncu && !i3.cagri && !i3.hata, JSON.stringify(i3));
-    const i4 = await ilk("ret", devam);
+    const i4 = await ilk("ret", ac_("hepsi"));
     bak("ilk açılış izni: telefon izni reddedilirse açık görünmez ve yeniden sorulmaz", !i4.st.ok && !i4.st.kam && !!i4.st.sor && !i4.kay && !i4.hata, JSON.stringify(i4));
     const i5 = await ilk("denied"), i6 = await ilk("prompt", null, "/#/profil"), i7 = await ilk("prompt", null, "/", { ilk: 5 });
     bak("ilk açılış izni: izin kapalıyken, ana sayfa dışında ve ikinci açılışta çıkmaz", !i5.var_ && !i6.var_ && !i7.var_ && !i5.cagri && !i6.cagri, JSON.stringify([i5, i6, i7]));
