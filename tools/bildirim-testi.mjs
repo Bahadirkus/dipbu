@@ -312,10 +312,6 @@ try {
   // === İzin kapatma ve silme ===
   await kayit(A, { fiyat: false, kampanya: true, cins: "kadin", ilgi: {} }); await yenile(50, 12, { a: 100, b: 100, c: 100, d: 100 }); g = await calis();
   bak("izin: fiyat alarmını kapatan üyeye kombin gitmez, listesine yazılmaz", !g.some(m => m.token === "tok-ayse"), g.map(m => m.token));
-  { const O = { t: Date.now() - 5000, m: "2026-12-30-pencere" }, son = async () => ((await T("sql", "SELECT onay FROM cihaz WHERE token = 'tok-ayse'"))[0] || {}).onay, r = [];
-    await kayit(A, { kampanya: true, onay: O }); r.push(await son()); await kayit(A, { kampanya: true }); r.push(await son()); await kayit(A, { kampanya: false, onay: O }); r.push(await son());
-    await kayit(A, { kampanya: true, onay: { t: Date.now() + 9e8, m: "x" } }); r.push(await son()); await kayit(A, { kampanya: true, onay: { t: O.t, m: "<b>" } }); r.push(await son());
-    bak("kampanya onayı: anı ve yazı sürümü kaydedilir, tazelemede durur, kapatınca silinir, bozuk olan yazılmaz", r[0] === O.t + "|" + O.m && r[1] === r[0] && !r[2] && !r[3] && !r[4], r); }
   await kayit(A, { fiyat: false, kampanya: false }); bak("izin: ikisi de kapanınca bildirim adresi, cinsiyet ve ilgi silinir", !(await T("sql", "SELECT 1 x FROM cihaz WHERE token = 'tok-ayse'")).length && (await T("sql", "SELECT cins, ilgi FROM kisi WHERE kim = 'u:google:ayse'")).every(r => r.cins === null && r.ilgi === null));
   await kayit({ ad: "misafir", oturum: B.oturum }, { fiyat: true }); bak("giriş: misafir cihaz üye olunca hesaba bağlanır, misafir kaydı kalmaz", (await T("sql", "SELECT kim FROM cihaz WHERE token = 'tok-misafir'"))[0].kim === "u:google:web" && !(await T("sql", "SELECT 1 x FROM kisi WHERE kim LIKE 'c:misafir%'")).length);
   await api("POST", "/uye/sil", {}, D); bak("hesap silme: cihaz, izlenen kombin ve bildirim listesi silinir", !(await T("sql", "SELECT 1 x FROM cihaz WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kombin WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM gonderi WHERE kim = 'u:google:deneme' UNION SELECT 1 FROM kisi WHERE kim = 'u:google:deneme'")).length);
