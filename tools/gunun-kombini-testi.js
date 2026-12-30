@@ -11,10 +11,12 @@ function calis(eski, denet, ek) {
   const r = spawnSync(process.execPath, ["--max-old-space-size=4096", path.join(__dirname, "gunun-kombini.js")], { encoding: "utf8", env: Object.assign({}, process.env, { CIKTI, GK_ESKI: eski ? ESKI : "", GK_DENET: DENET, SAYFA: "", GK_SAAT: "3", GK_DONEM: B + "T00:00:00+03:00", HAVA: "0" }, ek) });
   if (r.status) throw new Error(r.stdout + r.stderr); return Object.assign(oku(CIKTI), { log: r.stdout, deneme: oku(CIKTI.replace(/\.js$/, "-deneme.js")) });
 }
+const dis = k => k.parcalar.some(p => ["mont", "ceket"].includes(p.pc.kategori));
 const satis = (V, c) => ({ gun: B, cins: c, u: V.gunler[B][c].parcalar.map(p => p.u) }), bitir = k => { k.parcalar[0].u += "-tukendi"; return k; };
 const a = calis(null); const y = a.yedek[B] || {};
 bak("yalnız bugünün kombini kurulur, sonraki günler hazırlanmaz", Object.keys(a.gunler).join() === B && !!a.gunler[B].kadin && !!a.gunler[B].erkek, Object.keys(a.gunler));
-bak("görsel uymazsa sırada iki yedek vardır; hepsi sınırın altında ve birbirinden farklı", ["kadin", "erkek"].every(c => (y[c] || []).length === 2 && new Set([a.gunler[B][c], ...y[c]].map(u)).size === 3 && [a.gunler[B][c], ...y[c]].every(k => top(k) <= 5000)), a.log);
+bak("görsel uymazsa sırada iki yedek vardır; hepsi sınırın altında ve birbirinden farklı", ["kadin", "erkek"].every(c => (y[c] || []).length === 2 && new Set([a.gunler[B][c], ...y[c]].map(u)).size === 3 && [a.gunler[B][c], ...y[c]].every(k => top(k) <= 6000)), a.log);
+bak("kışın her kombinde dış giyim vardır (kaban, mont, ceket, blazer)", ![11, 12, 1, 2, 3].includes(+B.slice(5, 7)) || ["kadin", "erkek"].every(c => [a.gunler[B][c], ...y[c]].every(dis)), a.log);
 { const e = kop(a); bitir(e.gunler[B].kadin); e.gunler[B].kadin.mnk = [{ rol: "ust", img: "https://x/1.jpg" }, { rol: "alt", img: "https://x/2.jpg" }]; e.gunler[B].kadin.parcalar[1].f = 9000;
   const b = calis(e, { ok: [satis(e, "kadin")], red: [] }, { GK_SAAT: "14" }), k = b.gunler[B].kadin;
   bak("gün içinde ürünü biten kombin değişmez: biten parça işaretli, ötekilerin fiyatı güncel, mankeni aynı, yedeği yok", u(k) === u(e.gunler[B].kadin) && k.parcalar[0].yok === 1 && !k.parcalar[1].yok && k.parcalar[1].f === a.gunler[B].kadin.parcalar[1].f && k.mnk.length === 2 && !(b.yedek[B] || {}).kadin, k);
@@ -28,4 +30,6 @@ bak("görsel uymazsa sırada iki yedek vardır; hepsi sınırın altında ve bir
 { const dun = kop(a.gunler[B]); dun.kadin.gun = dun.erkek.gun = DUN; bitir(dun.erkek); const E = { at: a.at, kural: a.kural, gunler: { [DUN]: dun } }, b = calis(E, null, { GK_SAAT: "0", GK_DONEM: DUN + "T12:00:00+03:00" });
   bak("gece fiyat güncellemesinden önce bugünün kombini kurulmaz, dünkü durur ve biten parçası işaretlenir", !b.gunler[B].kadin && u(b.gunler[DUN].kadin) === u(a.gunler[B].kadin) && b.gunler[DUN].erkek.parcalar[0].yok === 1, b.log);
   const c = calis(E, null, { GK_SAAT: "6", GK_DONEM: DUN + "T12:00:00+03:00" }); bak("güncelleme gelmediyse kombin en geç 06:00'dan sonraki yayında kurulur", !!c.gunler[B].kadin && !!c.gunler[B].erkek, c.log); }
+if ([11, 12, 1, 2, 3].includes(+B.slice(5, 7))) { const e = kop(a), k = e.gunler[B].kadin; e.kural = 1; k.parcalar = k.parcalar.filter(p => !["mont", "ceket"].includes(p.pc.kategori)); const b = calis(e, { ok: [satis(e, "kadin"), satis(e, "erkek")], red: [] }, { GK_SAAT: "14" });
+  bak("kural değişince ceketsiz kombin görseli hazır olsa da o gün yenilenir, ceketli olan kalır", dis(b.gunler[B].kadin) && u(b.gunler[B].kadin) !== u(k) && u(b.gunler[B].erkek) === u(e.gunler[B].erkek), b.log); }
 const kalan = sonuc.filter(x => !x).length; console.log(kalan ? kalan + " test kaldı" : "hepsi geçti (" + sonuc.length + ")"); fs.rmSync(D, { recursive: true, force: true }); process.exit(kalan ? 1 : 0);
