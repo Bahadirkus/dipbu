@@ -104,6 +104,7 @@ export function mankenIstek(g, aks, aksEnCok, enAz = 2) {   // enAz 1: ürün sa
   const izin = new Set(aks || []), aksSinir = Math.max(0, Math.min(4, aksEnCok === undefined ? 2 : +aksEnCok || 0));
   const urunler = [], gorulen = new Set();
   for (const u of (Array.isArray(g.urunler) ? g.urunler.slice(0, 14) : [])) {
+    if (/^HTTPS:/.test(String(u && u.img || ""))) continue;   // bu türde giydirme kapalı (tools/giydir-yok.js)
     let a; try { a = new URL(asilFoto(String(u && u.img || ""))); } catch (e) { continue; }
     if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
