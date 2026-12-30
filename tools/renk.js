@@ -41,4 +41,14 @@ function renkAdMaske(ad) {
    (modelin siyahı da var diye) yanlış görünür. Bu yüzden önce ürünün adındaki renge bakılır (gösterilen seçenek odur),
    ad renk söylemiyorsa feed'in İLK renk değeri alınır (run.js gösterilen seçeneğin rengini başa yazar). */
 const renkBul = (ham, ad) => renkAdMaske(ad) || renkMaske(String(ham || "").split("|")[0]);
-module.exports = { RENKLER, renkMaske, renkAdMaske, renkBul, PALET: RENKLER.map(r => [r[0], r[1], r[2]]) };
+/* Ürünün adındaki renk, mağazanın öteki iki bilgisiyle çelişiyorsa addan çıkar (30 Aralık 2026): Hatemoğlu pembe-kiremit desenli gömleğe
+   "Beyaz … Gömlek" adını vermiş; renk alanı "Turuncu", adresi "kiremit-…". Renk alanı da adres de renk söylüyor, ad ikisiyle de
+   uyuşmuyorsa addaki renge güvenilmez. Yerine renk yazılmaz (tahmin yok); renk süzgeci mağazanın renk alanına döner. */
+function adRenkTemiz(ad, ham, adres) {
+  const A = renkAdMaske(ad), F = renkMaske(ham); if (!A || !F || A & F) return ad;
+  let yol = String(adres || "").replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0]; try { yol = decodeURIComponent(yol); } catch (e) {}
+  const Y = renkMaske(yol); if (!Y || Y & A) return ad;
+  const l = String(ad).split(/\s+/), kal = l.filter((x, i) => !renkAdMaske(x) && !(/^(acik|koyu|kirik)$/.test(duz(x)) && renkAdMaske(l[i + 1] || ""))).join(" ").replace(/^[\s\-–,/&]+|[\s\-–,/&]+$/g, "");
+  return kal.split(" ").length < 2 ? ad : kal[0].toLocaleUpperCase("tr-TR") + kal.slice(1);
+}
+module.exports = { adRenkTemiz, RENKLER, renkMaske, renkAdMaske, renkBul, PALET: RENKLER.map(r => [r[0], r[1], r[2]]) };
