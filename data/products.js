@@ -11,7 +11,7 @@
 window.PRODUCTS_UPDATED = "2026-12-30";
 window.PRODUCTS_SEEN_AT = "2026-12-30T12:31";   // stok ve fiyatın okunduğu an (İstanbul saati)
 // Mağaza başına son okuma anı: uygulama 14 saatten eski okunmuş mağazanın ürünlerini göstermez
-window.PRODUCT_SEEN = {"gap":"2026-12-30T12:31","columbia":"2026-12-30T12:31","dagi":"2026-12-30T12:31","hatemoglu":"2026-12-30T12:31","hotic":"2026-12-30T12:31","jeanslab":"2026-12-30T12:31","koton":"2026-12-30T12:31","ms":"2026-12-30T12:31","puma":"2026-12-30T12:31","sporthink":"2026-12-30T12:31","sportive":"2026-12-30T12:31","ayakkabidunyasi":"2026-12-30T12:31","colins":"2026-12-30T12:31","saatsaat":"2026-12-30T12:31","konyalisaat":"2026-12-30T12:31","fitmoda":"2026-12-30T12:31","kutahyaporselen":"2026-12-30T12:31","linens":"2026-12-30T12:31","madamecoco":"2026-12-30T12:31","tac":"2026-12-30T12:31","slazenger":"2026-12-30T12:31","flo":"2026-12-30T12:31","pullbear":"2026-12-30T13:05","stradivarius":"2026-12-30T13:05"};
+window.PRODUCT_SEEN = {"gap":"2026-12-30T12:31","columbia":"2026-12-30T12:31","dagi":"2026-12-30T12:31","hatemoglu":"2026-12-30T12:31","hotic":"2026-12-30T12:31","jeanslab":"2026-12-30T12:31","koton":"2026-12-30T12:31","ms":"2026-12-30T12:31","puma":"2026-12-30T12:31","sporthink":"2026-12-30T12:31","sportive":"2026-12-30T12:31","ayakkabidunyasi":"2026-12-30T12:31","colins":"2026-12-30T12:31","saatsaat":"2026-12-30T12:31","konyalisaat":"2026-12-30T12:31","fitmoda":"2026-12-30T12:31","kutahyaporselen":"2026-12-30T12:31","linens":"2026-12-30T12:31","madamecoco":"2026-12-30T12:31","tac":"2026-12-30T12:31","slazenger":"2026-12-30T12:31","flo":"2026-12-30T12:31","pullbear":"2026-12-30T13:45","stradivarius":"2026-12-30T13:45"};
 
 // Toplayıcıyla (tools/collect.js) okunan mağazalar
 window.PRODUCT_COLLECT = {
@@ -11859,6 +11859,8 @@ window.DEALS = [
   { s:"linens", b:"Linens", n:"Gilly Mutfak Önlüğü Naturel", now:959.4, old:1599, p:"evmutfak", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-gilly-mutfak-onlugu-naturel-p-23302", et:1599, img:"1500226247-0-261123101757722.jpg", tk:13, sbt:13, pz:39 },
   { s:"linens", b:"Linens", n:"Charlene Mutfak Eldiveni Mavi", now:599.4, old:999, p:"evmutfak", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-charlene-mutfak-eldiveni-mavi-p-23303", et:999, img:"1500226246-0-261123101757579.jpg", tk:13, sbt:13, pz:39, rk:16 },
   { s:"linens", b:"Linens", n:"Cobie Mutfak Önlüğü Naturel", now:719.4, old:1199, p:"evmutfak", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-cobie-mutfak-onlugu-naturel-p-23305", et:1199, img:"1500226249-0-261123101758036.jpg", tk:13, sbt:13, pz:39 },
+  { s:"linens", b:"Linens", n:"Antik Swan Metal 7,5x4,5x15,5 cm Biblo Gold", now:899.4, old:1499, p:"evdekor", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-antik-swan-metal-75x45x155-cm-biblo-gold-p-23308", et:1499, img:"1500226020-0-261201103436150.jpg", tk:13, sbt:13, pz:39, rk:2048 },
+  { s:"linens", b:"Linens", n:"Antik Swan Metal 7,5x4,5x11 cm Biblo Gold", now:899.4, old:1499, p:"evdekor", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-antik-swan-metal-75x45x11-cm-biblo-gold-p-23309", et:1499, img:"1500226021-0-261201103438306.jpg", tk:13, sbt:13, pz:39, rk:2048 },
   { s:"linens", b:"Linens", n:"Wooden 7,6x7,6x9,7 Cm Diş Fırçalık", now:839.4, old:1399, p:"evbanyo", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-wooden-76x76x97-cm-dis-fircalik-p-23695", et:1399, img:"1500224479-0-261211102456048.jpg", tk:13, sbt:13, pz:39 },
   { s:"linens", b:"Linens", n:"Selina 9,1x91,x15,6 cm Sıvı Sabunluk", now:959.4, old:1599, p:"evbanyo", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-selina-91x91x156-cm-sivi-sabunluk-p-23706", et:1599, img:"1500225707-0-261211102458566.jpg", tk:13, sbt:13, pz:39 },
   { s:"linens", b:"Linens", n:"Blast 15x15x15 cm Vazo Kahve", now:1199.4, old:1999, p:"evdekor", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-blast-15x15x15-cm-vazo-kahve-p-23712", et:1999, img:"1500225775-0-261211133528029.jpg", tk:13, sbt:13, pz:39, rk:64 },
@@ -13892,7 +13894,7 @@ window.DEALS = [
 
 /* Mağaza başına gerçek indirimli ürün sayısı: yalnızca listesi üst sınırla (tools/feed/run.js CAP_STORE, CAP_CAT, CAP_ONAYLI)
    kesilen mağazalar; diğerlerinde DEALS'taki sayı gerçektir. Mağazalar listesindeki "N indirimli" buradan okunur. */
-window.INDIRIMLI = {"dagi":2881,"gap":1490,"jeanslab":3867,"konyalisaat":1062,"ms":1294,"puma":564,"sporthink":5665,"sportive":2441,"saatsaat":2143,"slazenger":2028,"koton":3864,"linens":623,"hotic":2425};
+window.INDIRIMLI = {"dagi":2881,"gap":1490,"jeanslab":3867,"konyalisaat":1062,"ms":1294,"puma":564,"sporthink":5665,"sportive":2441,"saatsaat":2143,"slazenger":2028,"koton":3864,"linens":628,"hotic":2423};
 
 /* Dipbu'daki mağazalar (ürünü olan): sitedeki ve uygulamadaki bütün "N mağaza" sayıları buradan okunur (tek kaynak) */
 window.MAGAZALAR = ["ayakkabidunyasi","colins","columbia","dagi","fitmoda","flo","gap","hatemoglu","hotic","jeanslab","konyalisaat","koton","kutahyaporselen","linens","madamecoco","ms","pullbear","puma","saatsaat","slazenger","sporthink","sportive","stradivarius","tac"];
