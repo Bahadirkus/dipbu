@@ -85,7 +85,7 @@ select{width:100%}
   var B = window.BRANDS || {}, IX = (window.KATINDEX || {}).m, KT = {}; if (IX) Object.keys(IX).forEach(function (s) { Object.keys(IX[s]).forEach(function (k) { KT[k] = 1; }); });
   var MAG = Object.keys(B).filter(function (k) { return !IX || IX[k]; }).sort(function (a, b) { return B[a].name.localeCompare(B[b].name, "tr"); }).map(function (k) { return [k, B[k].name]; });
   var KAT = (window.PRODUCTS || []).filter(function (p) { return !IX || KT[p.k]; }).map(function (p) { return [p.k, p.name]; });
-  var SAYFA = [["/", "Ana sayfa"], ["/dipbu?z=d", "Dip fiyatlar"], ["/dipbu?z=h", "Bu hafta düşenler"], ["/gunun-kombini/kadin", "Günün kombini (kadın)"], ["/gunun-kombini/erkek", "Günün kombini (erkek)"], ["/ai", "Dipbu AI"], ["magaza", "Mağaza sayfası…"], ["kategori", "Kategori sayfası…"], ["baska", "Başka bir Dipbu sayfası…"]];
+  var SAYFA = [["/", "Ana sayfa"], ["/dipbu?d=1", "Dipbu onaylı"], ["/dipbu?z=h", "Bu hafta düşenler"], ["/gunun-kombini/kadin", "Günün kombini (kadın)"], ["/gunun-kombini/erkek", "Günün kombini (erkek)"], ["/ai", "Dipbu AI"], ["magaza", "Mağaza sayfası…"], ["kategori", "Kategori sayfası…"], ["baska", "Başka bir Dipbu sayfası…"]];
   var sec = function (l) { return l.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + "</option>"; }).join(""); };
   $("y").innerHTML = sec(SAYFA);
   function altlar() {
