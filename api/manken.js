@@ -646,7 +646,7 @@ export class Manken extends DurableObject {
    kombininin görseli üretilip gerçek ürünlerle kıyaslanır (gkOlustur). Uymazsa "red" yazılır ve sıradaki yedek (V.yedek) denenir; ilk uyanda durulur. Uyan yedekse ya da
    hepsi uymadıysa "yayin" döner: site yeniden yayınlanır (api/guncelleme.js gkYayinTik), tools/gunun-kombini.js GET /manken/gk.json'dan okuyup uyanı günün kombini yapar ya da
    yenilerini kurar; bir gün için en çok GK_KOMBIN kombin denenir. Onaylanan görsel gün boyu kalır. Kişinin hakkından düşmez. Günde en çok GK_GUNLUK görsel ve butce(). */
-const GK_DENEME = 2, GK_KOMBIN = 8, GK_GUNLUK = 20, GK_HATA = 2, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
+const GK_DENEME = 2, GK_KOMBIN = 12, GK_GUNLUK = 20, GK_HATA = 2, gkDen = env => env.MANKEN.get(env.MANKEN.idFromName("gk-denetim"));
 // Onaylandıktan sonra göz kontrolünde ürüne benzemediği görülen görseller: bir kez kaldırılır (yönetimdeki "Değiştir" ile aynı yol), o gün yedeğe geçilir
 const GK_KALDIR = ["37b5f4e8e946b0164e437250b076fd99", "64e034d485b39d683c7d83abb94bb609"];   // 29 Aralık 2026 kadın: loafer kızıl kahve, kısa paça jean uzun çizildi · 30 Aralık kadın: loaferın zinciri yok, pantolon kısa ve dar çizildi
 export async function gkMankenUret(env, kaynak, kaldir = GK_KALDIR) {
