@@ -21,12 +21,12 @@ window.DIPBU_DRV = function (CFG) {
   /* Rehberli mağaza (Pull&Bear, 30 Aralık 2026): betikle basınca mağaza temiz oturumda sepete eklemeyi iki denemede de reddetti (403); aşılmaz.
      Burada hiçbir düğmeye basılmaz: ürünün sayfası açılır, ekran kullanıcıya bırakılır. Bedeni ve "Ekle"yi o seçer; ekrandaki sonucu okuyup sıradaki ürünü açan
      yer assets/siparis-izle.js DIPBU_REHBER. Bugünkü listeye döndürmek için: data/campaigns.js, mağazaya yeni:true */
-  if (/^(pullbear)$/.test(CFG.store || "") && CFG.items && CFG.items.length) {
+  if (/^(pullbear|stradivarius)$/.test(CFG.store || "") && CFG.items && CFG.items.length) {
     if (window.__dipbuDrvOn === CFG.run + "/" + (CFG.devam || 0)) return; window.__dipbuDrvOn = CFG.run + "/" + (CFG.devam || 0);
     (async function () {
-      var de = function (c) { try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} }, G = null, i, yer = function (u) { try { var x = new URL(u, location.href); return decodeURIComponent(x.pathname).toLowerCase().replace(/\/+$/, "") + "#" + (x.searchParams.get("cS") || ""); } catch (e) { return ""; } };
+      var de = function (c) { try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} }, G = null, i, yer = function (u) { try { var x = new URL(u, location.href); return decodeURIComponent(x.pathname).toLowerCase().replace(/\/+$/, "") + "#" + (x.searchParams.get("cS") || x.searchParams.get("colorId") || ""); } catch (e) { return ""; } };
       try { G = JSON.parse(sessionStorage.getItem("dipbuRehber") || "null"); } catch (e) {}
-      if (!G || G.run !== CFG.run) G = { run: CFG.run, i: 0, dm: CFG.dm || 0, dvm: CFG.dvm ? 1 : 0, it: CFG.items.map(function (x) { return { u: x.u, sz: x.sz || "", n: x.n || "" }; }) };
+      if (!G || G.run !== CFG.run) G = { run: CFG.run, i: 0, dm: CFG.dm || 0, dvm: CFG.dvm ? 1 : 0, lst: CFG.liste ? 1 : 0, it: CFG.items.map(function (x) { return { u: x.u, sz: x.sz || "", n: x.n || "", bir: x.bir ? 1 : 0 }; }) };
       // "Devam et": kullanıcı bu ürünü geçiyor, sıradaki açılır
       if (CFG.devam && G.devam !== CFG.devam) {
         G.devam = CFG.devam; if (!G.it[G.i].ok) G.it[G.i].gec = 1;

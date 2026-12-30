@@ -16,7 +16,7 @@
   { "store": "gap",             "slug": "gap",              "offer": 55899, "duzYokla": true, "renkKodu": "mpn" },
   { "store": "ms",              "slug": "ms",               "offer": 56329, "sepetSayfa": "gece", "haricAdres": "^/ev-(?![a-z0-9-]*valiz)", "tonFoto": true },
   { "store": "saatsaat",        "slug": "saatsaat",         "offer": 4363, "sepetSayfa": "sira", "listeSayfa": ["/media/category_sitemap.xml", "/media/brands_sitemap.xml", "/media/gender_sitemap.xml", "/media/elasticpage_sitemap.xml"], "turler": ["taki", "aksesuar", "canta", "kozmetik"] },
-  { "store": "konyalisaat",     "slug": "konyali-saat",     "offer": 61796, "turler": ["taki", "aksesuar", "canta", "kozmetik"] },
+  { "store": "konyalisaat",     "slug": "konyali-saat",     "offer": 61790, "turler": ["taki", "aksesuar", "canta", "kozmetik"] },
   { "store": "modanisa",        "kapali": "feed'de indirimli fiyat (sale_price) hiç yok; sitede indirime girmiş ürün feed'de eski fiyatla duruyor (Mizalle trençkot feed 3.999,99 / site 2.199,99), siteden kalkmış ürün de var. 17 Aralık 2026.", "slug": "modanisa-tr",      "offer": 580, "tesettur": true,
     "markalar": ["Pierre Cardin", "LumberJack", "U.S. Polo Assn.", "MIZALLE", "Polaris", "Polaris 5 Nokta", "Kinetix", "Reebok", "LOTTO", "Dockers", "Nike"],
     "markaAd": { "LumberJack": "Lumberjack", "MIZALLE": "Mizalle", "LOTTO": "Lotto" } },
