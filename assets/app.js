@@ -2752,13 +2752,17 @@
         (NATIVE ? '<i class="uc-kenar" aria-hidden="true"></i>' : "") +      // sol kenar: dokunuşu 3D sayfa almasın, iPhone'un kenardan geri hareketi çalışsın
         '</div><p class="uc-not">Temsilî görünüm. Renk ve ayrıntılar üründen farklı olabilir.</p></div>',
       after: () => {
-        const f = document.querySelector("#app iframe[data-uc]"), ic = f.parentNode, bitti = () => { clearTimeout(t); const b = ic.querySelector(".uc-bek"); if (b) b.remove(); };
-        const yok = () => { if (!f.isConnected) return; bitti(); ic.innerHTML = yuklenemedi("3D görünüm açılamadı"); }, t = setTimeout(yok, 20000);
-        f.ucYok = yok; if (navigator.onLine === false) return yok(); f.addEventListener("load", bitti);
+        const f = document.querySelector("#app iframe[data-uc]"), ic = f.parentNode, hazir = () => { clearTimeout(t); const b = ic.querySelector(".uc-bek"); if (b) b.remove(); };
+        const yok = () => { if (!f.isConnected) return; clearTimeout(t); ic.innerHTML = yuklenemedi("3D görünüm açılamadı"); }, t = setTimeout(yok, 30000);
+        f.ucYok = yok; f.ucHazir = hazir; if (navigator.onLine === false) yok();
       } };
   }
-  // 3D sayfa modeli açamazsa (telefon desteklemiyor, model yok) "dipbu3d:yok" der: boş ekran yerine açıklama
-  window.addEventListener("message", e => { const f = e.data === "dipbu3d:yok" && document.querySelector("#app iframe[data-uc]"); if (f && e.source === f.contentWindow) f.ucYok(); });
+  /* 3D sayfa model ekrana gelince { kaynak: "dipbu3d", durum: "hazir" }, açamayınca durum: "hata" (ve "dipbu3d:yok") iletir. "hazir" gelene kadar üstünde
+     bizim bekleme yazımız durur: sunucunun hata sayfası (günlük sınır dolunca) ya da boş ekran hiç görünmez. */
+  window.addEventListener("message", e => {
+    const d = e.data, durum = d === "dipbu3d:yok" ? "hata" : d && d.kaynak === "dipbu3d" ? d.durum : "", f = durum && document.querySelector("#app iframe[data-uc]");
+    if (f && e.source === f.contentWindow) { if (durum === "hazir") f.ucHazir(); else if (durum === "hata") f.ucYok(); }
+  });
   if (window.DIPBU_TEST) window.DIPBU_TEST.uc = { md5, urun: u => findsRaw().find(y => y.u === u) };
   function scrItem(id, params) {
     findsRaw(); let x = urunId(id);
