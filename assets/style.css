@@ -2028,8 +2028,9 @@ small,.d-when,.pb .via,.pn,.kb,.tabbar a{letter-spacing:0}
 .lt.on{background:var(--fog);color:var(--ink);font-weight:700}
 .lt:active{transform:none;opacity:.6}
 /* Beş sekme (Home dahil) küçük telefonda da yana kaymadan sığar */
-@media (max-width:379px){.ltabs{gap:0;padding-inline:10px}.lt{padding:0 10px}}
-@media (max-width:339px){.ltabs{padding-inline:8px}.lt{padding:0 8px;font-size:14px}}
+@media (max-width:430px){.ltabs{gap:0}.lt{padding:0 11px}}
+@media (max-width:379px){.ltabs{padding-inline:10px}.lt{padding:0 9px}}
+@media (max-width:339px){.ltabs{padding-inline:8px}.lt{padding:0 7px;font-size:14px}}
 
 /* --- Ürün kartı ve indirim etiketleri: düz, eğik değil --- */
 .pimg{border-radius:14px}
