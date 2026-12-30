@@ -639,7 +639,7 @@
     if (x.sz && x.sz.length && x.sz.some(yerTutucu)) {
       const tek = x.sz.every(v => TEK_EBAT.test(String(v).trim())); x.sz = x.sz.filter(v => !yerTutucu(v));
       // saat, çanta, takı, aksesuarda beden konusu açılmaz; giyim ve ayakkabıda "bedeni mağazada seç" ya da "tek ebat" yazılır
-      if (!x.sz.length) x.szYok = /^(aksesuar|canta|taki|kozmetik|malzeme)$/.test(x.p || "") ? 0 : tek ? 2 : 1;
+      if (!x.sz.length) { x.szYok = /^(aksesuar|canta|taki|kozmetik|malzeme)$/.test(x.p || "") ? 0 : tek ? 2 : 1; if (tek) x.tekB = 1; }   // tekB: mağaza "tek beden" yazdı (rehberli yol)
     } else if ((!x.sz || !x.sz.length) && x.szYok == null && x.p)   // feed hiç beden vermemiş (Hotiç, Jeanslab, Columbia…): aynı açıklama
       x.szYok = /^(aksesuar|canta|taki|kozmetik|malzeme)$/.test(x.p) ? 0 : 1;
     return x;
@@ -1418,7 +1418,7 @@
   // Sepete eklenen katalog ürününün küçük kopyası saklanır: dosya yüklenmemişken de sepette görünsün
   function katNot(x, zorla) {
     if (!x || (!x.kat && !zorla)) return;
-    katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.kat ? x.eff : x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1 };
+    katSnap[x.u] = { s: x.s, b: x.b, n: x.n, now: x.kat ? x.eff : x.now, old: x.old, p: x.p, g: x.g, img: x.img || "", sz: x.sz || [], aff: x.aff || "", seen: x.seen, kat: 1, ...(x.tekB ? { tekB: 1 } : {}) };
     // Favorinin ve sepetin kopyası, bakılıp geçilen ürününkinden sonra silinir: kopyasız favorinin dosyası yeniden aranır
     const ks = Object.keys(katSnap); if (ks.length > 120) { const eski = ks.find(u => u !== x.u && !likes.has(u) && !cart.some(c => c.u === u)); if (eski || ks.length > 400) delete katSnap[eski || ks[0]]; }
     save("ir-katsnap", katSnap);
@@ -3211,6 +3211,7 @@
     madamecoco: "/baskets/basket/", tac: "/sepetim", linens: "/sepetim", fitmoda: "/cart", konyalisaat: "/cart", slazenger: "/sepet",
     flo: "https://checkout.flo.com.tr/basket" };      // sepeti ayrı alt alanda: tam adres yazılır, sürücü durumunu iki alan arasında taşır
   const SEPET_DENENMEDI = Object.keys(BRANDS).filter(s => BRANDS[s].yeni);   // yönetimden yeni eklenen mağaza (campaigns.js "yeni"): sepeti henüz gerçek mağazada denenmedi, ürünler mağazada açılır
+  const SEPET_REHBER = s => !!(BRANDS[s] && BRANDS[s].rehber);   // ürünleri kullanıcı ekler, form doldurulmaz (campaigns.js "rehber"): adres ve kutu izni sorulmaz
   const AUTO = s => NATIVE && !!NP.StoreCart && !!BRANDS[s] && SEPET_DENENMEDI.indexOf(s) < 0;
   // Yalnızca sepeti doldurulan mağazalar: Kütahya'da üyeliksiz yol yok.
   // Taç, Linens, Fitmoda (kod) ve Konyalı Saat (güvenlik doğrulaması) ödemeye götürülür: form dolar, o adımı kullanıcı geçer, "Devam et" sürdürür.
@@ -3454,13 +3455,13 @@
   function cartAuto(s, sadece) {
     const rows = cartRows().filter(r => r.ok && r.x.s === s); if (!rows.length || gecis()) return;
     if (SEPET_YALNIZ[s]) sadece = true;
-    if (!sadece && !addrOk(addr)) {
+    if (!sadece && !SEPET_REHBER(s) && !addrOk(addr)) {
       adresIste(false, '<button class="btn block ghost" data-cart-only="' + esc(s) + '">Yalnızca sepeti doldur</button>');
       return;
     }
-    if (!sadece && kutuSorulsun()) { kutuSor(s); return; }
+    if (!sadece && !SEPET_REHBER(s) && kutuSorulsun()) { kutuSor(s); return; }
     GECIS = Date.now();
-    Promise.all([drvSrc(), izleSrc()]).then(([src, izle]) => cartAutoGo(s, rows, src, !!sadece || !addrOk(addr), izle), () => { GECIS = 0; toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."); });
+    Promise.all([drvSrc(), izleSrc()]).then(([src, izle]) => cartAutoGo(s, rows, src, !!sadece || !SEPET_REHBER(s) && !addrOk(addr), izle), () => { GECIS = 0; toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."); });
   }
   /* Mağazanın zorunlu kutuları için izin, ilk "Ödemeye geç"te bir kez sorulur: yalnız izni boş kalmış eski adreslerde (kutu isteğe bağlıydı,
      görülmüyor, her mağazada ödemeden önce duruluyordu) ya da izin metninin kapsamı değişince. Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
@@ -3483,11 +3484,11 @@
   }
   function siraBasla(sadece) {
     const l = siraMagazalar(); if (!l.length) return;
-    if (!sadece && !addrOk(addr) && l.some(s => !SEPET_YALNIZ[s])) {
+    if (!sadece && !addrOk(addr) && l.some(s => !SEPET_YALNIZ[s] && !SEPET_REHBER(s))) {
       adresIste(true, '<button class="btn block ghost" data-sira-sepet>Yalnızca sepetleri doldur</button>');
       return;
     }
-    if (!sadece && kutuSorulsun() && l.some(s => !SEPET_YALNIZ[s])) { kutuSor(""); return; }
+    if (!sadece && kutuSorulsun() && l.some(s => !SEPET_YALNIZ[s] && !SEPET_REHBER(s))) { kutuSor(""); return; }
     sira = { l: l, i: 0, sadece: !!sadece }; cartAuto(l[0], sira.sadece);
   }
   function siraAlt() {       // mağaza ekranı kapanınca sonuç penceresinin altı
@@ -3515,8 +3516,8 @@
     const onayVar = kutuVar() ? 1 : 0;
     // Misafir formunda açık rıza kutusu olan mağaza: servis formu atlardı, kutu kullanıcıya gösterilsin diye giriş sayfada yapılır (data/campaigns.js rizaForm)
     const rizaForm = (SITE.rizaForm || ["gap", "ms", "sportive", "madamecoco"]).indexOf(s) >= 0 ? 1 : 0;
-    const cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && addrOk(addr) ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n })),
-      addr: !sadece && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
+    const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, items: rows.map(r => ({ u: r.x.u, sz: reh && r.x.tekB && !(r.x.sz || []).length ? "OS" : yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(reh && (r.x.sz || []).length === 1 ? { bir: 1 } : {}) })),
+      addr: !sadece && !reh && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
     const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
@@ -3543,7 +3544,7 @@
       o = { url: base + (SEPET_YOL[s] || "/").replace(/^https:\/\/[^/]+/, ""), checkout: rows[0].x.u, yerinde: 1, cover: Math.min(480, 150 + 20 * Math.max(0, rows.length - 5)), cart: bos, checkoutScript: "", fill: drv };
     }
     // "Devam et" düğmesi (yeni uygulama): kullanıcı girişini, kodunu ya da beden seçimini bitirince sürücü kaldığı yerden sürer
-    if (!sadece && cfg.addr) {
+    if (!sadece && (cfg.addr || reh)) {
       const dv = c => "{" + src + ";window.DIPBU_DRV(" + JSON.stringify(Object.assign({}, c, { devam: "DEVAM_NO" })) + ");}";
       o.resume = aki ? "if (sessionStorage.getItem('dipbuUseDrv')) " + dv(cfg) + " else " + dv(Object.assign({}, cfg, { run: cfg.run + "p", basla: "pay" })) + "0" : dv(cfg) + "0";
     }
