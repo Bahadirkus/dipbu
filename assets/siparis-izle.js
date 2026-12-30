@@ -137,7 +137,7 @@ window.DIPBU_REHBER = function () {
     var hata = hepsi.some(function (e) { return e.tagName === "MODAL-ELEMENT" && e.getAttribute("type") === "error" && gorunur(e); });
     if (hata && !it.hata) { it.hata = 1; yaz(); }
     // Mağaza eklemeyi reddetti: yeniden denenmez, telefonun tarayıcısında açan bağlantı (Sepetim > Mağazada gör) söylenir
-    if (hata || it.hata && !hepsi.some(function (e) { return duz(e.textContent) === "sepete git" && gorunur(e); })) { serit("Mağaza eklemedi. Kapat, sepetinde Mağazada gör'e bas", 1, dugme); return; }
+    if (hata || it.hata && !hepsi.some(function (e) { return duz(e.textContent) === "sepete git" && gorunur(e); })) { serit("Eklenemedi. Mağazada gör ile dene", 1, dugme); return; }
 
     // 3) Mağazanın "Sepete ekle" penceresi: eklenen ürünün adı, rengi, bedeni ve fiyatı
     var sg = hepsi.filter(function (e) { return /^(BUTTON-ELEMENT|BUTTON|A)$/.test(e.tagName) && duz(e.textContent) === "sepete git" && gorunur(e); })[0], p = null;
