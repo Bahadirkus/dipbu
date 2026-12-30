@@ -84,6 +84,7 @@ window.DIPBU_REHBER = function () {
     var bed = function (s) { return String(s || "").toUpperCase().replace(/\s+/g, "").replace(",", ".").replace(/^([2-6])X(?=[SL]$)/, function (m, n) { return "X".repeat(+n); }); };
     // Tek bedenli ürün ("OS", "Tek Beden"): mağazada beden düğmesi olmayabilir, beden aranmaz. Müşteri gerçek bir beden (S, 38) seçtiyse tek beden sayılmaz
     var tek = function (s) { return /^(os|u|std|standart|standard|tek ?(beden|ebat)|osf[amw]|one ?size|1 ?size)$/i.test(String(s || "").trim()); };
+    // "bir": dosyada tek beden var. Pull&Bear çanta ve takıda tek bedeni "M" yazıyor (178 ürün), mağazada beden seçimi çıkmayabilir: beden görünmezse aranmaz, görünürse yine tutmalıdır
     var BEDEN = /^(\d?X{0,3}[SL]|M|\d{2}([.,]\d)?)$/;
     var para = function (s) { var m = String(s || "").match(/^(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{1,2}))?\s*TL$/i); return m ? +(m[1].replace(/\./g, "") + "." + (m[2] || "0")) : 0; };
     var tl = function (v) { return v.toLocaleString("tr-TR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " TL"; };
@@ -160,7 +161,7 @@ window.DIPBU_REHBER = function () {
     var bu = yer(location.href), j = !G.it[G.i].ok && yer(G.it[G.i].u) === bu ? G.i : G.it.findIndex(function (x) { return !x.ok && yer(x.u) === bu; });
     if (j < 0) { var R = window.__dipbuRehberSon; if (R && G.it.some(function (x) { return x.ok && yer(x.u) === bu; })) son1(R); else serit(""); return; }
     if (j !== G.i) { G.i = j; yaz(); }
-    var it = G.it[j], isz = tek(it.sz) ? "" : it.sz, n = G.it.length, sira = n > 1 ? j + 1 + "/" + n + " · " : "", dugme = !G.dvm && G.it.some(function (x, k) { return k !== j && !x.ok && !x.gec; });
+    var it = G.it[j], isz = tek(it.sz) ? "" : it.sz, bsz = !isz && !!it.sz || !!it.bir, n = G.it.length, sira = n > 1 ? j + 1 + "/" + n + " · " : "", dugme = !G.dvm && G.it.some(function (x, k) { return k !== j && !x.ok && !x.gec; });
     var hata = hepsi.some(function (e) { return (e.tagName === "MODAL-ELEMENT" && e.getAttribute("type") === "error" || e.id === "newErrorModal" && e.textContent.trim()) && gorunur(e); });
     if (hata && !it.hata) { it.hata = 1; yaz(); }
     /* Mağazanın beden listesi açıksa: konum sorusu listenin üstünü örtüyordu (Bahadır'ın telefonu, 30 Aralık), liste açıkken yalnız görünüşte gizlenir, soru yanıtlanmaz,
@@ -186,7 +187,7 @@ window.DIPBU_REHBER = function () {
     }
     /* Beden listesini açan düğmeye ("Ekle" / "Beden seç") sayfa başına bir kez, olağan tıklamayla basılır; bedeni müşteri seçer. Yalnız campaigns.js "liste" açıkken ve
        bedenli üründe (bedensizde düğme doğrudan ekler). Çerez penceresi açıkken beklenir; mağaza reddederse yeniden basılmaz */
-    if (G.lst && !bl.length && !it.hata && !window.__dipbuRehberA && BEDEN.test(bed(it.sz)) && !hepsi.some(function (e) { return /^onetrust-banner-sdk$/.test(e.id) && gorunur(e); })) {
+    if (G.lst && !it.bir && !bl.length && !it.hata && !window.__dipbuRehberA && BEDEN.test(bed(it.sz)) && !hepsi.some(function (e) { return /^onetrust-banner-sdk$/.test(e.id) && gorunur(e); })) {
       var ac = hepsi.filter(function (e) { return (STR ? e.matches("#addCartButton button") && duz(e.textContent) === "beden sec" : e.tagName === "BUTTON-ELEMENT" && duz(e.textContent) === "ekle") && e.getClientRects().length && !e.closest("[role=dialog]"); })[0];
       if (ac && (window.__dipbuRehberH = (window.__dipbuRehberH || 0) + 1) > 2) { window.__dipbuRehberA = 1; ((ac.shadowRoot && ac.shadowRoot.querySelector("button")) || ac).click(); }
     }
@@ -218,28 +219,28 @@ window.DIPBU_REHBER = function () {
       var pn = document.querySelector("#CrossSellingModal.visible"), iki = document.querySelector(".DoubleSizeNotice__title"), B = window.__dipbuRehberB;
       if ((pn && gorunur(pn) && /sepete eklendi/.test(duz(pn.textContent)) || iki && gorunur(iki)) && B && B.yer === bu && B.say >= 0 && say1() === B.say + 1) {
         var hs = document.querySelector("h1.product-name"), rn = document.querySelector(".colorReference"), rk = rn && rn.textContent.match(/REF\.?\s*([\d\/]{6,})/i), cr = bu.split("#")[1], fy = document.querySelector(".product-price");
-        if (hs && rk && cr && rk[1].replace(/\D/g, "").slice(-cr.length) === cr && (B.sz || !isz)) {
-          if (uyar(B.sz)) return;
+        if (hs && rk && cr && rk[1].replace(/\D/g, "").slice(-cr.length) === cr && (B.sz || !isz || it.bir)) {
+          if (B.sz && uyar(B.sz)) return;
           eklendi(hs.textContent.trim(), fy ? yazilar(fy).map(para).filter(Boolean)[0] || 0 : 0); return;
         }
       }
-      yonlendir(isz ? isz + " bedenini seç" : tek(it.sz) ? tekSec || "sepete ekle'ye dokun" : "sepete ekle"); return;
+      yonlendir(isz && !(it.bir && !tekSec) ? isz + " bedenini seç" : it.sz ? tekSec || "sepete ekle'ye dokun" : "sepete ekle"); return;
     }
 
     // 3) Mağazanın "Sepete ekle" penceresi: eklenen ürünün adı, rengi, bedeni ve fiyatı
     var sg = git1(), p = null;
-    for (var k = sg, d = 0; k && k !== document.body && d < 25; d++, k = k.parentNode || k.host) { if (k.nodeType !== 1) continue; var q = yazilar(k), b0 = q.findIndex(function (x) { return duz(x) === "sepete ekle"; }); if (b0 >= 0 && (sonra(q, "beden", b0) || !isz && it.sz && q.length > b0 + 3)) { p = q.slice(b0 + 1); break; } }
+    for (var k = sg, d = 0; k && k !== document.body && d < 25; d++, k = k.parentNode || k.host) { if (k.nodeType !== 1) continue; var q = yazilar(k), b0 = q.findIndex(function (x) { return duz(x) === "sepete ekle"; }); if (b0 >= 0 && (sonra(q, "beden", b0) || bsz && q.length > b0 + 3)) { p = q.slice(b0 + 1); break; } }
     if (p) {
       var bit = p.findIndex(function (x) { return /^(simdi satin al|sepete git|bunu begenebilirsin)$/.test(duz(x)); }); if (bit >= 0) p = p.slice(0, bit);
       var h = hepsi.filter(function (e) { return e.tagName === "H1" && gorunur(e) || e.tagName === "H1" && /short-description/.test(e.className); })[0], ad1 = h ? h.textContent.trim() : "", ref = null;
       hepsi.some(function (e) { var m = !e.childElementCount && e.textContent.match(/^\s*Ref\.?\s*(\d{6,})\s*·\s*(.+?)\s*$/); if (m) ref = m; return !!m; });
       var b1 = sonra(p, "beden"), r1 = sonra(p, "renk"), cs = (bu.split("#")[1] || ""), pf = p.map(para).filter(Boolean);
-      var urunTam = !!(ad1 && ref && (b1 && b1.v || !isz && it.sz) && p.some(function (x) { return duz(x) === duz(ad1); }) && (!cs || ref[1].slice(-cs.length) === cs) && (!r1 || duz(r1.v) === duz(ref[2])));
+      var urunTam = !!(ad1 && ref && (b1 && b1.v || bsz) && p.some(function (x) { return duz(x) === duz(ad1); }) && (!cs || ref[1].slice(-cs.length) === cs) && (!r1 || duz(r1.v) === duz(ref[2])));
       if (urunTam && b1 && uyar(b1.v)) return;
       if (urunTam) {
         eklendi(ad1, pf.length ? Math.min.apply(null, pf) : 0); return;
       }
     }
-    yonlendir(isz ? isz + " bedeni seçip sepete ekle" : tek(it.sz) ? tekSec || "ekle'ye dokun" : "bedenini seçip sepete ekle");
+    yonlendir(isz && it.bir ? bl.length ? isz + " bedenini seç" : "ekle'ye dokun" : isz ? isz + " bedeni seçip sepete ekle" : tek(it.sz) ? tekSec || "ekle'ye dokun" : "bedenini seçip sepete ekle");
   } catch (e) {}
 };
