@@ -200,10 +200,26 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     ok("geri: mağaza penceresi sonunda kapanır", !/text="Kapat"/.test(ekranXml()) && /MainActivity/.test(onde()), (gr.match(/ortaklik[^\n]*/g) || []).join(" | "));
     ok("ikinci sayfa takılmış sanılmaz (5 açılış)", !tk, tk + " takılma · sn: " + sn.join(", "));
   });
+  // Gerçek parmak 80-200 ms basılı kalır: soğuk açılışta, klavye açıkken gönder'e basılı dokununca soru gider. Yalnız bu bölüm istenince 10'ar kez
+  await bol("AI basılı dokunuş", async () => {
+    const kutu = "[data-aiform] textarea,[data-aiform] input", gon = "[data-aiform] [type=submit]", cok = /basılı/i.test(process.env.BOLUM || ""), sonuc = {};
+    for (let i = 0; i < (cok ? 25 : 2); i++) {
+      const ms = i % 5 === 4 ? 0 : i % 5 % 2 ? 200 : 120;   // her beşincide aracın faresi (yalnız karşılaştırma, sonucu sayılmaz)
+      adbS("shell", "am", "force-stop", PK); adbS("shell", "am", "force-stop", adbS("shell", "settings", "get", "secure", "default_input_method").trim().split("/")[0] || "yok"); p.kapat(); baslat(); p = await uyg(); await bekle(9000);
+      await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); }
+      await p.js(IZLE + ";window.__iz.length=0;0"); await dokun(p, kutu); await bekle(1000); await p.gonder("Input.insertText", { text: "Erkek için lacivert mont öner" }); await bekle(500);
+      const kl = /mInputShown=true/.test(adbS("shell", "dumpsys", "input_method")); if (ms) await parmak(p, gon, ms); else { await dokun(p, gon); await bekle(1200); }
+      const g = await p.js(`![...document.querySelectorAll(${J(kutu)})].some(e=>e.value)`), o = await p.js("(window.__iz||[]).filter(x=>/ (touchstart|mousedown|click|resize)/.test(x)).map(x=>x.slice(0,40)).join(' | ')");
+      console.log(`    ÖLÇÜM ${i + 1} ${ms ? ms + " ms" : "araç faresi"} · klavye ${kl} · gitti ${g} · ${o}`); const r = sonuc[ms] = sonuc[ms] || [0, 0]; r[1]++; if (g && (kl || !ms)) r[0]++; if (!g) await foto("g-32a-basili-" + (i + 1)); await klavyeKapat();
+    }
+    for (const ms of [120, 200]) ok("AI gönder: " + ms + " ms basılı dokunuşta soru gider", sonuc[ms][0] === sonuc[ms][1], sonuc[ms].join("/")); if (sonuc[0]) console.log("    araç faresi: " + sonuc[0].join("/"));
+  });
   await bol("kesinti", async () => {
     await git("#/?k=kadin", KART); await bekle(1500); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-add]"), 8000); await bekle(1200); if (await say("[data-item-sz]")) await dokun(p, "[data-item-sz]"); await dokun(p, "[data-item-add]"); await bekle(1200);   // internetsiz ödeme için gerçek ürün
     // AI'ya internet yokken sorulur
-    await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } const kutu = "[data-aiform] textarea,[data-aiform] input"; cevrim(false); await bekle(3000); await dokun(p, kutu); await bekle(1000); await p.gonder("Input.insertText", { text: "Erkek için lacivert mont öner" }); await bekle(500); await dokun(p, "[data-aiform] [type=submit]"); await klavyeKapat();
+    await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } const kutu = "[data-aiform] textarea,[data-aiform] input"; cevrim(false); await bekle(3000); await dokun(p, kutu); await bekle(1000); await p.gonder("Input.insertText", { text: "Erkek için lacivert mont öner" }); await bekle(500);
+    // Gönder'e gerçek dokunuş (adb input tap): aracın faresinde basma ile bırakma ayrı gider, arada klavye kapanıp düğme kayınca bırakma boşa düşüyordu (Android 16, 16 denemede 5)
+    await parmak(p, "[data-aiform] [type=submit]"); await bekle(1000); await klavyeKapat();
     const c = await kadar(async () => { const t = await yaz(); return /internet|bağlan|yeniden dene|şu an/i.test(t) || await say("#app [data-pu]") > 0 ? t : null; }, 70000, 1000); await ekran("32-ai-internetsiz"); ok("AI: internet yokken takılmaz, açıklar ya da eldekiyle cevap verir", !!c, (c || await yaz()).slice(-220));
     // Uygulama internetsiz soğuk açılır
     adbS("shell", "am", "force-stop", PK); p.kapat(); baslat(); p = await uyg(); await bekle(9000); await ekran("33-internetsiz-acilis"); const t = await p.js("document.body.innerText.replace(/\\s+/g,' ')"); ok("internetsiz açılış: ürünler ya da açıklama", await say(KART) > 0 || /internet|bağlan|yeniden dene/i.test(t), t.slice(0, 200));
