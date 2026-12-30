@@ -33,7 +33,7 @@ const KINDS = new Set(["giyim", "ayakkabi", "icgiyim", "tesettur", "taki", "spor
 const TYPES = new Set(["indirim", "kupon", "kart", "taksit", "sezon"]);
 const GENS = new Set(["kadin", "erkek", "cocuk"]);
 const CHANNELS = new Set(["online", "magaza", "her_ikisi", "uygulama", "belirsiz"]);
-const urlOk = u => typeof u === "string" && /^https:\/\//.test(u);
+const urlOk = u => typeof u === "string" && /^https:\/\//i.test(u);
 
 // --- mağazalar
 Object.entries(B).forEach(([k, b]) => {

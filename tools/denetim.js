@@ -58,7 +58,7 @@ rows.forEach(r => { if (!GIYIM.has(r.p)) return; if (!r.sz.length) bul("beden-bo
 // 5) fiyat
 rows.forEach(r => { if (!(r.now > 0)) bul("fiyat-sifir", r); if (r.old && r.old <= r.now) bul("eski-fiyat-dusuk", r, r.old + " <= " + r.now); if (r.old && r.now / r.old < 0.1) bul("indirim-90-ustu", r, r.old + " -> " + r.now); if (r.now > 0 && r.now < 10) bul("fiyat-10tl-alti", r, r.now); });
 // 6) görsel
-rows.forEach(r => { if (!r.img) bul("gorsel-yok", r); else if (!/^https:\/\//.test(r.img)) bul("gorsel-https-degil", r, r.img.slice(0, 40)); });
+rows.forEach(r => { if (!r.img) bul("gorsel-yok", r); else if (!/^https:\/\//i.test(r.img)) bul("gorsel-https-degil", r, r.img.slice(0, 40)); });
 // 7) kategori: addan yeniden hesapla (adın kendisi bir şey söylüyorsa ve farklıysa)
 rows.forEach(r => { const c = catOf(r.n); if (c && c !== r.p && !(c === "bot" && r.p === "ayakkabi") && !(c === "ayakkabi" && r.p === "bot")) bul("kategori-celiski:" + r.p + "->" + c, r); });
 // 8) cinsiyet
