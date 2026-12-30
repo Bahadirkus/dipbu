@@ -48,7 +48,10 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   });
   await bol("ürün ve sepet", async () => {
     // Birden çok bedenli ilk ürün
-    await git("#/?k=kadin", KART); await bekle(1500); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-add]"), 8000); await bekle(1200); await ekran("10-urun");
+    await git("#/?k=kadin", KART); await bekle(1500); const L = await p.js("[...document.querySelectorAll('#app .pcard')].slice(0,12).map(c=>(c.matches('a')?c:c.querySelector('a')).getAttribute('href'))"); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-add]"), 8000); await bekle(1200);
+    // Tek bedeni kalan ürün sorulmadan eklenir (düğmede bedeni yazar): beden seçme denemesi birden çok bedenli ilk üründe yapılır
+    for (const h of L.slice(1)) { if (await say("[data-item-sz]") > 1) break; await git(h); await kadar(() => say("[data-item-add]"), 8000); await bekle(1200); }
+    await ekran("10-urun");
     const ad = await p.js("(document.querySelector('#app h1')||{}).innerText||''"), bd = await p.js("[...document.querySelectorAll('[data-item-sz]')].map(e=>e.innerText.trim())"), fiy = para((await yaz()).slice(0, 700));
     if (bd.length) { await dokun(p, "[data-item-add]"); await bekle(900); ok("beden seçmeden sepete eklenmez", !/Sepette/.test(await yaz(".actionbar")), await yaz(".actionbar")); await kap(); await yaziyaDokun("[data-item-sz]", "^" + bd[bd.length - 1].replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "$"); }
     await dokun(p, "[data-item-add]"); await bekle(1200); ok("sepete eklenir", /Sepette/.test(await yaz(".actionbar")), await yaz(".actionbar"));
@@ -68,7 +71,7 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
   await bol("kombin", async () => {
     await git("#/", KART); await dokun(p, "[data-gkac]"); await bekle(3000); await ekran("18-gunun-kombini"); const k = await yaz(), f = para(k), n = await say("#app [data-pu]"); ok("günün kombini açılır", n >= 2, k.slice(0, 180));
     await dokun(p, "[data-gkkaydet]"); await bekle(1000); await kap(); ok("kombin kaydedilir", /Kaydedildi/.test(await yaz()));
-    await dokun(p, "[data-gkduzenle]"); await bekle(3500); await ekran("19-kombin-duzenle"); ok("kombin Dipbu AI'da açılır", await say("[data-ksdeg]") >= 2, (await yaz()).slice(0, 160));
+    await dokun(p, "[data-gkduzenle]"); await kadar(async () => await say("[data-ksdeg]") >= 2, 20000); await bekle(1000); await ekran("19-kombin-duzenle"); ok("kombin Dipbu AI'da açılır", await say("[data-ksdeg]") >= 2, (await yaz()).slice(0, 160));
     const once = await p.js("[...document.querySelectorAll('#app [data-pu]')].map(e=>e.dataset.pu).join()"); await dokun(p, "[data-ksdeg]"); await bekle(3500); await foto("g-20-parca-degistir"); ok("kombinde parça değişir ya da seçenek sunar", await say("#sheet") > 0 || await p.js("[...document.querySelectorAll('#app [data-pu]')].map(e=>e.dataset.pu).join()") !== once); await kap();
   });
   await bol("AI sohbet", async () => {
