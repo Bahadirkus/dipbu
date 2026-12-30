@@ -135,7 +135,9 @@ window.DIPBU_REHBER = function () {
     if (j !== G.i) { G.i = j; yaz(); }
     var it = G.it[j], n = G.it.length, sira = n > 1 ? j + 1 + "/" + n + " · " : "", dugme = !G.dvm && G.it.some(function (x, k) { return k !== j && !x.ok && !x.gec; });
     var hata = hepsi.some(function (e) { return e.tagName === "MODAL-ELEMENT" && e.getAttribute("type") === "error" && gorunur(e); });
-    if (hata) { serit(""); return; }      // mağaza kendi hatasını gösteriyor: üstüne yazılmaz, bir şey denenmez
+    if (hata && !it.hata) { it.hata = 1; yaz(); }
+    // Mağaza eklemeyi reddetti: yeniden denenmez, telefonun tarayıcısında açan bağlantı (Sepetim > Mağazada gör) söylenir
+    if (hata || it.hata && !hepsi.some(function (e) { return duz(e.textContent) === "sepete git" && gorunur(e); })) { serit("Mağaza eklemedi. Kapat, sepetinde Mağazada gör'e bas", 1, dugme); return; }
 
     // 3) Mağazanın "Sepete ekle" penceresi: eklenen ürünün adı, rengi, bedeni ve fiyatı
     var sg = hepsi.filter(function (e) { return /^(BUTTON-ELEMENT|BUTTON|A)$/.test(e.tagName) && duz(e.textContent) === "sepete git" && gorunur(e); })[0], p = null;
@@ -151,7 +153,7 @@ window.DIPBU_REHBER = function () {
         it.ok = 1; it.ad = ad1; it.f = pf.length ? Math.min.apply(null, pf) : 0; yaz(); window.__dipbuRehberSon = 1;
         if (bekleyen() >= 0) { serit("Eklendi, sıradaki açılıyor"); git(1200); return; }
         var ek = G.it.filter(function (x) { return x.ok; }).length, tf = ek === n && G.it.every(function (x) { return x.f; }) ? fark(G.it.reduce(function (a, x) { return a + x.f; }, 0)) : "";
-        serit((ek < n ? ek + "/" + n + " eklendi" : n > 1 ? "Hepsi eklendi" : "Eklendi") + (tf ? "\n" + tf : ""), tf ? 1 : 0); return;
+        serit((ek < n ? ek + "/" + n + " eklendi" : n > 1 ? "Hepsi eklendi" : "Eklendi") + ". Sağ üstteki çantaya dokun" + (tf ? "\n" + tf : ""), tf ? 1 : 0); return;
       }
     }
     serit(sira + (it.sz ? it.sz + " bedeni seçip sepete ekle" : "Bedenini seçip sepete ekle"), 0, dugme);

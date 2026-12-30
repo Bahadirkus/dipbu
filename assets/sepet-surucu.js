@@ -18,7 +18,7 @@ window.DIPBU_DRV = function (CFG) {
   // Uygulama ekranı kullanıcıya açtığında sürücüyü tamamen durdurur (dipbuStop): ondan sonra hiçbir şeye dokunulmaz
   var durdu = function () { try { return !!(window.__dipbuStop || sessionStorage.getItem("dipbuStop")); } catch (e) { return !!window.__dipbuStop; } };
   if (durdu()) return;
-  /* Rehberli mağaza (Pull&Bear, 30 Aralık 2026): mağaza betikle basmayı reddediyor (temiz oturumda sepete ekleme 403), kullanıcının kendi dokunuşunu kabul ediyor.
+  /* Rehberli mağaza (Pull&Bear, 30 Aralık 2026): betikle basınca mağaza temiz oturumda sepete eklemeyi iki denemede de reddetti (403); aşılmaz.
      Burada hiçbir düğmeye basılmaz: ürünün sayfası açılır, ekran kullanıcıya bırakılır. Bedeni ve "Ekle"yi o seçer; ekrandaki sonucu okuyup sıradaki ürünü açan
      yer assets/siparis-izle.js DIPBU_REHBER. Bugünkü listeye döndürmek için: data/campaigns.js, mağazaya yeni:true */
   if (/^(pullbear)$/.test(CFG.store || "") && CFG.items && CFG.items.length) {
