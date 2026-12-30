@@ -11,7 +11,7 @@
 window.PRODUCTS_UPDATED = "2026-12-30";
 window.PRODUCTS_SEEN_AT = "2026-12-30T12:31";   // stok ve fiyatın okunduğu an (İstanbul saati)
 // Mağaza başına son okuma anı: uygulama 14 saatten eski okunmuş mağazanın ürünlerini göstermez
-window.PRODUCT_SEEN = {"gap":"2026-12-30T12:31","columbia":"2026-12-30T12:31","dagi":"2026-12-30T12:31","hatemoglu":"2026-12-30T12:31","hotic":"2026-12-30T12:31","jeanslab":"2026-12-30T12:31","koton":"2026-12-30T12:31","ms":"2026-12-30T12:31","puma":"2026-12-30T12:31","sporthink":"2026-12-30T12:31","sportive":"2026-12-30T12:31","ayakkabidunyasi":"2026-12-30T12:31","colins":"2026-12-30T12:31","saatsaat":"2026-12-30T12:31","konyalisaat":"2026-12-30T12:31","fitmoda":"2026-12-30T12:31","kutahyaporselen":"2026-12-30T12:31","linens":"2026-12-30T12:31","madamecoco":"2026-12-30T12:31","tac":"2026-12-30T12:31","slazenger":"2026-12-30T12:31","flo":"2026-12-30T12:31","pullbear":"2026-12-30T12:31","stradivarius":"2026-12-30T12:31"};
+window.PRODUCT_SEEN = {"gap":"2026-12-30T12:31","columbia":"2026-12-30T12:31","dagi":"2026-12-30T12:31","hatemoglu":"2026-12-30T12:31","hotic":"2026-12-30T12:31","jeanslab":"2026-12-30T12:31","koton":"2026-12-30T12:31","ms":"2026-12-30T12:31","puma":"2026-12-30T12:31","sporthink":"2026-12-30T12:31","sportive":"2026-12-30T12:31","ayakkabidunyasi":"2026-12-30T12:31","colins":"2026-12-30T12:31","saatsaat":"2026-12-30T12:31","konyalisaat":"2026-12-30T12:31","fitmoda":"2026-12-30T12:31","kutahyaporselen":"2026-12-30T12:31","linens":"2026-12-30T12:31","madamecoco":"2026-12-30T12:31","tac":"2026-12-30T12:31","slazenger":"2026-12-30T12:31","flo":"2026-12-30T12:31","pullbear":"2026-12-30T13:05","stradivarius":"2026-12-30T13:05"};
 
 // Toplayıcıyla (tools/collect.js) okunan mağazalar
 window.PRODUCT_COLLECT = {
@@ -11696,6 +11696,7 @@ window.DEALS = [
   { s:"linens", b:"Linens", n:"Frill Tutacak Mürdüm", now:224.5, old:449, p:"evmutfak", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-frill-tutacak-murdum-p-1715", et:449, img:"1500224673-0-260424121611621.jpg", tk:13, sbt:13, pz:45, rk:1024 },
   { s:"linens", b:"Linens", n:"Groff Mutfak Eldiveni Taba", now:274.5, old:549, p:"evmutfak", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-groff-mutfak-eldiveni-taba-p-2338", et:549, img:"1500220562-0-260420141614395.jpg", tk:13, sbt:13, pz:45, rk:64 },
   { s:"linens", b:"Linens", n:"Jackie Tutacak Petrol", now:224.5, old:449, p:"evmutfak", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-jackie-tutacak-petrol-p-3099", et:449, img:"1500224666-0-260428053159779.jpg", tk:13, sbt:13, pz:45, rk:16 },
+  { s:"linens", b:"Linens", n:"Paulıne 18x28 cm Abajur", now:2995, old:5990, p:"evdekor", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-pauline-18x28-cm-abajur-p-3446", et:5990, img:"1500225219-0-260506070049083.jpg", tk:0, pz:45 },
   { s:"linens", b:"Linens", n:"Sparkle Pasta Tabak 21 cm Bronz-Gold", now:249.5, old:499, p:"evsofra", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-sparkle-pasta-tabak-21-cm-bronz-gold-p-20922", et:499, img:"1500225979-0-261225120839556.jpg", tk:13, sbt:13, pz:45, rk:2048 },
   { s:"linens", b:"Linens", n:"Sparkle Kase 16 cm Bronz-Gold", now:249.5, old:499, p:"evsofra", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-sparkle-kase-16-cm-bronz-gold-p-20925", et:499, img:"1500225978-0-261225120838772.jpg", tk:13, sbt:13, pz:45, rk:2048 },
   { s:"linens", b:"Linens", n:"Venue Porselen 240 ml Kupa Siyah", now:299.5, old:599, p:"evsofra", g:[], seen:"2026-12-30", u:"https://www.linens.com.tr/linens-venue-porselen-240-ml-kupa-siyah-p-21027", et:599, img:"1500223974-0-260901074237834.jpg", md:"14eo8y2", rs:2, tk:13, sbt:13, pz:45, rk:1 },
@@ -13891,7 +13892,7 @@ window.DEALS = [
 
 /* Mağaza başına gerçek indirimli ürün sayısı: yalnızca listesi üst sınırla (tools/feed/run.js CAP_STORE, CAP_CAT, CAP_ONAYLI)
    kesilen mağazalar; diğerlerinde DEALS'taki sayı gerçektir. Mağazalar listesindeki "N indirimli" buradan okunur. */
-window.INDIRIMLI = {"dagi":2881,"gap":1490,"jeanslab":3867,"konyalisaat":1062,"ms":1294,"puma":564,"sporthink":5665,"sportive":2442,"saatsaat":2143,"slazenger":2028,"koton":3864,"linens":622,"hotic":2427};
+window.INDIRIMLI = {"dagi":2881,"gap":1490,"jeanslab":3867,"konyalisaat":1062,"ms":1294,"puma":564,"sporthink":5665,"sportive":2441,"saatsaat":2143,"slazenger":2028,"koton":3864,"linens":623,"hotic":2425};
 
 /* Dipbu'daki mağazalar (ürünü olan): sitedeki ve uygulamadaki bütün "N mağaza" sayıları buradan okunur (tek kaynak) */
 window.MAGAZALAR = ["ayakkabidunyasi","colins","columbia","dagi","fitmoda","flo","gap","hatemoglu","hotic","jeanslab","konyalisaat","koton","kutahyaporselen","linens","madamecoco","ms","pullbear","puma","saatsaat","slazenger","sporthink","sportive","stradivarius","tac"];
