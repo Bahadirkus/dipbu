@@ -4237,7 +4237,7 @@
     siparis: { tur: "nesne", yeni: 1, sira: (a, b) => (b.t || 0) - (a.t || 0) || (a.id < b.id ? -1 : 1), al: () => SIP.slice().sort(ES.siparis.sira), ver: v => { SIP = v.filter(o => o && o.id && o.s && Array.isArray(o.l)).slice(0, 200); save("ir-siparis", SIP); } },
     // Kadın, Erkek, Çocuk seçimi: yalnızca girişte hesaptan gelir (UYE.at 0). Sonrasında bu cihazın seçimi geçerlidir, başka cihazdaki sekme değişince buradaki liste değişmez; her dokunuşta yazılmaz
     cins: { tur: "nesne", yeni: 1, al: () => gender === "all" ? [] : [{ id: "k", k: gender, c: cocukCc }], tekle: (l, taban, sunucu) => { const y = ES.cins.al(); return y.length || (UYE && UYE.at) ? y : sunucu || []; },
-      ver: v => { const x = v[0] || {}; gender = GENDER_LABEL[x.k] ? x.k : "all"; save("ir-gender", gender); ccSec(x.c === "kiz" || x.c === "erkek" ? x.c : ""); } },
+      ver: v => { const x = v[0] || {}, g = GENDER_LABEL[x.k] ? x.k : "all"; if (g !== gender) katEv = ""; gender = g; save("ir-gender", gender); ccSec(x.c === "kiz" || x.c === "erkek" ? x.c : ""); } },
     // Bildirim tercihi: fiyat alarmları (f) ve kampanya (k). Yalnız uygulamada ve kişi karar verdiyse yazılır; kapatan girişte kapalı bulur
     bil: { tur: "nesne", yeni: 1, acik: () => !!PUSH, al: () => { const b = pushSt.bek || (pushSt.ok || pushSt.kam || pushSt.kap ? { f: pushSt.ok, k: pushSt.kam } : null); return b ? [{ id: "b", f: b.f ? 1 : 0, k: b.k ? 1 : 0 }] : []; },
       ver: v => { const x = v[0]; if (!x) return; if (x.f || x.k) { pushSt.bek = { f: x.f ? 1 : 0, k: x.k ? 1 : 0 }; save("ir-push", pushSt); bilBek(); } else { bilBekAl({}); bilProfilCiz(); pushSync(); bilKayit(); } } },
@@ -11089,7 +11089,7 @@
       else { FKISI = kisi.id; FD.k = kisi.k; FD.b = [...new Set(kisiBedenler(kisi))]; if ((kisi.m || []).length) FD.m = kisi.m.slice(); }
       fRefresh(); return; }
     if (d.gcc !== undefined) { ccSec(d.gcc); return; }                       // Kız / Erkek de öyle
-    if (d.gtab) { gender = d.gtab; save("ir-gender", gender); ccSec(""); return; }   // bağlantı kendisi açılır; seçim telefonda hatırlanır
+    if (d.gtab) { katEv = ""; gender = d.gtab; save("ir-gender", gender); ccSec(""); return; }   // bağlantı kendisi açılır; seçim telefonda hatırlanır
     if (d.pushOk !== undefined) { pushAllow(); return; }
     if (d.bilAnahtar) { bilAnahtar(d.bilAnahtar); return; }
     if (d.bilOnay !== undefined) { bilOnay(); return; }
@@ -11133,7 +11133,7 @@
       soft(); return;
     }
     if (d.onbGender || d.finish) {
-      if (d.onbGender) { gender = d.onbGender; save("ir-gender", gender); }
+      if (d.onbGender) { katEv = ""; gender = d.onbGender; save("ir-gender", gender); }
       onboarded = true; save("ir-onb", true);
       stack.length = 0; goReplace("#/");
       return;
@@ -11202,7 +11202,7 @@
   document.addEventListener("change", e => {
     if (e.target && e.target.dataset && e.target.dataset.tumsec && SECL && SECL.tum) { SECL.tum.o[e.target.dataset.tumsec] = e.target.value; e.target.parentNode.classList.toggle("on", !!e.target.value); secTumCiz(true); return; }
     const t = e.target;
-    if (t.matches("[data-gender-select]")) { gender = t.value; save("ir-gender", gender); soft(); basaTut(); }
+    if (t.matches("[data-gender-select]")) { katEv = ""; gender = t.value; save("ir-gender", gender); soft(); basaTut(); }
 
     // Kimin için: seçim değişince yaş ve beden süzgeçleri sıfırlanır (çocuk bedeni kadın listesinde anlamsızdır)
     if (t.matches("[data-fwho]")) {
