@@ -1320,6 +1320,7 @@ window.DIPBU_DRV = function (CFG) {
   // Posta kodu isteğe bağlıdır. Boşsa ve kullanıcı açık adresine il ya da ilçesiyle yan yana yazdıysa ("34710 Kadıköy/İstanbul") oradan alınır; iki ayrı kod varsa alınmaz
   if (a && !a.pk) { var pkl = [], pt = " " + fold(a.adres).replace(/[^a-z0-9]+/g, " ") + " ", yan = [a.il, a.ilce].filter(Boolean).map(function (x) { return fold(x).replace(/[^a-z0-9]+/g, " "); }).join("|");
     if (yan) pt.replace(new RegExp(" (\\d{5})(?= (?:" + yan + ") )| (?:" + yan + ") (\\d{5})(?= )", "g"), function (h, x, y) { if (pkl.indexOf(x || y) < 0) pkl.push(x || y); }); if (pkl.length === 1) a.pk = pkl[0]; }
+  if (a && !a.pk && /^\d{5}$/.test(a.pkm || "")) a.pk = a.pkm;      // seçilen mahallenin kodu (app.js pkAl)
   /* Adres satırı: kullanıcı mahalle, ilçe ve ili adresin içine de yazdıysa tekrar etmez. Baştaki "X Mah." ile sondaki "İlçe / İl" ayıklanır;
      cadde adının içindeki ("Ankara Caddesi") ellenmez. Metin hiçbir zaman kesilmez: bina ve daire numarası kaybolmasın */
   function adresSade(x) {
