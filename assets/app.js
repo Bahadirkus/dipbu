@@ -10420,7 +10420,7 @@
 
   /* ================= Yönlendirme, geri tuşu, kaydırma konumu ================= */
   const stack = [routeNow()];
-  const scrollPos = {}, YER = {};      // kaydırma yeri: adrese göre ve geçmiş kaydına göre (aynı sayfa geçmişte iki kez olabilir)
+  const scrollPos = {}, YER = {}, SATIR = {}, SATIR_NO = {};      // kaydırma yeri: adrese göre ve geçmiş kaydına göre (aynı sayfa geçmişte iki kez olabilir)
   let current = routeNow();
   /* Her geçmiş kaydının kendi numarası var (history.state.n); yigNo, stack ile aynı sırada durur. Geri gelindiği adresten değil numaradan anlaşılır:
      adrese bakınca Dipbu → Sepet → Dipbu (alt menü) geri sanılıyor, sonraki geride sayfa baştan açılıyor, eski bir sayfanın yeri de karışıyordu. */
@@ -10551,6 +10551,7 @@
     const x = e.scrollLeft, c = x > 0 && [...e.children].find(c => kayanSol(e, c) + c.offsetWidth > x);
     return { ad: kayanAd(e), x, n: e.children.length, og: c ? ogeAd(c) : "", fark: c ? kayanSol(e, c) - x : 0 };
   }
+  const kayanlar = () => [...document.querySelectorAll("#app " + (KAYAN + ", " + KAYAN2).split(", ").join(", #app "))].filter(e => e.scrollLeft > 0 || e.matches(KAYAN)).map(kayanAl);
   function kayanKoy(e, k) {
     const c = k.og && !e.classList.contains("cgal") && [...e.children].find(c => ogeAd(c) === k.og);
     e.scrollLeft = c ? kayanSol(e, c) - k.fark : k.x;
@@ -10559,7 +10560,7 @@
   function renderHam(opts) {
     refresh();
     // yana kayan satırlar (süzgeç çubuğu, alt türler, kategori kısa yolları…) aynı ekranda yenilenince yerinde kalır
-    const cipYer = opts && opts.keepChips ? [...document.querySelectorAll("#app " + (KAYAN + ", " + KAYAN2).split(", ").join(", #app "))].filter(e => e.scrollLeft > 0 || e.matches(KAYAN)).map(kayanAl) : null;
+    const cipYer = opts && opts.satir || (opts && opts.keepChips ? kayanlar() : null);
     KAY.el = null; KAY.parmak = false;
     const seritYer = [...document.querySelectorAll("#app [data-serit]")].map(e => [e.dataset.serit, e.scrollLeft]),
       odemeAcik = [...document.querySelectorAll("#app [data-odeme][open]")].map(e => e.dataset.odeme);      // sepette fiyat tazelenince kaydırılan ürün yerinde, açılan döküm açık kalır
@@ -10707,13 +10708,14 @@
     renkGecis = false;
     const ayniEkran = yol(h) === yol(current) && !baskaUrun;
     scrollPos[current] = window.scrollY; if (yigNo[son]) YER[yigNo[son]] = window.scrollY;
+    SATIR[current] = kayanlar(); if (yigNo[son]) SATIR_NO[yigNo[son]] = SATIR[current];      // geri gelince kategori, süzgeç ve öbür yana kayan satırlar da bırakıldığı yerde
     const onceki = current;
     if ((onceki.indexOf("#/ai") === 0) !== (h.indexOf("#/ai") === 0)) aiGorul();   // yarım saat AI sayfasından çıkınca başlar
     let back = false, onceki2 = false;      // onceki2: bir önceki sayfaya bağlantıyla dönüldü (alt menü); yeni kayıttır ama yeri korunur
     if (yerine) { yerine = false; stack[Math.max(0, stack.length - 1)] = h; }   // goReplace: geçmişe kayıt eklenmedi, yığına da eklenmez
     else if (geriMi) { stack.length = yigNo.length = yer + 1; stack[yer] = h; back = true; }
     else { if (pen) pencereSakla(pen, onceki); if (PG.yerinde) PG.yerinde = false; else geriGor("geri", onceki); onceki2 = son > 0 && stack[son - 1] === h; stack.push(h); yigNo[stack.length - 1] = 0; }
-    if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); yigNo.splice(0, n).forEach(k => { delete YER[k]; }); PG.sakli.forEach(s => { s.y -= n; }); }
+    if (stack.length > 60) { const n = stack.length - 60; stack.splice(0, n); yigNo.splice(0, n).forEach(k => { delete YER[k]; delete SATIR_NO[k]; }); PG.sakli.forEach(s => { s.y -= n; }); }
     current = h;
     /* Aynı sayfada süzgeç, sıralama ya da Kadın/Erkek değişti (yalnızca "daha fazla göster" ya da ürünün rengi değil): ekranın en üstüne çıkılır,
        geri tuşuyla süzgeç değişince de (arama açılıp kapanınca geri eski yere döner). Yoksa yeni sonuçlar eski kaydırma konumunda, ekranın ortasında açılıyordu */
@@ -10724,7 +10726,8 @@
     aiGeri = false;
     const katGecis = KAT_SAYFA.test(h) && KAT_SAYFA.test(onceki);      // kategoriden, markadan başka kategoriye: bir önceki sayfa olsa da baştan açılır
     const eskiYer = back && YER[no] != null ? YER[no] : back || onceki2 && !katGecis && !sekmeGecis || (yerinde && h === "#/ai") ? scrollPos[h] : null;
-    render({ scroll: suzgecDegisti ? 0 : eskiYer != null && (back || !ayniEkran) ? eskiYer : ayniEkran ? window.scrollY : 0, keepChips: ayniEkran, geri: back });
+    const satir = eskiYer != null && !ayniEkran ? back && SATIR_NO[no] || SATIR[h] : null;
+    render({ satir, scroll: suzgecDegisti ? 0 : eskiYer != null && (back || !ayniEkran) ? eskiYer : ayniEkran ? window.scrollY : 0, keepChips: ayniEkran, geri: back });
     if (back) { pencereDon(h); if (NATIVE && NP.DipbuGeri) requestAnimationFrame(() => requestAnimationFrame(() => { try { window.webkit.messageHandlers.dipbuGeri.postMessage({ y: "hazir" }); } catch (e) {} })); }   // geri gelinen sayfa çizildi
     if (suzgecDegisti) basaTut(scrollPos[onceki]);
   }

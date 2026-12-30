@@ -290,6 +290,11 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     bak("parmak satırdayken ekran yenilenmez, bırakınca yenilenir", el === true && son === false, [el, son]);
     await p.evaluate(() => window.scrollTo(0, 2500)); await t.w(300); const a = await yer("#app .mkat"); await p.evaluate(() => [...document.querySelectorAll("#app .mkat .ac")][4].click()); await t.w(1200);
     const b = await yer("#app .mkat"), y = await p.evaluate(() => window.scrollY); bak("mağazada kategori seçince sayfa en başa çıkar, kategori satırı yerinde kalır", y === 0 && !!b && b.x > 100, [a, b, y]);
+    // Üründen geri dönünce (sayfanın yeri gibi) satırlar da yerinde; mağaza yeniden açılınca baştan
+    const kotu2 = []; for (const [h, s] of [["/marka/koton", ".mkat"], ["/marka/koton", ".lbar"], ["/urun/ayakkabi?k=kadin", ".falt"], ["/", ".kbub"]]) {
+      await t.git("/hakkinda"); await t.git(h); await p.waitForSelector("#pres .pcard, #app .pcard"); await t.w(700); const s0 = await yer("#app " + s); await kay("#app " + s, 220); const a = await yer("#app " + s);
+      await p.evaluate(() => document.querySelector("#app .pcard").click()); await p.waitForSelector("#app .it-sep"); await t.w(500); await p.goBack(); await p.waitForSelector("#app " + s); await t.w(600); const b = await yer("#app " + s); if (!ayni(a, b) || s0.x) kotu2.push([h, s, s0, a, b]); }
+    bak("üründen geri dönünce yana kaydırılan satır yerinde, sayfa yeni açılınca baştan", !kotu2.length, kotu2);
     bak("yana kayan satırlarda JS hatası yok", !t.hata.length, t.hata); await t.c.close();
   });
 
