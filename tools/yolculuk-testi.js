@@ -201,6 +201,7 @@ let gecen = 0; const kalan = [], bak = (ad, tamam, ek) => { if (tamam) gecen++; 
     for (const y of ["/?k=kadin", "/?k=kadin&q=siyah%20bot", "/urun/ayakkabi?k=kadin", "/urun/elbise", "/marka/koton?k=kadin", "/indirim/nike", "/ev", "/markalar", "/kategoriler"]) {
       if (site && !/^\/(\?k=kadin$|urun\/ayak|marka\/|markalar)/.test(y)) continue;   // sitede bir örnek yeter, uygulamada hepsi
       await git(y); const kotu = []; let geri = 0, n = 0;
+      if (await p.evaluate(() => { const on = document.querySelector(".ltabs .on"), k = [...document.querySelectorAll(".ltabs a, .ltabs button")].find(a => /Kadın/.test(a.textContent)); if (!on || !k || !/Erkek/.test(on.textContent)) return false; k.click(); return true; })) { await t.w(600); await t.hazir(); await git(y); }   // önceki sayfadan Erkek hatırlanıyorsa "Erkek sekmesi" bir şey değiştirmez, boşuna kalır
       for (const k in YOL) {
         await p.evaluate(() => window.scrollTo(0, 3000)); await t.w(250); const once = await p.evaluate(() => [Math.round(scrollY), location.href, (document.querySelector(".ltabs .on") || {}).textContent]); if (once[0] < 300) { await git(y); continue; }
         if (!await YOL[k]()) { await t.kapat(); await t.w(300); continue; }
