@@ -1,0 +1,212 @@
+[
+ {
+  "id": "a0",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-08/28/102708425_f2.jpg",
+    "ad": "Kadın Kahverengi Loafer IMAJ-CM.Z 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a2",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-08/28/102708287_f2.jpg",
+    "ad": "Kadın Siyah Loafer ANTARES.Z 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a3",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-07/01/102709223_f2.jpg",
+    "ad": "Kadın Siyah Loafer IMAJ-CM.RZ 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a5",
+  "cins": "erkek",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://www.slazenger.com.tr/identy-erkek-sneaker-ayakkabi-siyah-/-siyah-319780-18-B.jpg",
+    "ad": "IDENTY IN Erkek Siyah / Siyah Günlük Spor Ayakkabısı",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a8",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/25-04/03/102039627_f2.jpg",
+    "ad": "Kadın Siyah Loafer 167059.Z5PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a10",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH275880A100-2-250411080421186.jpg",
+    "ad": "Kadın Deri Siyah Loafer",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a12",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-10/14/102708460_f2.jpg",
+    "ad": "Kadın Kahverengi Loafer ESMA-CM.Z 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a15",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-05/19/102708411_f2.jpg",
+    "ad": "Kadın Kahverengi Loafer 165058N.Z 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a16",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-05/19/102708410_f2.jpg",
+    "ad": "Kadın Siyah Loafer 165058N.Z 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a17",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH283300A340-2-250505133903035.jpg",
+    "ad": "Kadın Deri Vizon Loafer",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a18",
+  "cins": "erkek",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-11/05/102716897_f2.jpg",
+    "ad": "Erkek Kahverengi Chelsea Bot TEBA 6PR",
+    "k": "bot",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a19",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-06/16/102708397_f2.jpg",
+    "ad": "Kadın Siyah Loafer 166552.Z 6PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a21",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-05/19/102039623_f2.jpg",
+    "ad": "Kadın Siyah Loafer 167057.Z5PR",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a22",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://img-phantomhotic.sm.mncdn.com/img/assets/base/originals/01AYH308930A100-2-250529072921240.jpg",
+    "ad": "Kadın Deri Siyah Esnek Tabanlı Günlük Loafer",
+    "k": "ayakkabi",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "a24",
+  "cins": "kadin",
+  "tohum": 700,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://floimages.mncdn.com/media/catalog/product/26-08/28/102716219_f2.jpg",
+    "ad": "Kadın Siyah Topuklu Bot MONRI-CM.Z 6PR",
+    "k": "bot",
+    "rol": "ayak"
+   }
+  ]
+ }
+]

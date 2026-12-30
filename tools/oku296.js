@@ -1,0 +1,6 @@
+// Yalnız okur: ekranda görünen yazıları ve düğmeleri (gölge ağaçları dahil) yazar. Hiçbir düğmeye basmaz, istek göndermez.
+(function () { var o = [location.href]; (function gez(k, d) { [].forEach.call(k.childNodes, function (n) {
+  if (n.nodeType === 3) { var t = n.data.replace(/\s+/g, " ").trim(); if (t) o.push(" ".repeat(d) + "\"" + t.slice(0, 120) + "\""); return; }
+  if (n.nodeType !== 1 || /^(script|style|svg|noscript|template)$/i.test(n.tagName) || n.id === "dipbu-serit") return; var c = getComputedStyle(n); if (c.display === "none" || c.visibility === "hidden") return;
+  if (/^(button|a|h1|h2|dialog|input|select|form)$/i.test(n.tagName) || /-/.test(n.tagName) || n.id || n.getAttribute("role")) o.push(" ".repeat(d) + "<" + n.tagName.toLowerCase() + (n.id ? " #" + n.id : "") + (n.getAttribute("class") ? " ." + n.getAttribute("class").slice(0, 60) : "") + (n.getAttribute("role") ? " role=" + n.getAttribute("role") : "") + (n.getAttribute("aria-label") ? " etiket=" + n.getAttribute("aria-label").slice(0, 80) : "") + (n.shadowRoot ? " GÖLGE" : "") + ">");
+  if (n.shadowRoot) gez(n.shadowRoot, Math.min(d + 1, 30)); gez(n, Math.min(d + 1, 30)); }); })(document.body, 0); return o.join("\n"); })();
