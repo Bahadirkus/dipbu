@@ -4435,12 +4435,12 @@
   /* Sayfa başa alınır ve 0,7 sn orada tutulur. Eski yere dönüşü asıl önleyen kaydirmaBizde; bu, geç gelen
      bir kaydırmaya karşı yedektir. Parmak, tekerlek ya da yeni sayfa hemen bırakır.
      eski: süzgeçten önceki yer. Android'de "Uygula"dan hemen sonra parmak değerse sayfa bazen eski yerine geri atlıyordu: parmak
-     değdikten sonra da 1,5 sn bakılır, sayfa bir anda eski yerine atlarsa başa alınır. Parmakla kaydırmaya karışılmaz. */
+     değdikten sonra da yarım saniye bakılır, sayfa bir anda eski yerine atlarsa başa alınır. Parmakla kaydırmaya karışılmaz. */
   let basaBirak = () => {};
   function basaTut(eski) {
     basaBirak(); let s = 0, z = 0, son = 0, parmak = false;
     const basa = () => { const y = window.scrollY; if (!parmak) { if (y > 1) window.scrollTo(0, 0); } else if (y - son > 300 && Math.abs(y - eski) < 300) window.scrollTo(0, 0); else son = y; };
-    const dokun = () => { if (!(eski > 600)) return basaBirak(); if (!parmak) { parmak = true; clearTimeout(s); s = setTimeout(basaBirak, 1500); } }, E = ["touchstart", "pointerdown", "wheel", "keydown"];
+    const dokun = () => { if (!(eski > 600)) return basaBirak(); if (!parmak) { parmak = true; clearTimeout(s); s = setTimeout(basaBirak, 550); } }, E = ["touchstart", "pointerdown", "wheel", "keydown"];
     basaBirak = () => { clearTimeout(s); clearInterval(z); window.removeEventListener("scroll", basa); E.forEach(e => window.removeEventListener(e, dokun)); basaBirak = () => {}; };
     window.addEventListener("scroll", basa); E.forEach(e => window.addEventListener(e, dokun, { passive: true })); s = setTimeout(basaBirak, 700); z = setInterval(basa, 50); basa();
   }
