@@ -189,6 +189,16 @@ console.log(`Bugün: ${today} · ${Object.keys(B).length} mağaza · ${W.CAMPAIG
   console.log(`${D.length} ürün (${fresh} güncel) · ${Object.keys(per).length} mağaza`);
 })();
 
+/* Ortaklık numarası: mağaza bağlantısı (campaigns.js AFF_OFFERS), feed listesi (stores.json) ve ürün bağlantıları aynı kampanyayı kullanır; ayrılırsa satışın komisyonu yazılmayabilir.
+   Konyalı Saat'te 61796 yazılmıştı, ağ 61790'ı doğruladı (30 Aralık 2026). Ağ feed'de numarayı değiştirirse günlük yayın durmaz, uyarı yazılır. */
+{
+  const A = W.AFF_OFFERS || {}, S = require("./feed/stores.json"), no = u => (/[?&]offer_id=(\d+)/.exec(u || "") || /[?&()]p[(=](\d+)/.exec(u || "") || [])[1];
+  S.forEach(x => { if (A[x.store] !== x.offer) err(`${x.store}: ortaklık numarası campaigns.js'te ${A[x.store]}, stores.json'da ${x.offer}`); });
+  Object.keys(A).forEach(k => { if (B[k] && +no(B[k].aff) !== A[k]) err(`${k}: mağaza bağlantısında ortaklık numarası ${A[k]} değil`); });
+  if (Object.values(A).concat(S.map(x => x.offer)).includes(61796)) err("61796 Konyalı Saat'in eski ortaklık numarası, 61790 kullanılır");
+  const fark = {}; (W.DEALS || []).forEach(x => { const n = +no(x.aff); if (n !== A[x.s]) fark[x.s] = (fark[x.s] || 0) + 1; });
+  Object.keys(fark).forEach(k => warn(`${k}: ${fark[k]} ürünün bağlantısındaki ortaklık numarası mağazanınkinden (${A[k]}) farklı`));
+}
 finish();
 
 function finish() {
