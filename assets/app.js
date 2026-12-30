@@ -4403,7 +4403,7 @@
     BIL = { at: 0, okundu: 0, ac: [], l: [] }; bilSorgu = null; BIL_ZIYARET = null;
     [itemSz, GK_MNK].forEach(o => Object.keys(o).forEach(k => { delete o[k]; }));
     [RECO, FMEMO].forEach(m => m.clear()); RECO_BAS = {}; DECK = { k: "", l: [] }; GAL = GAL_SEC = null; galSilSor.l = null; KAPAK_YOK.clear();
-    favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); userPerks = new Set(); cart = []; SIP = []; SIPB = {}; SIPA = null; recent = []; gender = "all"; cocukCc = ""; onboarded = true; save("ir-onb", true); seen = null;
+    favs = new Set(); saved = new Set(); watch = new Set(); likes = new Set(); swiped = new Set(); userPerks = new Set(); cart = []; SIP = []; SIPB = {}; SIPA = null; recent = []; gender = "all"; katEv = ""; cocukCc = ""; onboarded = true; save("ir-onb", true); seen = null;
     ADR = null; adrSecili = ""; addr = null; ADRES.t = null; EP.e = ""; AI = aiBos(); trackSeen();
     // Bildirim: izinler kapanır, konulardan çıkılır, sunucudaki kayıt silinir. İnternet yoksa t ve g durur, sonraki açılışta tamamlanır
     // Bildirim ekranı daha önce gösterildiyse çıkıştan sonra yeniden çıkmaz: tercih hesapta durur, girince döner
@@ -8708,7 +8708,9 @@
   /* ===== Kategoriler sekmesi =====
      Kimin için sekmeleri ve kategori satırları (fotoğraf, ad). Satıra dokununca kategorinin bütün ürünleri açılır;
      orada Tür (Sneaker, Topuklu…), Beden, Marka… ile daraltılır. Sayı yazılmaz: kategorinin sayısı açılan listede kesin yazar. */
-  const kimSekmeGlobal = () => '<nav class="ltabs" aria-label="Kimin için">' + WHO.map(w => '<button class="lt' + (gender === w[0] ? " on" : "") + '" data-set-gender="' + w[0] + '" aria-pressed="' + (gender === w[0]) + '">' + w[1] + "</button>").join("") + "</nav>";
+  let katEv = "";   // Kategoriler'de Home seçiliyken o anki cinsiyet: cinsiyet tercihi değişmez, başka yerde Kadın/Erkek seçilince Home kendiliğinden kalkar
+  const kimSekmeGlobal = ev => { const home = ev && katEv === gender; return '<nav class="ltabs" aria-label="' + (ev ? "Bölüm" : "Kimin için") + '">' + WHO.map(w => { const on = !home && gender === w[0]; return '<button class="lt' + (on ? " on" : "") + '" data-set-gender="' + w[0] + '" aria-pressed="' + on + '">' + w[1] + "</button>"; }).join("") +
+    (ev ? '<button class="lt lt-ev' + (home ? " on" : "") + '" data-set-ev aria-pressed="' + home + '">Home</button>' : "") + "</nav>"; };
   /* Kategori karoları: her kategorinin kendi fotoğrafı (assets/kat/, aynı ışık ve zemin dilinde, yazısız ve logosuz;
      ürün fotoğrafı değil). Mobilde iki sütunlu dönüşümlü düzen (uzun karo bir solda bir sağda), geniş ekranda dört sütun. */
   const KAT_GORSEL = new Set(["mont", "triko", "sweat", "tisort", "gomlek", "bluz", "pantolon", "elbise", "ceket", "takim", "altust", "tesettur", "ayakkabi", "bot", "canta", "icgiyim", "corap", "pijama", "spor", "malzeme", "taki", "aksesuar", "kozmetik", "evyatak", "evbanyo", "evsofra", "evmutfak", "evtekstil", "evdekor"]);
@@ -8717,9 +8719,9 @@
   const KAT_ODAK = {mont:"30% 52%",triko:"57% 58%",sweat:"60% 55%",tisort:"54% 48%",gomlek:"52% 45%",bluz:"55% 45%",pantolon:"68% 42%",elbise:"41% 0%",ceket:"50% 47%",takim:"56% 50%",altust:"56% 55%",tesettur:"62% 52%",ayakkabi:"62% 58%",bot:"55% 55%",canta:"68% 50%",icgiyim:"62% 48%",corap:"55% 62%",pijama:"58% 58%",spor:"55% 60%",malzeme:"62% 58%",taki:"50% 57%",aksesuar:"47% 52%",kozmetik:"47% 60%",evyatak:"58% 55%",evbanyo:"58% 60%",evsofra:"62% 62%",evmutfak:"62% 60%",evtekstil:"62% 58%",evdekor:"64% 58%"};
   function katKarolar(keys) {
     return '<div class="kt-izgara">' + keys.map((k, i) => {
-      const c = i % 6, sinif = c === 0 ? " uzun" : c === 3 ? " uzun sag" : c === 4 || c === 5 ? " sol" : "", home = k === "ev", kg = home ? "evdekor" : k, g = katGorsel(kg);   // "ev": bütün ev ürünlerine giden Home karosu
-      return '<a class="kt' + sinif + '" href="' + (home ? "#/ev" : "#/urun/" + k) + '">' + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async"' + (KAT_ODAK[kg] ? ' style="object-position:' + KAT_ODAK[kg] + '"' : "") + ">" : "") +
-        '<span class="kt-ust"><span class="kt-ad"' + (k === "sweat" || home ? ' lang="en"' : "") + ">" + esc(home ? "Home" : PMAP[k].name) + '</span><span class="kt-ok" aria-hidden="true">' + I.ok + "</span></span></a>";
+      const c = i % 6, sinif = c === 0 ? " uzun" : c === 3 ? " uzun sag" : c === 4 || c === 5 ? " sol" : "", g = katGorsel(k);
+      return '<a class="kt' + sinif + '" href="#/urun/' + k + '">' + (g ? '<img src="' + g + '" alt="" loading="lazy" decoding="async"' + (KAT_ODAK[k] ? ' style="object-position:' + KAT_ODAK[k] + '"' : "") + ">" : "") +
+        '<span class="kt-ust"><span class="kt-ad"' + (k === "sweat" ? ' lang="en"' : "") + ">" + esc(PMAP[k].name) + '</span><span class="kt-ok" aria-hidden="true">' + I.ok + "</span></span></a>";
     }).join("") + "</div>";
   }
   function scrCategories() {
@@ -8730,14 +8732,13 @@
     const kat = {}; Object.values(katIndex().m || {}).forEach(o => Object.keys(o).forEach(k => { if (PMAP[k]) kat[k] = (kat[k] || 0) + o[k]; }));
     const keys = Object.keys(Object.assign({}, gender === "all" ? kat : {}, say)).filter(k => PMAP[k] && !EVK.has(k)).sort((a, b) => (say[b] || 0) - (say[a] || 0) || (kat[b] || 0) - (kat[a] || 0));
     const foto = u => u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
-    // Dipbu Home: ev kategorileri ayrı bölümde (cinsiyetten bağımsız)
-    const KI = katIndex().ki || {}, evKeys = [...EVK].filter(k => kat[k] > 0);
-    if (evKeys.length && keys.length) keys.splice(4, 0, "ev");   // ilk ekranda görünsün: ayrıntılı ev bölümü sayfanın sonunda kalıyor (Bahadır, 30 Aralık: "kategoriler sayfasında home yok")
-    const evBolum = evKeys.length ? '<section class="section kt-bolum"><div class="kt-bas"><h2>Dipbu Home</h2><a class="kt-hep" href="#/ev">Bütün ev ürünleri' + I.chev + "</a></div>" + katKarolar(evKeys) + "</section>" : "";
-    return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("kat") + kimSekmeGlobal() +
+    // Dipbu Home: Kadın, Erkek, Çocuk gibi ayrı bir sekme (Bahadır, 30 Aralık); ev kategorileri yalnız orada listelenir
+    const evKeys = [...EVK].filter(k => kat[k] > 0);
+    if (evKeys.length && katEv === gender) return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("kat") + kimSekmeGlobal(true) + '<section class="section kt-bolum"><div class="kt-bas"><h2>Dipbu Home</h2><a class="kt-hep" href="#/ev">Bütün ev ürünleri' + I.chev + "</a></div>" + katKarolar(evKeys) + "</section>" };
+    return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("kat") + kimSekmeGlobal(evKeys.length > 0) +
       (gender === "cocuk" && ccVar() ? '<nav class="falt fcc" aria-label="Kız ya da erkek çocuk">' + CC.map(c => '<button class="ac' + (cc === c[0] ? " on" : "") + '" data-set-cc="' + c[0] + '" aria-pressed="' + (cc === c[0]) + '">' + c[1] + "</button>").join("") + "</nav>" : "") +
       (keys.length ? katKarolar(keys)
-        : empty("", "Bu seçimde ürün yok", "“Hepsi”ni seç.")) + evBolum };
+        : empty("", "Bu seçimde ürün yok", "“Hepsi”ni seç.")) };
   }
   function catSeg(on) {
     return '<div class="seg" role="tablist" aria-label="Göz at"><a class="seg-b' + (on === "kat" ? " on" : "") + '" role="tab" aria-selected="' + (on === "kat") + '" href="#/kategoriler">Kategoriler</a>' +
@@ -10820,7 +10821,7 @@
   })();
 
   /* ================= Etkileşimler ================= */
-  const SEL = "[data-ksduz],[data-ksarti],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sip-verdim],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-fiyat-yeni],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-panel],[data-sip-sil],[data-sip-geri]";
+  const SEL = "[data-ksduz],[data-ksarti],[data-kssepet],[data-ksbeden],[data-ksbitir],[data-izin],[data-foto-izin],[data-bildir-ac],[data-bildir-neden],[data-kstum],[data-kstumgeri],[data-tumtur],[data-tumdaha],[data-tumsecim],[data-cart-ac],[data-sira-basla],[data-cart-beden],[data-sira-sepet],[data-kutu],[data-sip-verdim],[data-sira-sonraki],[data-sira-yeniden],[data-sira-bitir],[data-cart-only],[data-cart-adres],[data-addr-save],[data-ep-yeni],[data-ep-kullan],[data-adr-liste],[data-adr-sec],[data-adr-yeni],[data-ep-duzelt],[data-addr-del],[data-mnkkaydet],[data-fiyat-yeni],[data-plus-sec],[data-plus-al],[data-plus-degis],[data-uyg-al],[data-jeton],[data-kbmag],[data-kbmags],[data-kbbutce],[data-kbmevsim],[data-kbsec],[data-kurkim],[data-kurmag],[data-kurmags],[data-kurkur],[data-kbbeden],[data-magkombin],[data-uye-ol],[data-kspaylas],[data-kmbpaylas],[data-uye-giris],[data-uye-cikis],[data-uye-sil],[data-uye-sil-onay],[data-uye-esitle],[data-like],[data-deck],[data-deck-reset],[data-clear-likes],[data-gal],[data-kk],[data-kz],[data-km],[data-kisi-ac],[data-kisi-temizle],[data-kisi-kaydet],[data-kisi-sil],[data-item-sz],[data-item-add],[data-item-share],[data-cart-add],[data-cart-put],[data-cart-del],[data-cart-go],[data-cart-auto],[data-cart-shop],[data-more],[data-fopen],[data-fview],[data-fback],[data-fkisi],[data-fsrt],[data-fsort],[data-gtab],[data-gcc],[data-set-cc],[data-set-ev],[data-push-ok],[data-bil],[data-bil-anahtar],[data-bil-onay],[data-bil-ilk-sec],[data-bil-ilk-ok],[data-fmore],[data-f],[data-fclear],[data-fapply],[data-back],[data-go],[data-copy],[data-share],[data-share-favs],[data-fav-hepsi],[data-perk],[data-finish],[data-onb-gender],[data-set-gender],[data-q],[data-clear-q],[data-clear-recent],[data-reset],[data-watch],[data-remind],[data-notify],[data-ics],[data-gcal],[data-close-sheet],[data-hide-hint],[data-consent],[data-out],[data-foto],[data-kombin-yeniden],.qo,[data-aigonder],[data-aicev],[data-aiyeni],[data-kskilit],[data-kssil],[data-ksgec],[data-ksdeg],[data-kssec],[data-ksekle],[data-kskaristir],[data-kskaydet],[data-ksbutce],[data-kmbac],[data-kmbsil],[data-kmbgit],[data-kmbkur],[data-ksmanken],[data-gkac],[data-gkkaydet],[data-gkpaylas],[data-gkduzenle],[data-uygac],[data-sohbetler],[data-sohbet-ac],[data-sohbet-sil],[data-sohbet-hepsi],[data-sohbet-hepsi-evet],[data-sohbet-geri],[data-uyg-indir],[data-satin],[data-satin-geri],[data-alarm],[data-alarm-sec],[data-alarm-sil],[data-alarm-kur],[data-uyg-serit],[data-uyg-serit-kapat],[data-gksepet],[data-sip-panel],[data-sip-sil],[data-sip-geri]";
   document.addEventListener("click", e => {
     const t = e.target.closest(SEL);
     if (!t) return;
@@ -11140,7 +11141,8 @@
       return;
     }
     if (d.setCc !== undefined) { ccSec(d.setCc); soft(); basaTut(); return; }
-    if (d.setGender) { gender = d.setGender; save("ir-gender", gender); ccSec(""); toast("Listeler: " + GENDER_LABEL[gender] + " için"); soft(); basaTut(); return; }
+    if (d.setEv !== undefined) { katEv = gender; soft(); basaTut(); return; }
+    if (d.setGender) { if (katEv && katEv === gender && d.setGender === gender) { katEv = ""; soft(); basaTut(); return; } katEv = ""; gender = d.setGender; save("ir-gender", gender); ccSec(""); toast("Listeler: " + GENDER_LABEL[gender] + " için"); soft(); basaTut(); return; }
     if (d.q) { const el = document.getElementById("q"); if (el) { el.value = d.q; runSearch(true); } return; }
     if (d.clearQ !== undefined) { const el = document.getElementById("q"); if (el) { el.value = ""; runSearch(false); el.focus(); } return; }
     if (d.clearRecent !== undefined) { recent = []; save("ir-recent", recent); runSearch(false); return; }

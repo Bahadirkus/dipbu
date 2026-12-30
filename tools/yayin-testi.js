@@ -1832,7 +1832,8 @@ const kizErkekVeri = () => {
       } })();
       await (async () => { {
         const t = await ac("/kategoriler");
-        bak("Dipbu Home: Kategoriler'de ayrı bölüm", /Dipbu Home/.test(metin(t.d)) && !!t.d.querySelector('a[href$="/ev"]'));
+        const evSek = t.d.querySelector("[data-set-ev]"), once = !t.d.querySelector('#app a.kt[href*="/urun/ev"]'); if (evSek) evSek.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(300);
+        bak("Dipbu Home: Kategoriler'de Kadın, Erkek, Çocuk gibi sekme; ev kategorileri yalnız orada", !!evSek && once && (t.d.querySelector("#app .ltabs .on") || {}).textContent === "Home" && [...t.d.querySelectorAll("#app a.kt")].every(x => /\/urun\/ev/.test(x.getAttribute("href"))) && !!t.d.querySelector('#app a[href$="/ev"]') && !t.hatalar.length, t.hatalar.join(" · "));
         t.w.close();
       } })();
     } else bak("Dipbu Home: katalogda ev ürünü yok, Home testleri atlandı", true); })();
