@@ -101,13 +101,13 @@ window.DIPBU_REHBER = function () {
     var sonra = function (l, ad, i) { for (i = i || 0; i < l.length; i++) { var m = l[i].match(/^(beden|renk)\s*:\s*(.*)$/i); if (m && m[1].toLowerCase() === ad) return { i: i, v: m[2] || l[i + 1] || "" }; } return null; };
     var serit = function (metin, kotu, dugme) {
       var b = document.getElementById("dipbu-serit");
-      if (!metin || window.__dipbuRehberX === metin) { if (b) b.remove(); return; }
+      var ana = String(metin || "").split(".")[0]; if (!metin || window.__dipbuRehberX === ana) { if (b) b.remove(); return; }
       if (b && b.getAttribute("data-m") === metin) return; if (b) b.remove();
       b = document.createElement("div"); b.id = "dipbu-serit"; b.setAttribute("data-m", metin); b.setAttribute("role", "status");
       b.style.cssText = "position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;padding:12px 40px 12px 14px;border-radius:12px;font:600 14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);white-space:pre-line;color:#fff;background:" + (kotu ? "#7a1020" : "#111");
       var t = document.createElement("span"); t.textContent = metin; b.appendChild(t);
       if (dugme) { var d = document.createElement("button"); d.type = "button"; d.textContent = "Sıradaki"; d.style.cssText = "float:right;margin:-6px 0 -6px 10px;height:32px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#111;font:inherit"; d.onclick = function () { G.it[G.i].gec = 1; git(); }; b.insertBefore(d, t); }
-      var x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Kapat"); x.style.cssText = "position:absolute;right:6px;top:4px;width:32px;height:32px;border:0;background:none;color:inherit;font-size:22px"; x.onclick = function () { window.__dipbuRehberX = metin; b.remove(); }; b.appendChild(x);
+      var x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Kapat"); x.style.cssText = "position:absolute;right:6px;top:4px;width:32px;height:32px;border:0;background:none;color:inherit;font-size:22px"; x.onclick = function () { window.__dipbuRehberX = ana; b.remove(); }; b.appendChild(x);
       document.body.appendChild(b);
     };
     var bekleyen = function () { for (var i = 0; i < G.it.length; i++) if (!G.it[i].ok && !G.it[i].gec) return i; return -1; };
@@ -129,18 +129,22 @@ window.DIPBU_REHBER = function () {
       serit(u.join("\n"), 1); return;
     }
 
+    // Son yazı: mağazanın "Sepete ekle" penceresi açıkken çanta arkada kalır (iPhone, 30 Aralık), oradaki düğme söylenir
+    var git1 = function () { return hepsi.filter(function (e) { return /^(BUTTON-ELEMENT|BUTTON|A)$/.test(e.tagName) && duz(e.textContent) === "sepete git" && gorunur(e); })[0]; };
+    var son1 = function (R) { serit(R.t + ". " + (git1() ? "Sepete git'e dokun" : "Sağ üstteki çantaya dokun") + (R.f ? "\n" + R.f : ""), R.f ? 1 : 0); };
+
     // 2) Ürün sayfası: hangi ürünün sayfasındayız
     var bu = yer(location.href), j = !G.it[G.i].ok && yer(G.it[G.i].u) === bu ? G.i : G.it.findIndex(function (x) { return !x.ok && yer(x.u) === bu; });
-    if (j < 0) { if (G.it.some(function (x) { return x.ok && yer(x.u) === bu; }) && window.__dipbuRehberSon) return; serit(""); return; }
+    if (j < 0) { var R = window.__dipbuRehberSon; if (R && G.it.some(function (x) { return x.ok && yer(x.u) === bu; })) son1(R); else serit(""); return; }
     if (j !== G.i) { G.i = j; yaz(); }
     var it = G.it[j], n = G.it.length, sira = n > 1 ? j + 1 + "/" + n + " · " : "", dugme = !G.dvm && G.it.some(function (x, k) { return k !== j && !x.ok && !x.gec; });
     var hata = hepsi.some(function (e) { return e.tagName === "MODAL-ELEMENT" && e.getAttribute("type") === "error" && gorunur(e); });
     if (hata && !it.hata) { it.hata = 1; yaz(); }
     // Mağaza eklemeyi reddetti: yeniden denenmez, telefonun tarayıcısında açan bağlantı (Sepetim > Mağazada gör) söylenir
-    if (hata || it.hata && !hepsi.some(function (e) { return duz(e.textContent) === "sepete git" && gorunur(e); })) { serit("Eklenemedi. Mağazada gör ile dene", 1, dugme); return; }
+    if (hata || it.hata && !git1()) { serit("Eklenemedi. Mağazada gör ile dene", 1, dugme); return; }
 
     // 3) Mağazanın "Sepete ekle" penceresi: eklenen ürünün adı, rengi, bedeni ve fiyatı
-    var sg = hepsi.filter(function (e) { return /^(BUTTON-ELEMENT|BUTTON|A)$/.test(e.tagName) && duz(e.textContent) === "sepete git" && gorunur(e); })[0], p = null;
+    var sg = git1(), p = null;
     for (var k = sg, d = 0; k && k !== document.body && d < 25; d++, k = k.parentNode || k.host) { if (k.nodeType !== 1) continue; var q = yazilar(k), b0 = q.findIndex(function (x) { return duz(x) === "sepete ekle"; }); if (b0 >= 0 && sonra(q, "beden", b0)) { p = q.slice(b0 + 1); break; } }
     if (p) {
       var bit = p.findIndex(function (x) { return /^(simdi satin al|sepete git|bunu begenebilirsin)$/.test(duz(x)); }); if (bit >= 0) p = p.slice(0, bit);
@@ -150,10 +154,10 @@ window.DIPBU_REHBER = function () {
       var urunTam = !!(ad1 && ref && b1 && b1.v && p.some(function (x) { return duz(x) === duz(ad1); }) && (!cs || ref[1].slice(-cs.length) === cs) && (!r1 || duz(r1.v) === duz(ref[2])));
       if (urunTam && it.sz && bed(b1.v) !== bed(it.sz)) { serit("Sepete " + b1.v + " girdi, seçtiğin beden " + it.sz, 1, dugme); return; }
       if (urunTam) {
-        it.ok = 1; it.ad = ad1; it.f = pf.length ? Math.min.apply(null, pf) : 0; yaz(); window.__dipbuRehberSon = 1;
+        it.ok = 1; it.ad = ad1; it.f = pf.length ? Math.min.apply(null, pf) : 0; yaz();
         if (bekleyen() >= 0) { serit("Eklendi, sıradaki açılıyor"); git(1200); return; }
         var ek = G.it.filter(function (x) { return x.ok; }).length, tf = ek === n && G.it.every(function (x) { return x.f; }) ? fark(G.it.reduce(function (a, x) { return a + x.f; }, 0)) : "";
-        serit((ek < n ? ek + "/" + n + " eklendi" : n > 1 ? "Hepsi eklendi" : "Eklendi") + ". Sağ üstteki çantaya dokun" + (tf ? "\n" + tf : ""), tf ? 1 : 0); return;
+        window.__dipbuRehberSon = { t: ek < n ? ek + "/" + n + " eklendi" : n > 1 ? "Hepsi eklendi" : "Eklendi", f: tf }; son1(window.__dipbuRehberSon); return;
       }
     }
     serit(sira + (it.sz ? it.sz + " bedeni seçip sepete ekle" : "Bedenini seçip sepete ekle"), 0, dugme);
