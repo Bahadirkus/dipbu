@@ -1,0 +1,201 @@
+[
+ {
+  "id": "st-ust",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/f38e/cf7b/d6c34e5a9a94/c71e107c1e21/05065802431-c1/05065802431-c1.jpg?ts=1790178650422&w=746",
+    "ad": "Asimetrik Triko Kazak",
+    "m": "Stradivarius",
+    "k": "triko",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-gomlek",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/e015/7f74/7afe45e3a055/e97d4bc490a2/02075328551-c1/02075328551-c1.jpg?ts=1784533806276&w=746",
+    "ad": "Göğüs Altı Kesim Kısa Kollu Gömlek",
+    "m": "Stradivarius",
+    "k": "gomlek",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   }
+  ]
+ },
+ {
+  "id": "st-alt",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/3826/6467/d3814e9fb754/5759e8e4c072/01480445700-c1/01480445700-c1.jpg?ts=1792661542347&w=746",
+    "ad": "D78 Cropped Çan Paça Jean",
+    "m": "Stradivarius",
+    "k": "pantolon",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "st-pantolon",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/9731/993d/1a7b4a89b6bf/3fcebd559b86/01209642430-c1/01209642430-c1.jpg?ts=1787304342241&w=746",
+    "ad": "Dökümlü Barrel Pantolon",
+    "m": "Stradivarius",
+    "k": "pantolon",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   }
+  ]
+ },
+ {
+  "id": "st-elbise",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/6cb4/7569/e73d4325bc29/9e9431b50bac/06388531250-c1/06388531250-c1.jpg?ts=1787554885152&w=746",
+    "ad": "Askılı Bengalin Midi Elbise",
+    "m": "Stradivarius",
+    "k": "elbise",
+    "o": "https://www.stradivarius.com",
+    "rol": "tek"
+   }
+  ]
+ },
+ {
+  "id": "st-ceket",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/6356/6042/0dcb482b8994/ad707fe7c19a/08624605252-c1/08624605252-c1.jpg?ts=1784650349764&w=746",
+    "ad": "Suni Deri Biker Ceket",
+    "m": "Stradivarius",
+    "k": "ceket",
+    "o": "https://www.stradivarius.com",
+    "rol": "dis"
+   }
+  ]
+ },
+ {
+  "id": "st-kaban",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/786c/3c15/55bf4f1c9e0a/869768b9439d/05801100004-c1/05801100004-c1.jpg?ts=1792579292687&w=746",
+    "ad": "Basic Yumuşak Dokulu Kaban",
+    "m": "Stradivarius",
+    "k": "mont",
+    "o": "https://www.stradivarius.com",
+    "rol": "dis"
+   }
+  ]
+ },
+ {
+  "id": "st-ayak",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/fa41/127d/029e4c9d970a/404240997786/19650870040-c/19650870040-c.jpg?ts=1783336892416&w=746",
+    "ad": "Basic Slingback Topuklu Ayakkabı",
+    "m": "Stradivarius",
+    "k": "ayakkabi",
+    "o": "https://www.stradivarius.com",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "st-bot",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/0698/cf4f/fd57453b83dc/1eb50fbe8cc2/19904871040-c/19904871040-c.jpg?ts=1795162268417&w=746",
+    "ad": "Sentetik Kauçuk Kumaş Topuklu Bot",
+    "m": "Stradivarius",
+    "k": "bot",
+    "o": "https://www.stradivarius.com",
+    "rol": "ayak"
+   }
+  ]
+ },
+ {
+  "id": "st-canta",
+  "cins": "kadin",
+  "tohum": 100,
+  "tek": 1,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/cbb6/ccd3/16f84a46b4b8/ad561584d600/03653201001-c/03653201001-c.jpg?ts=1784892640468&w=746",
+    "ad": "Kompakt Desenli Kilitli Omuz Çantası",
+    "m": "Stradivarius",
+    "k": "canta",
+    "o": "https://www.stradivarius.com",
+    "rol": "canta"
+   }
+  ]
+ },
+ {
+  "id": "st-kombin",
+  "cins": "kadin",
+  "tohum": 100,
+  "urunler": [
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/f38e/cf7b/d6c34e5a9a94/c71e107c1e21/05065802431-c1/05065802431-c1.jpg?ts=1790178650422&w=746",
+    "ad": "Asimetrik Triko Kazak",
+    "m": "Stradivarius",
+    "k": "triko",
+    "o": "https://www.stradivarius.com",
+    "rol": "ust"
+   },
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/3826/6467/d3814e9fb754/5759e8e4c072/01480445700-c1/01480445700-c1.jpg?ts=1792661542347&w=746",
+    "ad": "D78 Cropped Çan Paça Jean",
+    "m": "Stradivarius",
+    "k": "pantolon",
+    "o": "https://www.stradivarius.com",
+    "rol": "alt"
+   },
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/0698/cf4f/fd57453b83dc/1eb50fbe8cc2/19904871040-c/19904871040-c.jpg?ts=1795162268417&w=746",
+    "ad": "Sentetik Kauçuk Kumaş Topuklu Bot",
+    "m": "Stradivarius",
+    "k": "bot",
+    "o": "https://www.stradivarius.com",
+    "rol": "ayak"
+   },
+   {
+    "img": "https://static.e-stradivarius.net/assets/public/cbb6/ccd3/16f84a46b4b8/ad561584d600/03653201001-c/03653201001-c.jpg?ts=1784892640468&w=746",
+    "ad": "Kompakt Desenli Kilitli Omuz Çantası",
+    "m": "Stradivarius",
+    "k": "canta",
+    "o": "https://www.stradivarius.com",
+    "rol": "canta"
+   }
+  ]
+ }
+]

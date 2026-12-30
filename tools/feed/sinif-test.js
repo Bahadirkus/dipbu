@@ -214,6 +214,9 @@ B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm")
 for (const [ad, yol, b] of [["Citadell Mountain Shell Erkek Kayak Tulumu", "", "mont"], ["Lacivert Kapüşonlu Kar Tulumu", "Kız bebek", "mont"], ["Pembe Geri Dönüştürülmüş Kar Tulumu Salopet", "", "mont"], ["Siyah Puffer Şişme Kışlık Tulum", "", "mont"],
   ["Stormwear™ Su Geçirmez Tulum", "", "mont"], ["Snowtop II Bunting Çocuk Tulum", "", "mont"], ["Kadın İçi Polarlı Su Geçirmez Kayak Tulumu", "Elbise", "mont"], ["Çocuk Yağmurluk Tulum", "", "mont"], ["Lacivert Recycled Snow Kar Tulum", "", "mont"],
   ["Çapraz Askı Detaylı Tulum", "", "elbise"], ["Askılı Uzun Denim Tulum", "", "elbise"], ["Karışık Desenli Tulum", "", "elbise"], ["Kar Taneli Uyku Tulumu", "", "pijama"], ["Kar Tanesi Desenli Örme Tulum", "", "elbise"], ["Tulum Mayo", "", "icgiyim"]]) K(ad, yol, b);
+// Stradivarius'un kategori yolu (30 Aralık 2026, gerçek ürünler)
+for (const [ad, yol, b] of [["2'Li Saten Kürk Bandı Seti", "Kadın > Giyim > Saç Aksesuarı", "aksesuar"], ["Triko Taç", "Kadın > Giyim > Saç Aksesuarı", "aksesuar"], ["2'Li Çapraz Askılı, Dar Kesim Top Seti", "Kadın > Giyim > Tişört", "bluz"], ["Kolluklu Crop Top Seti", "Kadın > Giyim > Tişört", "bluz"],
+  ["Tül Halter Yaka Fular Top", "Kadın > Giyim > Tişört", "bluz"], ["Desenli Fular", "Kadın > Giyim > Aksesuar", "aksesuar"], ["Dar Kesim T-Shirt", "Kadın > Giyim > Tişört", "tisort"], ["2'Li Parlak Çıkartma Seti", "Kadın > Giyim > Takı", null]]) K(ad, yol, b);
 // Hata avında çıkanlar (30 Aralık 2026, gerçek ürünler)
 { const A = require("../alt-tur.js"), T = (p, ad, b) => { const i = A.altBul(p, ad); es("tür: " + ad, i ? A.ALT[p].l[i - 1][0] : "", b); }, H = (ad, b) => es("listeye girmez: " + ad, global.window.__dipbuHaric(ad), b);
   const R = require("../renk.js"), G = (ad, gr, s, b) => es("kimin için: " + ad, (S.genderOf(gr, ad, s) || []).join(), b), N = (ad, renk, u, b) => es("addaki renk: " + ad, R.adRenkTemiz(ad, renk, u), b);

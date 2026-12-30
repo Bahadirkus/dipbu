@@ -17,7 +17,7 @@ function say(P) {
   for (const x of P) {
     const f = F(x), o = (x.offers || [])[0] || {}, h = (o.priceHistory || [])[0] || {}, p = +((h.price || {}).value), sp = parseFloat(f.SalePrice) || 0, pp = parseFloat(f.PreviousPrice) || 0;
     for (const k of Object.keys(f)) alan.set(k, (alan.get(k) || 0) + 1);
-    ek("teklif sayısı", (x.offers || []).length); ek("stok", o.availability); ek("para", (h.price || {}).currency); ek("beden", f.size || "(boş)"); ek("renk var", !!f.color); ek("cins", f.gender); ek("marka", x.brand); ek("etiket1", f.custom_label_1); ek("etiket2", f.custom_label_2);
+    ek("teklif sayısı", (x.offers || []).length); ek("stok", o.availability); ek("para", (h.price || {}).currency); ek("beden", f.size || x.size || "(boş)"); ek("renk var", !!f.color); ek("cins", f.gender); ek("marka", x.brand); ek("etiket1", f.custom_label_1); ek("etiket2", f.custom_label_2);
     (x.categories || []).forEach(c => ek("kategori", c.name)); ek("google", f.google_product_category); ek("foto sunucu", String((x.productImage || {}).url).split("/")[2]);
     ek("kaynak adres", o.sourceProductUrl ? String(o.sourceProductUrl).split("/").slice(0, 4).join("/") : "(yok)"); ek("numaradaki sezon", String(o.sourceProductId).split("-")[1]);
     ek("fiyat düzeni", (sp ? "SalePrice" : "") + (pp ? "+PreviousPrice" : "") + (sp ? (Math.abs(p - sp) < .01 ? " price=Sale" : Math.abs(p - pp) < .01 ? " price=Previous" : " price=başka") : pp ? " yalnız önceki" : "düz"));

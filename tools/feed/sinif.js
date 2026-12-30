@@ -94,7 +94,7 @@ const S0 = `(?<![${HARF}])`, S1 = `(?![${HARF}])`, EK = [
 ].map(([k, r]) => [k, new RegExp(r)]);
 /* Bilerek alınmayanlar (Bahadır, 24 Aralık 2026: "çakmağa gerek yok"): giyim, bakım ya da evle ilgisi olmayan ürün ve evcil hayvan ürünü.
    Tanınmayan sayılmaz, haftalık bildirime girmez. */
-const DISARIDA = new RegExp(`${S0}(çakma[kğ]ı?|puro|çakı|tasma(sı)?|gezdirme kayışı|(tükenmez|roller|dolma|kurşun) kalem|sticker|kırtasiye|boyama seti|not kağıdı|patch)${S1}|(^|> )(pati koleksiyonu|kalem|kırtasiye|çakmaklar|çakı\\/bıçak|puro (aksesuarları|kesiciler))( >|$)`);
+const DISARIDA = new RegExp(`${S0}(çakma[kğ]ı?|puro|çakı|tasma(sı)?|gezdirme kayışı|(tükenmez|roller|dolma|kurşun) kalem|sticker|çıkartma seti|kırtasiye|boyama seti|not kağıdı|patch)${S1}|(^|> )(pati koleksiyonu|kalem|kırtasiye|çakmaklar|çakı\\/bıçak|puro (aksesuarları|kesiciler))( >|$)`);
 const disarida = (n, pt) => DISARIDA.test(kucuk(n)) || DISARIDA.test(kucuk((pt || []).join(" > ")));
 const TAKIM_YOL = /^(takım|takımlar|bebek takımları|takım-set|alt üst takım|set)$/, TAKIM_AD = new RegExp(`${S0}(takım|takımı|set|seti)$`);
 function ekTur(n, pt) {
@@ -149,6 +149,8 @@ function kategori(catOf, cfg, n, pt, bd) {
   /* Mağazanın ana bölümü "Saat" ise ürün saattir; adındaki sözcük ("Kol Saati ve Cüzdan Seti", "Classic Oxford")
      türünü değiştirmez. */
   if (/(^|\s)saat(ler)?$/.test(kucuk(pt[0]).trim())) return "taki";
+  if (/^saç aksesuarı$/.test(kucuk(son).trim())) return "aksesuar";   // Stradivarius "Saten Kürk Bandı Seti", "Triko Taç" (30 Aralık 2026)
+  if (/(crop|askılı|kesim|fular) top( seti)?$/.test(kucuk(n).trim()) && /giyim/.test(yol)) return "bluz";   // "Dar Kesim Top Seti" spor malzemesi, "Fular Top" atkı değil
   /* Saat kayışı bölümündeki ürün kayıştır: adı çoğu zaman yalnız model kodudur ("Classic Oxford Silver DW00200051") */
   if (/^(saat )?(kayışlar|kordonlar)$/.test(kucuk(son).trim())) return "taki";
   /* Ana bölüm "Kozmetik" ise ürün kozmetiktir (M&S "Body Butter" adındaki "body" yüzünden bluz sayılıyordu); çantası ve tokası kendi türünde kalır. */
