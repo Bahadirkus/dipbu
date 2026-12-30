@@ -10,7 +10,7 @@
    açılmaya başlayınca kayıt silinir, ürün sonraki güncellemede geri gelir.
    Nezaket: dürüst User-Agent, sunucu başına aynı anda en çok 4 istek, yalnız cevap başlığı okunur. */
 "use strict";
-const fs = require("fs"), path = require("path");
+const fs = require("fs"), path = require("path"), { asilHali } = require("../giydir-yok");
 const UA = "DipbuBot/1.0 (+https://dipbu.app)", GUN = 864e5, PAY = 3;
 const say = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) >>> 0; return h; };
 
@@ -23,7 +23,7 @@ function katalogFoto(dir) {
   const M = {};
   for (const f of fs.readdirSync(dir).filter(f => /^[a-z]+-[a-z]+(-\d+)?\.js$/.test(f) && !/^(ek|renk)-/.test(f))) {
     const w = {}; try { new Function("window", fs.readFileSync(path.join(dir, f), "utf8"))(w); } catch (e) { continue; }
-    for (const k in w.KATALOG || {}) { const o = w.KATALOG[k], s = k.split("|")[0]; (o.r || []).forEach(a => { if (a[4]) (M[s] = M[s] || new Set()).add(/^https?:/.test(a[4]) ? a[4] : (o.ib || "") + a[4]); }); }
+    for (const k in w.KATALOG || {}) { const o = w.KATALOG[k], s = k.split("|")[0]; (o.r || []).forEach(a => { if (a[4]) (M[s] = M[s] || new Set()).add(asilHali(/^https?:/i.test(a[4]) ? a[4] : (o.ib || "") + a[4])); }); }
   }
   return M;
 }

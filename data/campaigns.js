@@ -169,7 +169,7 @@ window.BRANDS = {
   zara:       { name:"Zara",                 kind:"giyim",    url:"https://www.zara.com/tr/",             color:"#18181b", src:NEWS, checked:"2026-12-07" },
   pullbear:   { yeni:true, name:"Pull&Bear", kind:"giyim",    url:"https://www.pullandbear.com",          color:"#4b5563", checked:"2026-12-29" },
   bershka:    { name:"Bershka",              kind:"giyim",    url:"https://www.bershka.com/tr/",          color:"#525252", src:NEWS, checked:"2026-12-07" },
-  stradivarius:{name:"Stradivarius",         kind:"giyim",    url:"https://www.stradivarius.com/tr/",     color:"#78716c", src:NEWS, checked:"2026-12-07" },
+  stradivarius:{ yeni:true, name:"Stradivarius", kind:"giyim", url:"https://www.stradivarius.com",         color:"#78716c", checked:"2026-12-30" },
   massimo:    { name:"Massimo Dutti",        kind:"giyim",    url:"https://www.massimodutti.com/tr/",     color:"#44403c", src:NEWS, checked:"2026-12-07" },
   oysho:      { name:"Oysho",                kind:"icgiyim",  url:"https://www.oysho.com/tr/",            color:"#9f1239", src:NEWS, checked:"2026-12-07" },
   vs:         { name:"Victoria's Secret",    kind:"icgiyim",  url:"https://www.victoriassecret.com.tr",   color:"#be185d", src:NEWS, checked:"2026-12-07" },
@@ -262,11 +262,11 @@ window.TEK_INDIRIM = { hatemoglu: 1, tac: 25 };
 // Bu linkler herkese açık takip linkleridir (feed anahtarı değildir). offer_id: ReklamStore kampanya numarası.
 window.AFF_OFFERS = { colins: 3678, sportive: 1603, columbia: 2487, puma: 56351, sporthink: 60536, hatemoglu: 62033, hotic: 60315,
   koton: 5533, ayakkabidunyasi: 61684, dagi: 61267, jeanslab: 62074, gap: 55899, ms: 56329, saatsaat: 4363, konyalisaat: 61796,
-  modanisa: 580, fitmoda: 61275, slazenger: 61650, flo: 62376, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144, pullbear: 328076 };
+  modanisa: 580, fitmoda: 61275, slazenger: 61650, flo: 62376, tac: 56601, linens: 5951, madamecoco: 61826, kutahyaporselen: 62144, pullbear: 328076, stradivarius: 392595 };
 /* Tradedoubler mağazaları (tools/feed/tradedoubler.js): numara Tradedoubler program numarasıdır, bağlantı o ağın biçimindedir.
    sale: 289 ve önceki uygulamalar bağlantıyı yalnız mağazaların url, aff ve sale alanlarındaki alan adlarına açar (app.js DIS_ALAN); ağın alan adı onlara böyle ulaşır.
    Ekranda kullanılmaz (saleUrl yalnız ortaklığı olmayan mağazada). O sürümler kalmayınca silinir. */
-window.TD_MAGAZA = ["pullbear"];
+window.TD_MAGAZA = ["pullbear", "stradivarius"];
 Object.entries(window.AFF_OFFERS).forEach(([k, id]) => { const b = window.BRANDS[k]; if (!b) return;
   if (window.TD_MAGAZA.includes(k)) { b.aff = "https://clk.tradedoubler.com/click?p=" + id + "&a=3513599&url=" + encodeURIComponent(b.url + "/tr/"); b.sale = "https://tradedoubler.com"; }
   else b.aff = "https://ad.reklm.com/aff_c?offer_id=" + id + "&aff_id=44037"; });

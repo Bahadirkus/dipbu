@@ -100,7 +100,7 @@ function katalogFiyat(izle, dir, kat, gorsel, izinli, tek) {   // tek: sepet ind
     const w = pencere(path.join(dir, f), {});   // gizli.js: daha ucuzu başka mağazada olan ürün listelenmez ama favorideyse bildirimi sürer
     for (const [ad, d] of Object.entries(w.KATALOG || w.KATGIZLI || {})) {
       if (!d || !d.r || Date.now() - an(d.at) > TAZE_MS) continue;   // bu okumada okunamamış mağaza: fiyatı doğrulanamaz
-      for (const a of d.r) { const p = pidOf(d.ub + a[3]); if (ist.has(p) && a[1] > 0) { out[p] = a[1]; if (tek) { const s = ad.split("|")[0]; if (tekUygun({ s, f: a[1], et: a[12] })) tek[p] = [s, a[12]]; } if (kat) kat[p] = ad.split("|")[1]; if (gorsel && a[4] && (izinli || {})[ad.split("|")[0]]) gorsel[p] = (/^https:/.test(a[4]) ? "" : d.ib || "") + a[4]; } }
+      for (const a of d.r) { const p = pidOf(d.ub + a[3]); if (ist.has(p) && a[1] > 0) { out[p] = a[1]; if (tek) { const s = ad.split("|")[0]; if (tekUygun({ s, f: a[1], et: a[12] })) tek[p] = [s, a[12]]; } if (kat) kat[p] = ad.split("|")[1]; if (gorsel && a[4] && (izinli || {})[ad.split("|")[0]]) gorsel[p] = (/^https:/i.test(a[4]) ? "" : d.ib || "") + a[4]; } }
     }
   }
   return out;

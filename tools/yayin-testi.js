@@ -644,12 +644,17 @@ const kizErkekVeri = () => {
     if (katVar) {   // günün gerçek katalog dosyalarıyla: her mağazadan bir ürün, bir de gizli.js'ten
       const w = {}; new Function("window", fs.readFileSync(path.join(KAT, "gizli.js"), "utf8"))(w);
       const ger = async a => { const y = path.join(KAT, a.replace(/^.*\//, "")); return fs.existsSync(y) ? { ok: true, status: 200, text: async () => fs.readFileSync(y, "utf8") } : { ok: false, status: 404 }; };
-      const bek = [], ekle = (an, D) => { const [s, p] = an.split("|"), a = D.r.find(x => /^[ke]$/.test(x[5]) && x[4] && rol(p, x[0], [x[5] === "k" ? "kadin" : "erkek"])); if (a) bek.push([s, p, D.ub + a[3], a[5] === "k" ? "kadin" : "erkek", D.ib + a[4]]); };
+      const bek = [], ekle = (an, D) => { const [s, p] = an.split("|"), a = D.r.find(x => /^[ke]$/.test(x[5]) && x[4] && rol(p, x[0], [x[5] === "k" ? "kadin" : "erkek"])); if (a && !/^HTTPS:/.test(D.ib + a[4])) bek.push([s, p, D.ub + a[3], a[5] === "k" ? "kadin" : "erkek", D.ib + a[4]]); };
       const gor = new Set(); fs.readdirSync(KAT).filter(f => /^[a-z0-9]+-(tisort|pantolon|ayakkabi|ceket|canta)(-\d)?\.js$/.test(f)).forEach(f => { const s = f.split("-")[0]; if (gor.has(s) && !/-\d\.js$/.test(f)) return; gor.add(s); const o = {}; new Function("window", fs.readFileSync(path.join(KAT, f), "utf8"))(o); Object.entries(o.KATALOG).forEach(([k, v]) => ekle(k, v)); });
       Object.entries(w.KATGIZLI || {}).slice(0, 40).forEach(([k, v]) => ekle(k, v));
       const kotu = []; for (const [s, p, u, c, img] of bek) { const x = await A.tekIstek({ s, p, u }, c, ger); if (!x.tek || x.urunler[0].img !== new URL(img).toString()) kotu.push([s, p, u, x.tek ? x.urunler[0].img : x]); }
       bak("kendinde gör (ürün): sunucu günün katalog dosyalarını okur, her mağazanın ürününü bulur", bek.length > 10 && kotu.length === 0, bek.length + " ürün " + JSON.stringify(kotu.slice(0, 4)));
     }
+    // Giydirme kapalı türler (stores.json "giydirYok"): katalogdaki adres "HTTPS://", site ve telefon düğmeyi göstermez, sunucu çizmez; öteki türler açık
+    { const { giydirFoto: gf, asilHali: ah } = require("./giydir-yok"), I = "https://static.e-stradivarius.net/a.jpg", js = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8"), kapali = gf("stradivarius", "elbise", I);
+      const ciz = img => M.mankenIstek({ cins: "kadin", urunler: [{ img, ad: "Elbise", k: "elbise", rol: "tek" }] }, [], 0, 1);
+      const kosul = [/const tekVar = x => [^\n]*\/\^https:\\\/\\\/\/\.test\(x\.img\)/, /if \(t && t\.img && \/\^https:\\\/\\\/\/\.test\(t\.img\)/, /!\/\^https:\\\/\\\/\/\.test\(p\.img \|\| ""\)/].map(r => r.test(js));
+      bak("giydirme kapalı tür: site, uygulama ve sunucu bu fotoğrafı çizmez; öteki tür ve mağazalar açık kalır", kapali === "HTTPS://static.e-stradivarius.net/a.jpg" && ah(kapali) === I && gf("stradivarius", "ceket", I) === I && gf("koton", "elbise", I) === I && typeof ciz(kapali) === "string" && typeof ciz(I) === "object" && kosul.every(Boolean), JSON.stringify([kapali, ciz(kapali), kosul])); }
     { const h = s => (s.match(/const DEPO_MAGAZA = (\{.*?\})/) || [])[1] || "{}", m = Object.keys(JSON.parse(h(oku("manken.js")))), r = new RegExp((fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8").match(/const DEPO_SUNUCU = \/(.*)\/;/) || [])[1] || "^$");
       bak("ürün fotoğrafı deposu: depodaki mağazaların hepsinde (ve yalnız onlarda) site düğmeyi eksik listesine göre gösterir", m.length >= 3 && m.every(x => r.test(x)) && !r.test("cdn.shopify.com") && m.includes("www.slazenger.com.tr"), JSON.stringify(m)); }
     /* Marka amblemi yüzünden filtreye takılan görsel (3030): aynı istem yinelenmez, amblemsiz istenir; en çok üç deneme (maliyet artmaz) */
