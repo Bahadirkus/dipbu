@@ -18,9 +18,24 @@ permissions:
   contents: read
   actions: read   # is=kontrol: önceki ölçümün log'undaki görseller
 jobs:
-  olcum:
+  ortulu:   # ücretsiz, kayıt yok
+    if: inputs.is == 'ortulu'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { parca: [0, 1, 2, 3, 4, 5] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { PARCA: "${{ matrix.parca }}/6" }
+        run: |
+          pip install -q torch==2.16.0 transformers==5.27.1 pillow numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+          mkdir -p /tmp/katalog && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/katalog
+          python3 tools/maske/ortulu-olcum.py /tmp/katalog
+  olcum:
+    if: inputs.is != 'ortulu'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -74,12 +89,6 @@ jobs:
           DENE: ${{ inputs.dene }}
           FIYAT: "1"
         run: node tools/sohbet-olcum/olcum.mjs
-      - name: Örtülü fotoğraflar (model ücretsiz, kayıt yok)
-        if: inputs.is == 'ortulu'
-        run: |
-          pip install -q torch==2.16.0 transformers==5.27.1 pillow numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
-          mkdir -p /tmp/katalog && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/katalog
-          python3 tools/maske/ortulu-olcum.py /tmp/katalog
       - name: Setin maskelerini çıkar
         if: inputs.is == 'manken' && inputs.maskesiz == 'uret'
         env: { SET: "${{ inputs.set }}" }
