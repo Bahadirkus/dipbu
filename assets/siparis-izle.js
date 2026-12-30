@@ -99,16 +99,23 @@ window.DIPBU_REHBER = function () {
     };
     // "Beden:" yazısının ardındaki beden, "Renk:" yazısının ardındaki renk
     var sonra = function (l, ad, i) { for (i = i || 0; i < l.length; i++) { var m = l[i].match(/^(beden|renk)\s*:\s*(.*)$/i); if (m && m[1].toLowerCase() === ad) return { i: i, v: m[2] || l[i + 1] || "" }; } return null; };
+    // Şerit mağazanın üst düğmelerini (menü, arama, sepet, geri) kapatmaz: üstlerine geliyorsa altlarına iner. Sayfa kaydırılınca yeri değişmez
+    var yerles = function (b) {
+      if (window.scrollY > 40) return;
+      var h = b.offsetHeight || 44, k = hepsi.filter(function (e) { return (/^(BUTTON|A|BUTTON-ELEMENT)$/.test(e.tagName) || e.getAttribute("role") === "button" || e.id === "buttonShopCart") && !b.contains(e) && gorunur(e); }).map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width < innerWidth / 2 && r.height < 90; }), t = 8, d = 1;
+      while (d) { d = 0; k.forEach(function (r) { if (r.top < t + h && r.bottom > t) { t = r.bottom + 6; d = 1; } }); }
+      b.style.top = Math.round(t > innerHeight / 3 ? 8 : t) + "px";
+    };
     var serit = function (metin, kotu, dugme) {
       var b = document.getElementById("dipbu-serit");
       var ana = String(metin || "").split(".")[0]; if (!metin || window.__dipbuRehberX === ana) { if (b) b.remove(); return; }
-      if (b && b.getAttribute("data-m") === metin) return; if (b) b.remove();
+      if (b && b.getAttribute("data-m") === metin) { yerles(b); return; } if (b) b.remove();
       b = document.createElement("div"); b.id = "dipbu-serit"; b.setAttribute("data-m", metin); b.setAttribute("role", "status");
       b.style.cssText = "position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;padding:12px 40px 12px 14px;border-radius:12px;font:600 14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);white-space:pre-line;color:#fff;background:" + (kotu ? "#7a1020" : "#111");
       var t = document.createElement("span"); t.textContent = metin; b.appendChild(t);
       if (dugme) { var d = document.createElement("button"); d.type = "button"; d.textContent = "Sıradaki"; d.style.cssText = "float:right;margin:-6px 0 -6px 10px;height:32px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#111;font:inherit"; d.onclick = function () { G.it[G.i].gec = 1; git(); }; b.insertBefore(d, t); }
       var x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Kapat"); x.style.cssText = "position:absolute;right:6px;top:4px;width:32px;height:32px;border:0;background:none;color:inherit;font-size:22px"; x.onclick = function () { window.__dipbuRehberX = ana; b.remove(); }; b.appendChild(x);
-      document.body.appendChild(b);
+      document.body.appendChild(b); yerles(b);
     };
     var bekleyen = function () { for (var i = 0; i < G.it.length; i++) if (!G.it[i].ok && !G.it[i].gec) return i; return -1; };
     var git = function (ms) { var j = bekleyen(); if (j < 0) return; G.i = j; yaz(); window.__dipbuRehberGit = 1; setTimeout(function () { location.assign(G.it[j].u); }, ms || 0); };
