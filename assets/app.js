@@ -4433,12 +4433,16 @@
     render({ scroll: 0 });
   }
   /* Sayfa başa alınır ve 0,7 sn orada tutulur. Eski yere dönüşü asıl önleyen kaydirmaBizde; bu, geç gelen
-     bir kaydırmaya karşı yedektir. Parmak, tekerlek ya da yeni sayfa hemen bırakır. */
+     bir kaydırmaya karşı yedektir. Parmak, tekerlek ya da yeni sayfa hemen bırakır.
+     eski: süzgeçten önceki yer. Android'de "Uygula"dan hemen sonra parmak değerse sayfa bazen eski yerine geri atlıyordu: parmak
+     değdikten sonra da yarım saniye bakılır, sayfa bir anda eski yerine atlarsa başa alınır. Parmakla kaydırmaya karışılmaz. */
   let basaBirak = () => {};
-  function basaTut() {
-    basaBirak(); const basa = () => { if (window.scrollY > 1) window.scrollTo(0, 0); }, E = ["touchstart", "pointerdown", "wheel", "keydown"]; let s = 0;
-    basaBirak = () => { clearTimeout(s); window.removeEventListener("scroll", basa); E.forEach(e => window.removeEventListener(e, basaBirak)); basaBirak = () => {}; };
-    window.addEventListener("scroll", basa); E.forEach(e => window.addEventListener(e, basaBirak, { passive: true })); s = setTimeout(basaBirak, 700); basa();
+  function basaTut(eski) {
+    basaBirak(); let s = 0, z = 0, son = 0, parmak = false;
+    const basa = () => { const y = window.scrollY; if (!parmak) { if (y > 1) window.scrollTo(0, 0); } else if (y - son > 300 && Math.abs(y - eski) < 300) window.scrollTo(0, 0); else son = y; };
+    const dokun = () => { if (!(eski > 600)) return basaBirak(); if (!parmak) { parmak = true; clearTimeout(s); s = setTimeout(basaBirak, 550); } }, E = ["touchstart", "pointerdown", "wheel", "keydown"];
+    basaBirak = () => { clearTimeout(s); clearInterval(z); window.removeEventListener("scroll", basa); E.forEach(e => window.removeEventListener(e, dokun)); basaBirak = () => {}; };
+    window.addEventListener("scroll", basa); E.forEach(e => window.addEventListener(e, dokun, { passive: true })); s = setTimeout(basaBirak, 700); z = setInterval(basa, 50); basa();
   }
   async function uyeCikis(onay, dugme) {
     if (!UYE && onay !== "2" || cikiyor) return;   // "2": oturum sunucuda düşmüşse kayıt denemesi UYE'yi kapatır, onaylanan temizlik yine yapılır
@@ -10630,7 +10634,7 @@
     const eskiYer = back && YER[no] != null ? YER[no] : back || onceki2 && !katGecis && !sekmeGecis || (yerinde && h === "#/ai") ? scrollPos[h] : null;
     render({ scroll: suzgecDegisti ? 0 : eskiYer != null && (back || !ayniEkran) ? eskiYer : ayniEkran ? window.scrollY : 0, keepChips: ayniEkran, geri: back });
     if (back) { pencereDon(h); if (NATIVE && NP.DipbuGeri) requestAnimationFrame(() => requestAnimationFrame(() => { try { window.webkit.messageHandlers.dipbuGeri.postMessage({ y: "hazir" }); } catch (e) {} })); }   // geri gelinen sayfa çizildi
-    if (suzgecDegisti) basaTut();
+    if (suzgecDegisti) basaTut(scrollPos[onceki]);
   }
   const SUZ_SAYFA = /^#\/(\?|$|(dipbu|urun|marka|indirim|ev|favoriler|sana-ozel|kategoriler|markalar|magazalar|kampanyalar|kuponlar|takvim)([/?]|$))/, KAT_SAYFA = /^#\/(urun|marka|indirim|ev)([/?]|$)/;
   window.addEventListener("popstate", () => { if (!gecmisGeldi() && PATHS) { onRoute(); if (PG.ust) pencereBirak(); } });
