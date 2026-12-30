@@ -27,7 +27,7 @@ function adaylar(sozluk, trendler, cins, gun, kul) {
 const ZOR = /\b(kemerli|kusakli|tokali|zincirli?|toka detayli|gold detayli|metal detayli|tasli|puskullu|asimetrik|simli|sim|glitter|parlak|metalik|rugan|corap bot|strec bot|corap|strec cizme|buzgulu|drapeli|firfirli|volanli|islemeli|nakisli|payetli|boncuklu|kapitone detayli|bagcik detayli|fiyonk|fiyonklu|pilili|cift renkli|renk bloklu|garnili|biyeli|kontrast|peluslu|kurklu|kat kat|yirtmacli|metal aksesuarli|suslu|sus dugmeli)\b/, BAGCIKLI = /\bbagcikli\b/;
 /* Manken görselinde birebir çizilemeyen ayrıntılar: trendi taşıyan parçada da, yalnız adreste yazsa da seçilmez (27 Aralık 2026: jean'deki yırtık ve ekosenin
    çizgileri ürüne benzemedi, görsel denetimi bunları ayıramadı). Adında yazmayanı api/denetim.js fotoğraftan eler. */
-const CIZILMEZ = /\b(yirtikl?i?|yipratilmis|yamali|patchwork|kolaj|parcali|ripped|distressed|destroyed|nakis|nakisli|islemeli|isleme|aplikeli|aplike|armali|baskili|baski|slogan|sloganli|yazili|grafik|tasli|payet|payetli|pullu|boncuklu|incili|zimbali|simli|glitter|dantel|dantelli|gupur|gupurlu|tul|tullu|file|fileli|transparan|ajurlu|delikli|lazer kesim|asimetrik|puskullu|puskul|firfirli|volanli|drapeli|buzgulu|fiyonklu|renk bloklu|cift renkli|batik|degrade|culotte|kapri|palazzo|ispanyol paca|atkili|suslu dugmeli|(?:renk )?kontrastli|(?:krop|crop) (?:[a-z]+ ){0,3}(?:paca|pantolon|jean))\b/;
+const CIZILMEZ = /\b(yirtikl?i?|yipratilmis|yipratmali|yamali|patchwork|kolaj|parcali|ripped|distressed|destroyed|nakis|nakisli|islemeli|isleme|aplikeli|aplike|armali|baskili|baski|slogan|sloganli|yazili|grafik|tasli|payet|payetli|pullu|boncuklu|incili|zimbali|simli|glitter|dantel|dantelli|gupur|gupurlu|tul|tullu|file|fileli|transparan|ajurlu|delikli|lazer kesim|asimetrik|puskullu|puskul|firfirli|volanli|drapeli|buzgulu|fiyonklu|renk bloklu|cift renkli|batik|degrade|culotte|kapri|palazzo|ispanyol paca|atkili|suslu dugmeli|(?:renk )?kontrastli|(?:krop|crop) (?:[a-z]+ ){0,3}(?:paca|pantolon|jean))\b/;
 function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   const P = T.renkler(), bit = r => { const i = P.indexOf(r); return i < 0 ? 0 : 1 << i; }, CB = CANLI.reduce((m, r) => m | bit(r), 0);
   const gor = W.PRODUCT_SEEN || {}, simdi = Date.now(), taze = s => gor[s] && simdi - new Date(gor[s] + ":00+03:00").getTime() <= TAZE_SAAT * 3600e3;
@@ -42,8 +42,9 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   for (const i of once) {
     const [kat, tur, izin, ek = {}] = parca[i]; let l = [];
     const yagmur = hava && hava.yagis >= 3 && (kat === "bot" || kat === "ayakkabi") && !ek.t;
-    // ek.yerine: aynı işi gören, genelde daha ucuz ikinci tür (kaban yerine şişme mont, topuklu bot yerine loafer); ikisinin ürünleri birlikte yarışır
-    for (const [tur_, ek_, kat_ = kat] of [[tur, ek, kat], ...(ek.yerine && !(ek.dis && A.r.o === "sik") ? [ek.yerine] : [])]) for (const r of izin || [""]) {
+    // ek.yerine: aynı işi gören, genelde daha ucuz ikinci tür (kaban yerine şişme mont, topuklu bot yerine loafer); ikisinin ürünleri birlikte yarışır.
+    // kul.loafersiz: o gün bir loafer görsel denetiminden geçmediyse ya da adaylardan birinde loafer varsa bot gibi başka bir ayakkabı seçilir (tools/gunun-kombini.js)
+    for (const [tur_, ek_, kat_ = kat] of [[tur, ek, kat], ...(ek.yerine && !(ek.dis && A.r.o === "sik") ? [ek.yerine] : [])].filter(x => !kul.loafersiz || x[0] !== "loafer")) for (const r of izin || [""]) {
       const yok = ek_.yok, pc = { kategori: kat_, arama: (r ? RENK_AD[r] + " " : "") + tur_, renk: r, yok: "", o: (ek.o === undefined ? A.r.o : ek.o) || undefined, m, sade: 0, ana: true }, a = T.aday(pc, cins); if (a === null) return null;
       const izinBit = izin ? izin.reduce((t, q) => t | bit(q), 0) : ~0;
       a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad) || CIZILMEZ.test(c.metin) || (!ek.t && (ZOR.test(c.ad) || (!BEDENSIZ.has(kat) && kat !== "bot" && kat !== "ayakkabi" && BAGCIKLI.test(c.ad))))) return;
