@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T09:31:03.692Z",
+ "at": "2026-12-30T13:12:37.650Z",
  "stores": [
   {
    "store": "colins",
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 5248,
     "feedBeden": 5248,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1283,
     "feedBeden": 0,
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 8954,
     "feedBeden": 8952,
@@ -474,12 +474,12 @@
    "lm": "Wed, 30 Dec 2026 09:19:54 GMT",
    "items": 8593,
    "products": 3444,
-   "rows": 295,
-   "kat": 2046,
+   "rows": 299,
+   "kat": 2044,
    "sayac": {
-    "gercek": 135,
+    "gercek": 141,
     "sahte": 0,
-    "yeni": 1911,
+    "yeni": 1903,
     "toplu": 0
    },
    "kesik": {},
@@ -561,7 +561,7 @@
    "items": 6179,
    "products": 6179,
    "rows": 544,
-   "kat": 2556,
+   "kat": 2551,
    "sayac": {
     "gercek": 3,
     "sahte": 0,
@@ -576,18 +576,18 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 2221,
-    "dolu": 2218,
+    "dolu": 2213,
     "sayfaTek": 0,
-    "gizli": 3,
+    "gizli": 8,
     "neden": {
      "sayfada-stok-yok": 1,
-     "okuma-eski": 2
+     "okuma-eski": 7
     },
     "kat": {
      "ayakkabi": {
       "toplam": 1584,
-      "dolu": 1581,
-      "gizli": 3
+      "dolu": 1576,
+      "gizli": 8
      },
      "bot": {
       "toplam": 637,
@@ -613,7 +613,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 7,
+   "secs": 9,
    "beden": {
     "bedenli": 20012,
     "feedBeden": 20004,
@@ -1072,7 +1072,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 8350,
     "feedBeden": 8344,
@@ -1301,7 +1301,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5775,
     "feedBeden": 5773,
@@ -1397,7 +1397,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5994,
     "feedBeden": 5994,
@@ -1474,12 +1474,12 @@
    "lm": "Wed, 30 Dec 2026 09:27:55 GMT",
    "items": 1159,
    "products": 1159,
-   "rows": 184,
-   "kat": 1030,
+   "rows": 182,
+   "kat": 1028,
    "sayac": {
     "gercek": 12,
     "sahte": 0,
-    "yeni": 1133,
+    "yeni": 1131,
     "toplu": 0
    },
    "kesik": {},
@@ -1492,12 +1492,12 @@
    "lm": "Wed, 30 Dec 2026 09:23:47 GMT",
    "items": 1200,
    "products": 1200,
-   "rows": 559,
-   "kat": 1191,
+   "rows": 564,
+   "kat": 1190,
    "sayac": {
     "gercek": 20,
     "sahte": 0,
-    "yeni": 1171,
+    "yeni": 1170,
     "toplu": 0
    },
    "kesik": {},
@@ -1528,12 +1528,12 @@
    "lm": "Wed, 30 Dec 2026 09:23:45 GMT",
    "items": 505,
    "products": 505,
-   "rows": 93,
-   "kat": 498,
+   "rows": 92,
+   "kat": 497,
    "sayac": {
     "gercek": 33,
     "sahte": 18,
-    "yeni": 447,
+    "yeni": 446,
     "toplu": 0
    },
    "kesik": {},
@@ -1738,11 +1738,11 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1292,
+  "gizlenen": 1289,
   "bedenIcinKalan": 1138,
   "yon": {
    "tac > linens": 95,
-   "linens > tac": 206,
+   "linens > tac": 203,
    "flo > sporthink": 117,
    "sporthink > sportive": 92,
    "sporthink > flo": 26,
@@ -1790,19 +1790,15 @@
      5443,
      5443,
      5443,
-     5443,
-     5443,
-     5443,
-     5443,
+     5466,
+     5466,
+     5466,
+     5466,
      5466
     ]
    },
    "sportive": {
     "s": [
-     6380,
-     6380,
-     6379,
-     6379,
      6379,
      6378,
      6297,
@@ -1812,6 +1808,10 @@
      6296,
      6296,
      6296,
+     6295,
+     6295,
+     6295,
+     6295,
      6295
     ]
    },
@@ -1822,10 +1822,10 @@
      1369,
      1369,
      1369,
-     1369,
-     1369,
-     1369,
-     1369,
+     1367,
+     1367,
+     1367,
+     1367,
      1367,
      1367,
      1367,
@@ -1837,10 +1837,6 @@
     "s": [
      3073,
      3073,
-     3073,
-     3073,
-     3073,
-     3073,
      3080,
      3080,
      3080,
@@ -1848,6 +1844,10 @@
      3080,
      3080,
      3080,
+     3066,
+     3066,
+     3066,
+     3066,
      3066
     ]
    },
@@ -1855,10 +1855,6 @@
     "s": [
      10212,
      10212,
-     10212,
-     10212,
-     10212,
-     10212,
      10209,
      10209,
      10209,
@@ -1866,6 +1862,10 @@
      10207,
      10207,
      10207,
+     10202,
+     10202,
+     10202,
+     10202,
      10202
     ]
    },
@@ -1873,10 +1873,6 @@
     "s": [
      2059,
      2059,
-     2059,
-     2059,
-     2059,
-     2059,
      2050,
      2050,
      2050,
@@ -1884,15 +1880,15 @@
      2049,
      2049,
      2049,
-     2046
+     2046,
+     2046,
+     2046,
+     2044,
+     2044
     ]
    },
    "hotic": {
     "s": [
-     2554,
-     2554,
-     2554,
-     2554,
      2553,
      2553,
      2543,
@@ -1902,17 +1898,17 @@
      2560,
      2560,
      2560,
-     2556
+     2556,
+     2554,
+     2552,
+     2552,
+     2551
     ]
    },
    "koton": {
     "s": [
      22766,
      22766,
-     22766,
-     22766,
-     22766,
-     22766,
      22848,
      22848,
      22848,
@@ -1920,6 +1916,10 @@
      22848,
      22848,
      22848,
+     22840,
+     22840,
+     22840,
+     22840,
      22840
     ]
    },
@@ -1927,10 +1927,6 @@
     "s": [
      7348,
      7348,
-     7348,
-     7348,
-     7348,
-     7348,
      7340,
      7340,
      7340,
@@ -1938,6 +1934,10 @@
      7339,
      7339,
      7339,
+     7304,
+     7304,
+     7304,
+     7304,
      7304
     ]
    },
@@ -1945,10 +1945,6 @@
     "s": [
      3868,
      3868,
-     3868,
-     3868,
-     3868,
-     3868,
      3834,
      3834,
      3834,
@@ -1956,15 +1952,15 @@
      3834,
      3834,
      3834,
+     3821,
+     3821,
+     3821,
+     3821,
      3821
     ]
    },
    "jeanslab": {
     "s": [
-     4123,
-     4124,
-     4125,
-     4125,
      4125,
      4125,
      4130,
@@ -1974,6 +1970,10 @@
      4230,
      4230,
      4230,
+     4226,
+     4226,
+     4226,
+     4226,
      4226
     ]
    },
@@ -1981,10 +1981,6 @@
     "s": [
      8185,
      8185,
-     8185,
-     8185,
-     8185,
-     8185,
      8555,
      8555,
      8555,
@@ -1992,15 +1988,15 @@
      8555,
      8555,
      8555,
+     8534,
+     8534,
+     8534,
+     8534,
      8534
     ]
    },
    "ms": {
     "s": [
-     9129,
-     9128,
-     9128,
-     9128,
      9128,
      9127,
      9132,
@@ -2010,15 +2006,15 @@
      9124,
      9124,
      9124,
+     9116,
+     9116,
+     9116,
+     9116,
      9116
     ]
    },
    "saatsaat": {
     "s": [
-     12582,
-     12582,
-     12582,
-     12582,
      12582,
      12582,
      12594,
@@ -2028,6 +2024,10 @@
      12594,
      12594,
      12593,
+     12625,
+     12625,
+     12625,
+     12625,
      12625
     ]
    },
@@ -2035,10 +2035,6 @@
     "s": [
      8570,
      8570,
-     8570,
-     8570,
-     8570,
-     8570,
      8634,
      8634,
      8634,
@@ -2046,6 +2042,10 @@
      8634,
      8634,
      8634,
+     8628,
+     8628,
+     8628,
+     8628,
      8628
     ]
    },
@@ -2053,10 +2053,6 @@
     "s": [
      69,
      69,
-     69,
-     69,
-     69,
-     69,
      68,
      68,
      68,
@@ -2064,6 +2060,10 @@
      68,
      68,
      68,
+     67,
+     67,
+     67,
+     67,
      67
     ]
    },
@@ -2071,10 +2071,6 @@
     "s": [
      6197,
      6197,
-     6197,
-     6197,
-     6197,
-     6197,
      6171,
      6171,
      6171,
@@ -2082,6 +2078,10 @@
      6173,
      6173,
      6173,
+     6196,
+     6196,
+     6196,
+     6196,
      6196
     ]
    },
@@ -2089,10 +2089,6 @@
     "s": [
      6258,
      6258,
-     6258,
-     6258,
-     6258,
-     6258,
      6559,
      6559,
      6559,
@@ -2100,15 +2096,15 @@
      6559,
      6559,
      6559,
+     6447,
+     6447,
+     6447,
+     6447,
      6447
     ]
    },
    "tac": {
     "s": [
-     1039,
-     1039,
-     1039,
-     1039,
      1039,
      1039,
      1037,
@@ -2118,15 +2114,15 @@
      1036,
      1036,
      1029,
-     1030
+     1030,
+     1030,
+     1030,
+     1029,
+     1028
     ]
    },
    "linens": {
     "s": [
-     1198,
-     1198,
-     1198,
-     1198,
      1198,
      1197,
      1200,
@@ -2136,17 +2132,17 @@
      1196,
      1196,
      1190,
-     1191
+     1191,
+     1191,
+     1191,
+     1191,
+     1190
     ]
    },
    "madamecoco": {
     "s": [
      3417,
      3417,
-     3417,
-     3417,
-     3417,
-     3417,
      3431,
      3431,
      3431,
@@ -2154,6 +2150,10 @@
      3431,
      3431,
      3431,
+     3385,
+     3385,
+     3385,
+     3385,
      3385
     ]
    },
@@ -2161,10 +2161,6 @@
     "s": [
      499,
      499,
-     499,
-     499,
-     499,
-     499,
      498,
      498,
      498,
@@ -2172,7 +2168,11 @@
      499,
      499,
      498,
-     498
+     498,
+     498,
+     498,
+     497,
+     497
     ]
    },
    "pullbear": {
@@ -2182,7 +2182,10 @@
      3332,
      3332,
      3332,
-     3332,
+     3376,
+     3376,
+     3376,
+     3376,
      3376,
      3376,
      3376,
@@ -2192,6 +2195,10 @@
    },
    "stradivarius": {
     "s": [
+     3000,
+     3000,
+     3000,
+     3000,
      3000,
      3000,
      3000
@@ -2232,360 +2239,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-30T08:18:46.636Z",
+ "bedenAt": "2026-12-30T13:10:32.016Z",
  "bedenGizle": "true",
- "dusen": 866,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Baskılı Renk Bloklu Kısa Reglan Ko",
-   "u": "https://www.koton.com/product/1573054/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Slim Fit Drapeli Asimetrik Yaka",
-   "u": "https://www.koton.com/uzun-kollu-slim-fit-drapeli-asimetrik-yaka-dantel-bluz-bordo-4234044-1/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Uzun Kollu Düğmeli Klasik Yaka",
-   "u": "https://www.koton.com/regular-fit-uzun-kollu-dugmeli-klasik-yaka-viskon-gomlek-ekru-4173872-2/",
-   "once": 1099.99,
-   "simdi": 549.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Viskon Kumaş Asimetrik Kesim Kayı",
-   "u": "https://www.koton.com/product/1636848/",
-   "once": 1199.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Uzun Kollu Üç İplik Şardonlu Renk Bloklu Y",
-   "u": "https://www.koton.com/product/1635651/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Rahat Kesim Cepli Pamuklu Beli Lastikli Jo",
-   "u": "https://www.koton.com/product/1508539/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Bisiklet Yaka Uzun Kollu Yılbaşı Desenli Triko K",
-   "u": "https://www.koton.com/product/1652775/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Drapeli Slim Fit Pamuklu Asimetrik Kruvaze",
-   "u": "https://www.koton.com/drape-detayli-slim-fit-pamuklu-asimetrik-kruvaze-uzun-kollu-poplin-gomlek-ekru-4207564/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Şardonlu Bol Kalıp Lastikli Paça Beli Bağc",
-   "u": "https://www.koton.com/sardonlu-bol-kalip-lastikli-paca-beli-bagcikli-kargo-cepli-balon-fit-esofman-alti-haki-4223275-1/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli V Yaka Uzun Kollu Triko Hırka",
-   "u": "https://www.koton.com/dugmeli-v-yaka-uzun-kollu-triko-hirka-lacivert-4244940-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Normal Bel Cepli Tapered Fit Jean ",
-   "u": "https://www.koton.com/pamuklu-normal-bel-cepli-tapered-fit-jean-pantolon-joe-jean-tas-4195999-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Normal Bel Straight Fit Kumaş Düz Kesim Ek",
-   "u": "https://www.koton.com/normal-bel-straight-fit-kumas-duz-kesim-ekose-pantolon-kahverengi-ekoseli-4158682-1/",
-   "once": 1699.99,
-   "simdi": 849.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Pamuklu A Kesim Pileli Midi Denim Etek",
-   "u": "https://www.koton.com/pamuklu-a-kesim-pileli-midi-denim-etek-dark-indigo-4184986-2/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Bodycon Drapeli Hafif Dik Yaka Yı",
-   "u": "https://www.koton.com/product/1608615/",
-   "once": 2299.99,
-   "simdi": 1149.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Uzun Kollu Kruvaze Gabardin Dik Ya",
-   "u": "https://www.koton.com/product/1612072/",
-   "once": 2499.99,
-   "simdi": 1249.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Kap Kollu Hakim Yaka Pencere Deta",
-   "u": "https://www.koton.com/slim-fit-kap-kollu-hakim-yaka-pencere-detayli-midi-kadife-elbise-siyah-4251707-1/",
-   "once": 2599.99,
-   "simdi": 1299.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Regular Fit Uzun Kollu Cepli Düğmeli Geniş",
-   "u": "https://www.koton.com/product/1572432/",
-   "once": 2999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Drape Detaylı Slim Fit Kadife V Yaka Uzun ",
-   "u": "https://www.koton.com/drape-detayli-slim-fit-kadife-v-yaka-uzun-kollu-midi-elbise-siyah-4252613-1/",
-   "once": 2999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pullu Payetli Ceket Bağcıklı Yaka Uzun Kol",
-   "u": "https://www.koton.com/product/1635925/",
-   "once": 3399.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kruvaze Yaka Düğmeli Uzun Kollu Kaşe Ceket",
-   "u": "https://www.koton.com/product/1451963/",
-   "once": 2599.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Kadife Belden Oturtmalı Blazer Ceket",
-   "u": "https://www.marksandspencer.com.tr/product/807708/",
-   "once": 7999.95,
-   "simdi": 4999.95
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Classic II Cush Otc -Team Unisex Kırmızı Futbol Ço",
-   "u": "https://www.sportive.com.tr/nike-classic-ii-cush-otc-team-unisex-kirmizi-futbol-corap-sx5728-648/",
-   "once": 419.9,
-   "simdi": 279.9
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Çiçek Desen 2'li Baskılı Hurç - Beyaz",
-   "u": "https://www.madamecoco.com/cicek-desen-2-li-baskili-hurc-beyaz-hurc00000000012-101/",
-   "once": 419.99,
-   "simdi": 299.99
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike M Nk Thrm Rpl Park20 Fall Jkt Erkek Mavi Futbol Ce",
-   "u": "https://www.sportive.com.tr/nike-m-nk-thrm-rpl-park20-fall-jkt-erkek-mavi-futbol-ceket-cw6157-451-2/",
-   "once": 4269.9,
-   "simdi": 3049.9
-  },
-  {
-   "s": "flo",
-   "n": "PROSHOT PROSHOT Erkek Gri Koşu Ayakkabısı PULSAR 6PR",
-   "u": "https://www.flo.com.tr/urun/proshot-pulsar-koyu-gri-erkek-kosu-ayakkabisi-102714242",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Selected by Şahika Ercümen - Dik Yaka Kaşe Bom",
-   "u": "https://www.koton.com/product/1632449/",
-   "once": 1999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "sportive",
-   "n": "Columbia Columbia Hike Erkek Gri Outdoor T-Shirt AO1419-011",
-   "u": "https://www.sportive.com.tr/columbia-hike-erkek-gri-outdoor-t-shirt-ao1419-011-2/",
-   "once": 1889.9,
-   "simdi": 1449.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Therma-Fit Erkek Siyah Antrenman Sweatshirt DQ4834",
-   "u": "https://www.sportive.com.tr/nike-therma-fit-erkek-siyah-antrenman-sweatshirt-dq4834-010-1/",
-   "once": 2409.9,
-   "simdi": 1849.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Therma-Fit ADV Repel AeroLoft Kadın Mavi Koşu Mont",
-   "u": "https://www.sportive.com.tr/nike-therma-fit-adv-repel-aeroloft-kadin-mavi-kosu-mont-fb7603-423-3/",
-   "once": 6499.9,
-   "simdi": 4999.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Quest Kadın Siyah Outdoor Su G",
-   "u": "https://www.sportive.com.tr/the-north-face-quest-kadin-siyah-outdoor-su-gecirmez-mont-nf00a8baku11/",
-   "once": 4909.9,
-   "simdi": 3779.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Victori One Slide Kadın Beyaz Günlük Stil Terlik C",
-   "u": "https://www.sportive.com.tr/nike-victori-one-slide-kadin-beyaz-gunluk-stil-terlik-cn9677-100-1/",
-   "once": 1579.9,
-   "simdi": 1259.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Court Vision Mid Nn Erkek Siyah Sneaker Ayakkabı D",
-   "u": "https://www.sportive.com.tr/nike-court-vision-mid-nn-erkek-siyah-sneaker-ayakkabi-dn3577-001/",
-   "once": 3829.9,
-   "simdi": 3059.9
-  },
-  {
-   "s": "sportive",
-   "n": "Asics Asics Road Kadın Siyah Koşu Tayt 2012C968-001",
-   "u": "https://www.sportive.com.tr/asics-road-kadin-siyah-kosu-tayt-2012c968-001/",
-   "once": 2999.9,
-   "simdi": 2399.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Sportswear Everyday Essential Unisex Beyaz Günlük ",
-   "u": "https://www.sportive.com.tr/nike-sportswear-everyday-essential-unisex-beyaz-gunluk-stil-corap-dx5075-100/",
-   "once": 799.9,
-   "simdi": 649.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Evolution Simple Dome Regular ",
-   "u": "https://www.sportive.com.tr/the-north-face-evolution-simple-dome-regular-erkek-siyah-outdoor-t-shirt-nf0a8cz2jk31-2/",
-   "once": 1439.9,
-   "simdi": 1169.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Dri-FIT UV Miler Erkek Siyah Koşu T-Shirt DV9315-0",
-   "u": "https://www.sportive.com.tr/nike-dri-fit-uv-miler-erkek-siyah-kosu-t-shirt-dv9315-010-2/",
-   "once": 1919.9,
-   "simdi": 1559.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Tanken Polo Erkek Siyah Outdoo",
-   "u": "https://www.sportive.com.tr/the-north-face-tanken-polo-erkek-siyah-outdoor-tisort-nf0a2wazjk31/",
-   "once": 2399.9,
-   "simdi": 1949.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face M Quest Softshell Erkek Siyah ",
-   "u": "https://www.sportive.com.tr/the-north-face-m-quest-softshell-erkek-siyah-outdoor-pantolon-nf0a4m77jk31/",
-   "once": 4799.9,
-   "simdi": 3899.9
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Journey Run Erkek Siyah Koşu Ayakkabısı FN0228-001",
-   "u": "https://www.sportive.com.tr/nike-journey-run-erkek-siyah-kosu-ayakkabisi-fn0228-001/",
-   "once": 4959.9,
-   "simdi": 4029.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Diablo Çıkarılabilir Kapüşonlu",
-   "u": "https://www.sportive.com.tr/the-north-face-diablo-cikarilabilir-kapusonlu-softshell-erkek-lacivert-outdoor-mont-nf0a8j5h92a1/",
-   "once": 9599.9,
-   "simdi": 7799.9
-  },
-  {
-   "s": "sportive",
-   "n": "Columbia Columbia Delta Ridge II Erkek Yeşil Outdoor Mont WO",
-   "u": "https://www.sportive.com.tr/columbia-delta-ridge-ii-erkek-yesil-outdoor-mont-wo8412-397/",
-   "once": 16799.9,
-   "simdi": 13649.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Diablo Down 2.0 Erkek Yeşil Ou",
-   "u": "https://www.sportive.com.tr/the-north-face-diablo-down-2-0-erkek-yesil-outdoor-mont-nf0a8993uy61/",
-   "once": 17599.9,
-   "simdi": 14299.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Diablo Down 2.0 Kaz Tüyü Kadın",
-   "u": "https://www.sportive.com.tr/the-north-face-diablo-down-2-0-kaz-tuyu-kadin-kahverengi-outdoor-mont-nf0a8e14us71/",
-   "once": 17599.9,
-   "simdi": 14299.9
-  },
-  {
-   "s": "sportive",
-   "n": "Columbia Columbia Delta Ridge II Erkek Yeşil Outdoor Mont WO",
-   "u": "https://www.sportive.com.tr/columbia-delta-ridge-ii-erkek-yesil-outdoor-mont-wo6610-397/",
-   "once": 18399.9,
-   "simdi": 14949.9
-  },
-  {
-   "s": "sportive",
-   "n": "Columbia Columbia Watertight Interchange Erkek Yeşil Outdoor",
-   "u": "https://www.sportive.com.tr/columbia-watertight-interchange-erkek-yesil-outdoor-mont-wm6690-397/",
-   "once": 19999.9,
-   "simdi": 16249.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Lhotse Lightweight Insulated K",
-   "u": "https://www.sportive.com.tr/the-north-face-lhotse-lightweight-insulated-kadin-siyah-outdoor-ceket-nf0a8jrmjk31/",
-   "once": 9999.9,
-   "simdi": 8129.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Lhotse Lightweight Insulated K",
-   "u": "https://www.sportive.com.tr/the-north-face-lhotse-lightweight-insulated-kadin-kahverengi-outdoor-ceket-nf0a8jrm2h91/",
-   "once": 9999.9,
-   "simdi": 8129.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Quest Kadın Siyah Outdoor Yağm",
-   "u": "https://www.sportive.com.tr/the-north-face-quest-kadin-siyah-outdoor-yagmurluk-nf0a8g12jk31/",
-   "once": 6799.9,
-   "simdi": 5529.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Exploration Regular Tapered Er",
-   "u": "https://www.sportive.com.tr/the-north-face-exploration-regular-tapered-erkek-yesil-outdoor-pantolon-nf0a8ec421l1-1/",
-   "once": 5199.9,
-   "simdi": 4229.9
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face Nimble 2 Erkek Siyah Outdoor C",
-   "u": "https://www.sportive.com.tr/the-north-face-nimble-2-erkek-siyah-outdoor-ceket-nf0a8g0mjk31/",
-   "once": 5199.9,
-   "simdi": 4229.9
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }

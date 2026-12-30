@@ -11,7 +11,7 @@ const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ADAY = 3, SABAH = 8, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu): günün kombini gün boyu aynı kalır. Kombin kuralları değişince GK_KURAL artırılır;
    görseli onaylanmamış kombin o zaman yeniden kurulur. */
-const GK_KURAL = 10, ESKI = process.env.GK_ESKI || "";
+const GK_KURAL = 11, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
@@ -42,7 +42,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
      toplam enCokTL'yi aşmaz, her parçada beden vardır, havaya uygundur. "moda" trendin kısa adı, "modaCumle" onu anlatan tek cümle, "trend" sözlükteki anahtardır. Yürürlükte trend
      yoksa ya da kurulamazsa Dipbu AI'ın kendi kurallarıyla kurulur ve "moda" yazılmaz. */
   const { mevsimUygun } = require("./sosyal/sec"), AY = require("./sosyal/ayar").kombin, EN_COK = AY.hedefTL, DENEME = 150, kullanilan = { kadin: new Set(), erkek: new Set() };
-  const toplam = k => T.topla(k.parcalar), sorun = (k, cins, gun) => k.parcalar.filter(p => kullanilan[cins].has(p.u)).length * 2 + (toplam(k) > AY.enCokTL ? 15 : toplam(k) > EN_COK ? 3 : 0) + (mevsimUygun(k, gun) ? 0 : 5) + (k.parcalar.length < 3 ? 20 : 0);
+  const toplam = k => T.topla(k.parcalar), sorun = (k, cins, gun) => k.parcalar.filter(p => kullanilan[cins].has(p.u)).length * 2 + (toplam(k) > AY.enCokTL ? 15 : toplam(k) > EN_COK ? 3 : 0) + (mevsimUygun(k, gun) ? 0 : 5) + (k.parcalar.length < 3 ? 20 : 0) + (KUR.disli(k, gun) ? 0 : 10);
   const MODA = require("./moda/moda"), KUR = require("./moda/kur"), SOZLUK = require("./moda/sozluk");
   let moda = {}; try { moda = JSON.parse(fs.readFileSync(process.env.MODA || path.join(ROOT, "data/moda.json"), "utf8")); } catch (e) { console.log("trend dosyası okunamadı: " + String(e.message).slice(0, 80)); }
   const hava = process.env.HAVA === "0" ? {} : await require("./moda/hava")();
@@ -56,7 +56,7 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
      yeniden seçilmez. "ok" görseli onaylanmış olanlardır. */
   let red = [], hazir = []; const DENET = process.env.GK_DENET || "";
   if (DENET) try { const j = JSON.parse(/^https?:/.test(DENET) ? await (await fetch(DENET, { signal: AbortSignal.timeout(15e3) })).text() : fs.readFileSync(DENET, "utf8")); red = (j.red || []).filter(x => x && Array.isArray(x.u)); hazir = (j.ok || []).filter(x => x && Array.isArray(x.u)); console.log("görseli hazır kombin: " + hazir.length + " · uymayan: " + red.length); } catch (e) { console.log("görsel denetimi okunamadı: " + String(e && e.message || e).slice(0, 100)); }
-  const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 8 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
+  const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 12 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
   const hazirMi = k => !!k && hazir.some(x => x.cins === k.cins && imza(x.u) === imza(k.parcalar.map(p => p.u)));
   const kul = (cins, gun) => { const l = gecmis.concat(adaylar.kadin.concat(adaylar.erkek).map(kayit)), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, son: new Set(yakin.filter(x => x.cins === cins && Math.abs(MODA.gunFark(gun, x.gun)) < 3).map(x => x.trend)), tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))) };
     yakin.filter(x => x.cins === cins && x.trend).forEach(x => { s.trend[x.trend] = (s.trend[x.trend] || 0) + 1; }); l.filter(x => x.cins === cins && x.trend && MODA.gunFark(gun, x.gun) < 28).forEach(x => { const t = x.trend + x.tarif; s.tarif[t] = (s.tarif[t] || 0) + 1; }); return s; };
@@ -98,10 +98,10 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   let donem = Date.parse(process.env.GK_DONEM || "") || 0; if (!donem) try { donem = Date.parse(JSON.parse(fs.readFileSync(path.join(ROOT, "data/yenileme.json"), "utf8")).donem) || 0; } catch (e) {}
   const saat = +(process.env.GK_SAAT || new Date(Date.now() + 3 * 3600e3).getUTCHours()), sabah = saat >= SABAH, hazirla = donem >= Date.parse(BUGUN + "T00:00:00+03:00") || saat >= 6 || !(dun.kadin && dun.erkek);
   if (!hazirla) console.log("gece fiyat güncellemesi henüz gelmedi: bugünün kombini ondan sonra kurulur");
-  // Kural değiştiyse yalnız görseli hazır, sınırı aşmayan ve kullanılan trendden kombin kalır
+  // Kural değiştiyse yalnız görseli hazır, sınırı aşmayan, kışın dış giyimi olan ve kullanılan trendden kombin kalır
   gunler[BUGUN] = {}; const yedek = {}, cizilmez = new Set(SOZLUK.filter(s => s.cizilmez).map(s => s.id));
   if (hazirla) for (const cins of ["kadin", "erkek"]) {
-    const L = [eskiGun(BUGUN)[cins], ...(((eski || {}).yedek || {})[BUGUN] || {})[cins] || []].filter(saglam).filter(k => !yeniKural || (hazirMi(k) && toplam(k) <= AY.enCokTL && !cizilmez.has(k.trend))).filter(k => !redMi(k) || void console.log(BUGUN + " " + cins + ": görseli uymadı (" + k.baslik + ")")), ok = L.find(hazirMi), A = adaylar[cins];
+    const L = [eskiGun(BUGUN)[cins], ...(((eski || {}).yedek || {})[BUGUN] || {})[cins] || []].filter(saglam).filter(k => !yeniKural || (hazirMi(k) && toplam(k) <= AY.enCokTL && KUR.disli(k, BUGUN) && !cizilmez.has(k.trend))).filter(k => !redMi(k) || void console.log(BUGUN + " " + cins + ": görseli uymadı (" + k.baslik + ")")), ok = L.find(hazirMi), A = adaylar[cins];
     if (ok) A.push(await tazele(ok));
     else if (sabah && L.length) for (const k of L) { const t = await tazele(k); if (!A.length || !t.parcalar.some(p => p.yok)) A.push(t); }
     else for (const k of L) { const g = await al(() => T.gecerli(k)); if (g && toplam(g) <= AY.enCokTL) { g.mnk = T.mnk(g); A.push(g); } }
