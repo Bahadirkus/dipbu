@@ -2,8 +2,10 @@
      yenileme: bitişi gelen abonelik Google'a sorulur (saatte iki kez; Plus'ı biten üye uygulamayı açınca hemen). Yenilendiyse yeni ödeme ve
                yeni bitiş yazılır; yenilenmediyse Plus zaten bitişinde kapanır.
      iade:     Voided Purchases listesi (son 30 gün) saatte bir baştan sona okunur; aynı iade ikinci kez işlenmez (satinUygula).
+     net:      her gerçek siparişte Google'ın bildirdiği, vergi ve kesinti düşülmüş tutar saatte bir okunur (orders.get); okunana kadar oranla hesaplanır.
    Listede yalnız hakkı da geri alınan iadeler vardır; Play Console'dan "hakkı bırakarak" yapılan iade Google tarafından bildirilmez.
-   https://developers.google.com/android-publisher/voided-purchases */
+   https://developers.google.com/android-publisher/voided-purchases
+   https://developers.google.com/android-publisher/api-ref/rest/v3/orders */
 import { googleErisim, googleIslem } from "./hak.js";
 const DK = 60e3, SAAT = 3600e3, GUN = 864e5;
 
@@ -32,14 +34,29 @@ export async function googleIade(env, D) {
   }
   let n = 0; for (let i = 0; i < no.length; i += 500) n += await D.googleIadeYaz(no.slice(i, i + 500)); return n;
 }
+const para = m => m && m.currencyCode === "TRY" ? (+m.units || 0) + (m.nanos || 0) / 1e9 : 0;
+// Siparişteki net tutar (developerRevenueInBuyerCurrency). Beklenmeyen değer yazılmaz, o satış oranla hesaplanmaya devam eder
+export const siparisNet = (j, tutar) => { const n = Math.round(para(j.developerRevenueInBuyerCurrency) * 100) / 100, b = para(j.total) || tutar; return /^(PROCESSED|PARTIALLY_REFUNDED)$/.test(j.state || "") && n >= b * .3 && n < b ? n : 0; };
+async function googleNet(env, D, t) {
+  const l = await D.googleNetSorulacak(t); if (!l.length) return "";
+  const tok = await googleErisim(env), kok = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + encodeURIComponent(env.GOOGLE_PLAY_PAKET || "app.dipbu") + "/orders/"; let hata = "";
+  for (const s of l) {
+    const r = await fetch(kok + encodeURIComponent(s.id), { headers: { authorization: "Bearer " + tok } }), j = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403 || r.status === 429) return "Google sipariş tutarı " + r.status;   // izin yok ya da sınır: bu saat bırakılır
+    const n = r.ok ? siparisNet(j, s.tutar) : 0; if (!n) hata = "Google sipariş tutarı " + (r.ok ? "okunamadı (" + String(j.state || "durum yok").slice(0, 40) + ")" : r.status);
+    await D.googleNetYaz(s.id, n, t + 6 * SAAT);
+  }
+  return hata;
+}
 export async function googleSatisTik(env, D, saatlik, t = Date.now()) {
   if (!env.GOOGLE_PLAY_SA) return;
   const hata = await yenile(env, D, await D.googleSorulacak(t), t); let iade = "";
+  let net = ""; if (saatlik) { try { net = await googleNet(env, D, t); } catch (e) { net = String((e && e.message) || e).slice(0, 120); } }
   if (saatlik) { try { await googleIade(env, D); } catch (e) { iade = String((e && e.message) || e).slice(0, 120); } }
-  if (saatlik || hata) await D.ayarYaz("google_satis", JSON.stringify({ t, hata: iade || hata }));
+  if (saatlik || hata) await D.ayarYaz("google_satis", JSON.stringify({ t, hata: iade || hata, net }));
 }
 // Uygulama açılınca Plus'ı yeni bitmiş üye: sıradaki tur beklenmez
 export async function googleUye(env, D, kim) {
   if (!env.GOOGLE_PLAY_SA) return false; const t = Date.now(), l = await D.googleSorulacak(t, kim); if (!l.length) return false; await yenile(env, D, l, t); return true;
 }
-export async function googleSatisOku(env, D) { let o = {}; try { o = JSON.parse(await D.ayarOku("google_satis") || "{}"); } catch (e) {} return { gecerli: !!(o.t && !o.hata), t: o.t || 0, hata: o.hata || "" }; }
+export async function googleSatisOku(env, D) { let o = {}; try { o = JSON.parse(await D.ayarOku("google_satis") || "{}"); } catch (e) {} return { gecerli: !!(o.t && !o.hata), t: o.t || 0, hata: o.hata || "", net: o.net || "" }; }
