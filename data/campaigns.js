@@ -167,7 +167,7 @@ window.BRANDS = {
   penti:      { name:"Penti",                kind:"icgiyim",  url:"https://www.penti.com",                color:"#db2777", src:SRC+"penti-indirim-kodu",        checked:"2026-12-10", sale:"https://www.penti.com/tr/c/indirimdekiler" },
   modanisa:   { name:"Modanisa",             kind:"tesettur", url:"https://www.modanisa.com",             color:"#a21caf", src:SRC+"modanisa-indirim-kodu",     checked:"2026-12-13", sale:"https://www.modanisa.com/outlet-12.list" },
   zara:       { name:"Zara",                 kind:"giyim",    url:"https://www.zara.com/tr/",             color:"#18181b", src:NEWS, checked:"2026-12-07" },
-  pullbear:   { yeni:true, name:"Pull&Bear", kind:"giyim",    url:"https://www.pullandbear.com",          color:"#4b5563", checked:"2026-12-29" },
+  pullbear:   { name:"Pull&Bear", kind:"giyim",    url:"https://www.pullandbear.com",          color:"#4b5563", checked:"2026-12-29" },
   bershka:    { name:"Bershka",              kind:"giyim",    url:"https://www.bershka.com/tr/",          color:"#525252", src:NEWS, checked:"2026-12-07" },
   stradivarius:{ yeni:true, name:"Stradivarius", kind:"giyim", url:"https://www.stradivarius.com",         color:"#78716c", checked:"2026-12-30" },
   massimo:    { name:"Massimo Dutti",        kind:"giyim",    url:"https://www.massimodutti.com/tr/",     color:"#44403c", src:NEWS, checked:"2026-12-07" },
