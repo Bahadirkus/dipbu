@@ -8705,8 +8705,10 @@
     return out; };
   // Mağaza sayısı tek kaynaktan (data/products.js → MAGAZALAR; yoksa ürünü olan mağazalar): bütün "N mağaza" metinleri bunu kullanır
   const magazaSayisi = () => (window.MAGAZALAR || []).filter(k => BRANDS[k]).length || prodStores().length;
+  // Mağaza sayımı: ev mağazasında kadın/erkek ayrımı yok, seçim ne olursa olsun kendi indirimlileri sayılır (yoksa "indirimli ürün yok" yazardı)
+  const magazaFinds = () => finds().filter(x => BRANDS[x.s] && BRANDS[x.s].kind !== "ev").concat(tekle(findsRaw().filter(x => BRANDS[x.s] && BRANDS[x.s].kind === "ev")));
   const prodStores = () => {
-    const c = {}; finds().forEach(x => { c[x.s] = (c[x.s] || 0) + 1; });
+    const c = {}; magazaFinds().forEach(x => { c[x.s] = (c[x.s] || 0) + 1; });
     Object.keys((katIndex().m || {})).forEach(k => { if (BRANDS[k] && !c[k]) c[k] = 0; });   // dip fiyatı olmayan ama ürün listesi olan mağaza da burada
     return Object.keys(c).sort((a, b) => (c[b] - c[a]) || katTotal(b) - katTotal(a)).map(k => [k, c[k]]);
   };
@@ -8715,6 +8717,8 @@
      Kimin için sekmeleri ve kategori satırları (fotoğraf, ad). Satıra dokununca kategorinin bütün ürünleri açılır;
      orada Tür (Sneaker, Topuklu…), Beden, Marka… ile daraltılır. Sayı yazılmaz: kategorinin sayısı açılan listede kesin yazar. */
   let katEv = "";   // Kategoriler'de Home seçiliyken o anki cinsiyet: cinsiyet tercihi değişmez, başka yerde Kadın/Erkek seçilince Home kendiliğinden kalkar
+  const evHome = () => katEv === gender && evVar();      // Kategoriler, Markalar ve Mağazalar'da Home seçili (üçünde ortak)
+  const evAc = l => l.length ? "?u=" + encodeURIComponent(l.join(FSEP)) : "";      // Home seçiliyken marka ve mağaza kendi ev ürünleriyle açılır
   const kimSekmeGlobal = ev => { const home = ev && katEv === gender; return '<nav class="ltabs" aria-label="' + (ev ? "Bölüm" : "Kimin için") + '">' + WHO.map(w => { const on = !home && gender === w[0]; return '<button class="lt' + (on ? " on" : "") + '" data-set-gender="' + w[0] + '" aria-pressed="' + on + '">' + w[1] + "</button>"; }).join("") +
     (ev ? '<button class="lt lt-ev' + (home ? " on" : "") + '" data-set-ev aria-pressed="' + home + '">Home</button>' : "") + "</nav>"; };
   /* Kategori karoları: her kategorinin kendi fotoğrafı (assets/kat/, aynı ışık ve zemin dilinde, yazısız ve logosuz;
@@ -8752,27 +8756,29 @@
       '<a class="seg-b' + (on === "mag" ? " on" : "") + '" role="tab" aria-selected="' + (on === "mag") + '" href="#/magazalar">Mağazalar</a></div>';
   }
   // --- Markalar: ürünlerin kendi markaları (Sporthink'teki Nike gibi) ---
-  function pBrands() {
+  function pBrands(ev) {      // ev: yalnız ev ürünleri (Home sekmesi)
     const m = {};
-    finds().forEach(x => { const k = bslug(x.b); if (!k) return; const e = m[k] || (m[k] = { k, n: 0, names: {}, st: new Set(), pct: 0 }); e.n++; e.names[x.b] = (e.names[x.b] || 0) + 1; e.st.add(x.s); e.pct = Math.max(e.pct, x.pct); });
+    (ev ? findsRaw().filter(evMi) : finds()).forEach(x => { const k = bslug(x.b); if (!k) return; const e = m[k] || (m[k] = { k, n: 0, names: {}, st: new Set(), pct: 0, u: new Set() }); e.n++; if (ev) e.u.add(x.p); e.names[x.b] = (e.names[x.b] || 0) + 1; e.st.add(x.s); e.pct = Math.max(e.pct, x.pct); });
     return Object.values(m).map(e => Object.assign(e, { name: Object.keys(e.names).sort((a, b) => e.names[b] - e.names[a] || (a === a.toUpperCase()) - (b === b.toUpperCase()))[0] }));
   }
   /* Bütün katalogdan markalar (süzgeç dizini): ürün sayısı model başına, marka sayfasındaki listeyle aynı sayılır.
      Dizin inmeden null döner (o arada liste dip listesindeki markalarla, sayısız gösterilir). */
   let PBT = { s: null, g: "", l: null };
-  function pBrandsTam() {
+  function pBrandsTam(ev) {
     const r = suzRows(); if (!Array.isArray(r)) return null;
-    if (PBT.s === r && PBT.g === gender) return PBT.l;
+    const g = ev ? "ev" : gender;
+    if (PBT.s === r && PBT.g === g) return PBT.l;
     const m = {};
     r.forEach(x => {
-      if (!kimeUyar(x, gender)) return; const k = bslug(x.b); if (!k) return;
-      const e = m[k] || (m[k] = { k, n: 0, names: {}, st: new Set(), pct: 0, md: new Set() });
+      if (ev ? !evMi(x) : !kimeUyar(x, gender)) return; const k = bslug(x.b); if (!k) return;
+      const e = m[k] || (m[k] = { k, n: 0, names: {}, st: new Set(), pct: 0, md: new Set(), u: new Set() });
+      if (ev) e.u.add(x.p);
       if (x.pct > e.pct) e.pct = x.pct;
       if (x.md) { const mk = x.s + "|" + x.md + "|" + x.p; if (e.md.has(mk)) return; e.md.add(mk); }
       e.n++; e.names[x.b] = (e.names[x.b] || 0) + 1; e.st.add(x.s);
     });
     const l = Object.values(m).map(e => Object.assign(e, { name: Object.keys(e.names).sort((a, b) => e.names[b] - e.names[a] || (a === a.toUpperCase()) - (b === b.toUpperCase()))[0] }));
-    PBT = { s: r, g: gender, l }; return l;
+    PBT = { s: r, g, l }; return l;
   }
   /* Ürün markalarının logosu: markanın kendi sitesinin simgesi (Google simge servisi, mağaza logolarıyla aynı yol). Yalnızca
      sitesini bildiğimiz markalar; tahmin edilen adres yok (yanlış şirketin simgesi görünmesin). Simge gelmezse ürün fotoğrafı. */
@@ -8786,12 +8792,12 @@
   const brLogoYedek = t => { const y = t.dataset.yedek; if (y) { t.className = ""; t.removeAttribute("data-yedek"); t.src = y; } else t.outerHTML = "<i>" + esc(t.dataset.ad || "") + "</i>"; };
   document.addEventListener("error", e => { const t = e.target; if (t && t.classList && t.classList.contains("br-logo")) brLogoYedek(t); }, true);
   function scrPBrands() {
-    const tam = pBrandsTam(), l = (tam || pBrands()).slice().sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "tr"));
+    const ev = evHome(), tam = pBrandsTam(ev), l = (tam || pBrands(ev)).slice().sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "tr"));
     const brIMG = {}; findsRaw().forEach(x => { const k = bslug(x.b); if (x.img && !brIMG[k]) brIMG[k] = x.img; });
     const brMag = {}; Object.keys(BRANDS).forEach(s2 => { brMag[bslug(BRANDS[s2].name)] = s2; });   // mağazası olan marka (GAP, COLIN'S…): mağazalar listesindeki logo
-    return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mar") + kimSekmeGlobal() +
+    return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mar") + kimSekmeGlobal(evVar()) +
       '<div class="pad" style="margin:12px 0 6px"><label class="search-field">' + I.search + '<span class="sr">Marka ara</span><input type="search" spellcheck="false" id="brand-filter" placeholder="Marka ara (' + l.length + ' marka)" autocomplete="off"></label></div>' +
-      (l.length ? '<div class="list pbr" id="brand-list">' + l.map(e => '<a class="store" data-name="' + esc(norm(e.name)) + '" href="#/indirim/' + e.k + '">' +
+      (l.length ? '<div class="list pbr" id="brand-list">' + l.map(e => '<a class="store" data-name="' + esc(norm(e.name)) + '" href="#/indirim/' + e.k + evAc([...e.u]) + '">' +
           '<span class="brim">' + (brMag[e.k] ? logoOpen(brMag[e.k]) + "</span>" : markaLogo(e.k, brIMG[e.k], e.name)) + "</span>" +
           '<span class="s-main"><span class="s-nm">' + esc(e.name) + '</span><br><span class="s-sub">' + (tam ? "<b>" + e.n.toLocaleString("tr-TR") + "</b> ürün" + (e.pct ? ", " + yuzdeYe(e.pct) + " varan indirim" : "") + " · " : "") +
           [...e.st].map(s2 => esc(BRANDS[s2].name)).join(", ") + "</span></span>" + I.chev + "</a>").join("") + '<p class="count" id="brand-empty" hidden>Bu adla marka yok.</p></div>'
@@ -8843,25 +8849,47 @@
      Bu bilgiyi taşımayan eski veride gerçek sayı bilinmez: sayı yazılmaz (null). */
   const indSay = (k, n) => { const IND = window.INDIRIMLI; return !n ? 0 : !IND ? null : IND[k] > 0 ? IND[k] : n >= 900 ? null : n; };
   // Mağaza satırı (Mağazalar sekmesi). Sakin liste: tek renk ailesi, marka rengi yalnızca logoda; bilgi iki kısa satırda
-  function magazaSatiri() {
+  /* Kadın, Erkek, Çocuk ya da Home seçiliyken mağazanın o bölümdeki ürün sayısı ve en yüksek indirimi: süzgeç dizininden, mağaza sayfasındaki
+     listeyle aynı sayılır (model başına bir). Dizin inmeden null döner. */
+  let MGT = { s: null, g: "", m: null };
+  function magazaTam(g) {
+    const r = suzRows(); if (!Array.isArray(r)) return null;
+    if (MGT.s === r && MGT.g === g) return MGT.m;
+    const m = {};
+    r.forEach(x => {
+      const evU = evMi(x); if (g === "ev" ? !evU : !evU && !kimeUyar(x, g)) return;      // ev ürününde kadın/erkek ayrımı yok: mağaza sayfası her seçimde listeler
+      const e = m[x.s] || (m[x.s] = { n: 0, pct: 0, kim: 0, md: new Set(), u: new Set() }); if (!evU) e.kim = 1;
+      if (x.pct > e.pct) e.pct = x.pct; e.u.add(x.p);
+      if (x.md) { const mk = x.md + "|" + x.p; if (e.md.has(mk)) return; e.md.add(mk); }
+      e.n++;
+    });
+    MGT = { s: r, g, m }; return m;
+  }
+  function magazaSatiri(tam, ev) {
     const maxP = {}, adet = {};
-    finds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); adet[x.s] = (adet[x.s] || 0) + 1; });
+    if (!tam) magazaFinds().forEach(x => { maxP[x.s] = Math.max(maxP[x.s] || 0, x.pct); adet[x.s] = (adet[x.s] || 0) + 1; });
     return k => {
-      const b = BRANDS[k], top = katTotal(k), kg = kargoKisa(k), say = indSay(k, adet[k]);
-      const ust = say ? '<b>' + say.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · " + yuzdeYe(maxP[k]) + " kadar" : "")
+      const b = BRANDS[k], e = tam && tam[k], top = katTotal(k), kg = kargoKisa(k).replace(/ kargo ücretsiz$/, " kargo bedava"), say = indSay(k, adet[k]);
+      const ust = e ? "<b>" + e.n.toLocaleString("tr-TR") + "</b> " + (ev ? "ev ürünü" : "ürün") + (e.pct ? " · " + yuzdeYe(e.pct) + " kadar" : "")
+        : say ? '<b>' + say.toLocaleString("tr-TR") + "</b> indirimli" + (maxP[k] ? " · " + yuzdeYe(maxP[k]) + " kadar" : "")
         : say === null ? (maxP[k] ? "En çok %" + maxP[k] + " indirim" : "İndirimli ürün var") : "Şu an indirimli ürün yok";
-      const alt = [top ? top.toLocaleString("tr-TR") + " ürün" : "", kg.replace(/ kargo ücretsiz$/, " kargo bedava")].filter(Boolean).join(" · ");
-      return '<li class="mrow"><a href="#/marka/' + k + '">' + logoOpen(k, " mr-logo") + "</span>" +
+      const alt = [!e && top ? top.toLocaleString("tr-TR") + " ürün" : "", kg].filter(Boolean).join(" · ");
+      return '<li class="mrow"><a href="#/marka/' + k + (ev && e && b.kind !== "ev" ? evAc([...e.u]) : "") + '">' + logoOpen(k, " mr-logo") + "</span>" +
         '<span class="mr-tx"><span class="mr-nm">' + esc(b.name) + '</span><span class="mr-a">' + ust + "</span>" +
         (alt ? '<span class="mr-b">' + esc(alt) + "</span>" : "") + "</span></a></li>";
     };
   }
   function scrStores() {
-    const ps = prodStores(), urun = ps.reduce((n, e) => n + katTotal(e[0]), 0);
-    const dipL = ps.map(e => indSay(e[0], e[1])), dip = dipL.includes(null) ? null : dipL.reduce((a, b) => a + b, 0);
-    return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mag") +
-      '<p class="mc-ozet">' + [magazaSayisi() + " mağaza", window.KATINDEX ? urun.toLocaleString("tr-TR") + " ürün" : "", dip !== null ? dip.toLocaleString("tr-TR") + " indirimli" : ""].filter(Boolean).join(" · ") + "</p>" +   // toplam ürün dizin gelince yazılır (0 görünmesin)
-      '<ul class="mlist">' + ps.map(e => e[0]).map(magazaSatiri()).join("") + "</ul>" };
+    // Kadın, Erkek, Çocuk ve Home'da yalnız o bölümde ürünü olan mağazalar (Bahadır, 30 Aralık 2026: "markalara neden eklemedin home yi")
+    const ev = evHome(), tam = ev || gender !== "all" ? magazaTam(ev ? "ev" : gender) : null;
+    let ps = prodStores();
+    if (tam) ps = ps.filter(e => { const t = tam[e[0]]; return t && (ev || t.kim || (gender !== "cocuk" && BRANDS[e[0]].kind === "ev")); });
+    if (tam) ps.sort((a, b) => tam[b[0]].n - tam[a[0]].n); else if (ev) ps = ps.filter(e => BRANDS[e[0]].kind === "ev");
+    const urun = ps.reduce((n, e) => n + (tam ? tam[e[0]].n : katTotal(e[0])), 0);
+    const dipL = ps.map(e => indSay(e[0], e[1])), dip = tam || ev || dipL.includes(null) ? null : dipL.reduce((a, b) => a + b, 0);
+    return { tab: "kategoriler", html: appbarRoot("Kategoriler") + catSeg("mag") + kimSekmeGlobal(evVar()) +
+      '<p class="mc-ozet">' + [(tam || ev ? ps.length : magazaSayisi()) + " mağaza", window.KATINDEX ? urun.toLocaleString("tr-TR") + (ev ? " ev ürünü" : " ürün") : "", dip !== null ? dip.toLocaleString("tr-TR") + " indirimli" : ""].filter(Boolean).join(" · ") + "</p>" +   // toplam ürün dizin gelince yazılır (0 görünmesin)
+      (ps.length ? '<ul class="mlist">' + ps.map(e => e[0]).map(magazaSatiri(tam, ev)).join("") + "</ul>" : empty("", "Bu seçimde mağaza yok", "“Hepsi”ni seç.")) };
   }
 
 
