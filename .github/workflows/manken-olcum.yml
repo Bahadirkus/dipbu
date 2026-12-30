@@ -4,7 +4,7 @@ name: Mankende gör ölçümü (elle)
 on:
   workflow_dispatch:
     inputs:
-      is: { description: "manken | foto (fotoğraftan kombin modelleri, tools/foto-testi/) | sohbet (Dipbu AI mesajları, tools/sohbet-olcum/) | magaza (her mağazanın fotoğrafı Cloudflare'den alınıyor mu; model yok) | kontrol (tools/manken-testi/kontrol.mjs; set = koşu numaraları, kontrol = yöntemler) | gunluk (canlıdaki sonuçların sayımı)", required: false, default: "manken" }
+      is: { description: "manken | ortulu (tek fotoğraflı mağazada ürünü başka giysi örtüyor mu, tools/maske/ortulu-olcum.py) | foto (fotoğraftan kombin modelleri, tools/foto-testi/) | sohbet (Dipbu AI mesajları, tools/sohbet-olcum/) | magaza (her mağazanın fotoğrafı Cloudflare'den alınıyor mu; model yok) | kontrol (tools/manken-testi/kontrol.mjs; set = koşu numaraları, kontrol = yöntemler) | gunluk (canlıdaki sonuçların sayımı)", required: false, default: "manken" }
       dene: { description: "foto ve sohbet: denenecek modeller (boşlukla; sonuna +duz: şemasız); boş = asıl ve yedek", required: false, default: "" }
       set: { description: "tools/manken-testi/ altındaki set dosyası", required: false, default: "set-canta.json" }
       yalniz: { description: "Yalnızca bu kombinler (ör. c1 c4); boş = hepsi", required: false, default: "" }
@@ -20,7 +20,7 @@ permissions:
 jobs:
   olcum:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -74,6 +74,12 @@ jobs:
           DENE: ${{ inputs.dene }}
           FIYAT: "1"
         run: node tools/sohbet-olcum/olcum.mjs
+      - name: Örtülü fotoğraflar (model ücretsiz, kayıt yok)
+        if: inputs.is == 'ortulu'
+        run: |
+          pip install -q torch==2.16.0 transformers==5.27.1 pillow numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+          mkdir -p /tmp/katalog && git fetch -q --depth 1 origin katalog && git archive FETCH_HEAD | tar -x -C /tmp/katalog
+          python3 tools/maske/ortulu-olcum.py /tmp/katalog
       - name: Setin maskelerini çıkar
         if: inputs.is == 'manken' && inputs.maskesiz == 'uret'
         env: { SET: "${{ inputs.set }}" }
