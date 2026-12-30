@@ -17,8 +17,8 @@ async function getir(url, agdan, kopyadan, bilgi) {
   return { ok: true, status: 200, headers: new Headers({ "last-modified": t.lm, etag: t.etag, age: t.age }), body: Readable.toWeb(fs.createReadStream(f + ".gz").pipe(zlib.createGunzip())) };
 }
 /* Önceki kopyanın yerine ancak okuma eksiksiz bitince geçilir: yarım kalan okuma son sağlam kopyayı bozmaz */
-function yazar(url, tazelik, kopyadan) {
-  const D = process.env.FEED_YAZ; if (!D || process.env.FEED_OKU || kopyadan) return { ekle: async () => {}, bitir: async () => {} };
+function yazar(url, tazelik, kopyadan, zorla) {   // zorla: "sakli" çalışmasında yeni indirilen dosya
+  const D = zorla ? process.env.FEED_OKU || process.env.FEED_YAZ : process.env.FEED_YAZ; if (!D || (process.env.FEED_OKU && !zorla) || kopyadan) return { ekle: async () => {}, bitir: async () => {} };
   fs.mkdirSync(D, { recursive: true }); const f = path.join(D, ad(url)), okundu = new Date().toISOString();
   const z = zlib.createGzip({ level: 4 }), o = fs.createWriteStream(f + ".yeni"); z.pipe(o);
   return { ekle: async b => { if (!z.write(b)) await once(z, "drain"); }, bitir: async () => { z.end(); await once(o, "finish"); fs.renameSync(f + ".yeni", f + ".gz"); fs.writeFileSync(f + ".json", JSON.stringify(Object.assign({ okundu }, tazelik))); } };
@@ -27,7 +27,15 @@ function uyumlu(D, son, stores) {
   const slug = Object.fromEntries(stores.map(s => [s.store, s.slug])), L = ((son || {}).stores || []).filter(s => !s.error && s.items > 0);
   return L.length > 0 && L.every(s => { const k = kimlik(oku(path.join(D, (slug[s.store] || s.store) + ".json"))); return k && k === kimlik(s); });
 }
-module.exports = { getir, yazar, uyumlu };
+/* Tradedoubler mağazası (tradedoubler.js): elimizdeki kopya feed'in şu anki sürümüyse o okunur, değilse yenisi indirilir. "sakli" çalışmasında indirilen yeni
+   dosyanın kopyası da yazılır (GITHUB_OUTPUT kopya_yeni=1 → feed.yml kopyayı saklar); feed'e o an sorulamazsa eldeki kopya kullanılır. */
+async function getirTd(cfg, url, kopyadan, bilgi) {
+  const D = process.env.FEED_OKU || process.env.FEED_YAZ, eski = b => getir(url, () => { throw new Error("kopyası yok"); }, true, b), OKU = !!process.env.FEED_OKU; if (kopyadan) return { r: await eski(bilgi), yeni: false };
+  const meta = D ? oku(path.join(D, ad(url)) + ".json") : null;
+  try { const x = await require("./tradedoubler.js").getir(cfg, meta && { meta, oku: () => eski() }); if (x.yeni && OKU && process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "kopya_yeni=1\n"); return x; }
+  catch (e) { if (OKU && meta) { console.log("     " + cfg.store + ": " + e.message + ", son kopya kullanılıyor"); return { r: await eski(bilgi), yeni: false }; } throw e; }
+}
+module.exports = { getir, getirTd, yazar, uyumlu };
 if (require.main === module) {
   const ok = uyumlu(process.argv[2], oku(path.join(__dirname, "last-run.json")), oku(path.join(__dirname, "stores.json")) || []);
   console.log(ok ? "kopya son okumayla aynı" : "kopya yok ya da son okumanın değil"); process.exit(ok ? 0 : 1);

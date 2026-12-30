@@ -6,7 +6,26 @@ const urun = (i, magaza, ad, renk, beden, fiyat, indirimli, stok, yol, ek) => `<
 <g:product_type>${ek && ek.tip ? ek.tip : /^(saatsaat|konyalisaat)$/.test(magaza) ? "Kadın Saat &gt; Kadın Klasik Saat" : "Kadın &gt; Giyim"}</g:product_type><g:color>${renk}</g:color><g:size>${beden}</g:size><g:gender>${(ek && ek.cins) || "female"}</g:gender></item>`;
 // Dosyanın üretim saati: bir saat önce; ESKI_FEED'deki mağazalarınki 6 gün önce ("*": hepsi)
 const LM = m => new Date(Date.now() - (new RegExp("^(" + (process.env.ESKI_FEED || "-").replace("*", ".*") + ")$").test(m) ? 144 : 1) * 3600e3).toUTCString();
+/* Tradedoubler (Pull&Bear): feed listesi ve ürün dosyası. TD_SURUM dosyanın sürümü, TD_KAPALI=1: ağa ulaşılamıyor */
+process.env.TRADEDOUBLER_TOKEN = process.env.TRADEDOUBLER_TOKEN || "deneme";
+const tdUrun = (no, ad, renk, renkNo, beden, fiyat, once, ek) => { const adres = "https://www.pullandbear.com/tr/" + encodeURIComponent(ad.toLowerCase().replace(/ /g, "-")) + "-l0" + no + "?pelement=9" + beden + "&cS=" + renkNo, kod = no + renkNo + beden;
+  return Object.assign({ name: ad, description: "Deneme & açıklama", brand: "Pull&Bear", productImage: { url: "https://static.pullandbear.net/a/" + no + renkNo + "-M.jpg?ts=1" },
+    fields: Object.entries(Object.assign({ "g:item_group_id": "0" + no, "g:MOCACO": "0" + no + renkNo, "g:color": renk, "g:size": beden, "g:gender": "female", custom_label_2: "Camisetas", additional_image_link_10: "https://static.pullandbear.net/a/10.jpg", additional_image_link_2: "https://static.pullandbear.net/a/2.jpg" }, once ? { SalePrice: fiyat.toFixed(2), PreviousPrice: once.toFixed(2) } : {})).map(([name, value]) => ({ name, value })),
+    offers: [{ productUrl: "https://pdt.tradedoubler.com/click?a(3513599)p(328076)product(44712-" + kod + ")ttid(19)url(" + encodeURIComponent(adres) + ")", sourceProductUrl: decodeURIComponent(adres), sourceProductId: kod, availability: "in stock", priceHistory: [{ date: 1, price: { value: String(fiyat), currency: "TRY" } }] }] }, ek); };
+const tradedoubler = url => {
+  if (process.env.TD_KAPALI) throw new Error("ağ yok " + url); console.log("TD İSTEĞİ " + url.replace(/^.*1\.0\/|\?.*$/g, ""));
+  const P = [["S"], ["M"]].flatMap(([b]) => [tdUrun(7232920, "Basic Kısa Kollu Tişört", "Siyah", "800", b, 850, 1590), tdUrun(7232920, "Basic Kısa Kollu Tişört", "Beyaz", "250", b, 1290)]).concat(tdUrun(7232921, "Yanlış Fiyat Tişört", "Siyah", "800", "S", 500, 900));
+  P[4].offers[0].priceHistory[0].price.value = "700"; P.push(tdUrun(7232922, "Euro Tişört", "Siyah", "800", "S", 30)); P[5].offers[0].priceHistory[0].price.currency = "EUR";
+  P.push(tdUrun(7232923, "İki Fiyatlı Tişört", "Siyah", "800", "S", 700), tdUrun(7232923, "İki Fiyatlı Tişört", "Siyah", "800", "M", 800));
+  const SR = [["S"], ["M"]].map(([b]) => { const x = tdUrun(1416566, "Barrel Jean", "KOYU MAVİ", "703", b, 1290); x.name = "Stradivarius Barrel Jean Koyu Mavi " + b; x.brand = "Stradivarius"; x.size = b; x.categories = [{ name: "WOMEN > Pantolon > Jeans" }];   // Stradivarius: alan düzeni başka
+    x.fields = Object.entries({ PreviousPRICE: "1290.00", color: "KOYU MAVİ", gender: "female" }).map(([name, value]) => ({ name, value })); x.productImage.url = "https://static.e-stradivarius.net/a/01416566703-c1.jpg?ts=1&w=746";
+    const o = x.offers[0], u = "https://www.stradivarius.com/tr/barrel-jean-l01416566?pelement=9&colorId=703"; o.sourceProductUrl = u; o.productUrl = "https://pdt.tradedoubler.com/click?a(3513599)p(392595)product(256829-" + b + ")ttid(19)url(" + encodeURIComponent(u) + ")"; return x; });
+  const j = /productFeeds/.test(url) ? { feeds: [{ feedId: 44712, active: true, currencyISOCode: "TRY", numberOfProducts: P.length, lastModifiedTime: new Date(+(process.env.TD_SURUM || Date.now() - 3600e3)).toISOString() }] } : { products: /fid=256829/.test(url) ? SR : P };
+  if (j.feeds) j.feeds.push({ ...j.feeds[0], feedId: 256829, numberOfProducts: SR.length });
+  return new Response(JSON.stringify(j), { status: 200 });
+};
 global.fetch = async (url) => {
+  if (/^https:\/\/api\.tradedoubler\.com\//.test(url)) return tradedoubler(url);
   // FEED_BOZUK="koton:1": bu mağaza ilk 1 istekte HTTP 503 döner ("koton:9": hep; "koton:9:404": başka kod)
   { const [b, kez, kod] = (process.env.FEED_BOZUK || "").split(":"), N = global.__istek = global.__istek || {}; if (b && url.endsWith("/" + b + ".xml") && (N[b] = (N[b] || 0) + 1) && console.log("İSTEK " + b) === undefined && N[b] <= +kez) return new Response("", { status: +kod || 503 }); }
   if (process.env.FEED_KAPALI && /\.xml$/.test(url)) { console.log("FEED İSTEĞİ"); process.exit(9); }
@@ -56,7 +75,7 @@ global.fetch = async (url) => {
   x += urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "S", 500, 250, true) + urun(1, magaza, "Kadın Pamuklu Tişört", "SİYAH", "M", 500, 250, true);
   // Moda mağazasının oda kokusu Dipbu Home'a, alt üst takımı kendi kategorisine; saat kayışının adına ne olduğu yazılır, çakmak alınmaz
   if (magaza === "hatemoglu") x += urun(171, magaza, "Heaven 100 ML Çubuklu Oda Kokusu", "", "STD", 900, 600, true, "", { tip: "Koleksiyon &gt; Aksesuar &gt; Oda Kokusu" });
-  if (magaza === "ms") x += urun(172, magaza, "Nakışlı Çocuk Takım", "Mavi", "5-6 Y", 900, 600, true, "", { tip: "ÇOCUK ve BEBEK &gt; Kız Çocuk (1 - 16 Yaş) &gt; Takımlar" });
+  if (magaza === "ms") x += urun(172, magaza, "\u200bNakışlı Disney:trade_mark: Çocuk Takım", "Mavi", "5-6 Y", 900, 600, true, "", { tip: "ÇOCUK ve BEBEK &gt; Kız Çocuk (1 - 16 Yaş) &gt; Takımlar" });
   // adına yanlışlıkla "Mont" yazılmış kaleci eldiveni (Sporthink, 24 Aralık 2026)
   if (magaza === "ms") x += ["8", "8.5"].map(b => urun(173, magaza, "Copa Gl Club Mont", "Beyaz", b, 1399, 849.99, true, "", { tip: "Erkek &gt; Spor Malzemeleri &gt; Kaleci Eldiveni" })).join("");
   if (magaza === "konyalisaat") x += urun(173, magaza, "Classic Oxford Silver", "", "OSFA", 900, 600, true, "", { tip: "Aksesuarlar &gt; Kayışlar" }) + urun(174, magaza, "Dupont Çakmak", "", "OSFA", 900, 600, true, "", { tip: "Aksesuarlar &gt; Çakmaklar" });

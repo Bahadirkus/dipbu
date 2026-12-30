@@ -103,6 +103,13 @@ K("Kadın Suni Kürk Mont Crop Uzun Kollu Düğmeli Cepli", "KADIN > Giyim > Mon
 K("Kadın Uzun Kollu Tişört Crop Bisiklet Yaka", "KADIN > Giyim > Tişört", "tisort");
 K("Lacivert Gingham Denim Crop Shell Kolsuz Üst", "Kadın > Bluz", "bluz");
 K("Kadın Triko Crop Top", "KADIN > Giyim > Bluz", "bluz");
+// Kot kumaştan üst pantolon değildir: Jeanslab "JEAN TOP" pantolon sayılıyor, yapay zekâ kombinine pantolon yerine kot üstü geliyordu (29 Aralık 2026)
+for (const [n, yol, p] of [
+  ["JEAN TOP", "KADIN > GİYİM > TOP", "bluz"], ["JEAN TOP", "KADIN > GİYİM > JEAN", "bluz"], ["MAVİ KADIN JEAN TOP", "", "bluz"], ["Kadın Denim Top", "Kadın > Jean", "bluz"], ["Kadın Mavi Kot Üst", "Kadın > Giyim", "bluz"], ["Jean Üstü", "KADIN > GİYİM", "bluz"],
+  ["Saf Pamuklu Denim Bandeau Top", "KADIN > Giyim > Bluz", "bluz"], ["ANTRASİT ERKEK JEAN TOP", "", "gomlek"], ["JEAN TOP", "ERKEK > GİYİM > TOP", "gomlek"], ["Erkek Çocuk Denim Top", "Çocuk > Giyim", "bluz"],
+  // Aynı sözcüklerle pantolon ve öteki türler yerinde kalır
+  ["MAVİ KADIN JEAN", "KADIN > GİYİM > JEAN", "pantolon"], ["Kadın Mavi Jean Pantolon", "Kadın > Jean", "pantolon"], ["Kadın Pamuklu İspanyol Paça Crop Jean Pantolon - Kick Flare Jeans", "KADIN > Giyim > Jean", "pantolon"], ["501 Crop Kadın Mavi Jean", "Kadın > Jean", "pantolon"], ["JEAN CEKET", "KADIN > GİYİM > CEKET", "ceket"], ["Yelek, Üst ve Jean Pantolon Takımı", "Bebek > Giyim", "pantolon"], ["Kadın Jean Topuklu Çizme", "Kadın > Ayakkabı", "bot"]
+]) K(n, yol, p);
 K("Kalp Desenli Bebek Elbise ve Külotlu Çorap Seti", "ÇOCUK ve BEBEK > Bebek (0-2 Yaş) > Elbise", "elbise");
 K("PUFFER REPORTER", "ERKEK > ÇANTA > ÇANTA", "canta");
 K("Cars Pamuklu Şapka", "ÇOCUK > Ayakkabı & Aksesuar", "aksesuar");
@@ -202,5 +209,26 @@ B("c", ["6"], "6"); B("c", ["3-6"], "3-6"); B("e", ["160x220 cm"], "160x220 cm")
   K("SWR5648931 Kadın Billeklik", "", "taki"); K("Haki Sırt Çanatsı", "", "canta"); K("Erkek Deri Düz Spor Ayakabı", "", "ayakkabi"); K("Kahverengi Elbiseli Mayo", "", "icgiyim");
   Y("Kahverengi Baby Boot Kadife Panttolon", "Kahverengi Baby Boot Kadife Pantolon"); Y("KADIN AYAKABISI", "KADIN AYAKKABISI"); Y("Haki Sırt Çanatsı", "Haki Sırt Çantası");
   for (const ad of ["Ribanalı Bilekli Kayak Eldiveni", "Casual Deri Sneakers", "Elbiseli Mayo", "Bilekliği", "Kadın Pantolonu", "Erkek Ayakkabıları", "Yağmurluğu", "Kemerli Gömleği", "NIKE TERRA MANTA"]) Y(ad, ad); }
+
+// Kar, kayak, yağmur tulumu dış giyimdir; yazlık, kot ve uyku tulumu değildir (30 Aralık 2026)
+for (const [ad, yol, b] of [["Citadell Mountain Shell Erkek Kayak Tulumu", "", "mont"], ["Lacivert Kapüşonlu Kar Tulumu", "Kız bebek", "mont"], ["Pembe Geri Dönüştürülmüş Kar Tulumu Salopet", "", "mont"], ["Siyah Puffer Şişme Kışlık Tulum", "", "mont"],
+  ["Stormwear™ Su Geçirmez Tulum", "", "mont"], ["Snowtop II Bunting Çocuk Tulum", "", "mont"], ["Kadın İçi Polarlı Su Geçirmez Kayak Tulumu", "Elbise", "mont"], ["Çocuk Yağmurluk Tulum", "", "mont"], ["Lacivert Recycled Snow Kar Tulum", "", "mont"],
+  ["Çapraz Askı Detaylı Tulum", "", "elbise"], ["Askılı Uzun Denim Tulum", "", "elbise"], ["Karışık Desenli Tulum", "", "elbise"], ["Kar Taneli Uyku Tulumu", "", "pijama"], ["Kar Tanesi Desenli Örme Tulum", "", "elbise"], ["Tulum Mayo", "", "icgiyim"]]) K(ad, yol, b);
+// Stradivarius'un kategori yolu (30 Aralık 2026, gerçek ürünler)
+for (const [ad, yol, b] of [["2'Li Saten Kürk Bandı Seti", "Kadın > Giyim > Saç Aksesuarı", "aksesuar"], ["Triko Taç", "Kadın > Giyim > Saç Aksesuarı", "aksesuar"], ["2'Li Çapraz Askılı, Dar Kesim Top Seti", "Kadın > Giyim > Tişört", "bluz"], ["Kolluklu Crop Top Seti", "Kadın > Giyim > Tişört", "bluz"],
+  ["Tül Halter Yaka Fular Top", "Kadın > Giyim > Tişört", "bluz"], ["Desenli Fular", "Kadın > Giyim > Aksesuar", "aksesuar"], ["Dar Kesim T-Shirt", "Kadın > Giyim > Tişört", "tisort"], ["2'Li Parlak Çıkartma Seti", "Kadın > Giyim > Takı", null]]) K(ad, yol, b);
+// Hata avında çıkanlar (30 Aralık 2026, gerçek ürünler)
+{ const A = require("../alt-tur.js"), T = (p, ad, b) => { const i = A.altBul(p, ad); es("tür: " + ad, i ? A.ALT[p].l[i - 1][0] : "", b); }, H = (ad, b) => es("listeye girmez: " + ad, global.window.__dipbuHaric(ad), b);
+  const R = require("../renk.js"), G = (ad, gr, s, b) => es("kimin için: " + ad, (S.genderOf(gr, ad, s) || []).join(), b), N = (ad, renk, u, b) => es("addaki renk: " + ad, R.adRenkTemiz(ad, renk, u), b);
+  G("3'lü Balensiz Pamuklu T-Shirt Sütyeni Seti", "", "ms", "kadin"); G("2'li Yüksek Destekli Balensiz Spor Sütyeni", "erkek", "ms", "kadin"); G("Dantelli Tanga", "unisex", "x", "kadin"); G("Dikişsiz Bralet", "", "x", "kadin");
+  G("Genç Kız Pamuklu Sütyen Atlet", "", "ms", "cocuk"); G("Beyaz Kız Çocuk İlk Sütyenim", "çocuk", "dagi", "cocuk"); G("5'li Cool & Fresh Brief Külot Seti", "erkek", "ms", "erkek"); G("Beyaz Erkek Korse Atlet", "", "dagi", "erkek"); G("Tangalı Şapka", "", "x", "");
+  H("Ayakkabı Çekeceği", true); H("Siyah Ayakkabı Çekeceği", true); H("Metal Çekecek", true); H("Çekecekli Deri Ayakkabı", false); H("Siyah Kadın Ayakkabı", false);
+  for (const ad of ["Uzun Topuklu Çizmeler", "Metal Topuklu Çizmeler", "Chelsea Botlar", "Deri Chelsea Çizmeler"]) K(ad, "Kadın > Ayakkabı", "bot");
+  K("Arkası Açık Topuklu Ayakkabılar", "", "ayakkabi"); T("bot", "Uzun Topuklu Çizmeler", "cizme"); T("bot", "Chelsea Botlar", "chelsea"); T("ayakkabi", "Kadın Siyah Plaj Terliği", "terlik"); T("ayakkabi", "Tokalı Sandaletler", "terlik");
+  K("Deri Kürk Sabo", "", "ayakkabi"); K("Tokalı Deri Sabo", "", "ayakkabi"); T("ayakkabi", "Tokalı Deri Sabo", "terlik"); K("Halter Suni Kürk Top", "", "bluz"); K("Suni Kürk Kısa Kaban", "", "mont"); K("Bandana Top", "", "bluz"); K("Desenli Bandana", "", "aksesuar");
+  K("Keten Karışımlı Askılı Slip Top", "", "bluz"); K("Korse Tarzı Saten Yüzeyli Top", "", "bluz"); K("Dantelli Korse", "", "icgiyim"); K("Siyah Tesettür Bone", "", "malzeme");
+  N("Beyaz Comfort Fit Baskılı Gömlek", "Turuncu", "https://www.hatemoglu.com/kiremit-comfort-fit-gomlek-p-1", "Comfort Fit Baskılı Gömlek");
+  N("Beyaz Comfort Fit Çizgili Gömlek", "Yeşil", "https://www.hatemoglu.com/yesil-comfort-fit-gomlek-p-2", "Comfort Fit Çizgili Gömlek"); N("Etan Gri Spor Ayakkabı", "Siyah", "https://x.com/etan-spor-ayakkabi", "Etan Gri Spor Ayakkabı");
+  N("BUENOS I Erkek Siyah Günlük Ayakkabı", "Bej", "https://x.com/buenos-i-erkek-bej-gunluk-ayakkabi", "BUENOS I Erkek Günlük Ayakkabı"); N("Açık Mavi Gömlek", "Mavi", "https://x.com/yesil-gomlek", "Açık Mavi Gömlek"); N("Kırmızı Elbise", "Siyah", "https://x.com/siyah-elbise", "Kırmızı Elbise"); N("Beyaz Tişört Uzun", "", "https://x.com/yesil", "Beyaz Tişört Uzun"); }
 
 console.log(bad ? bad + " hata" : "hepsi geçti (" + say + ")"); process.exit(bad ? 1 : 0);

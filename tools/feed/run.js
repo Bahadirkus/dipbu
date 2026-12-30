@@ -29,6 +29,8 @@ const AYIR = require("./ayir.js");   // aynı grupta ve renkte duran ayrı model
 const IZLE = require("./izle.js");     // bozulan mağaza ve tanınmayan ürün türü sayımı
 const SINIF = require("./sinif.js");   // kategori ve kimin için (kadın / erkek / çocuk) kuralları
 let BDURUM = { v: 1, u: {} };
+const { adRenkTemiz } = require("../renk.js"), FOTO = require("./foto-oku.js");   // adındaki renk yanlış olan ürün; fotoğrafı açılmayan ürün
+let KOTU = new Set();   // açılmadığı iki kez görülen fotoğraf adresleri ("foto-kontrol" dalı, FOTO_FILE)
 const DUZ = require("./duz-fiyat.js");
 const SEPETTE = require("./sepette.js");
 const SUPHELI = require("./supheli.js");
@@ -83,7 +85,7 @@ const DUSENLER = [];   // bu okumada fiyatı düşen ürünler (tools/feed/bildi
 let H = { v: 1, seen: {}, p: {} };   // fiyat geçmişi (hYukle ile doldurulur)
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const unEnt = t => { for (let i = 0; i < 3 && /&[#a-z0-9]+;/i.test(t); i++) t = t.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] !== undefined ? ENT[n.toLowerCase()] : m); return t; };
-const val = v => unEnt(String(v).replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1")).replace(/\s+/g, " ").trim();
+const val = v => unEnt(String(v).replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1")).replace(/:(?:registered|trade_mark|copyright):|[\u200b\ufeff]/g, "").replace(/\s+/g, " ").trim();   // M&S adlarına ®/™ yerine ":trade_mark:" ve görünmez boşluk yazıyor
 const all = (b, t) => { const re = new RegExp("<(?:g:)?" + t + ">([\\s\\S]*?)</(?:g:)?" + t + ">", "g"), out = []; let m; while ((m = re.exec(b))) out.push(val(m[1])); return out; };
 const one = (b, t) => all(b, t)[0] || "";
 const price = v => { const m = String(v).replace(/\s/g, "").match(/(\d+(?:[.,]\d+)?)/); return m ? Math.round(parseFloat(m[1].replace(",", ".")) * 100) / 100 : 0; };
@@ -91,7 +93,8 @@ const https = u => /^https:\/\/[^\s<>"]+$/.test(u) ? u : "";
 
 // Feed'deki bağlantı: https://ad.reklm.com/aff_c?offer_id=..&aff_id=..&url=<ürün adresi>. Ürün adresi url parametresinden çıkarılır.
 // Bazı feed'lerde url parametresi sonda kesik ("transaction_id=%7Btransaction_i"): dönüşümün sayılması için düzeltilir.
-function links(link) {
+function links(link, adres) {
+  if (adres) return { u: https(adres), aff: https(link) };   // Tradedoubler: ürün adresi ayrı alanda, ortaklık bağlantısı olduğu gibi (tradedoubler.js)
   const i = link.indexOf("&url=");
   if (!/^https:\/\/[^/]*reklm\.com\/aff_c\?/.test(link) || i < 0) return { u: https(link.split(/[?#]/)[0]), aff: "" };
   let dest = link.slice(i + 5); try { dest = decodeURIComponent(dest); } catch (e) { dest = dest.replace(/%7B/gi, "{").replace(/%7D/gi, "}"); }
@@ -104,14 +107,14 @@ function links(link) {
 const G = { female: "kadın", male: "erkek", unisex: "unisex", kadin: "kadın", erkek: "erkek" };
 
 // Bir feed'i parça parça okur (Koton gibi büyük feed'ler belleğe tek seferde alınmaz); her <item> için fn çağrılır
-async function eachItem(url, fn, kopyadan) {
-  const bilgi = {}, r = await SAKLI.getir(url, () => fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) }), kopyadan, bilgi);
+async function eachItem(url, fn, kopyadan, cfg) {
+  const bilgi = {}, td = cfg.ag === "td" ? await SAKLI.getirTd(cfg, url, kopyadan, bilgi) : null, r = td ? td.r : await SAKLI.getir(url, () => fetch(url, { headers: { "User-Agent": "Dipbu feed okuyucu (dipbu.app)" }, signal: AbortSignal.timeout(300000) }), kopyadan, bilgi);
   if (!r.ok) throw new Error("HTTP " + r.status);
   /* Feed dosyasının sunucudaki üretim zamanı: okuma sıklığını belirlemek için kayda geçer (ek istek maliyeti yok) */
   global.__feedTazelik = { lm: r.headers.get("last-modified") || "", etag: (r.headers.get("etag") || "").slice(0, 24), age: r.headers.get("age") || "" };
   const okundu = bilgi.okundu || "";
   const dec = new TextDecoder(); let buf = "", n = 0;
-  const rd = r.body.getReader(), kopya = SAKLI.yazar(url, global.__feedTazelik, kopyadan);
+  const rd = r.body.getReader(), kopya = SAKLI.yazar(url, global.__feedTazelik, kopyadan || (td && !td.yeni), td && td.yeni);
   for (;;) {
     const { value, done } = await rd.read(); if (done) { if (!n) throw new Error("boş dosya"); await kopya.bitir(); break; }
     await kopya.ekle(value);
@@ -135,7 +138,7 @@ async function readStore(cfg, kopyadan) {
   const items = await eachItem(BASE + cfg.slug + ".xml", b => {
     if (!alanlar) alanlar = [...new Set([...b.matchAll(/<(?:g:)?([a-z_0-9]+)>/g)].map(m => m[1]))].join(" ");
     if ((MK && !MK.has(kucukTR(one(b, "brand")))) || (TI && !TI.test(one(b, "product_type")))) { elenen++; return; }
-    const ham = one(b, "link"), { u, aff: duz } = links(ham); if (!u) return;
+    const ham = one(b, "link"), { u, aff: duz } = links(ham, one(b, "urun_adresi")); if (!u) return;
     const aff = duz && cfg.linkAynen ? https(ham) : duz;   // "linkAynen": ortaklık bağlantısı feed'deki hâliyle, hiç değiştirilmeden (ReklamAction kuralı)
     const key = one(b, "item_group_id") || u;
     let g = groups.get(key); if (!g) groups.set(key, g = { u, aff, v: [], b, cs: new Map() });
@@ -147,7 +150,7 @@ async function readStore(cfg, kopyadan) {
     const renk = one(b, "color"), ad = adOku(cfg, b), im = one(b, "image_link").split(/[?#]/)[0].replace(/^.*\//, ""), kk = cfg.renkKodu ? one(b, cfg.renkKodu) : "", ck = renk + "|" + ad + "|" + im + "|" + kk;
     let cs = g.cs.get(ck); if (!cs) g.cs.set(ck, cs = { b, renk, ad, im, kk });
     g.v.push({ u, aff, cs, old: price(one(b, "price")), now: price(one(b, "sale_price")) || price(one(b, "price")), size: one(b, "size"), color: renk, stock: /^in[ _]stock$/i.test(one(b, "availability")), gt: AYNI.barkod(one(b, "gtin")) });
-  }, kopyadan);
+  }, kopyadan, cfg);
   const rows = [], prices = {}, KD = { n: 0, celiski: 0, ornek: [], yok: {} };   // KD: kategori denetimi (haftalık: tools/denetim.js --hafta)
   /* Bir grupta birden çok renk olabilir (Sportive, Sporthink, Ayakkabı Dünyası, GAP, M&S, Konyalı Saat): her renk
      AYRI ürün olur — kendi adı, fotoğrafları, bedenleri, stoğu ve fiyatıyla — ve aynı model kimliğini (md) taşır;
@@ -313,8 +316,9 @@ async function readStore(cfg, kopyadan) {
     // Bazı feed'ler açıklamanın başına kendi başlığını koyuyor; sayfada "Ürün açıklaması" başlığı zaten var
     // (büyük harfte I → i olduğu için ı ve i birlikte aranır)
     ds = ds.replace(/^\s*([üu]r[üu]n\s*)?a[çc][ıi]klamas[ıi](?![a-zçğıöşü])\s*[:•\-–]?\s*|^\s*product\s*description\s*[:•\-–]?\s*/i, "");
-    const img = https(one(b, "image_link")); if (!img) continue;   // fotoğrafı olmayan ürün listeye alınmaz (Konyalı Saat'in birkaç Oris saati)
-    rows.push({ d: true, kid: one(b, "id"), gt: one(b, "gtin"), mdG, n, now, old, p, gr, kc, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: [img].concat(all(b, "additional_image_link").map(https)).filter(Boolean),
+    const ana = https(one(b, "image_link")); if (!ana) continue;   // fotoğrafı olmayan ürün listeye alınmaz (Konyalı Saat'in birkaç Oris saati)
+    const foto = [ana].concat(all(b, "additional_image_link").map(https)).filter(x => x && !KOTU.has(x)), img = foto[0]; if (!img) continue;   // açılmayan fotoğraf yerine ürünün sıradaki fotoğrafı (foto-oku.js)
+    rows.push({ d: true, kid: one(b, "id"), gt: one(b, "gtin"), mdG, n, now, old, p, gr, kc, u: bu, aff: baff || g.aff, br: brand, ds, img, ims: foto,
       sza: [...new Set(vs.map(sizeOf))].filter(Boolean), sz: [...new Set(inS.filter(x => x.now === now).map(sizeOf))].filter(Boolean),
       // Aynı ürün eşleşmesi (tools/feed/ayni.js): bütün barkodlar, stoktaki bedenlerin barkodları, üreticinin model kodu
       bk: [...new Set(vs.map(x => x.gt).filter(Boolean))], bs: inS.filter(x => x.now === now && x.gt).map(x => [sizeOf(x), x.gt]), kd: AYNI.modelKodu(cfg, brand, t => one(b, t)),
@@ -353,6 +357,7 @@ async function readStore(cfg, kopyadan) {
      yine bedeni olmayan ürün "gizli" işaretlenir. Fiyat geçmişi her ürün için eskisi gibi tutulur (gizlenen de ölçülür). */
   const BZ = cfg.bolum === "ev" ? null : BEDEN.uygula(cfg, rows, BDURUM, Math.floor(Date.now() / 60000));
   if (cfg.sepetSayfa) { const z = SEPETTE.uygula(cfg.sepetSayfa, rows, prices, BDURUM, Math.floor(Date.now() / 60000)); if (z.aday.length) BADAY[cfg.store] = z.aday; console.log("     yalnız sepette geçerli fiyat: aday " + z.aday.length + ", sayfada görülen " + z.gorulen + ", feed etiketi vermiş, sepette daha ucuz " + z.sepetUcuz + ", feed ucuz kalmış, fiyatı sayfadan alınan " + z.duzelen + ", tükenen bedeni düşen " + z.tukenen + ", mağazadaki adresi ürünü açmayan " + z.acilmayan); }
+  { let n = 0; rows.forEach(r => { const a = adRenkTemiz(r.n, r.rk, r.u); if (a !== r.n) { r.n = a; n++; } }); if (n) console.log("     adındaki renk mağazanın renk alanı ve adresiyle çelişen: " + n + " üründe renk addan çıkarıldı"); }
   rows.forEach(r => { delete r.gt; });
   /* Adı "MONT" gibi yalnız tür olan ürün (stores.json "kisaAd": Jeanslab): feed'de renk yok, renk her gece okunan ürün sayfasından gelir
      (beden-oku.js, durum.r); ad renk ve kimin için olduğuyla tamamlanır (kisa-ad.js). Renk birleştirmeden (modelKur) SONRA yazılır:
@@ -598,6 +603,7 @@ function ayniAyikla(okunan, stores, report) {
   const HF = process.env.HISTORY_FILE || path.join(os.tmpdir(), "dipbu-history.json");
   H = hYukle(HF);
   if (process.env.BEDEN_FILE) { try { const x = JSON.parse(fs.readFileSync(process.env.BEDEN_FILE, "utf8")); if (x && x.v === 1 && x.u) BDURUM = x; } catch (e) { console.log("beden okuma kaydı yok: sayfa bedeni kullanılmayacak"); } }
+  KOTU = FOTO.kotuOku(process.env.FOTO_FILE); if (KOTU.size) console.log("açılmayan fotoğraf: " + KOTU.size);
   console.log("beden okuma kaydı: " + Object.keys(BDURUM.u || {}).length + " ürün" + (BDURUM.at ? " (" + BDURUM.at + ")" : "") + " · gizleme: " + BEDEN.gizleAyar());
   const OKUNAN = [];   // önce bütün mağazalar okunur: aynı ürün mağazalar arasında karşılaştırılır
   for (const cfg of stores) {

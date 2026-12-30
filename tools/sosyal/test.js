@@ -10,6 +10,8 @@ const gk = (G, o) => [{ gun: GUN, cins: "kadin", u: G.parcalar.map(p => p.u), ..
 const dene = (G, { W = V(G), d = {}, s = satir(), m = gk(G) } = {}) => S.kombinGonderi(W, GUN, "kadin", d, s, m, SIMDI);
 (async () => {
   const iyi = (await dene(uygun())).gonderi; t("doğrulanan kombin: kuruş yukarı yuvarlanır, toplam parçaların toplamı", iyi && iyi.toplam === 3600 && iyi.parca[0].tam === 900 && iyi.no === 1, iyi);
+  { const G = uygun(); G.parcalar.slice(0, 2).forEach(p => { p.s = "hatemoglu"; p.et = p.f + 100; }); const g = (await dene(G)).gonderi; G.parcalar[1].s = "m"; const g1 = (await dene(G)).gonderi;
+    t("sepet indirimini tek ürüne yapan mağazadan iki üründe etiket fiyatı yazılır, tek üründe yazılmaz", g && g.toplam === 3800 && g.parca[0].tam === 1000 && g1.toplam === 3600, [g, g1]); }
   const red = async (ad, re, G, o) => { const r = await dene(G, o); t(ad, !r.gonderi && re.test(r.neden), r); };
   await red("satıştan kalkan ürün varsa paylaşılmaz", /satışta bulunamayan/, uygun(), { s: async p => p.u.endsWith("alt") ? null : { f: p.f, at: GUN + "T12:26" } });
   { const G = uygun(); G.parcalar[1].yok = 1; await red("gün içinde biten parça varsa paylaşılmaz", /satışı biten/, G); }

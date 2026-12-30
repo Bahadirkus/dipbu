@@ -128,7 +128,7 @@ fs.readdirSync(RAW).filter(f => f.endsWith(".json") && !f.endsWith(".katalog.jso
     const img = thumbed(r.img || "", d.type, th);
     const e = { s, b: (r.br && r.br.length < 30 && r.br.toLocaleLowerCase("tr") !== BRANDS[s].name.toLocaleLowerCase("tr") ? MARKA(r.br) : "") || BRANDS[s].name, n: AD(String(r.n).replace(/\s+/g, " ").trim()), now, old, p: r.p, g, seen, u };
     if (g.includes("cocuk") && /^(k|e|ke)$/.test(r.kc || "")) e.cc = r.kc;   // çocuk ürününde kız / erkek / ikisi (tools/feed/sinif.js cocukCins); bilinmiyorsa yazılmaz
-    if (img && IMG_OK[s]) e.img = img;   // görsel izni olmayan mağazanın fotoğraf adresi yazılmaz (data/campaigns.js · IMG_OK)
+    if (img && IMG_OK[s]) e.img = require("./giydir-yok").giydirFoto(s, r.p, img);   // görsel izni olmayan mağazanın fotoğraf adresi yazılmaz (data/campaigns.js · IMG_OK)
     // aff: ürünün ortaklık (affiliate) bağlantısı; yalnızca feed'den gelir
     if (/^https:\/\/[^\s<>"]+$/.test(r.aff || "")) e.aff = r.aff;
     // v: beden → mağazadaki varyant numarası (yalnızca bağlantıyla sepete eklemeye izin veren mağazalarda)
@@ -241,7 +241,7 @@ window.AFF_TPL = ${j(AFF_TPL)};
 window.IMG_BASE = ${j(IMG_BASE)};
 // Renk süzgecinin renkleri: [anahtar, ad, renk kodu]; ürünlerdeki rk alanı bu sıraya göre bit maskesidir
 window.RENKLER = ${j(RENK.PALET)};
-window.DEALS.forEach(x => { if (x.img && !/^https:/.test(x.img)) x.img = (window.IMG_BASE[x.s] || "") + x.img; });
+window.DEALS.forEach(x => { if (x.img && !/^https:/i.test(x.img)) x.img = (window.IMG_BASE[x.s] || "") + x.img; });
 window.DEALS.forEach(x => { const t = window.AFF_TPL[x.s]; if (t && !x.aff) x.aff = t[0] + encodeURIComponent(x.u + t[1]).replace(/%7B/g, "{").replace(/%7D/g, "}"); });
 `;
 fs.writeFileSync(path.join(ROOT, "data", "products.js"), txt);

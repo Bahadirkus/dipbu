@@ -533,7 +533,9 @@ body.sheet-open{overflow:hidden}
 
 /* ===== Dipbu'da buldum (ürünler) ===== */
 .p-price{font-size:14px;color:var(--muted);margin-top:1px}
-.p-price b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em;margin-left:3px}
+.p-price b{font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.p-price s:has(+b){margin-right:3px}   /* boşluk eski fiyatın sağında: fiyat alt satıra inince içeriden başlamasın */
+.p-price .pbk b{margin-left:3px}
 .p-price b,.p-price s,.pbk b{white-space:nowrap}   /* "2.999,99 TL" bölünmesin: dar ekranda fiyat bütün olarak alt satıra iner */
 .d-brand .via{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
 .chev.ext{width:16px;height:16px;margin-left:4px}
@@ -572,6 +574,8 @@ body.sheet-open{overflow:hidden}
 .brandmark.sm .wm{height:27px;margin-top:4px}
 .search-field.sm{height:40px;padding:0 14px;border-radius:20px;font-size:15px}
 .search-field.sm input{font-size:15px}
+/* Telefonda arama açıkken ya da yazılıyken logo yerini kutuya bırakır: küçük iPhone'da "siyah bot" sığmıyordu */
+@media (max-width:479px){.appbar.find:has(#pq:focus) .brandmark,.appbar.find:has(#pq:not(:placeholder-shown)) .brandmark{display:none}}
 /* Kimin için: filtre çubuğunun ilk öğesi, hiçbir ekranda kaydırmanın dışında kalmaz */
 .fbar .chip-select.who select{padding:0 32px 0 14px;min-height:40px;font-size:14px}
 .fbar .chip-select.who::after{right:13px}
@@ -743,19 +747,12 @@ body:has(.cgroup) :is(.appbar,.tabbar,.cbar){background:var(--paper)}
 .code .cbtn{justify-content:center;width:100%;min-height:44px;margin:2px 0 4px;border-radius:22px;font-size:15px}
 .cbtn.koyu{background:var(--ink);color:#fff}
 .cbtn:active{opacity:.7}
-.csip{display:block;width:100%;min-height:40px;color:var(--muted);font-size:13px;text-align:center}
-.csip:active{opacity:.6}
-.sip-bas{display:block;padding:4px 0 8px;font-size:15px;font-weight:600;line-height:1.35}
-.sip-soru{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
-.sheet .sip-soru{padding:16px 0 8px}
-.sip-tek{padding-top:12px}
-.sip-cvp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:56px;padding:8px 16px;border-radius:14px;background:var(--paper);color:var(--ink);text-align:center}
-.sheet .sip-cvp{background:var(--fog)}
-.sip-cvp b{font-size:16px;font-weight:600;letter-spacing:-.01em}
-.sip-cvp small{font-size:13px;color:var(--muted)}
-.sip-cvp.koyu,.sheet .sip-cvp.koyu{background:var(--ink);color:#fff}
-.sip-cvp.koyu small{color:inherit;opacity:.72}
-.sip-cvp:active{opacity:.8}
+.sip-mag>div{display:flex;align-items:center;gap:12px;min-height:64px}
+.sip-mag>div+div{border-top:1px solid var(--line)}
+.sip-mag>div>span:nth-child(2){flex:1;min-width:0}
+.sip-mag b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
+.sip-mag small{font-size:13px;color:var(--muted)}
+.sip-mag .cbtn{flex:none;margin:0;background:var(--fog)}
 .sip-alt .cbtn{margin-left:0}
 .sip-alt{display:flex;justify-content:flex-end;gap:8px}
 .sip-kart{display:flex;align-items:center;gap:12px;min-height:64px;margin:12px 16px 0;padding:10px 14px;border-radius:16px;background:var(--fog);color:var(--ink);text-decoration:none}
@@ -832,6 +829,8 @@ body:has(.cbar) .toast{bottom:calc(var(--tabbar-h) + var(--safe-b) + 84px)}
 .it-bar .btn{padding:0 16px;font-size:15px}
 .it-bar .it-sep{flex:1 1 auto;min-width:0}
 .it-bar .it-ken{flex:0 0 auto;gap:0;white-space:nowrap}
+.it-bar .it-sep:has(small){flex-wrap:wrap;gap:0 6px;align-content:center}   /* uzun beden adı alt satıra iner */
+.it-bar .it-sep small{font-size:12px;line-height:1.2;font-weight:600;opacity:.85;white-space:nowrap}
 /* Dar ekranda fiyat çubukta gösterilmez (sayfanın başında yazıyor); iki düğme sığsın diye */
 @media (max-width:459px){
   .it-bar.iki{gap:10px}
@@ -1095,7 +1094,7 @@ body:has(.deck-wrap){display:flex;flex-direction:column;height:100vh;height:100d
 .iskelet{display:none}
 .js .iskelet{display:block;padding-bottom:20px}
 .isk-b,.isk-im,.isk-s{display:block;background:var(--fog);border-radius:8px;position:relative;overflow:hidden}
-.isk-bar{min-height:52px;display:flex;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.isk-bar{min-height:52px;display:flex;align-items:center;padding:calc(8px + var(--safe-t)) 16px 8px;border-bottom:1px solid var(--line)}
 .isk-ara{height:38px;width:100%;border-radius:19px}
 .isk-seg{display:flex;gap:24px;margin:10px 16px 8px}
 .isk-seg .isk-b{height:17px;width:88px}
@@ -1477,6 +1476,8 @@ span.kb.on{cursor:default}
 .kt.uzun img{object-position:58% 55%}
 .kt-ust{position:absolute;left:14px;top:14px;right:12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .kt-ad{font-size:12.5px;font-weight:700;letter-spacing:.13em;line-height:1.35;text-transform:uppercase;color:var(--ink)}
+/* Küçük karoda ad iki satıra iner: sağdaki askıya ve giysiye binmesin */
+@media (max-width:719px){.kt:not(.uzun) .kt-ust{right:48%}}
 .kt-ok{display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--ink);border-radius:50%;color:var(--ink);transition:background .15s,color .15s}
 .kt-ok svg{width:16px;height:16px}
 .kt:active .kt-ok{background:var(--ink);color:#fff}
@@ -1510,7 +1511,7 @@ span.kb.on{cursor:default}
 .pimg.gal .ks-ne{bottom:auto}
 .ks-ust b{font-size:13.5px}
 /* Üyelik: Google ve Apple ile giriş (Apple düğmesi Apple'ın kurallarına göre siyah, Google'ınki beyaz çerçeveli) */
-.uye-giris{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 16px;max-width:420px}
+.uye-giris{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 16px;max-width:452px}
 .uye-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border-radius:999px;font:600 16px/1 var(--body,inherit);cursor:pointer}
 .uye-btn svg{width:18px;height:18px;flex:none}
 .uye-apple{background:#000;color:#fff;border:1px solid #000}
@@ -1688,6 +1689,7 @@ span.kb.on{cursor:default}
 .uyg-s .uye-giris{padding:0;margin:0 auto;width:100%;max-width:420px}
 .uye-btn svg{width:20px;height:20px}
 .uye-btn:focus:not(:focus-visible){outline:none}
+.uyesil-s .btn+.btn{margin-top:10px}
 /* Günün kombini kartı: bütünü bağlantı */
 a.gk-kart{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 a.gk-kart:active{opacity:.85}
