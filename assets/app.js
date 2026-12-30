@@ -10091,6 +10091,17 @@
     E.ilce.addEventListener("change", () => mahKur(""));
     E.tel.addEventListener("input", () => { const d = telTemiz(E.tel.value).slice(0, 10); if (d !== E.tel.value) E.tel.value = d; });
     E.pk.addEventListener("input", () => { const d = E.pk.value.replace(/\D/g, "").slice(0, 5); if (d !== E.pk.value) E.pk.value = d; });
+    /* Posta kodu: mahalle seçilince kutuya yazılır, kullanıcı görür ve değiştirir. Kendi yazdığı kod (kutuda ya da açık adreste) hiçbir zaman değişmez;
+       yalnız bizim yazdığımız kod mahalleyle birlikte yenilenir. Sildiği kod, mahalle değişmeden geri gelmez */
+    let pkBiz = ""; const pkOku = m => pkMahalle(m, window.ADRES_IL, window.ADRES_PK), acikta = () => /(^|\D)\d{5}(\D|$)/.test(E.adres.value);
+    const pkOner = m => { if (!m.mahalle) return; pkAl({ il: m.il, ilce: m.ilce, mahalle: m.mahalle }).then(k => {
+      if (!document.body.contains(f) || E.mahalle.value && E.mahalle.value !== m.mahalle) return;
+      if (!pkBiz && a.pk && a.pk === pkOku(a)) pkBiz = a.pk;      // önceki açılışta bizim yazdığımız
+      if ((E.pk.value && E.pk.value !== pkBiz) || acikta()) return; if (!k && !E.pk.value) return;
+      E.pk.value = pkBiz = k; if (ADRES.t) ADRES.t.pk = k; }); };
+    E.mahalle.addEventListener("change", () => pkOner({ il: E.il.value, ilce: E.ilce.value, mahalle: E.mahalle.value }));
+    E.adres.addEventListener("input", () => { if (pkBiz && E.pk.value === pkBiz && acikta()) E.pk.value = pkBiz = ""; });
+    if (!a.pk && !ADRES.t) pkOner(a);
     // Kalan yer yalnızca sınıra yaklaşınca yazar
     const say = () => { const k = document.getElementById("adr-say"), n = E.adres.value.length, m = adrSinir(E.mahalle.value || a.mahalle); if (!k) return; E.adres.maxLength = m; k.hidden = n < m * .8; k.classList.toggle("dolu", n >= m);
       k.textContent = n + "/" + m + (n > m ? " · Biraz kısalt." : n === m ? " · Bina ve daire numarası sığdı mı?" : ""); };
