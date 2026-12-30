@@ -200,25 +200,11 @@ export async function gezinti({ p, ok, foto, tus, bekle, kadar, dokun, ekrandaDo
     ok("geri: mağaza penceresi sonunda kapanır", !/text="Kapat"/.test(ekranXml()) && /MainActivity/.test(onde()), (gr.match(/ortaklik[^\n]*/g) || []).join(" | "));
     ok("ikinci sayfa takılmış sanılmaz (5 açılış)", !tk, tk + " takılma · sn: " + sn.join(", "));
   });
-  await bol("kesinti ölçüm", async () => {   // GEÇİCİ
-    const kutu = "[data-aiform] textarea,[data-aiform] input", gon = "[data-aiform] [type=submit]";
-    for (const [i, [net, yol]] of [[0, "arac"], [0, "arac"], [0, "parmak"], [0, "arac"], [1, "arac"], [0, "arac"], [0, "parmak"], [0, "arac"], [1, "arac"], [0, "arac"]].entries()) {
-      if (i) { cevrim(true); await bekle(2000); adbS("shell", "am", "force-stop", PK); const im = adbS("shell", "settings", "get", "secure", "default_input_method").trim().split("/")[0]; if (im) adbS("shell", "am", "force-stop", im); p.kapat(); baslat(); p = await uyg(); await bekle(9000); }
-      await git("#/?k=kadin", KART); await bekle(1500); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-add]"), 8000); await bekle(1200); if (await say("[data-item-sz]")) await dokun(p, "[data-item-sz]"); await dokun(p, "[data-item-add]"); await bekle(1200);
-      await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); }
-      await p.js(IZLE + `;window.__iz.length=0;window.__yr=[];clearInterval(window.__yt);window.__yt=setInterval(()=>{const e=document.querySelector(${J(gon)}),b=e&&e.getBoundingClientRect(),v=(b?Math.round(b.y):"yok")+"/"+innerHeight+(e&&e.disabled?"K":""),z=window.__yr;if(!z.length||z[z.length-1].split(" ")[1]!==v)z.push(Math.round(performance.now())+" "+v)},30);0`);
-      if (!net) cevrim(false); await bekle(3000); await dokun(p, kutu); await bekle(1000); await p.gonder("Input.insertText", { text: "Erkek için lacivert mont öner" }); await bekle(500);
-      const t0 = await p.js("Math.round(performance.now())"); await (yol === "arac" ? dokun : parmak)(p, gon); await klavyeKapat(); await bekle(1500);
-      const o = await p.js("(window.__iz||[]).filter(x=>!/çizim/.test(x)).map(x=>x.slice(0,50)).join(' | ')"), g = await p.js(`![...document.querySelectorAll(${J(kutu)})].some(e=>e.value)`), y = await p.js("window.__yr.join(', ')");
-      console.log(`    ÖLÇÜM ${i + 1} internet ${net ? "açık" : "kapalı"} · ${yol} · gitti ${g} · dokunma başı ${t0} · düğme yeri/ekran: ${y} · olay: ${o || "yok"}`); if (!g) { await foto("g-olcum-" + (i + 1)); await p.js("window.__iz.length=0;0"); await dokun(p, kutu); await bekle(3000); await parmak(p, gon); await bekle(1000); console.log("      ardından gerçek dokunuş: gitti " + await p.js(`![...document.querySelectorAll(${J(kutu)})].some(e=>e.value)`) + " · " + await p.js("(window.__iz||[]).filter(x=>!/çizim/.test(x)).map(x=>x.slice(0,50)).join(' | ')")); }
-    }
-    cevrim(true); await bekle(3000);
-  });
   await bol("kesinti", async () => {
     await git("#/?k=kadin", KART); await bekle(1500); await dokun(p, "#app .pcard a, #app a.pcard"); await kadar(() => say("[data-item-add]"), 8000); await bekle(1200); if (await say("[data-item-sz]")) await dokun(p, "[data-item-sz]"); await dokun(p, "[data-item-add]"); await bekle(1200);   // internetsiz ödeme için gerçek ürün
     // AI'ya internet yokken sorulur
     await git("#/ai"); if (await say("[data-aiyeni]")) { await dokun(p, "[data-aiyeni]"); await bekle(1200); } const kutu = "[data-aiform] textarea,[data-aiform] input"; cevrim(false); await bekle(3000); await dokun(p, kutu); await bekle(1000); await p.gonder("Input.insertText", { text: "Erkek için lacivert mont öner" }); await bekle(500);
-    // Klavye açıkken aracın dokunuşu Android 16'da sayfaya ulaşmayabiliyor: gönder'e kullanıcı gibi, ekrandan (adb input tap) dokunulur
+    // Gönder'e gerçek dokunuş (adb input tap): aracın faresinde basma ile bırakma ayrı gider, arada klavye kapanıp düğme kayınca bırakma boşa düşüyordu (Android 16, 16 denemede 5)
     await parmak(p, "[data-aiform] [type=submit]"); await bekle(1000); await klavyeKapat();
     const c = await kadar(async () => { const t = await yaz(); return /internet|bağlan|yeniden dene|şu an/i.test(t) || await say("#app [data-pu]") > 0 ? t : null; }, 70000, 1000); await ekran("32-ai-internetsiz"); ok("AI: internet yokken takılmaz, açıklar ya da eldekiyle cevap verir", !!c, (c || await yaz()).slice(-220));
     // Uygulama internetsiz soğuk açılır
