@@ -9,6 +9,6 @@ module.exports = {
   // Video paylaşım saatinden en çok "enErken" dakika önce hazırlanır (kombin ve fiyat en güncel hâliyle), "enGec" dakikadan az kaldıysa o gün paylaşılmaz
   enErken: 100, enGec: 8,
   // Günün kombini hedefTL'nin altında kurulmaya çalışılır (tools/gunun-kombini.js), enCokTL'yi aşan paylaşılmaz
-  kombin: { hedefTL: 3000, enCokTL: 4999 },
+  kombin: { hedefTL: 5000, enCokTL: 6000 },   // Bahadir, 30 Aralık 2026: 5-6 bin TL civarı, kışın ceketli
   enEskiSaat: 14,   // fiyat bundan eskiyse paylaşılmaz
 };
