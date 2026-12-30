@@ -72,7 +72,7 @@ window.DIPBU_DRV = function (CFG) {
   if (CFG.devam && S.devam !== CFG.devam) {
     var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
-    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.formBos = 0; S.formOde = 0; S.odeT = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
+    S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.hataYen = 0; S.formBos = 0; S.formOde = 0; S.odeT = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
     if (dv === "kendin") { S.step = "add"; S.kendinDon = 1; } else if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
   }
   // Durulan yerde "Devam et"in hangi adımdan süreceği
@@ -753,6 +753,15 @@ window.DIPBU_DRV = function (CFG) {
     devamYeri(yer); S.step = "done"; save(); note("durdu: guvenlik dogrulamasi " + here());
     banner("Mağaza güvenlik doğrulaması istiyor. Tamamla, sonra Devam et'e bas."); post("stuck"); post("manual"); return "end";
   }
+  // Mağazanın sunucusu yanıt vermiyor (Kütahya Porselen, 30 Aralık: Cloudflare 522): sepet ya da ürün aranmaz. Sayfa bir kez yeniden açılır, yine öyleyse beklenmeden söylenir
+  function hataSayfa() {
+    var b = fold((document.body && (document.body.innerText || document.body.textContent)) || "").trim(), t = fold(document.title || "").trim();
+    return b.length < 2500 && !findAdd(null) && /(^| )5\d\d (connection timed out|web server is down|origin is unreachable|a timeout occurred|bad gateway|gateway time ?out|service (temporarily )?unavailable|internal server error|web server is returning)|(^| )error( code)? 5[02]\d( |$)|^(service (temporarily )?unavailable|bad gateway|gateway time ?out|internal server error)$/.test(t + " | " + b.slice(0, 600));
+  }
+  function hataDur(yer) {
+    devamYeri(yer); S.step = "done"; save(); note("durdu: magaza sayfasi acilmadi " + here());
+    banner("Mağazanın sayfası açılmadı. " + (CFG.dvm ? "Biraz bekleyip Devam et'e bas." : "Kapatıp yeniden dene."), "bad"); post("stuck"); post("manual"); return "end";
+  }
   /* Başlatılan geçiş yolda iptal olabilir (Hatemoğlu: çerez seçimi sayfayı yeniler, /sepet'e geçiş düşer). Aynı sayfaya geri gelindiyse o adres
      denenmiş sayılmaz: sayaç geri alınır, aynı adrese yeniden gidilir. Art arda en çok 3 kez; sonra deneme sayılır */
   function git(u, tur) { S.git = { u: pathOf(u), k: here(), t: tur }; save(); }
@@ -860,6 +869,23 @@ window.DIPBU_DRV = function (CFG) {
     var bek = /okunamadı|yüklenmedi/.test(neden);
     banner(neden + ". " + (bek ? (CFG.dvm ? "Biraz bekleyip Devam et'e bas." : "Kapatıp yeniden dene.") : CFG.dvm ? "Sepeti boşalt, sonra Devam et'e bas." : "Sepeti boşaltıp yeniden dene."), "bad");
     post("stuck"); post("manual"); return "end";
+  }
+
+  /* Hiçbir ürün eklenemedi, mağazanın sepeti boş: kullanıcı boş sepette bırakılmaz, seçimini bekleyen (ölçü, boy, tek beden; Linens alez, 30 Aralık) ürünün sayfası
+     açılır. Tükenen ürün için açılmaz. Seçimi ve eklemeyi kullanıcı yapar, sürücü orada hiçbir düğmeye basmaz */
+  function bosBitir(bosMu) {
+    var j = -1, SEC = /mağazada (kendin )?seç/i; S.it.forEach(function (x, n) { if (j < 0 && SEC.test(x.err || "")) j = n; });
+    if (!bosMu || j < 0 || S.urunde != null || CFG.dry) { S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }
+    var u = CFG.items[j].u; report(false); S.urunde = j; S.step = "urunde"; save(); note("secim gereken urunun sayfasi aciliyor #" + j); git(u, "cnav");
+    if (CFG.hold) { window.__dipbuNext = u; return "end"; }
+    location.assign(u); return "nav";
+  }
+  async function stepUrunde() {
+    for (var w = 0; w < 20 && !findAdd(null); w++) { await sleep(400); if (w === 3) closeOverlays(); }
+    var e = S.it[S.urunde].err || "", yer = bedenCok() || olcuYeri() || findAdd(null);
+    S.step = "done"; save(); if (yer) try { yer.scrollIntoView({ block: "center" }); } catch (x) {}
+    banner(e.replace(/;? ?(ölçüsünü|boyunu)? ?mağazada (kendin )?seç\.?$/i, "").replace(/\. Uygunsa$/, "") + ".\nBuradan seçip sepete ekle.", "bad");
+    note("urun sayfasinda kullaniciya birakildi #" + S.urunde); post("stuck"); post("manual"); return "end";
   }
 
   /* ---------- sepet sayfası: denetle, ödemeye geç ---------- */
@@ -1028,6 +1054,9 @@ window.DIPBU_DRV = function (CFG) {
     // Beklenen bedenler henüz okunamıyorsa: sayfa yükleniyorsa en çok 30 sn, durulmuşsa 2 sn daha beklenir
     var eksikBeden = function () { return CFG.items.some(function (it, i) { return it.sz && CFG.store !== "madamecoco" && !S.it[i].elle && !SZ_NONE.test(nz(it.sz)) && S.it[i].st !== "err" && !sepetBedenleri(it, S.it[i]).length; }); };
     for (var w3 = 0, durgun = 0; w3 < 30000 && durgun < 2000 && eksikBeden(); w3 += 400) { if (mesgul()) durgun = 0; else { if (EMPTY.test(fold((document.body && document.body.innerText) || ""))) break; durgun += 400; } await sleep(400); }
+    // Ne ürün satırı ne "sepetiniz boş" yazısı: sepet henüz çizilmemiştir (Hotiç, 30 Aralık: bedensiz çanta, ilk açılış; boş sepet "eklendi" sayılmıştı). En çok 8 sn beklenir
+    var cizilmedi = function () { return !silDugmeleri().length && !EMPTY.test(fold((document.body && document.body.innerText) || "")) && !CFG.items.some(function (it, i) { return urunEsle(it, S.it[i], []).v === 2; }); };
+    if (!CFG.dry && !AKINON && cizilmedi()) { var c0 = Date.now(); await gorene(function () { return !cizilmedi(); }, 8000); note("sepet gec cizildi: " + (Date.now() - c0) + " ms"); }
     var links = [].slice.call(document.querySelectorAll("a[href],[data-url],[data-href]")).map(function (a) { return pathOf(a.href || a.getAttribute("data-url") || a.getAttribute("data-href") || ""); });
     // Columbia sepet bağlantısının sonuna bedenin numarasını yazar ("…-p-57828" yerine "…-p-57833"): numarasız adres (renk ve ad) birebir aynıysa satır odur. İki farklı satır ya da iki ürünümüz aynı ada geliyorsa eşlenmez
     if (/^(columbia|linens|tac)$/.test(CFG.store || "")) {
@@ -1087,7 +1116,7 @@ window.DIPBU_DRV = function (CFG) {
     devamYeri("cart");
     if (baska) { S.it.forEach(function (s, i) { if (aki[i] === false && eklenen[i]) { s.st = "err"; s.err = "Mağazanın sepetine başka ürün girdi; mağazanın sepetinden sil"; } }); S.step = "done"; save(); note("sepette baska urun"); report(true); post("stuck"); post("manual"); return "end"; }
     if (yanlisBeden) { S.step = "done"; save(); report(true); post("stuck"); post("manual"); return "end"; }      // yanlış bedenle ödemeye geçilmez
-    if (empty || (!ok && (any || !eklenen.some(Boolean)))) { S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }          // sepette ilerlenecek ürün yok: "Devam et" gösterilmez
+    if (empty || (!ok && (any || !eklenen.some(Boolean)))) return bosBitir(empty || !eklenen.some(Boolean));          // sepette ilerlenecek ürün yok: "Devam et" gösterilmez
     // Adet: sepet boşaltılarak başlandı; her ürün bir kez eklendi. Mağazanın sepetindeki toplam adet bundan farklıysa ödemeye geçilmez.
     var nOk = S.it.filter(function (x) { return x.st === "var" || x.st === "ok" || x.st === "ok?"; }).length, adet = await adetDenetle(nOk);
     if (adet) { S.step = "done"; save(); note("adet tutmadi: " + adet); banner(adet + ". Sepetini kontrol et.", "bad"); post("stuck"); post("manual"); return "end"; }
@@ -1100,7 +1129,7 @@ window.DIPBU_DRV = function (CFG) {
     if (kanitsiz && !CFG.sadeceSepet && !S.bedenTamam && !EMPTY.test(fold((document.body && document.body.innerText) || ""))) { devamYeri("beden"); S.step = "done"; save(); note("urun kanitlanamadi, kullaniciya birakildi"); banner("Sepetteki ürün doğrulanamadı. Adını, bedenini ve fiyatını kontrol et" + (CFG.dvm ? ", doğruysa Devam et'e bas." : "."), "bad"); post("cart"); return "end"; }
     // Sepette beden yazmıyorsa doğru beden kanıtlanamaz: ödemeye kullanıcı kendi gözüyle bakıp geçer
     // "Sepetiniz boş" yazısı sonradan geldiyse (Hotiç) sorun beden değildir: ürün sepete girmemiştir
-    if (okunmayan && !any && EMPTY.test(fold((document.body && document.body.innerText) || ""))) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); S.step = "done"; save(); report(true); post("bos"); post("manual"); return "end"; }
+    if (okunmayan && !any && EMPTY.test(fold((document.body && document.body.innerText) || ""))) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); return bosBitir(true); }
     if (okunmayan && !CFG.sadeceSepet && !S.bedenTamam) { devamYeri("beden"); S.step = "done"; save(); banner("Mağaza sepetinde beden yazmıyor. Bedenini kontrol et.", "bad"); post("cart"); return "end"; }
     /* Dipbu'da bedeni yazmayan ürün mağazanın sepetinde gerçek bir bedenle duruyorsa (Fitmoda çorap "43-46", 29 Aralık: sayfada hazır seçiliydi) kullanıcı
        görmeden ödemeye geçilmez: beden yazılır, "Devam et" derse sürer. Mağazanın sayfasında kendi seçtiyse sorulmaz */
@@ -1723,7 +1752,10 @@ window.DIPBU_DRV = function (CFG) {
     // Yalnızca sepet istendi (kayıtlı adres yok): mağazanın sepet sayfasında durulur, ödeme adımına geçilmez
     if (CFG.sadeceSepet) {
       if (!CART_RX.test(here()) && CFG.cart && !S.sepeteGitti) { S.sepeteGitti = 1; save(); location.assign(new URL(CFG.cart, location.origin).href); return; }
-      dur("cart", ""); return;
+      // "Ürünlerin sepette" yalnız hepsi mağazanın sepetinde görüldüyse yazılır
+      if (S.it.every(function (x) { return x.st === "var"; })) { dur("cart", ""); return; }
+      if (EMPTY.test(fold((document.body && document.body.innerText) || "")) && !silDugmeleri().length) { S.it.forEach(function (x) { if (x.st !== "err") { x.st = "err"; x.err = "Mağazanın sepetinde görünmüyor"; } }); return bosBitir(true); }
+      dur("stuck", S.it.some(function (x) { return x.st !== "err" && x.st !== "var"; }) ? "Sepetini kontrol et, ürün doğrulanamadı." : ""); return;
     }
     // Sepeti uygulamanın servis yolu kurduysa (eski sürümler ölçü düğmesinin ürününü ekleyebiliyordu) Madame Coco'da ürün ödeme başında denetlenir
     // Yanıt gecikirse (28 Aralık: sayfa açılırken 15 sn) en çok 4 sn beklenir, denetim arkada sürer ve yanıt gelmediyse yinelenir. Kanıtlanmadan kart adımı sayılmaz
@@ -2056,12 +2088,18 @@ window.DIPBU_DRV = function (CFG) {
         for (var gv = 0; gv < 30 && guvenlikSayfa(); gv++) await sleep(500);
         if (gv >= 30) { guvenlikDur(S.step === "cart" ? "cart" : "bos"); window.__dipbuEnd = 1; return; }
       }
+      if (/^(bos|add|cart)$/.test(S.step) && hataSayfa()) {
+        if (!S.hataYen && !CFG.dry) { S.hataYen = 1; save(); note("magaza hata sayfasi, bir kez yeniden aciliyor"); await sleep(2000); if (!CFG.hold) { location.reload(); return; } }
+        hataDur(S.step === "cart" ? "cart" : "bos"); window.__dipbuEnd = 1; return;
+      }
+      if (S.hataYen && S.step !== "done") { S.hataYen = 0; save(); }
       for (var g = 0; g < 60; g++) {
         var r = "";
         if (S.step === "bos") r = await stepBos();
         else if (S.step === "add") r = await stepAdd();
         else if (S.step === "cart") r = await stepCart();
-        else if (S.step === "pay") { await stepCheckout(); r = "end"; }
+        else if (S.step === "urunde") r = await stepUrunde();
+        else if (S.step === "pay") r = await stepCheckout() || "end";
         else r = "end";
         if (r === "nav" || r === "end") break;
       }
