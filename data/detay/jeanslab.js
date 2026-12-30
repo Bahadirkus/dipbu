@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-30T05:51", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-30T12:31", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/siyah-kadin-melissa-quantum-platform-sandalet-p-359406": {"im":["P01608.PS916.T8246-1-260710010037819.jpg","P01608.PS916.T8246-2-260710010037996.jpg"]},
   "https://www.jeanslab.com/2024-d-macs-lacivert-erkek-regular-jean-pantolon-p-371042": {"im":["A18974.09I27.01-1-251107135404900.jpg","A18974.09I27.01-2-251107135404976.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-melissa-quantum-platform-sandalet-p-389297": {"im":["P01608.PS916.HB702-1-261102144609168.jpg","P01608.PS916.HB702-2-261102144609326.jpg"]},
@@ -671,7 +671,6 @@
   "https://www.jeanslab.com/beyaz-logolu-kadin-t-shirt-p-389005": {"im":["W6YI31.K4350.G012-1-260811150936519.jpg","W6YI31.K4350.G012-2-260811150936584.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-sapka-p-392589": {"im":["50566252.001-1-260925010028829.jpg","50566252.001-2-260925010028896.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-eldiven-p-394932": {"im":["50571896.001-1-261120010118509.jpg","50571896.001-2-261120010118690.jpg"]},
-  "https://www.jeanslab.com/t-shirt-p-395050": {"im":["Z6BI02.K6531.JBLK-1-261125143715624.jpg","Z6BI02.K6531.JBLK-2-261125143715761.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-2li-paket-corap-p-353308": {"im":["50522704.001-1-250410123101820.jpg","50522704.001-2-250410123101886.jpg"]},
   "https://www.jeanslab.com/beyaz-erkek-2li-paket-corap-p-353309": {"im":["50522704.100-1-250410123102051.jpg","50522704.100-2-250410123102151.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-2li-paket-corap-p-353329": {"im":["50524521.001-1-250410084115016.jpg","50524521.001-2-250410084115083.jpg"]},
@@ -891,5 +890,6 @@
   "https://www.jeanslab.com/gri-erkek-regular-gomlek-p-393091": {"im":["D29939.E072.J337-1-261102144528535.jpg","D29939.E072.J337-2-261102144528634.jpg"]},
   "https://www.jeanslab.com/mont-p-393262": {"im":["A15780.09Q11.02-1-261102145837109.jpg","A15780.09Q11.02-2-261102145837216.jpg"]},
   "https://www.jeanslab.com/mont-p-393266": {"im":["A21165.0PJBI.9XX-1-261102145844710.jpg","A21165.0PJBI.9XX-2-261102145844822.jpg"]},
-  "https://www.jeanslab.com/mont-p-393303": {"im":["A22748.0DLCN.93R-1-261102145852023.jpg","A22748.0DLCN.93R-2-261102145852131.jpg"]}
+  "https://www.jeanslab.com/mont-p-393303": {"im":["A22748.0DLCN.93R-1-261102145852023.jpg","A22748.0DLCN.93R-2-261102145852131.jpg"]},
+  "https://www.jeanslab.com/sweat-p-393312": {"im":["A22831.0EFBR.900-1-261102145855675.jpg","A22831.0EFBR.900-2-261102145855753.jpg"]}
 } };
