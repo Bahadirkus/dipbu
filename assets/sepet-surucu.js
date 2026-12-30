@@ -1317,6 +1317,9 @@ window.DIPBU_DRV = function (CFG) {
 
   /* ---------- ödeme adımları: giriş duvarı, adres, kargo; kartta dur ---------- */
   var a = CFG.addr || null;
+  // Posta kodu isteğe bağlıdır. Boşsa ve kullanıcı açık adresine il ya da ilçesiyle yan yana yazdıysa ("34710 Kadıköy/İstanbul") oradan alınır; iki ayrı kod varsa alınmaz
+  if (a && !a.pk) { var pkl = [], pt = " " + fold(a.adres).replace(/[^a-z0-9]+/g, " ") + " ", yan = [a.il, a.ilce].filter(Boolean).map(function (x) { return fold(x).replace(/[^a-z0-9]+/g, " "); }).join("|");
+    if (yan) pt.replace(new RegExp(" (\\d{5})(?= (?:" + yan + ") )| (?:" + yan + ") (\\d{5})(?= )", "g"), function (h, x, y) { if (pkl.indexOf(x || y) < 0) pkl.push(x || y); }); if (pkl.length === 1) a.pk = pkl[0]; }
   /* Adres satırı: kullanıcı mahalle, ilçe ve ili adresin içine de yazdıysa tekrar etmez. Baştaki "X Mah." ile sondaki "İlçe / İl" ayıklanır;
      cadde adının içindeki ("Ankara Caddesi") ellenmez. Metin hiçbir zaman kesilmez: bina ve daire numarası kaybolmasın */
   function adresSade(x) {
@@ -1713,7 +1716,7 @@ window.DIPBU_DRV = function (CFG) {
     var cz = cerezOrtuyor(c); note("veri onayi bekleniyor" + (cz ? " (cerez penceresi ustunde)" : ""));
     bas += cz ? "Önce çerez penceresini kapat. " : "";
     if (!rizaMi(rizaYazi(c))) return bas + "Mağazanın zorunlu kutuları senin onayın: okuyup işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
-    return bas + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup " + (CFG.onay === 0 ? "öteki zorunlu kutularla birlikte " : "") + "işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
+    return bas + (/disi/.test(rizaYazi(c)) ? "Yurt dışına veri aktarımı" : "Kişisel veri") + " onayı senin kararın: okuyup " + (CFG.onay === 0 && [].slice.call(document.querySelectorAll("input[type=checkbox]")).some(function (x) { return x !== c && !x.checked && !x.disabled && (vis(x) || vis(x.closest("label") || x.parentElement)) && !x.closest("header,footer,nav") && zorunluKutu(x); }) ? "öteki zorunlu kutularla birlikte " : "") + "işaretle, sonra " + (CFG.dvm ? "Devam et'e bas." : "mağazanın düğmesine bas.");
   }
   function girisDuvari() {
     var dg = [].slice.call(document.querySelectorAll("button,a,pz-button,[role=button],[role=tab]")).filter(function (b) { return vis(b) && !b.closest("header,footer,nav") && /^(giris|giris yap|uye ol|uye girisi|kayit ol|sms ile giris|telefon ile giris)$/.test(txt(b)); });
@@ -1723,6 +1726,10 @@ window.DIPBU_DRV = function (CFG) {
     if (findBtn(document, GO)) return false;
     return ![].slice.call(document.querySelectorAll("input,textarea,select")).some(function (el) { return gorunur(el) && /^(ad|soyad|adsoyad|adres|il|ilce|ilyazi|ilceyazi)$/.test(kindOf(el)); });
   }
+  /* Dagi (30 Aralık): adreste posta kodu yoksa kutusu boş kalıyor, "doldurulacak alan var" sanılıp kart ekranı açıkken 15 sn beklenip "Adresini kontrol et" deniyordu.
+     Mağazanın zorunlu saymadığı posta kodu kutusu boş geçilir */
+  function pkZorunlu(el) { return kindOf(el) === "pk" && (el.required || el.getAttribute("aria-required") === "true"); }
+  function pkGecilir(el) { return !!a && !a.pk && kindOf(el) === "pk" && !pkZorunlu(el); }
   // Kart bölümü göründüğü hâlde adres formu hâlâ açık mı: "Kaydet" düğmesi olan form kaydedilmeden kart adımı sayılmaz.
   // Tek sayfalık ödemede (Shopify: Dagi) adres kutuları dolu olarak açık kalır, kaydet düğmesi yoktur: kutular doluysa ve
   // birkaç tur yapılacak iş kalmadıysa (kargo da seçildiyse) kart adımıdır
@@ -1828,7 +1835,7 @@ window.DIPBU_DRV = function (CFG) {
       // Kart kutusu görünmüyor ve "Kaydet ve devam et" duruyorsa önceki adımdayız (Koton: ödeme bölümü kargo adımında da sayfada yazıyor)
       if (pr && !kartKutusu() && findBtn(document, /^kaydet ve devam( et)?$/)) pr = false;
       var ahk = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea")).filter(function (x) { return gorunur(x) && kindOf(x) === "adres" && x.value; })[0] : null;
-      var left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value; }).length + acilirlar().length + (adresAcik(idle) ? 1 : 0) : 0;
+      var left = pr && a && !CFG.dry ? [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (el) { return gorunur(el) && !done.get(el) && kindOf(el) && !el.value && !pkGecilir(el); }).length + acilirlar().length + (adresAcik(idle) ? 1 : 0) : 0;
       if (ahk && (adresUzun || (ahk.__dipbuAh || 0) < 2 && adresHata(ahk))) left++;      // tek sayfalık ödemede (Dagi) adres kutusu hata veriyorsa kart adımı sayılmaz
       // Kart bölümü göründü ama teslimat adresi henüz eklenmemiş ("Adres ekle"): önce adres eklenir
       if (pr && a && !CFG.dry && !left && !adresYazili()) {
@@ -2061,7 +2068,8 @@ window.DIPBU_DRV = function (CFG) {
       if (idle >= 38) {      // ~15 sn yapacak bir şey kalmadı: dur, arkada denemeye devam etme
         if (S.it.some(function (x) { return x.st === "err" || x.st === "ok?"; })) report(true);
         // Açık kalan adres formunda neyin eksik olduğu ve ne yapılacağı yazılır
-        var bosl = req.filter(function (el) { return !el.value; }).map(kindOf), adl = [], AD = { ad: "ad", soyad: "soyad", adsoyad: "ad soyad", eposta: "e-posta", tel: "telefon", telkod: "telefon kodu", ulke: "ülke", il: "il", ilyazi: "il", ilce: "ilçe", ilceyazi: "ilçe", mahalle: "mahalle", adres: "adres" };
+        var bosl = req.filter(function (el) { return !el.value; }).map(kindOf), adl = [], AD = { ad: "ad", soyad: "soyad", adsoyad: "ad soyad", eposta: "e-posta", tel: "telefon", telkod: "telefon kodu", ulke: "ülke", il: "il", ilyazi: "il", ilce: "ilçe", ilceyazi: "ilçe", mahalle: "mahalle", adres: "adres", pk: "posta kodu" };
+        [].slice.call(document.querySelectorAll("input")).forEach(function (el) { if (gorunur(el) && !el.value && pkZorunlu(el)) bosl.push("pk"); });
         eksikAlanlar().forEach(function (x) { if (bosl.indexOf(x.tip) < 0) bosl.push(x.tip); });
         bosl.concat(acilirlar().map(function (x) { return x.tur[0]; })).forEach(function (t) { if (AD[t] && adl.indexOf(AD[t]) < 0) adl.push(AD[t]); });
         note("ilerlenemedi: bos " + (bosl.join(",") || "yok") + (wait ? " bekleyen secim" : "") + " dugme " + txt(findBtn(document, GO) || document.createElement("i")).slice(0, 24));

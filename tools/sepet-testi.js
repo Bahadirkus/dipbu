@@ -573,6 +573,12 @@ const bekle = async ms => { for (let n = Math.ceil((ms >= 4000 ? ms * 1.5 : ms) 
     const p = odeme('<form><label>Ad<input name="firstName"></label><label>Adres<input name="address1"></label></form><form><label>Kart Numarası<input name="card_number"></label></form><button>Şimdi öde</button>'), b = say(p, "button"); p.basla(); await bekle(9000);
     bak("tek sayfalık ödeme: 'pay' dendi, ödemeye basılmadı", p.msj.includes("pay") && b.n === 0, b.n + " " + p.msj.join(",") + " " + kayit(p)); await son(p);
   })());
+  // Dagi (30 Aralık): posta kodu isteğe bağlı; adreste yoksa boş kutusu kart ekranını saklamaz. Açık adreste il/ilçe yanında yazıyorsa oradan alınır, iki ayrı kod varsa alınmaz. Zorunluysa adı söylenir
+  for (const [ad, adres, zor, bek, pay] of [["yok", ADR.adres, "", "", 1], ["adreste yazıyor", ADR.adres + ", 34710 " + ADR.ilce + "/" + ADR.il, "", "34710", 1], ["iki ayrı kod", ADR.adres + ", 34710 " + ADR.ilce + ", 34720 " + ADR.ilce, "", "", 1], ["mağaza zorunlu tutuyor", ADR.adres, ' aria-required="true"', "", 0]]) is.push((async () => {
+    const p = odeme('<form><label>Ad<input name="firstName"></label><label>Adres<input name="address1"></label><label>Posta kodu<input name="postalCode" autocomplete="shipping postal-code"' + zor + '></label></form><form><label>Kart Numarası<input name="card_number"></label></form><button>Şimdi öde</button>', { store: "dagi", addr: Object.assign({}, ADR, { pk: "", adres }) }), b = say(p, "button"), pk = p.w.document.querySelector("[name=postalCode]");
+    p.basla(); for (let t = 0; t < 80 && !p.msj.includes("pay") && !p.msj.includes("manual"); t++) await bekle(400);
+    bak("posta kodu " + ad, pk.value === bek && b.n === 0 && (pay ? p.msj.includes("pay") : p.msj.includes("manual") && /Eksik kalan: posta kodu/.test(p.w.document.body.textContent)), pk.value + " " + p.msj.join() + kayit(p)); await son(p);
+  })());
   // 16) Liste süzgeci Türkçe harfi tanımıyorsa (Columbia) tam listeden birebir aynı ilçe seçilir
   is.push((async () => {
     const p = odeme('<form><label>İlçe<input name="ilce" role="combobox"></label></form><ul role="listbox"></ul>'), d = p.w.document, i = d.querySelector("input"), u = d.querySelector("ul");
@@ -698,6 +704,7 @@ const bekle = async ms => { for (let n = Math.ceil((ms >= 4000 ? ms * 1.5 : ms) 
     cerez("servis çalışırken basılmaz", "/", "r5", 0, w => { w.__dipbuBek = Date.now(); }, 0), cerez("servis bitince sonraki sayfada reddedilir", "/orders/checkout/", "r5", 0, null, 1),
     cerez("yalnız bağlantıyla sepet kuran mağazada reddedilir", "/", null, 0, null, 1),
     cerez("Cookiebot: düğme ve sarmalayanının kimliğinde cookie geçer, reddedilir", "/urun-1", null, 0, null, 1, '<div id="CybotCookiebotDialog"><p>Çerezleri kullanıyoruz</p><div id="CookiebotButtons"><button data-r id="CookiebotDecline">Reddet</button></div></div>'),
+    cerez("GAP: 'Çerez alır mıydın?', kutunun adında cookie geçmez, reddedilir", "/urun-1", null, 0, null, 1, '<div class="x1"><h3>Çerez alır mıydın?</h3><div class="x2"><button>Kabul Et</button><button data-r>Reddet</button><button>Kişiselleştir</button></div></div>'),
     cerez("çerezle ilgisi olmayan Reddet'e basılmaz", "/urun-1", null, 0, null, 0, '<div role="dialog"><p>Bildirim almak ister misin?</p><button id="r">Reddet</button></div><footer>Çerez politikası</footer>'));
   // Saat&Saat (23 Aralık): giriş formundaki boş kutu ve ekran dışı tuzak kutu adres adımını durdurmaz; eksik alan varsa adı yazılır
   for (const [ad, ek, metin] of [["giriş formunda boş kutu", "", /gelen kodu gir/], ["adreste eksik alan", '<label>İlçe<input name="county" disabled></label>', /Eksik kalan: ilçe\. Kaydet'e bas/]]) is.push((async () => {
