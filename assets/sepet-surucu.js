@@ -1675,7 +1675,8 @@ window.DIPBU_DRV = function (CFG) {
     }
     return null;
   }
-  /* Kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza kullanıcının kendi kararıdır: hiçbir mağazada onun adına işaretlenmez.
+  /* Kişisel verinin işlenmesine ya da yurt dışına aktarılmasına açık rıza: kullanıcı bunu da kapsayan izni verdiyse (CFG.riza, app.js MKUTU 30 Aralık) mağazanın
+     ilerlemek için istediği kutu onun adına işaretlenir (rizaVer); vermediyse hiçbir mağazada işaretlenmez, ona bırakılır.
      "Aydınlatma metnini okudum" bilgilendirmedir, rıza sayılmaz */
   function rizaMi(t) {
     return /yurt ?disi|yurt ?ici\w*\W+(\w+\W+)?disi|acik riza/.test(t) || (/kisisel veri/.test(t) && /(islenmesi|aktarilmasi|paylasilmasi|aktarimi)/.test(t) && /(onay|izin|kabul|muvafakat|riza)/.test(t) && !/aydinlatma/.test(t)) ||
@@ -1685,6 +1686,13 @@ window.DIPBU_DRV = function (CFG) {
   function rizaYazi(c) { return fold((c.labels && c.labels[0] ? c.labels[0].innerText : "") + " " + ((c.closest("label") || c.parentElement || {}).innerText || "")); }
   function rizaKutusu(root) {
     return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) { var t; return !c.checked && !c.disabled && (vis(c) || vis(c.closest("label") || c.parentElement)) && !c.closest("header,footer,nav") && rizaMi(t = rizaYazi(c)) && !/ticari ileti|pazarlama|kampanya|bulten/.test(t) && !arkaKutu(c); })[0] || onayKutusu(root);
+  }
+  // Bir kutu bir kez işaretlenir; tutmazsa kullanıcıya bırakılır. İleti ve üyelik izni karışık kutuya, tanınmayan kutuya (yaş beyanı) dokunulmaz
+  function rizaVer(c) {
+    if (CFG.riza !== 1 || CFG.onay !== 1 || CFG.dry || c.__dipbuRiza) return false;
+    var t = rizaYazi(c); if (!rizaMi(t) || /ticari ileti|pazarlama|kampanya|bulten|sms|haberdar|uye ol|uyelik/.test(t)) return false;
+    c.__dipbuRiza = 1; c.click(); if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); }
+    note("veri onayi isaretlendi (izin acik): " + t.replace(/\s+/g, " ").trim().slice(0, 150)); return true;
   }
   function onayKutusu(root) { return [].slice.call((root || document).querySelectorAll("input[type=checkbox]")).filter(function (c) {
     var l = !c.disabled && zorunluKutu(c); return l && (CFG.onay === 0 || !tanindi(l)) && !(/mesafeli|on bilgilendirme|satis sozlesmesi/.test(l) && (payReady() || siparisVar())) && !arkaKutu(c);      // siparişin son onayı: beklenmez, kullanıcı öderken işaretler
@@ -1961,14 +1969,14 @@ window.DIPBU_DRV = function (CFG) {
         var eb = ef && [].slice.call(ef.querySelectorAll("button,input[type=submit],pz-button")).filter(function (b) { return vis(b) && (b.type === "submit" || b.getAttribute("type") === "submit"); })[0];
         if (eb && /^(giris|giris yap|uye girisi|uye ol|kayit ol)$/.test(txt(eb))) eb = null;      // üye girişinin düğmesi misafir yolu değildir (FLO, 28 Aralık): önce buna basılıyordu
         var rk = eb && rizaKutusu(ef);
-        if (rk && (rizaZorunlu(rk) || idle >= 12)) { dur("manual", rizaSoz(rk, "E-postan yazıldı. ")); return; }
+        if (rk && (rizaZorunlu(rk) || idle >= 12)) { if (rizaVer(rk)) { idle = 0; await sleep(300); continue; } dur("manual", rizaSoz(rk, "E-postan yazıldı. ")); return; }
         if (eb && SIPARIS.test(txt(eb))) { if (ef.querySelector(":invalid")) { idle++; if (idle < 10) continue; } dur("manual", "Bilgilerin yazıldı. “" + String(eb.innerText || eb.textContent || eb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas. Mağaza giriş isterse giriş yap."); return; }
         if (eb && basBir(eb, "eposta-gonder")) { say("guest"); await sleep(600); await sakin(15000); idle = 0; continue; }
       }
       // 3) misafir yolu: alanlar yazıldıktan sonra bir kez basılır
       // Üyeliksiz formun içinde işaretlenmemiş veri onayı varsa (Madame Coco): zorunluysa hemen, değilse bir basış sonuç vermediyse kullanıcıya bırakılır
       var mk = gb && !mf && !acted && gb.closest("form") ? rizaKutusu(gb.closest("form")) : null;
-      if (mk && (rizaZorunlu(mk) || S.misafir)) { dur("manual", rizaSoz(mk, "")); return; }
+      if (mk && (rizaZorunlu(mk) || S.misafir)) { if (rizaVer(mk)) { idle = 0; delete S.bas[ekran() + "@misafir"]; save(); await sleep(300); continue; } dur("manual", rizaSoz(mk, "")); return; }
       if (gb && !mf && !acted) { if (basBir(gb, "misafir")) { S.misafir = 1; save(); say("guest"); await gecis(gb); await sleep(600); await sakin(15000); idle = 0; continue; } }
       // 4) kayıtlı adres / kargo seçimi
       var rad = [].slice.call(document.querySelectorAll('input[type=radio][name*="address" i],input[type=radio][name*="adres" i]')).filter(function (r) { return (vis(r) || vis(r.closest("label") || r.parentElement)) && !/invoice|fatura|type|tip|kurumsal|bireysel|company|corporate/i.test(r.name + " " + (r.id || "") + " " + ((r.closest("label") || r.parentElement || {}).innerText || "")); });      // fatura tipi (bireysel/kurumsal) adres seçimi değildir
@@ -2037,7 +2045,7 @@ window.DIPBU_DRV = function (CFG) {
         if (go && !pr && !tesAlan && (S.adEkle || yeniAdresBtn()) && !S.adYaz && !S.adGor && !adresYazili()) { go = null; if (idle >= 12) { S.adKontrol = 1; dur("manual", "Teslimat adresini seç ya da ekle."); return; } }
         // Veri onayı işaretsiz: zorunluysa hemen, değilse onaysız denenip ~5 sn ilerlemezse kullanıcıya bırakılır
         var rz = !pr && !CART_RX.test(here()) ? rizaKutusu(document) : null;
-        if (rz && (go ? rizaZorunlu(rz) || (basilan.has(go) && idle >= 12) : idle >= 12)) { dur("manual", rizaSoz(rz, "Bilgilerin yazıldı. ")); return; }
+        if (rz && (go ? rizaZorunlu(rz) || (basilan.has(go) && idle >= 12) : idle >= 12)) { if (rizaVer(rz)) { idle = 0; if (go) { basilan.delete(go); delete S.bas[ekran() + "@ilerle"]; save(); } await sleep(300); continue; } dur("manual", rizaSoz(rz, "Bilgilerin yazıldı. ")); return; }
         if (go && basBir(go, "ilerle")) { basilan.add(go); acted = true; await sleep(600); await sakin(15000); }
       }
       // Colin's (28 Aralık): mağazaya ilk girişte "Sepeti Onayla" bağlantısı basılınca hiçbir şey yapmıyor. 6 sn'de sayfa değişmediyse mağazanın kendi sepet formundaki gizli "ödemeye başla" düğmesi bir kez kullanılır
@@ -2062,7 +2070,7 @@ window.DIPBU_DRV = function (CFG) {
         var sb = !adrF && [].slice.call(document.querySelectorAll("button,a,input[type=submit]")).filter(function (b) { return gorunur(b) && !b.disabled && SIPARIS.test(txt(b)); })[0];
         // Üyeliksiz devam düğmesi hâlâ duruyor (Madame Coco, 25 Aralık): ekran geçmedi. Hangi durumda olursa olsun yazısız durulmaz
         var ge = !adrF && !sb && misafirBul(), gr = ge && rizaKutusu(document), ds = CFG.dvm ? " Sonra Devam et'e bas." : "";
-        if (gr && uye !== "1") { dur("manual", rizaSoz(gr, "")); return; }
+        if (gr && uye !== "1") { if (rizaVer(gr)) { idle = 0; delete S.bas[ekran() + "@misafir"]; save(); await sleep(300); continue; } dur("manual", rizaSoz(gr, "")); return; }
         var bilgi = ge ? "Mağazanın giriş ekranı geçilmedi. “" + String(ge.innerText || ge.textContent || ge.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas, olmazsa giriş yap." + ds : "Bu adımı mağazanın sayfasında tamamla." + ds;
         if (uye === "1") dur("manual", "Telefonun ya da e-postan bu mağazada kayıtlı. Giriş yap.", "cart"); else dur("stuck", !adrF ? (sb ? "Bilgilerin yazıldı. Kontrol et, sonra “" + String(sb.innerText || sb.textContent || sb.value || "").replace(/\s+/g, " ").trim().slice(0, 30) + "” düğmesine sen bas." : bilgi) : (adl.length ? "Eksik kalan: " + adl.join(", ") + "." : "Adresini kontrol et.") + sn);
         return;
