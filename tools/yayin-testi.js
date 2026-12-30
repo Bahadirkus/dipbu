@@ -3862,8 +3862,17 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       if (!ayak().length) { const once = L().map(sl => sl.u); await tk(m, ".pano [data-magdis]", 1500); await bekle(1200); await m.durul();
         // Görünen ürün aday listesinin dışında kalsa da değişmez (8 denemenin 1'inde jean değişiyordu): seçili ürün parçaya sabitlenir
         bak("yalnız mağazadan: ayakkabı eklenince öteki parçalar aynı kalır", once.length > 0 && once.every(u => L().some(sl => sl.u === u && sl.uX)), L().map(sl => sl.pc.kategori + ":" + !!sl.uX).join(","));
+        bak("yalnız mağazadan: yazıda yalnız ayakkabı varsa yalnız ayakkabı eklenir", L().length === once.length + 1, once.length + " → " + L().map(sl => sl.pc.kategori).join(","));
         bak("yalnız mağazadan: “Başka mağazadan ekle” deyince ayakkabı gelir, giysiler Koton'da kalır", ayak().length === 1 && L().filter(sl => /^(ust|alt|tek|takim)$/.test(m.w.DIPBU_TEST.ai.rol(sl.pc))).every(sl => sl.s === "koton"), L().map(sl => sl.pc.kategori + ":" + sl.s).join(",")); }
       bak("yalnız mağazadan (ayakkabı): JS hatası yok", !m.hatalar.length, m.hatalar.join(" · ")); m.w.close(); }
+    // Çıkarma düğmesi parçayı cevap cümlesiyle aynı adlandırır (cümlede "siyah jean", düğmede "Mavi jean" yazıyordu: düğme ürün seçilmeden, istenen renkle yazılıyordu)
+    { const m = await ac("/ai", w => { w.DIPBU_TEST = {}; w.localStorage.setItem("ir-ai-tercih", JSON.stringify({ mag: "", kim: "erkek", sec: 1, beden: {} })); w.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) }); }), kotu = []; let n = 0;
+      const tr = x => x.toLocaleLowerCase("tr-TR"), oku = ad => { [...m.d.querySelectorAll(".pano .ks")].forEach(k => { const b = k.querySelector(".ks-cik .sr"), u = k.querySelector(".ks-ust b"), x = b && tr(b.textContent.replace(/ parçasını çıkar$/, "")); if (!x) return; n++; if (u && tr(u.textContent) !== x) kotu.push(ad + ": " + u.textContent + " / " + x); }); };
+      for (const q of ["Koton'dan günlük kombin", "erkek ofis kombini", "kadın için renkli kombin"]) { const y = m.d.querySelector("[data-aiyeni]"); if (y) await tk(m, y, 200); const a = m.d.getElementById("aiq"); a.value = q; a.closest("form").dispatchEvent(new m.w.Event("submit", { bubbles: true, cancelable: true })); await bekle(1200); await m.durul(); oku(q); 
+        // Ürün istenen renkte değilse ilk çizimde de ürünün kendi rengi yazar ("mor jean" istenmiş, siyah jean gelmiş)
+        { const k = m.w.DIPBU_TEST.ai.durum().kb; k.slotlar.forEach(s => { if (s._x) { s.uX = s._x; s.sec = 0; s._x = undefined; s.pc = Object.assign({}, s.pc, { renk: "mor", arama: "mor " + s.pc.arama.split(" ").pop() }); } }); m.w.DIPBU_TEST.bil.ciz(); oku(q + " istenen renkte değil"); }
+        for (let i = 0; i < 6; i++) { m.d.querySelector("[data-kskaristir]").dispatchEvent(new m.w.MouseEvent("click", { bubbles: true, cancelable: true })); oku(q + " Karıştır (ilk çizim)"); await bekle(400); oku(q + " Karıştır"); } }
+      bak("kombin: çıkarma düğmesindeki ad (renk, tür) parçanın başlığıyla aynı", n >= 12 && !kotu.length, n + " · " + kotu.slice(0, 5).join(" | ")); m.w.close(); }
     // Giyim satmayan mağazada düğme yok
     { const m = await ac("/marka/hotic", w => { w.DIPBU_TEST = {}; }); await bekle(800); await m.durul();
       bak("giyim olmayan mağazada (Hotiç) kombin düğmesi yok", !!m.d.querySelector(".store-head") && !m.d.querySelector("[data-magkombin]")); m.w.close(); }
