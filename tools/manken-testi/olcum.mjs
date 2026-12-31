@@ -5,12 +5,12 @@
    SET: tools/manken-testi/ altındaki dosya · YALNIZ: kimlikler (boşlukla; boş = hepsi) · TOHUM_EK: aynı kombin bu farklı tohumlarla
    da (ör. "0 100 200") · KAYNAK: başka bir manken.js (öncesi/sonrası karşılaştırması) · EN_COK: en çok üretim (işaretlenen denemeler dahil) */
 import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; import sharp from "sharp";
-import * as D from "../../api/denetim.js"; import * as MASKE from "../../api/maske.js"; import { metinUsd } from "../../api/maliyet.js"; import { yanit } from "../../api/yapay.js"; import * as K from "../../api/kontrol.js"; import * as KS from "../../api/kes.js"; import * as RN from "../../api/renk.js"; import { decode } from "../../api/jpeg.js";
+import * as UYG from "../../api/uygunsuz.js"; import * as D from "../../api/denetim.js"; import * as MASKE from "../../api/maske.js"; import { metinUsd } from "../../api/maliyet.js"; import { yanit } from "../../api/yapay.js"; import * as K from "../../api/kontrol.js"; import * as KS from "../../api/kes.js"; import * as RN from "../../api/renk.js"; import { decode } from "../../api/jpeg.js";
 const { CF_TOKEN, CF_HESAP } = process.env, KOK = path.resolve(import.meta.dirname, "../.."), EN_COK = +(process.env.EN_COK || 30);
 if (!CF_TOKEN || !CF_HESAP) { console.error("CF_TOKEN / CF_HESAP yok"); process.exit(1); }
 // Worker kodu Node'da: yalnızca Cloudflare'e özgü içe aktarmalar çıkarılır, istem/pano/üretim işlevleri olduğu gibi kullanılır
-const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nconst { maskeler, yerlestir, ortu } = globalThis.MASKE; const { coz } = globalThis.KS;\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK, avatarYuzu, yuzPano, aksMi };\n";
-globalThis.MASKE = MASKE; globalThis.KS = KS;
+const kaynak = fs.readFileSync(path.join(KOK, process.env.KAYNAK || "api/manken.js"), "utf8").replace(/^import .*$/gm, "").replace("export class Manken extends DurableObject", "class Manken") + "\nconst { maskeler, yerlestir, ortu } = globalThis.MASKE; const { coz } = globalThis.KS; const { acikGiysi } = globalThis.UYG;\nexport { pano, flux, TABAN_TOHUM, ISTEM_SURUM, BAS_KIRP_GK, avatarYuzu, yuzPano, aksMi };\n";
+globalThis.UYG = UYG; globalThis.MASKE = MASKE; globalThis.KS = KS;
 const gecici = path.join(fs.mkdtempSync("/tmp/mnk-"), "manken.mjs"); fs.writeFileSync(gecici, kaynak);
 const M = await import(pathToFileURL(gecici));
 const oku = async s => Buffer.from(await new Response(s).arrayBuffer());

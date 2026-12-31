@@ -11,7 +11,7 @@ const rsa = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }), b64 = o 
 const giris_ = { type: "ESModule", path: path.join(API, "__avatar.js"), contents: `
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Defter, Avatar, Bildirim };
 const G = new Uint8Array([255, 216, 255, 224, 9, 9, 9, 9]), IM = () => { const o = { transform: () => o, draw: () => o, output: async () => ({ response: () => new Response(G) }) }; return o; };
-const AI = { async run(m, o) { if (o.multipart) { const t = new TextDecoder("latin1").decode(await new Response(o.multipart.body).arrayBuffer()); if (/heavier body/.test(t)) throw new Error("kapasite"); } return { image: btoa(String.fromCharCode(...G)) }; } };
+const AI = { async run(m, o) { if (o.messages) { const u = o.messages[0].content[1].image_url.url; if (/COCUK$/.test(u)) return { response: '{"child":"yes"}' }; if (/BOZUK$/.test(u)) throw new Error("model yok"); return { response: { child: "no" } }; } if (o.multipart) { const t = new TextDecoder("latin1").decode(await new Response(o.multipart.body).arrayBuffer()); if (/heavier body/.test(t)) throw new Error("kapasite"); } return { image: btoa(String.fromCharCode(...G)) }; } };
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "IMAGES" ? { input: IM, info: async () => ({ width: 768, height: 1024 }) } : t[k] });
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
 export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (!u.pathname.startsWith("/__")) return W.fetch(r, E(env), ctx); const g = await r.json(), n = env[g.ns].get(env[g.ns].idFromName(g.ad)); if (g.veri) g.arg = [new Uint8Array(g.veri), true];
@@ -46,6 +46,8 @@ try {
   bak("önceden oluşturulmuş avatar ilk okumada kendiliğinden düzelir, sonra aynı görsel gelir", adim(jp.decode(ham), 470) > 25 && adim(g1, 470) < 6 && Buffer.compare(Buffer.from(g1.data), Buffer.from(g2.data)) === 0, [adim(g1, 470)]);
   const P = await giris("ayse"), B = await giris("bora"), C = await giris("can"), D = await giris("derya"), E = await giris("elif");   // ayse: Plus, ötekiler ücretsiz üye
   bak("girişsiz: avatar ve Kendinde gör 401", (await olustur(null, "ben")).st === 401 && (await uret(null, "a", { avatar: "ben" })).st === 401);
+  { const G = await giris("gonca"), kareli = son => api("/avatar", { kisi: "ben", cins: "kadin", boy: 170, kilo: 60, kareler: [kare + son, kare, kare] }, G), c1 = await kareli("COCUK"), c2 = await kareli("BOZUK"), c3 = await kareli("");
+    bak("açıkça çocuk görünen kişinin avatarı oluşturulmaz; kontrol cevap vermezse de oluşturulmaz; ikisinde de hak düşmez, yeniden denenir", c1.st === 400 && /yalnızca yetişkinler/.test(c1.j.hata) && c2.st === 503 && /yeniden dene/.test(c2.j.hata) && c3.st === 200 && c3.j.kalan === 2, [c1, c2, c3]); }
   const a1 = await olustur(B, "ben"), d0 = await durum(B), a2 = await olustur(B, "ben"), s1 = await sec(B, "ben"), d1 = await durum(B);
   bak("ücretsiz üye avatar oluşturur; seçmeden yeniden deneyebilir, seçince hakkı biter, jeton düşmez", a1.st === 200 && a1.j.adaylar.length === 2 && a1.j.kalan === 2 && !d0.avatarDolu && a2.st === 200 && a2.j.kalan === 1 && s1.st === 200 && d1.avatarDolu === true && d1.manken.kalan === 3 && !d1.plus, [a1, d0, a2, s1, d1]);
   bak("ikinci avatar: başka kişi için de aynı kişi için de Plus ekranı", dolu_(await olustur(B, "ben")) && dolu_(await olustur(B, "es")));
