@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-31T05:51", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-31T12:28", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/siyah-kadin-melissa-quantum-platform-sandalet-p-359406": {"im":["P01608.PS916.T8246-1-260710010037819.jpg","P01608.PS916.T8246-2-260710010037996.jpg"]},
   "https://www.jeanslab.com/2024-d-macs-lacivert-erkek-regular-jean-pantolon-p-371042": {"im":["A18974.09I27.01-1-251107135404900.jpg","A18974.09I27.01-2-251107135404976.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-melissa-quantum-platform-sandalet-p-389297": {"im":["P01608.PS916.HB702-1-261102144609168.jpg","P01608.PS916.HB702-2-261102144609326.jpg"]},
@@ -602,7 +602,6 @@
   "https://www.jeanslab.com/faux-fur-siyah-kiz-cocuk-tote-canta-p-387679": {"im":["J6BZ17.W3990.JBLK-1-260918143932812.jpg","J6BZ17.W3990.JBLK-2-260918143932873.jpg"]},
   "https://www.jeanslab.com/faux-fur-pembe-kiz-cocuk-camera-bag-canta-p-387680": {"im":["J6BZ18.W3992.A62H-1-260918143933142.jpg","J6BZ18.W3992.A62H-2-260918143933201.jpg"]},
   "https://www.jeanslab.com/faux-fur-beyaz-kiz-cocuk-camera-bag-canta-p-387681": {"im":["J6BZ18.W3992.G012-1-260918143933457.jpg","J6BZ18.W3992.G012-2-260918143933520.jpg"]},
-  "https://www.jeanslab.com/faux-fur-siyah-kiz-cocuk-camera-bag-canta-p-387682": {"im":["J6BZ18.W3992.JBLK-1-260918143933986.jpg","J6BZ18.W3992.JBLK-2-260918143934058.jpg"]},
   "https://www.jeanslab.com/crystal-mini-beyaz-kiz-cocuk-canta-p-387685": {"im":["J6BZ34.W4046.G012-1-260918143934306.jpg","J6BZ34.W4046.G012-2-260918143934361.jpg"]},
   "https://www.jeanslab.com/crystal-mini-siyah-kiz-cocuk-canta-p-387686": {"im":["J6BZ34.W4046.JBLK-1-260918143934752.jpg","J6BZ34.W4046.JBLK-2-260918143934839.jpg"]},
   "https://www.jeanslab.com/bordo-logolu-kiz-cocuk-elbise-p-387694": {"im":["K6BK09.W3994.F5YY-1-260918143935251.jpg","K6BK09.W3994.F5YY-2-260918143935390.jpg"]},
@@ -891,5 +890,6 @@
   "https://www.jeanslab.com/siyah-logolu-erkek-gomlek-p-394368": {"im":["D30553.E764.J521-1-261117131052102.jpg","D30553.E764.J521-2-261117131052508.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-kumas-pantolon-p-394771": {"im":["50567257.001-1-261120010046379.jpg","50567257.001-2-261120010046562.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-esofman-p-394796": {"im":["50568125.001-1-261120010052804.jpg","50568125.001-2-261120010052999.jpg"]},
-  "https://www.jeanslab.com/kahverengi-erkek-kazak-p-394859": {"im":["50570389.903-1-261125143656930.jpg","50570389.903-2-261125143657093.jpg"]}
+  "https://www.jeanslab.com/kahverengi-erkek-kazak-p-394859": {"im":["50570389.903-1-261125143656930.jpg","50570389.903-2-261125143657093.jpg"]},
+  "https://www.jeanslab.com/siyah-logolu-erkek-gomlek-p-347949": {"im":["50505315.001-1-250225010047036.jpg","50505315.001-2-250225010047153.jpg"]}
 } };

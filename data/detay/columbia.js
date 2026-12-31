@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (columbia): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-31T05:51", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-31T12:28", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
   "https://www.columbia.com.tr/siyah-whirlibird-v-kadin-3-in-1-mont-p-42818": {"im":["WK7396_010-0-261001160135241.jpg","WK7396_010-1-261001160138235.jpg","WK7396_010-2-261001160140922.jpg","WK7396_010-3-261001160141771.jpg"]},
   "https://www.columbia.com.tr/siyah-whirlibird-v-erkek-3-in-1-mont-p-44242": {"im":["WM9191_010-0-260731120303075.jpg","WM9191_010-1-260731120304243.jpg","WM9191_010-2-260731120305210.jpg","WM9191_010-3-260731120306251.jpg"]},
   "https://www.columbia.com.tr/bej-cascade-peak-vi-interchange-erkek-3-in-1-mont-p-45014": {"im":["WM6671_278-0-260819160731072.jpg","WM6671_278-1-260819160732019.jpg","WM6671_278-2-260819160732833.jpg","WM6671_278-3-260819160733574.jpg"]},
@@ -316,9 +316,6 @@
   "https://www.columbia.com.tr/siyah-puffect-iii-tam-fermuarli-kadin-mont-p-59191": {"im":["WL7481_010-0-261021065942985.jpg","WL7481_010-1-261021065946220.jpg","WL7481_010-2-261021065947260.jpg","WL7481_010-3-261021065949895.jpg"]},
   "https://www.columbia.com.tr/yesil-sequoia-grove-tam-fermuarli-cocuk-polar-ust-p-59550": {"im":["AY8048_309-0-260921064913054.jpg","AY8048_309-1-260921064913900.jpg"]},
   "https://www.columbia.com.tr/mavi-cornell-woods-flannel-erkek-uzun-kollu-gomlek-p-59849": {"im":["AM1523_476-0-260921061316985.jpg","AM1523_476-1-260921061318086.jpg","AM1523_476-2-260921061322318.jpg","AM1523_476-3-260921061326165.jpg"]},
-  "https://www.columbia.com.tr/yesil-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59856": {"im":["AP9847_309-0-261026123703009.jpg","AP9847_309-1-261026123705798.jpg","AP9847_309-2-261026123708334.jpg","AP9847_309-3-261026123711377.jpg"]},
-  "https://www.columbia.com.tr/koyu-pembe-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59873": {"im":["AP9847_657-0-261026123951321.jpg","AP9847_657-1-261026123954488.jpg","AP9847_657-2-261026123955921.jpg","AP9847_657-3-261026123958839.jpg"]},
-  "https://www.columbia.com.tr/kahve-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59880": {"im":["AP9847_254-0-261026123558064.jpg","AP9847_254-1-261026123601592.jpg","AP9847_254-2-261026123605076.jpg","AP9847_254-3-261026123606137.jpg"]},
   "https://www.columbia.com.tr/kirmizi-fast-trek-ii-kadin-polar-p-60232": {"im":["EL6081_606-0-260921062809772.jpg","EL6081_606-1-260921062810686.jpg","EL6081_606-2-260921062811576.jpg","EL6081_606-3-260921062812961.jpg"]},
   "https://www.columbia.com.tr/mavi-fast-trek-ii-kadin-polar-p-60244": {"im":["EL6081_447-0-260921062803730.jpg","EL6081_447-1-260921062804598.jpg","EL6081_447-2-260921062805513.jpg","EL6081_447-3-260921062806303.jpg"]},
   "https://www.columbia.com.tr/siyah-powder-keg-heat-seal-down-erkek-kaz-tuyu-yelek-p-61001": {"im":["WM8328_010-0-260921064418362.jpg","WM8328_010-1-260921064419329.jpg","WM8328_010-2-260921064422404.jpg","WM8328_010-3-260921064425651.jpg"]},
@@ -346,7 +343,6 @@
   "https://www.columbia.com.tr/yesil-canyon-camp-sherpa-tam-fermuarli-kadin-polar-ust-p-59519": {"im":["AL9662_342-0-260910120220072.jpg","AL9662_342-1-260910120220889.jpg","AL9662_342-2-260910120221774.jpg","AL9662_342-3-260910120222377.jpg"]},
   "https://www.columbia.com.tr/koyu-yesil-sequoia-grove-ii-tam-fermuarli-printed-erkek-polar-ust-p-59647": {"im":["AM3014_366-0-260921061405064.jpg","AM3014_366-1-260921061406428.jpg","AM3014_366-2-260921061407392.jpg","AM3014_366-3-260921061408348.jpg"]},
   "https://www.columbia.com.tr/yesil-bugaboo-vi-erkek-kayak-pantolonu-p-59757": {"im":["WM5719_342-0-260921060652367.jpg","WM5719_342-1-260921060653212.jpg","WM5719_342-2-260921060656001.jpg","WM5719_342-3-260921060658476.jpg"]},
-  "https://www.columbia.com.tr/acik-pembe-amaze-puff-kapusonlu-kadin-kaz-tuyu-mont-p-59854": {"im":["AP9847_618-0-261026123918030.jpg","AP9847_618-1-261026123920773.jpg","AP9847_618-2-261026123924373.jpg","AP9847_618-3-261026123926821.jpg"]},
   "https://www.columbia.com.tr/mavi-driventure-yarim-fermuarli-erkek-teknik-uzun-kollu-t-shirt-p-60153": {"im":["AO5737_491-0-260921064130476.jpg","AO5737_491-1-260921064131292.jpg","AO5737_491-2-260921064132268.jpg","AO5737_491-3-260921064133030.jpg"]},
   "https://www.columbia.com.tr/siyah-pike-lake-iii-long-kadin-mont-p-60218": {"im":["WL5022_010-0-260921062434577.jpg","WL5022_010-1-260921062435341.jpg","WL5022_010-2-260921062436086.jpg","WL5022_010-3-260921062436796.jpg"]},
   "https://www.columbia.com.tr/yesil-steens-mountain-full-zip-20-erkek-polar-ust-p-60709": {"im":["WM3220_395-0-260921063956927.jpg","WM3220_395-1-260921063958121.jpg","WM3220_395-2-260921063958977.jpg","WM3220_395-3-260921063959870.jpg"]},
@@ -578,7 +574,6 @@
   "https://www.columbia.com.tr/mavi-pfg-disney-rambler-cocuk-sort-p-58933": {"im":["XC1222_455-0-260921093525864.jpg","XC1222_455-1-260921093531002.jpg","XC1222_455-2-260921093532075.jpg","XC1222_455-3-260921093533170.jpg"]},
   "https://www.columbia.com.tr/deve-tuyu-silver-ridge-utility-kadin-kisa-kollu-gomlek-p-62108": {"im":["AR0908_271-0-260917140236124.jpg","AR0908_271-1-260917140237638.jpg","AR0908_271-2-260917140239133.jpg","AR0908_271-3-260917140240987.jpg"]},
   "https://www.columbia.com.tr/fosil-bej-bahama-ii-erkek-sort-p-63118": {"im":["FM5618_160-0-261026174025017.jpg","FM5618_160-2-261026174028905.jpg","FM5618_160-3-261026174032066.jpg","FM5618_160-4-261026174035858.jpg"]},
-  "https://www.columbia.com.tr/beyaz-silver-ridge-20-erkek-uzun-kollu-gomlek-p-2770": {"im":["AO0651_100-0-260520120123072.jpg","AO0651_100-1-260520120123386.jpg","AO0651_100-2-260520120123676.jpg","AO0651_100-3-260520120123993.jpg"]},
   "https://www.columbia.com.tr/tiki-pembe-tamiami-ii-kadin-kisa-kollu-gomlek-p-3689": {"im":["FL7277_884-0-260521140719258.jpg","FL7277_884-1-260521140719617.jpg","FL7277_884-2-260521140719910.jpg","FL7277_884-3-260521140720231.jpg"]},
   "https://www.columbia.com.tr/yesil-tamiami-kadin-kolsuz-gomlek-p-3815": {"im":["FL7157_356-0-260521151800761.jpg","FL7157_356-1-260521151800924.jpg","FL7157_356-2-260521151801107.jpg","FL7157_356-3-260521151801266.jpg"]},
   "https://www.columbia.com.tr/pembe-innisfree-kisa-kollu-kadin-polo-t-shirt-p-3868": {"im":["FL6087_807-0-260521142757658.jpg","FL6087_807-1-260521142757774.jpg","FL6087_807-2-260521142758110.jpg","FL6087_807-3-260521142758284.jpg"]},
@@ -726,7 +721,6 @@
   "https://www.columbia.com.tr/pembe-summit-valley-yarim-fermuarli-kadin-teknik-uzun-kollu-t-shirt-p-47030": {"im":["AK5982_685-0-260427143054253.jpg","AK5982_685-1-260427143054393.jpg","AK5982_685-2-260427143054508.jpg","AK5982_685-3-260427143054645.jpg"]},
   "https://www.columbia.com.tr/kahverengi-northwest-explorer-3l-erkek-yagmurluk-p-47842": {"im":["WO0180_262-0-260610183109081.jpg","WO0180_262-1-260610161508121.jpg","WO0180_262-2-260610161326174.jpg","WO0180_262-3-260610161327212.jpg"]},
   "https://www.columbia.com.tr/siyah-brea-falls-kadin-elbise-p-50326": {"im":["AL0031_010-0-260610181706195.jpg","AL0031_010-1-260610181706980.jpg","AL0031_010-2-260610181707743.jpg","AL0031_010-3-260610181708618.jpg"]},
-  "https://www.columbia.com.tr/kahverengi-snowy-summit-erkek-kayak-montu-p-52497": {"im":["WO2473_262-0-260521163026453.jpg","WO2473_262-1-260521163026759.jpg","WO2473_262-2-260521163027001.jpg","WO2473_262-3-260521163027224.jpg"]},
   "https://www.columbia.com.tr/cagla-yesili-roc-straight-leg-kadin-pantolon-p-53108": {"im":["AL7416_397-0-260521164608701.jpg","AL7416_397-1-260521164608988.jpg","AL7416_397-2-260521164609280.jpg","AL7416_397-3-260521164609536.jpg"]},
   "https://www.columbia.com.tr/mor-tamiami-ii-kadin-uzun-kollu-gomlek-p-55304": {"im":["FL7278_580-0-260921083842863.jpg","FL7278_580-1-260921083846675.jpg","FL7278_580-2-260921083849878.jpg","FL7278_580-3-260921083819064.jpg"]},
   "https://www.columbia.com.tr/beton-gri-trailborne-erkek-softshell-p-56589": {"im":["WO9573_027-0-260921081830956.jpg","WO9573_027-1-260921081833422.jpg","WO9573_027-2-260921081836070.jpg","WO9573_027-3-260921081838644.jpg"]},
@@ -737,6 +731,5 @@
   "https://www.columbia.com.tr/siyah-sage-peak-woven-erkek-kisa-kollu-gomlek-p-57933": {"im":["AO9176_010-0-260921083327324.jpg","AO9176_010-1-260921083330174.jpg","AO9176_010-2-260921083330929.jpg","AO9176_010-3-260921083333232.jpg"]},
   "https://www.columbia.com.tr/mavi-pike-lake-novelty-erkek-mont-p-58955": {"im":["WM5256_433-0-260720110123649.jpg","WM5256_433-1-260720110125831.jpg","WM5256_433-2-260720110129625.jpg","WM5256_433-3-260720110132899.jpg"]},
   "https://www.columbia.com.tr/safari-schooner-bank-ii-unisex-sapka-p-48195": {"im":["CU7919_348-0-260212151518184.jpg","CU7919_348-1-260212151518500.jpg","CU7919_348-2-260212151518815.jpg","CU7919_348-3-260212151519095.jpg"]},
-  "https://www.columbia.com.tr/bej-landroamer-erkek-teknik-kisa-kollu-t-shirt-p-48679": {"im":["AM1691_278-0-260610180527596.jpg","AM1691_278-1-260610180528409.jpg","AM1691_278-2-260610180529417.jpg","AM1691_278-3-260610180531817.jpg"]},
-  "https://www.columbia.com.tr/deve-tuyu-csc-rainbow-ridge-erkek-kisa-kollu-t-shirt-p-58135": {"im":["CS0482_271-0-260921094156615.jpg","CS0482_271-1-260921094157172.jpg","CS0482_271-2-260921094158816.jpg","CS0482_271-3-260921094200233.jpg"]}
+  "https://www.columbia.com.tr/bej-landroamer-erkek-teknik-kisa-kollu-t-shirt-p-48679": {"im":["AM1691_278-0-260610180527596.jpg","AM1691_278-1-260610180528409.jpg","AM1691_278-2-260610180529417.jpg","AM1691_278-3-260610180531817.jpg"]}
 } };
