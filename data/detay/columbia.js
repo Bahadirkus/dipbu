@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (columbia): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-31T05:50", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2026-12-31T05:51", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
   "https://www.columbia.com.tr/siyah-whirlibird-v-kadin-3-in-1-mont-p-42818": {"im":["WK7396_010-0-261001160135241.jpg","WK7396_010-1-261001160138235.jpg","WK7396_010-2-261001160140922.jpg","WK7396_010-3-261001160141771.jpg"]},
   "https://www.columbia.com.tr/siyah-whirlibird-v-erkek-3-in-1-mont-p-44242": {"im":["WM9191_010-0-260731120303075.jpg","WM9191_010-1-260731120304243.jpg","WM9191_010-2-260731120305210.jpg","WM9191_010-3-260731120306251.jpg"]},
   "https://www.columbia.com.tr/bej-cascade-peak-vi-interchange-erkek-3-in-1-mont-p-45014": {"im":["WM6671_278-0-260819160731072.jpg","WM6671_278-1-260819160732019.jpg","WM6671_278-2-260819160732833.jpg","WM6671_278-3-260819160733574.jpg"]},
