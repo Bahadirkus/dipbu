@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2026-12-31T12:29", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2027-01-01T00:28", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/siyah-kadin-melissa-quantum-platform-sandalet-p-359406": {"im":["P01608.PS916.T8246-1-260710010037819.jpg","P01608.PS916.T8246-2-260710010037996.jpg"]},
   "https://www.jeanslab.com/2024-d-macs-lacivert-erkek-regular-jean-pantolon-p-371042": {"im":["A18974.09I27.01-1-251107135404900.jpg","A18974.09I27.01-2-251107135404976.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-melissa-quantum-platform-sandalet-p-389297": {"im":["P01608.PS916.HB702-1-261102144609168.jpg","P01608.PS916.HB702-2-261102144609326.jpg"]},
@@ -14,7 +14,6 @@
   "https://www.jeanslab.com/siyah-logolu-erkek-relaxed-jean-pantolon-p-394564": {"im":["A21245.09Q12.02-1-261117130933601.jpg","A21245.09Q12.02-2-261117130933823.jpg"]},
   "https://www.jeanslab.com/koyu-mavi-logolu-kadin-relaxed-jean-pantolon-p-394659": {"im":["A26134.007FZ.01-1-261126084047813.jpg","A26134.007FZ.01-2-261126084048005.jpg"]},
   "https://www.jeanslab.com/t-shirt-p-339739": {"im":["A15268.0SKAF.9XX-1-260911150718188.jpg","A15268.0SKAF.9XX-2-260911150718398.jpg"]},
-  "https://www.jeanslab.com/yesil-erkek-pantolon-p-363693": {"im":["D25219.D388.H527-1-251017074932387.jpg","D25219.D388.H527-2-251017074932498.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-erkek-t-shirt-p-364881": {"im":["A19646.0AIJU.100-1-260910010045177.jpg","A19646.0AIJU.100-2-260910010045364.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-logolu-polo-t-shirt-p-373065": {"im":["A15033.0JMAD.9XX-1-251223080313721.jpg","A15033.0JMAD.9XX-2-251223080313827.jpg"]},
   "https://www.jeanslab.com/kahverengi-erkek-triko-kazak-p-389887": {"im":["A23071.0QMCL.96H-1-260803111035724.jpg","A23071.0QMCL.96H-2-260803111035889.jpg"]},
@@ -519,7 +518,6 @@
   "https://www.jeanslab.com/siyah-erkek-sneaker-p-390563": {"im":["50568486.005-1-260730142242493.jpg","50568486.005-2-260730142242602.jpg"]},
   "https://www.jeanslab.com/siyah-erkek-sneaker-p-390573": {"im":["50568536.005-1-260730142244093.jpg","50568536.005-2-260730142244183.jpg"]},
   "https://www.jeanslab.com/koyu-kahve-erkek-sneaker-p-390586": {"im":["50568536.201-1-260730142244697.jpg","50568536.201-2-260730142244813.jpg"]},
-  "https://www.jeanslab.com/siyah-erkek-sneaker-p-390608": {"im":["50568772.007-1-260730142246949.jpg","50568772.007-2-260730142247077.jpg"]},
   "https://www.jeanslab.com/koyu-kahve-erkek-sneaker-p-390615": {"im":["50568951.202-1-260730142248192.jpg","50568951.202-2-260730142248321.jpg"]},
   "https://www.jeanslab.com/gri-erkek-sneaker-p-390620": {"im":["50568929.033-1-260911154838883.jpg","50568929.033-2-260911154839049.jpg"]},
   "https://www.jeanslab.com/krem-kadin-denim-etek-p-390776": {"im":["W6YD32.D1418.RIS-1-260805010104699.jpg","W6YD32.D1418.RIS-2-260805010104819.jpg"]},
@@ -596,6 +594,7 @@
   "https://www.jeanslab.com/faux-fur-siyah-kiz-cocuk-tote-canta-p-387679": {"im":["J6BZ17.W3990.JBLK-1-260918143932812.jpg","J6BZ17.W3990.JBLK-2-260918143932873.jpg"]},
   "https://www.jeanslab.com/faux-fur-pembe-kiz-cocuk-camera-bag-canta-p-387680": {"im":["J6BZ18.W3992.A62H-1-260918143933142.jpg","J6BZ18.W3992.A62H-2-260918143933201.jpg"]},
   "https://www.jeanslab.com/faux-fur-beyaz-kiz-cocuk-camera-bag-canta-p-387681": {"im":["J6BZ18.W3992.G012-1-260918143933457.jpg","J6BZ18.W3992.G012-2-260918143933520.jpg"]},
+  "https://www.jeanslab.com/faux-fur-siyah-kiz-cocuk-camera-bag-canta-p-387682": {"im":["J6BZ18.W3992.JBLK-1-260918143933986.jpg","J6BZ18.W3992.JBLK-2-260918143934058.jpg"]},
   "https://www.jeanslab.com/crystal-mini-beyaz-kiz-cocuk-canta-p-387685": {"im":["J6BZ34.W4046.G012-1-260918143934306.jpg","J6BZ34.W4046.G012-2-260918143934361.jpg"]},
   "https://www.jeanslab.com/crystal-mini-siyah-kiz-cocuk-canta-p-387686": {"im":["J6BZ34.W4046.JBLK-1-260918143934752.jpg","J6BZ34.W4046.JBLK-2-260918143934839.jpg"]},
   "https://www.jeanslab.com/bordo-logolu-kiz-cocuk-elbise-p-387694": {"im":["K6BK09.W3994.F5YY-1-260918143935251.jpg","K6BK09.W3994.F5YY-2-260918143935390.jpg"]},
@@ -836,6 +835,7 @@
   "https://www.jeanslab.com/sort-p-384209": {"im":["D08566.5126.1603-1-260630010027344.jpg","D08566.5126.1603-2-260630010027494.jpg"]},
   "https://www.jeanslab.com/gomlek-p-384306": {"im":["D28911.E505.082-1-260630010041955.jpg","D28911.E505.082-2-260630010042083.jpg"]},
   "https://www.jeanslab.com/gomlek-p-384330": {"im":["D29110.E385.B230-1-260630010044983.jpg","D29110.E385.B230-2-260630010045106.jpg"]},
+  "https://www.jeanslab.com/naure-p-387166": {"im":["FLFNAU.LEA11.DBROW-1-261229010045889.jpg","FLFNAU.LEA11.DBROW-2-261229010046015.jpg"]},
   "https://www.jeanslab.com/pembe-volanli-desenli-uzun-kadin-elbise-p-389013": {"im":["W6YK68.W3189.PMOS-1-260911154936610.jpg","W6YK68.W3189.PMOS-2-260911154936763.jpg"]},
   "https://www.jeanslab.com/gri-erkek-s-norm-hood-aa1-felpa-sweat-p-389230": {"im":["A22226.0PLDH.900-1-260710010028462.jpg","A22226.0PLDH.900-2-260710010028564.jpg"]},
   "https://www.jeanslab.com/sort-p-389523": {"im":["D24411.D934.082-1-261102145941449.jpg","D24411.D934.082-2-261102145941636.jpg"]},
