@@ -51,6 +51,9 @@ export const HAFTA_EN_COK = 50;   // yönetimden girilebilecek en büyük Pazart
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
 export const AVATAR_DENEME = 3;   // ücretsiz üye ayda en çok kaç kez avatar ürettirir (birini seçene kadar; avatarAl)
 export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
+/* Dipbu AI: üye (Plus dahil) günde en çok bu kadar mesaj yazar (Bahadır, 31 Aralık 2026); fatura tavanı, gün Türkiye saatiyle döner. Bir mesaj üç
+   isteğe kadar açabilir (anlama, kombin seçimi, anlaşılmayan mesajın sorusu): her biri ayrı sayılır ki 100 mesaj gerçekten 100 olsun. Deneme hesabında yok */
+export const UYE_MESAJ_GUN = 100, MESAJ_DOLU = "Bugünkü " + UYE_MESAJ_GUN + " mesajını kullandın. Yarın yeniden yazabilirsin; öneriler ve arama açık.";
 /* Kuponlar (19 Aralık 2026):
    1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesap
       şartı yok (Bahadır, 27 Aralık 2026), hesaba bir kez DAVET_HEDIYE jeton (env.DAVET_HEDIYE ile değişir).
@@ -301,10 +304,12 @@ export class Defter extends DurableObject {
         gunAnahtari(t), String(kim || "").startsWith("u:") ? kim : "", m.tur, m.adet || 0, m.gorsel || 0, m.jeton || 0, m.usd > 0 ? +m.usd : 0, m.usd == null ? 1 : 0);
     } catch (e) { hakHata(e); }
   }
-  /* Dipbu AI: üye olmayanın günlük sınırı (yalnızca kötüye kullanıma karşı; sıradan kullanım yaklaşmaz). Üyeye, Plus'a ve jetonu olana sınır yok.
+  /* Dipbu AI: üye olmayanın günlük sınırı (yalnızca kötüye kullanıma karşı; sıradan kullanım yaklaşmaz). Üyenin sınırı UYE_MESAJ_GUN; ne: "mesaj" | "kur" | "soru".
      cihaz: bu cihaz, ip: aynı adres (mobil şebekede binlerce kişide ortak, bu yüzden yüksek), genel: bütün üye olmayanlar (fatura tavanı) */
-  asistanSay(kim, ip, genel) {
-    const t = Date.now(), k = this._coz(kim), h = this._h(k), dur = this._durdu(k, t); if (dur) return { durdu: dur }; if (k.startsWith("u:") || h.plus_bitis > t || h.jeton > 0 || h.sinirsiz) return true;
+  asistanSay(kim, ip, genel, ne) {
+    const t = Date.now(), k = this._coz(kim), h = this._h(k), dur = this._durdu(k, t); if (dur) return { durdu: dur };
+    if (k.startsWith("u:") && !h.sinirsiz) { const tur = "asistan_" + (ne || "soru"), g = "g:" + gunAnahtari(t); if (this._sayi(k, tur, g) >= UYE_MESAJ_GUN) return { dolu: MESAJ_DOLU }; this._say(k, tur, g, 1); return true; }
+    if (k.startsWith("u:") || h.plus_bitis > t || h.jeton > 0 || h.sinirsiz) return true;
     const donem = "g:" + gunAnahtari(t), l = [["i:ai:" + ip, ASISTAN_GUN.ip], ["i:ai", genel]]; if (k.startsWith("c:")) l.push([k, ASISTAN_GUN.cihaz]);
     for (const [a, sinir] of l) { const x = this._bir("SELECT sayi FROM kullanim WHERE kim = ? AND tur = 'asistan' AND donem = ?", a, donem); if (x && x.sayi >= sinir) return false; }
     for (const [a] of l) this._q("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, 'asistan', ?, 1) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = sayi + 1", a, donem);
@@ -887,7 +892,7 @@ export class Defter extends DurableObject {
     this._yedekle(t);
     this._q("DELETE FROM olay WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM aktif WHERE gun < ?", gunAnahtari(t - 400 * GUN));
     this._q("DELETE FROM magaza_tik WHERE gun < ?", gunAnahtari(t - 400 * GUN)); this._q("DELETE FROM islem WHERE t < ?", t - 400 * GUN);
-    this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur IN ('asistan', 'bildir', 'engel') AND donem <> ?", "g:" + bugun); this._q("DELETE FROM kullanim WHERE kim = 'i:avatar' AND donem <> ?", "g:" + bugun);
+    this._q("DELETE FROM anlik WHERE t < ?", t - GUN); this._q("DELETE FROM kullanim WHERE tur IN ('asistan', 'asistan_mesaj', 'asistan_kur', 'asistan_soru', 'bildir', 'engel') AND donem <> ?", "g:" + bugun); this._q("DELETE FROM kullanim WHERE kim = 'i:avatar' AND donem <> ?", "g:" + bugun);
     this._q("DELETE FROM yz_bildir WHERE t < ?", t - 180 * GUN); this._q("DELETE FROM davet_iz WHERE t < ?", t - 400 * GUN);
     this._tuketimAyir("gun < ?", gunAnahtari(t - 400 * GUN));   // 400 günden eski tüketim kişiden ayrılır, toplamda kalır
     this.ayarYaz("temizlik", bugun); return true;
@@ -1094,9 +1099,9 @@ export async function hakTamam(env, hak, m) { if (!hak || !hak.izin) return null
 export async function hakTuket(env, kim, m) { const D = defter(env); if (!D) return; try { await D.tuket(kim, m); } catch (e) { hakHata(e); } }
 // Dipbu AI sorusu yapay zekâya gidebilir mi (asistanSay). Sayaç okunamazsa özellik durmaz. Adres yalnızca o güne özel özetiyle tutulur, ertesi gün silinir
 export async function engelSay(env, kim) { const D = defter(env); if (!D) return; try { await D.engelSay(kim); } catch (e) { hakHata(e); } }
-export async function asistanIzin(req, env, kim) {
+export async function asistanIzin(req, env, kim, ne) {
   const D = defter(env); if (!D) return true;
-  try { return await D.asistanSay(kim, (await sha256("dipbu-ai|" + gunAnahtari(Date.now()) + "|" + (req.headers.get("cf-connecting-ip") || "x"))).slice(0, 24), Math.max(1, +(env.ASISTAN_GUNLUK || 20000) || 20000)); } catch (e) { hakHata(e); return true; }
+  try { return await D.asistanSay(kim, (await sha256("dipbu-ai|" + gunAnahtari(Date.now()) + "|" + (req.headers.get("cf-connecting-ip") || "x"))).slice(0, 24), Math.max(1, +(env.ASISTAN_GUNLUK || 20000) || 20000), ne); } catch (e) { hakHata(e); return true; }
 }
 export async function hakGeri(env, hak) { if (!hak || !hak.izin) return; try { await defter(env).geriVer(hak); } catch (e) { hakHata(e); } }
 // İstek mağaza inceleme hesabından mı (INCELEME_EPOSTA ile giriş yapmış üye): Mankende gör aksesuar değerlendirmesi
