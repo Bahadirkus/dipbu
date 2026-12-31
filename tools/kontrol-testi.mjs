@@ -40,7 +40,7 @@ const AI = { async run(m, o) {
   S.soru++; const t = o.messages[0].content[0].text, usage = { prompt_tokens: 500, completion_tokens: 100 }; if (S.mod === "BOZUK") throw new Error("model yok");
   if (S.mod === "TAKILI" || S.mod === "YAVAS" && S.soru <= 4) await new Promise(k => setTimeout(k, 15000));
   const n = S.cizim.length, uyar = S.mod === "IYI" || S.mod === "YAVAS" || S.mod === "IKI" && n >= 2 || S.mod === "UST" && n >= 3;
-  return { response: JSON.stringify(S.mod === "ACIK" && !/Shop photo/.test(t) ? { ...T, bare: "yes" } : /Shop photo/.test(t) || uyar || S.mod === "ACIK" ? T : { ...T, shoulder_top: "green" }), usage }; } };
+  return { response: JSON.stringify(S.mod === "ACIK" && !/Shop photo/.test(t) ? { ...T, body: "naked" } : /Shop photo/.test(t) || uyar || S.mod === "ACIK" ? T : { ...T, shoulder_top: "green" }), usage }; } };
 const E = env => new Proxy(env, { get: (t, k) => k === "AI" ? AI : k === "KONTROL" ? S.kip : k === "IMAGES" ? { input: IM, info: async () => ({ width: 768, height: 1024 }) } : t[k] });
 export class MankenT extends Manken { constructor(c, e) { super(c, E(e)); } }
 export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.pathname === "/__k") { S.mod = u.searchParams.get("m"); S.kip = u.searchParams.get("kip"); S.cizim = []; S.tohum = []; S.soru = 0; S.donusum = 0; return new Response("{}"); } if (u.pathname === "/__s") return Response.json(S); return W.fetch(r, E(env), ctx); } };` };

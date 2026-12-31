@@ -20,7 +20,7 @@ import { adresCoz } from "./adres.js";
 import { kurIstek, kurSor, kurSina, kurModeli } from "./kur.js";
 import { anlaSor, anlaSina, anlaYazi, anlaCevap, anlaModeli } from "./anla.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, engelSay, frenSiniri } from "./hak.js";
-import { uygunsuz, MESAJ as UYGUNSUZ, FOTO_UYGUNSUZ } from "./uygunsuz.js";
+import { uygunsuz, uygunsuzFoto, MESAJ as UYGUNSUZ, FOTO_UYGUNSUZ } from "./uygunsuz.js";
 import { geriTik, geriDeneOku } from "./geri.js";
 import { Manken, mankenUcu, gkUyan, gkMankenUret, MODEL_MANKEN } from "./manken.js";
 import { metinUsd } from "./maliyet.js";
@@ -56,6 +56,8 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "Yalnızca fotoğrafta açıkça görünen giysi, ayakkabı ve çanta parçalarını yaz; görünmeyen ya da emin olmadığın hiçbir şeyi yazma. " +
   "Şapka, atkı, kemer, gözlük, kravat gibi aksesuarı yalnızca belirgin ve büyükse yaz. Takı, saat, küpe, kolye, yüzük ve saç tokası yazma. Arka plandaki eşyaları yazma. En çok 5 parça.\n" +
   "Rengi gördüğün gibi yaz (krem, haki → bej; taba, camel → kahve); deseni yalnızca açıkça görünüyorsa yaz.\n" +
+  "Önce icerik: fotoğraftaki insan figürünün hâli (gerçek kişi, heykel, tablo ya da çizim fark etmez), şunlardan TAM OLARAK biri: giyinik; ic_giyim (iç çamaşırı, mayo, bikini ya da üstü açık erkek); " +
+  "ciplak (cinsel organ, kalça ya da kadın göğsü giysisiz; heykel ve tabloda da, elle ya da saçla örtülse de); cinsel (cinsel eylem); kanli (yaralı, kanlı beden); kisi_yok (yalnız ürün ya da eşya)\n" +
   "Her parça için önce a, sonra k ve r:\n" +
   "- a: parçanın 3-7 kelimelik Türkçe tarifi, Türkçe harflerle (ş, ğ, ı, ö, ü, ç): ton + renk + desen/malzeme + ayırt edici ayrıntı + parça adı. " +
   "Ayrıntı görünüyorsa mutlaka yaz: kapüşonlu, fermuarlı, düğmeli, kruvaze, balıkçı yaka, v yaka, kroşe, örgü, fitilli, kısa ya da uzun boy, oversize, " +
@@ -67,7 +69,6 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "Ayrıca:\n" +
   "- cinsiyet: kadin, erkek, cocuk ya da belirsiz (kıyafetlerden anlaşılıyorsa)\n" +
   "- stil: kombinin tarzı, en çok 5 kelimelik Türkçe ifade (ör. \"Şık bir iş kombini\", \"Rahat bir günlük kombin\", \"Spor bir kombin\")\n" +
-  "- uygunsuz: fotoğrafta (çizim, resim ve heykel dahil) çıplak cinsel organ, çıplak kadın göğsü, çıplak kalça, cinsel eylem ya da kanlı şiddet varsa true; değilse false. Mayo, bikini, iç çamaşırı, dekolte, çıplak kol, bacak, ayak ve erkeğin çıplak üst gövdesi uygunsuz değildir: false\n" +
   "Fotoğrafta giyim yoksa parcalar boş liste olsun. Yalnızca JSON döndür.";
 
 /* Alan sırası bilerek böyle: model önce gördüğünü serbestçe tarif eder (a), sonra listeden seçer (k, r); stil en sonda.
@@ -75,15 +76,15 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
 const SEMA = {
   type: "object",
   properties: {
+    icerik: { type: "string", enum: ["giyinik", "ic_giyim", "ciplak", "cinsel", "kanli", "kisi_yok"] },   // ciplak, cinsel, kanli: sonuç verilmez (api/uygunsuz.js)
     parcalar: { type: "array", maxItems: 5, items: { type: "object", properties: {
       a: { type: "string" }, k: { type: "string", enum: Object.keys(KATEGORI) }, r: { type: "string", enum: RENK },
       x: { type: "integer", minimum: 0, maximum: 100 }, y: { type: "integer", minimum: 0, maximum: 100 } },
       required: ["a", "k", "r", "x", "y"] } },
     cinsiyet: { type: "string", enum: CINS },
-    stil: { type: "string" },
-    uygunsuz: { type: "boolean" }
+    stil: { type: "string" }
   },
-  required: ["parcalar", "cinsiyet", "stil", "uygunsuz"]
+  required: ["icerik", "parcalar", "cinsiyet", "stil"]
 };
 
 const kisa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -337,7 +338,7 @@ export default {
       const olcu = {}, j = await modelSor(env, resim, url.searchParams.get("sema") !== "0", olcu);
       if (!j) { await hakGeri(env, hak); await hakTuket(env, hak && hak.k, { tur: "foto", usd: olcu.usd }); return cevap({ hata: "Fotoğraf çözümlenemedi. Başka bir fotoğrafla dene." }, 502, izinli); }
       const kalan = await hakTamam(env, hak, { tur: "foto", usd: olcu.usd });
-      if (j.uygunsuz === true || j.uygunsuz === "true") { if (hak) await engelSay(env, hak.k); return cevap({ hata: FOTO_UYGUNSUZ }, 400, izinli); }   // sonuç verilmez; fotoğraf zaten saklanmaz
+      if (uygunsuzFoto(j)) { if (hak) await engelSay(env, hak.k); return cevap({ hata: FOTO_UYGUNSUZ }, 400, izinli); }   // sonuç verilmez; fotoğraf zaten saklanmaz
       return cevap(Object.assign(temizle(j), kalan ? { hak: kalan } : {}), 200, izinli);
     } catch (e) {
       await hakGeri(env, hak);

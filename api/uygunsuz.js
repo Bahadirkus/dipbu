@@ -5,6 +5,7 @@
    Alışveriş sözleri engellenmez (göğüs dekolteli elbise, mayo, sütyen, vücudu saran, nude topuklu…); listesi: tools/uygunsuz-testi.mjs */
 export const MESAJ = "Bu isteğe yardımcı olamam. Kıyafet, ayakkabı ya da kombin yazarsan yardımcı olurum.";
 export const FOTO_UYGUNSUZ = "Bu fotoğraf uygunsuz içerik nedeniyle incelenmedi. Kıyafetin göründüğü başka bir fotoğraf dene.";
+export const uygunsuzFoto = j => /^(ciplak|cinsel|kanli)$/.test(String((j && j.icerik) || ""));   // görme modelinin cevabındaki alan (worker.js SEMA)
 export const ENGEL_GUN = 10;   // bir kişinin aynı gün engellenen isteği bu sayıya ulaşınca yapay zekâ özellikleri gün sonuna kadar kapanır
 export const DURDU = { gun: "Uygunsuz istekler nedeniyle yapay zekâ özellikleri bugün senin için kapandı. Yarın yeniden dene.", hesap: "Yapay zekâ özellikleri bu hesapta kapatıldı. Bilgi için info@dipbu.app adresine yaz." };
 

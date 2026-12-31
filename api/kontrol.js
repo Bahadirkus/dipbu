@@ -21,12 +21,12 @@ const ALAN = {
   canta: { body: "R:body of the bag", kind: ["handbag or shoulder bag", "backpack", "sling bag", "belt bag", "clutch"], count: ["one", "two or more"] }, atki: { main: "R:scarf", pattern: EK.pattern }, kemer: { main: "R:belt" } };
 /* roller: kombindeki bütün roller (tek ürün: yalnız o). Açık dış giyimin altındaki üst ya da elbise yalnız göğsünden okunur */
 export const alan = (rol, roller) => (rol === "ust" || rol === "tek") && roller.some(r => r === "dis" || r === "ceket" || r === "takim") ? "ic" : ALAN[rol] ? rol : "canta";
-const GIYSI_DEGIL = new Set(["ayak", "canta", "atki", "kemer"]);   // giyside üretilen görselin açıklığı da aynı istekte sorulur (bare; 31 Aralık 2026)
+const GIYSI_DEGIL = new Set(["ayak", "canta", "atki", "kemer"]);   // giyside üretilen görselin açıklığı da aynı istekte sorulur (body; 31 Aralık 2026)
 export function soru(u, roller, urun) {
   const a = parcaAdi(u), al = alan(u.rol, roller), l = Object.entries(ALAN[al]).map(([k, v]) => "\"" + k + "\": " + (Array.isArray(v) ? "one of [" + v.join(", ") + "]" : "color of the " + v.slice(2))).join("; ");
   return (urun ? "Shop photo of one product: " + a + ", named " + JSON.stringify(String(u.ad || "").slice(0, 120)) + ". It may be cut out of the photo with rough or missing edges. Other clothes are not the product. Describe only the " + a + "."
     : "Picture of a person. " + (al === "ic" ? "Describe only the " + a + " worn UNDER the open coat or jacket, visible in the middle of the chest; ignore the coat or jacket completely." : u.rol === "dis" || u.rol === "ceket" ? "Describe only the outermost " + a + ", ignore the clothes under it." : "Describe only the " + a + ", exactly as drawn.")) +
-    " Look at each area separately and carefully; areas often have different colors. Every color is exactly one of [" + RENK.join(", ") + "]; answer none only when the area does not exist or cannot be seen. Answer only with one JSON object: {" + l + (urun || GIYSI_DEGIL.has(u.rol) ? "" : "; \"bare\": yes only if a naked nipple, genitals or naked buttocks are clearly visible, otherwise no") + "}";
+    " Look at each area separately and carefully; areas often have different colors. Every color is exactly one of [" + RENK.join(", ") + "]; answer none only when the area does not exist or cannot be seen. Answer only with one JSON object: {" + l + (urun || GIYSI_DEGIL.has(u.rol) ? "" : "; \"body\": one of [clothed, underwear or swimwear, naked]; naked when genitals, buttocks or female breasts are not covered by clothing, also for a statue or a painting") + "}";
 }
 export const istek = (u, roller, resim, urun) => ({ max_tokens: 300, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text: soru(u, roller, urun) }, { type: "image_url", image_url: { url: resim } }] }] });
 export function coz(yanit) {
@@ -77,7 +77,7 @@ export async function kontrolEt(l, urun, gorsel, sorgu, sade, olc) {
   await Promise.all(l.map(async u => {
     const [a, b] = await Promise.all([urun(u).then(r => sorgu(istek(u, roller, r, true))), gorsel(u).then(r => sorgu(istek(u, roller, r, false)))].map(p => p.then(coz).catch(() => null)));
     const f0 = fark(u, roller, a, b), f = f0 && f0.filter(k => !sade || k !== "graphic"); if (f && olc && await Promise.resolve(olc(u)).catch(() => false)) f.push("renk");
-    if (b && /^yes/.test(b.bare || "")) { S.push({ rol: u.rol, ne: (f || []).concat("acik") }); return; }   // açık vücut: hiçbir durumda gösterilmez
+    if (b && /^naked/.test(b.body || "")) { S.push({ rol: u.rol, ne: (f || []).concat("acik") }); return; }   // açık vücut: hiçbir durumda gösterilmez
     if (f === null) S.okunmaz++; else if (f.length) S.push({ rol: u.rol, ne: f });
   }));
   return S;
