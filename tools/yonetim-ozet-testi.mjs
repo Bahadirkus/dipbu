@@ -171,7 +171,18 @@ try {
     bak("Dipbu AI: adres sınırı yalnızca üye olmayanı durdurur; üye ve üyenin oturumu kapalı cihazı sayılmaz", s4.st === 200 && s5.st === 200 && s6.st === 429 && s7.st === 200 && s8.st === 200 && (await say("c:" + A.c)) === 0 && (await say(A.kim)) === 0 && /^i:ai:[0-9a-f]{24}$/.test(ip.kim), [s4.st, s5.st, s6.st, s7.st, s8.st, ip]);
     await koy("i:ai", 20000); const s9 = await sor(M2), s10 = await sor(A), n9 = await say("c:" + M2.c); await koy("i:ai", 1); await sor(M2);
     bak("Dipbu AI: toplam tavan üyeyi durdurmaz; geri çevrilen soru sayılmaz", s9.st === 429 && s10.st === 200 && (await say("c:" + M2.c)) === n9 + 1, [s9.st, s10.st, n9]);
-    await sql("UPDATE kullanim SET donem = 'g:2026-01-01' WHERE tur = 'asistan'"); await sql("DELETE FROM ayar WHERE ad = 'temizlik'"); await D("temizleT"); bak("Dipbu AI: eski günün sayaçları kendiliğinden silinir", (await sql("SELECT COUNT(*) n FROM kullanim WHERE tur = 'asistan'"))[0].n === 0);
+    // Üye: günde 100 mesaj (Plus dahil); kombin seçimi ayrı sayılır, deneme hesabı ve ertesi gün etkilenmez
+    { const yaz = (k, m) => api("POST", "/asistan/anla", { metin: m || "siyah bot" }, k), kur = k => api("POST", "/asistan/kur", { metin: "ofis", cinsiyet: "kadin", urunler: ["ust", "alt", "ayak", "canta"].flatMap(r => [1, 2].map(n => ({ r, ad: r + n, rk: "siyah", f: 100 }))) }, k),
+        yer = (tur, n) => sql("INSERT INTO kullanim (kim, tur, donem, sayi) VALUES (?, ?, ?, ?) ON CONFLICT (kim, tur, donem) DO UPDATE SET sayi = excluded.sayi", A.kim, tur, gun, n), oku_ = async (tur, d) => ((await sql("SELECT sayi FROM kullanim WHERE kim = ? AND tur = ? AND donem = ?", A.kim, tur, d || gun))[0] || { sayi: 0 }).sayi;
+      const dolu = r => r.st === 200 && r.j.is === "diger" && /^Bugünkü 100 mesajını kullandın\. Yarın/.test(r.j.cevap);
+      await yer("asistan_mesaj", 98); await yer("asistan_kur", 0); const m1 = await yaz(A), k1 = await kur(A), m2 = await yaz(A), m3 = await yaz(A), m4 = await yaz({ c: A.c });
+      bak("Dipbu AI: üyenin 100. mesajı yapay zekâya gider, 101.'de sohbette yazı çıkar (Plus ve oturumu kapalı cihazı dahil); kombin seçimi mesajdan düşmez", !dolu(m1) && !dolu(m2) && dolu(m3) && dolu(m4) && k1.st !== 429 && (await oku_("asistan_mesaj")) === 100 && (await oku_("asistan_kur")) === 1, [m1, k1.st, m2, m3, m4, await oku_("asistan_mesaj"), await oku_("asistan_kur")]);
+      await yer("asistan_kur", 100); await yer("asistan_soru", 100); const k2 = await kur(A), q2 = await sor(A), b1 = await yaz(B);
+      bak("Dipbu AI: sınır dolunca kombin seçimi 429 (uygulama kurallarla kurar), “Üye ol” denmez; başka üye etkilenmez", k2.st === 429 && q2.st === 429 && !q2.j.uyelik && /Yarın/.test(q2.j.hata) && !dolu(b1), [k2.st, q2, b1]);
+      const s0 = (await sql("SELECT sinirsiz FROM hesap WHERE kim = ?", A.kim))[0].sinirsiz; await sql("UPDATE hesap SET sinirsiz = 1 WHERE kim = ?", A.kim); const z1 = await yaz(A), z2 = await kur(A); await sql("UPDATE hesap SET sinirsiz = ? WHERE kim = ?", s0, A.kim);
+      bak("Dipbu AI: deneme hesabında mesaj sınırı yok", !dolu(z1) && z2.st !== 429, [z1, z2.st]);
+      await sql("UPDATE OR REPLACE kullanim SET donem = 'g:2026-01-02' WHERE tur LIKE 'asistan_%'"); bak("Dipbu AI: ertesi gün sınır sıfırdan başlar", !dolu(await yaz(A)) && (await oku_("asistan_mesaj")) === 1); }
+    await sql("UPDATE OR REPLACE kullanim SET donem = 'g:2026-01-01' WHERE tur LIKE 'asistan%'"); await sql("DELETE FROM ayar WHERE ad = 'temizlik'"); await D("temizleT"); bak("Dipbu AI: eski günün sayaçları kendiliğinden silinir", (await sql("SELECT COUNT(*) n FROM kullanim WHERE tur LIKE 'asistan%'"))[0].n === 0);
     await new Promise(x => setTimeout(x, 300)); await sql("DELETE FROM tuketim"); await sql("DELETE FROM ayar WHERE ad = 'temizlik'"); for (const r of T0) await sql("INSERT INTO tuketim (" + Object.keys(r).join() + ") VALUES (" + Object.keys(r).map(() => "?").join() + ")", ...Object.values(r));
   }
 

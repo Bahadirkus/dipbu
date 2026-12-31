@@ -289,7 +289,7 @@ export default {
       // Uygunsuz mesaj hiçbir modele gitmez; uygulama cevabı sohbette gösterir (api/uygunsuz.js)
       const kapa = m => cevap(Object.assign(anlaCevap({ is: "diger", kisi: "belirsiz", cevap: m }, "", g.ay)), 200, izinli);
       if (uygunsuz(g.metin)) { if (K) await engelSay(env, K.kim); return kapa(UYGUNSUZ); }
-      const iz = K ? await asistanIzin(req, env, K.kim) : true; if (iz && iz.durdu) return kapa(iz.durdu);
+      const iz = K ? await asistanIzin(req, env, K.kim, "mesaj") : true; if (iz && (iz.durdu || iz.dolu)) return kapa(iz.durdu || iz.dolu);   // günlük mesaj sınırı da sohbette yazar
       if (!iz) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
       try {
         const olcu = {}, j = await anlaSor(env, g, defter(env), olcu), say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;
@@ -302,7 +302,7 @@ export default {
       const k = kurIstek(g); if (!k) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
       const K = await kimlikBul(req, env, g).catch(() => null);
       if (uygunsuz(k.metin)) { if (K) await engelSay(env, K.kim); return cevap({ hata: UYGUNSUZ }, 400, izinli); }
-      const iz = K ? await asistanIzin(req, env, K.kim) : true; if (iz && iz.durdu) return cevap({ hata: iz.durdu }, 403, izinli);
+      const iz = K ? await asistanIzin(req, env, K.kim, "kur") : true; if (iz && iz.durdu) return cevap({ hata: iz.durdu }, 403, izinli); if (iz && iz.dolu) return cevap({ hata: iz.dolu }, 429, izinli);
       if (!iz) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
       try {
         const olcu = {}, u = await kurSor(env, k, defter(env), olcu), say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;
@@ -315,7 +315,7 @@ export default {
       if (!g || !String(g.metin || "").trim() || String(g.metin).length > 600) return cevap({ hata: "Mesaj okunamadı." }, 400, izinli);
       const K = await kimlikBul(req, env, g).catch(() => null);
       if (uygunsuz(g.metin)) { if (K) await engelSay(env, K.kim); return cevap({ hata: UYGUNSUZ }, 400, izinli); }
-      const iz = K ? await asistanIzin(req, env, K.kim) : true; if (iz && iz.durdu) return cevap({ hata: iz.durdu }, 403, izinli);
+      const iz = K ? await asistanIzin(req, env, K.kim, "soru") : true; if (iz && iz.durdu) return cevap({ hata: iz.durdu }, 403, izinli); if (iz && iz.dolu) return cevap({ hata: iz.dolu }, 429, izinli);
       if (!iz) return cevap({ hata: "Dipbu AI'ın üyeliksiz günlük sınırı doldu. Üye olursan hemen devam edebilirsin.", uyelik: true }, 429, izinli);
       try {
         const olcu = {}, j = await asistanSor(env, g, olcu);
