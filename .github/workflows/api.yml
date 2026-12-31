@@ -59,6 +59,9 @@ jobs:
       # Uygunsuz içerik kuralları (App Store 1.2). Kalırsa API yayınlanmaz.
       - name: Uygunsuz içerik testi
         run: node tools/uygunsuz-testi.mjs
+      # Bağlantıyla açılan video: adressiz açılmaz, parça parça okunur. Kalırsa API yayınlanmaz.
+      - name: Dosya testi
+        run: node --no-warnings tools/dosya-testi.mjs
 
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
       - name: Sohbet eşitleme testi

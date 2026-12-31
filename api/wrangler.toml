@@ -140,6 +140,10 @@ APPLE_BUNDLE = "app.dipbu"
 # Integrations > Team Keys, rol App Manager; .p8 içeriği) ve APPLE_FIYAT_KEY_ID. Girilmeden fiyat mağazada elle değiştirilip onaylanır.
 GOOGLE_PLAY_PAKET = "app.dipbu"
 
+# Bağlantıyla açılan video (api/dosya.js): rastgele adresin ve yazma anahtarının SHA-256 özetleri; kendileri depoda durmaz. Boşsa uç kapalı.
+DOSYA_ADRES = "c0861a17dd93984a5442e70913faf13d4d4c633e1af17412450f8e77c6b2fed1"
+DOSYA_YAZ = "5cbe627cdd5b41fd4ac1fcf0bae73c8a73f6065eb89270abf14c1bc13c12ff8a"
+
 # Zamanlanmış iş: günün kombini görsellerini sistem üretir (7 ve 37; görsel varsa bir şey yapmaz). 24: feed'ler TR 00:23 ve 12:23'te
 # hazır olunca ürün yenilemeyi başlatır (api/guncelleme.js; gizli değişken GITHUB_ANAHTAR). Tek satır = tek zamanlanmış görev hakkı.
 [triggers]
