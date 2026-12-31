@@ -270,6 +270,16 @@
   var GRAFLAR = [["aktif", "Gelen"], ["kayit", "Kayıt"], ["manken", "Mankende gör"], ["foto", "Fotoğraf"], ["magaza_git", "Mağazaya gitme"], ["odeme_ekrani", "Ödeme ekranı"]];
   var gunAd = function (g) { return new Date(g.gun + "T12:00:00Z").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" }); };
   function yatay(l) { var m = Math.max.apply(null, l.map(function (x) { return x[1]; }).concat(1)); return '<div class="yatay">' + l.map(function (x) { return "<span>" + esc(x[0]) + '</span><span><i style="width:' + (x[1] / m * 100).toFixed(1) + '%"></i></span><span>' + sayi(x[1]) + "</span>"; }).join("") + "</div>"; }
+  // Cloudflare faturası (api/fatura.js): kullanım dönem sonunda faturalanır, ön ödemeli bakiye yoktur
+  function faturaYaz() {
+    var F = G.fatura, k = G.ayar.kur; if (!F) return "";
+    var tut = function (n) { return usd(n) + (k > 0 ? " · " + tl(Math.round(n * k * 100) / 100) : ""); }, sat = function (a, b) { return "<div><span>" + a + "</span><span>" + b + "</span></div>"; };
+    var o = "<h2>Cloudflare faturası</h2>", top = F.tahmini ? F.ai : F.toplam;
+    if (!F.bas) return o + '<p class="not">Cloudflare\'den okunamadı' + (F.hata ? ": " + esc(F.hata) : "") + ".</p>";
+    return o + '<div class="liste">' + sat(F.tahmini ? "Yapay zekâ (tahmini)" : "Yapay zekâ", tut(F.ai)) + (F.tahmini ? "" : sat("Görsel küçültme", tut(F.gorsel)) + sat("Sunucu", tut(F.diger))) + sat("Aylık sabit ücret", tut(F.sabit)) +
+      sat("<b>Şu ana kadar" + (F.tahmini ? " (tahmini)" : "") + "</b>", "<b>" + tut(top + F.sabit) + "</b>") + '</div><p class="not">' + kisaGun(F.bas) + " tarihinden beri. " +
+      (F.tahmini ? "Fatura dönem sonunda gelir." : kisaGun(F.kesim) + " günü faturalanır. " + (F.hata ? "Son okuma " + tarih(F.at) + ", yenilenemedi: " + esc(F.hata) + "." : "Cloudflare günde bir günceller.")) + "</p>";
+  }
   var SAYFA = {
     kombin: function () {
       var o = baslik("Kombinler", ""); if (!KB) return o + '<p class="not">Yükleniyor…</p>';
@@ -313,11 +323,11 @@
       if (b.gecmis.foto) not.push(sayi(b.gecmis.foto) + " eski fotoğraf aramasının maliyeti bilinmiyor, gidere katılmadı.");
       if (b.olcusuz) not.push(sayi(b.olcusuz) + " isteğin maliyetini model bildirmedi; gider olduğundan düşük görünür.");
       if ((G.googleSatis || {}).net) not.push("Google bazı siparişlerin net tutarını vermedi, bunlar oranla hesaplandı (" + esc(G.googleSatis.net) + ").");
-      not.push("Net gelir, her satıştan vergiler ve mağaza payı düşülünce kalandır. Google sipariş için net tutarı bildirdiyse o kullanılır. Oranlar ve kur <a href=\"#ayarlar\" style=\"color:inherit\">Ayarlar</a>'da.", "Gider Cloudflare liste fiyatıdır; günlük 10.000 ücretsiz nöron ve aylık sabit ücret hesaba katılmaz.");
+      not.push("Net gelir, her satıştan vergiler ve mağaza payı düşülünce kalandır. Google sipariş için net tutarı bildirdiyse o kullanılır. Oranlar ve kur <a href=\"#ayarlar\" style=\"color:inherit\">Ayarlar</a>'da.", "Yapay zekâ gideri ve üye başına tutarlar liste fiyatıdır. Cloudflare her gün bir miktarı ücretsiz verdiği için fatura daha düşük çıkar.");
       var tur = [["mankende", "Mankende gör", sayi(b.mankende) + " görsel"], ["kendinde", "Kendinde gör", sayi(b.kendinde) + " görsel"], ["avatar", "Avatar", sayi(b.avatar) + " görsel"], ["foto", "Fotoğrafla arama", ""], ["asistan", "Dipbu AI yazı", ""], ["sistem", "Günün kombini", sayi(b.sistem) + " görsel"]];
       return baslik("Gelir ve gider", secici("donem", DONEMLER.concat([["tumu", "Tümü"]]), DONEM)) +
         '<div class="kpi">' + kart("Brüt gelir", tl(b.brut), sayi(b.satis) + " satış") + kart("Tahmini net gelir", tl(b.net), "kesintiler sonrası") + kart("Yapay zekâ gideri", b.aiTL === null ? usd(b.usd) : tl(b.aiTL), b.aiTL === null ? "TL için kur gir" : usd(b.usd)) +
-        kart("Net fark", b.fark === null ? "–" : '<span class="' + (b.fark < 0 ? "eksi" : "") + '">' + tl(b.fark) + "</span>", b.fark === null ? "Kur girilince hesaplanır" : "net gelir − gider") + "</div>" +
+        kart("Net fark", b.fark === null ? "–" : '<span class="' + (b.fark < 0 ? "eksi" : "") + '">' + tl(b.fark) + "</span>", b.fark === null ? "Kur girilince hesaplanır" : "net gelir − gider") + "</div>" + faturaYaz() +
         '<div class="iki2"><section><h2>Satış yeri</h2><div class="liste"><div><span>App Store</span><span>' + tl(b.apple) + "</span></div><div><span>Google Play</span><span>" + tl(b.google) + "</span></div></div></section>" +
         '<section><h2>Üyelik</h2><div class="liste"><div><span>Plus üye (şu an)</span><span>' + sayi(G.plus) + (G.plusBedelsiz ? " · " + sayi(G.plusBedelsiz) + " ödemesiz" : "") + "</span></div><div><span>Tüketilen jeton</span><span>" + sayi(b.jeton) + "</span></div></div></section></div>" +
         "<h2>Gider nereye gitti</h2>" + tablo(["Özellik", "Üretilen", "Ölçülen gider"], tur.map(function (x) { return [x[1], x[2] || "–", usd(T[x[0]])]; }), "") +
