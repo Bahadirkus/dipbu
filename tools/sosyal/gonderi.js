@@ -31,6 +31,21 @@ async function paylas(klasor) {
 module.exports = { girdi };
 // Zamanlanan gönderilerin sonucu (yalnız okur): SONUC=id,id
 async function sonuc(l) { for (const id of l.split(",")) console.log("sonuç " + id + ": " + JSON.stringify((await gql("query($i: PostInput!) { post(input: $i) { status dueAt error { message } } }", { i: { id } })).post)); }
-// Buffer'da EditPostInput alanları (yalnız okur)
-async function sema() { for (const n of ["EditPostInput", "CreatePostInput", "PostStatus", "Mutation"]) { const T = (await gql("query($n: String!) { __type(name: $n) { inputFields { name type { name kind ofType { name } } } enumValues { name } fields { name } } }", { n })).__type; console.log("sema " + n + ": " + JSON.stringify(T)); } }
-if (require.main === module) (process.argv[2] === "tools/sosyal/gonderi/sema" ? sema() : process.argv[2] === "tools/sosyal/gonderi/sonuc" ? sonuc(process.env.SAAT) : process.argv[2] ? paylas(process.argv[2]) : denetle()).catch(e => { console.error("HATA: " + e.message); process.exit(1); });
+// Zamanlanan gönderiyi Buffer'da taslağa çevirir, silmez (taslak kendiliğinden yayınlanmaz): SAAT=id,id
+async function durdur(l) {
+  let hata = 0; const M = "mutation($i: EditPostInput!) { editPost(input: $i) { __typename ... on MutationError { message } } }";
+  for (const id of l.split(",").filter(Boolean)) {
+    let r; try { r = (await gql(M, { i: { id, saveToDraft: true } })).editPost; } catch (e) { r = { message: e.message }; }
+    const p = (await gql("query($i: PostInput!) { post(input: $i) { status text dueAt assets { __typename } } }", { i: { id } })).post;
+    console.log("durdu mu " + id + ": " + p.status + ", metin " + (p.text || "").length + ", kare " + (p.assets || []).length + ", " + p.dueAt + " " + JSON.stringify(r)); if (p.status !== "draft") hata++;
+  }
+  if (hata) throw new Error(hata + " gönderi durdurulamadı");
+}
+// Planda bekleyen bütün gönderiler (yalnız okur)
+async function plan() {
+  const H = await hesaplar(), org = Object.values(H).find(h => h.org).org;
+  const r = (await gql("query($i: PostsInput!) { posts(input: $i, first: 50) { edges { node { id status dueAt text } } } }", { i: { organizationId: org, filter: { status: ["scheduled", "sending", "needs_approval"] } } })).posts.edges;
+  console.log("sonuç plan: bekleyen " + r.length + " gönderi"); for (const { node: n } of r) console.log("sonuç plan " + n.id + " " + n.status + " " + n.dueAt + " " + n.text.slice(0, 40).replace(/\n/g, " "));
+}
+const IS = { sonuc, durdur, plan };
+if (require.main === module) { const k = (process.argv[2] || "").replace("tools/sosyal/gonderi/", ""); (IS[k] ? IS[k](process.env.SAAT || "") : process.argv[2] ? paylas(process.argv[2]) : denetle()).catch(e => { console.error("HATA: " + e.message); process.exit(1); }); }
