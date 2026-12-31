@@ -18,8 +18,9 @@ import { googleSatisTik, googleSatisOku } from "./google-satis.js";
 import { Uye, uyeIstek, uyeBasla, uyeDonus, appleTik, appleOzet } from "./uye.js";
 import { adresCoz } from "./adres.js";
 import { kurIstek, kurSor, kurSina, kurModeli } from "./kur.js";
-import { anlaSor, anlaSina, anlaYazi, anlaModeli } from "./anla.js";
-import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, frenSiniri } from "./hak.js";
+import { anlaSor, anlaSina, anlaYazi, anlaCevap, anlaModeli } from "./anla.js";
+import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, engelSay, frenSiniri } from "./hak.js";
+import { uygunsuz, MESAJ as UYGUNSUZ, FOTO_UYGUNSUZ } from "./uygunsuz.js";
 import { geriTik, geriDeneOku } from "./geri.js";
 import { Manken, mankenUcu, gkUyan, gkMankenUret, MODEL_MANKEN } from "./manken.js";
 import { metinUsd } from "./maliyet.js";
@@ -66,6 +67,7 @@ const ISTEM = "Sen bir moda asistanısın. Fotoğraftaki kişinin üzerindeki ve
   "Ayrıca:\n" +
   "- cinsiyet: kadin, erkek, cocuk ya da belirsiz (kıyafetlerden anlaşılıyorsa)\n" +
   "- stil: kombinin tarzı, en çok 5 kelimelik Türkçe ifade (ör. \"Şık bir iş kombini\", \"Rahat bir günlük kombin\", \"Spor bir kombin\")\n" +
+  "- uygunsuz: fotoğrafta (çizim, resim ve heykel dahil) çıplak cinsel organ, çıplak kadın göğsü, çıplak kalça, cinsel eylem ya da kanlı şiddet varsa true; değilse false. Mayo, bikini, iç çamaşırı, dekolte, çıplak kol, bacak, ayak ve erkeğin çıplak üst gövdesi uygunsuz değildir: false\n" +
   "Fotoğrafta giyim yoksa parcalar boş liste olsun. Yalnızca JSON döndür.";
 
 /* Alan sırası bilerek böyle: model önce gördüğünü serbestçe tarif eder (a), sonra listeden seçer (k, r); stil en sonda.
@@ -78,9 +80,10 @@ const SEMA = {
       x: { type: "integer", minimum: 0, maximum: 100 }, y: { type: "integer", minimum: 0, maximum: 100 } },
       required: ["a", "k", "r", "x", "y"] } },
     cinsiyet: { type: "string", enum: CINS },
-    stil: { type: "string" }
+    stil: { type: "string" },
+    uygunsuz: { type: "boolean" }
   },
-  required: ["parcalar", "cinsiyet", "stil"]
+  required: ["parcalar", "cinsiyet", "stil", "uygunsuz"]
 };
 
 const kisa = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -280,7 +283,11 @@ export default {
       let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
       if (!anlaYazi(g)) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
       const K = await kimlikBul(req, env, g).catch(() => null);
-      if (K && !(await asistanIzin(req, env, K.kim))) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
+      // Uygunsuz mesaj hiçbir modele gitmez; uygulama cevabı sohbette gösterir (api/uygunsuz.js)
+      const kapa = m => cevap(Object.assign(anlaCevap({ is: "diger", kisi: "belirsiz", cevap: m }, "", g.ay)), 200, izinli);
+      if (uygunsuz(g.metin)) { if (K) await engelSay(env, K.kim); return kapa(UYGUNSUZ); }
+      const iz = K ? await asistanIzin(req, env, K.kim) : true; if (iz && iz.durdu) return kapa(iz.durdu);
+      if (!iz) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
       try {
         const olcu = {}, j = await anlaSor(env, g, defter(env), olcu), say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;
         if (say && ctx && ctx.waitUntil) ctx.waitUntil(say);
@@ -291,7 +298,9 @@ export default {
       let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
       const k = kurIstek(g); if (!k) return cevap({ hata: "Geçersiz istek." }, 400, izinli);
       const K = await kimlikBul(req, env, g).catch(() => null);
-      if (K && !(await asistanIzin(req, env, K.kim))) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
+      if (uygunsuz(k.metin)) { if (K) await engelSay(env, K.kim); return cevap({ hata: UYGUNSUZ }, 400, izinli); }
+      const iz = K ? await asistanIzin(req, env, K.kim) : true; if (iz && iz.durdu) return cevap({ hata: iz.durdu }, 403, izinli);
+      if (!iz) return cevap({ hata: "sınır", uyelik: true }, 429, izinli);
       try {
         const olcu = {}, u = await kurSor(env, k, defter(env), olcu), say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;
         if (say && ctx && ctx.waitUntil) ctx.waitUntil(say);
@@ -302,7 +311,9 @@ export default {
       let g; try { g = await req.json(); } catch (e) { return cevap({ hata: "Geçersiz istek." }, 400, izinli); }
       if (!g || !String(g.metin || "").trim() || String(g.metin).length > 600) return cevap({ hata: "Mesaj okunamadı." }, 400, izinli);
       const K = await kimlikBul(req, env, g).catch(() => null);
-      if (K && !(await asistanIzin(req, env, K.kim))) return cevap({ hata: "Dipbu AI'ın üyeliksiz günlük sınırı doldu. Üye olursan hemen devam edebilirsin.", uyelik: true }, 429, izinli);
+      if (uygunsuz(g.metin)) { if (K) await engelSay(env, K.kim); return cevap({ hata: UYGUNSUZ }, 400, izinli); }
+      const iz = K ? await asistanIzin(req, env, K.kim) : true; if (iz && iz.durdu) return cevap({ hata: iz.durdu }, 403, izinli);
+      if (!iz) return cevap({ hata: "Dipbu AI'ın üyeliksiz günlük sınırı doldu. Üye olursan hemen devam edebilirsin.", uyelik: true }, 429, izinli);
       try {
         const olcu = {}, j = await asistanSor(env, g, olcu);
         const say = K ? hakTuket(env, K.kim, { tur: "asistan", adet: 1, usd: olcu.usd }) : null;   // yalnızca sayı ve maliyet; yazı saklanmaz
@@ -326,6 +337,7 @@ export default {
       const olcu = {}, j = await modelSor(env, resim, url.searchParams.get("sema") !== "0", olcu);
       if (!j) { await hakGeri(env, hak); await hakTuket(env, hak && hak.k, { tur: "foto", usd: olcu.usd }); return cevap({ hata: "Fotoğraf çözümlenemedi. Başka bir fotoğrafla dene." }, 502, izinli); }
       const kalan = await hakTamam(env, hak, { tur: "foto", usd: olcu.usd });
+      if (j.uygunsuz === true || j.uygunsuz === "true") { if (hak) await engelSay(env, hak.k); return cevap({ hata: FOTO_UYGUNSUZ }, 400, izinli); }   // sonuç verilmez; fotoğraf zaten saklanmaz
       return cevap(Object.assign(temizle(j), kalan ? { hak: kalan } : {}), 200, izinli);
     } catch (e) {
       await hakGeri(env, hak);

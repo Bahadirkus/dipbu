@@ -33,7 +33,7 @@ import { yuzNakli } from "./yuz-nakil.js";
 import { izsiz } from "./avatar-iz.js";
 import { galeriYaz } from "./galeri.js";
 import { maskeler, yerlestir, ortu } from "./maske.js";
-import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi, ayakKaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
+import { acikGiysi } from "./uygunsuz.js"; import { kontrolEt, yer } from "./kontrol.js"; import { renkOlc, kaydi, ayakKaydi } from "./renk.js"; import { coz, kes, bolge } from "./kes.js";
 
 export const MODEL_MANKEN = "@cf/black-forest-labs/flux-2-klein-4b";
 const ISTEM_SURUM = "15";             // istem ya da manken değişince artırılır: önbellek anahtarı değişir, eski görsel gösterilmez (15: önü açık hırka, sweatshirt, gömlek ve kürk yakada maske düzeldi; 14: maskeler tamamlandı, kesilmeden önce üretilenler yenilenir; 13: ürünler fotoğraftan kesilmiş, api/maske.js; 12: çantalı duruş, çantanın adı yazılmaz; 11: ceket altındaki üst kendi panosunda, katman cümlesi; 10: çanta bir elde, öteki el belde; 7: her parça bir kez, tek çanta, saç görsel 0'daki gibi; 8: kimlik satırı, tek üst panosunda baş kırpılır, ürün adı temiz) · 9 (v165): dış giyim türü üründen, boy/kapama ve ürünler arası renk satırları, aksesuarlı panoda ayırıcı boşluk
@@ -108,6 +108,7 @@ export function mankenIstek(g, aks, aksEnCok, enAz = 2) {   // enAz 1: ürün sa
     let a; try { a = new URL(asilFoto(String(u && u.img || ""))); } catch (e) { continue; }
     if (a.protocol !== "https:" || !GORSEL_SUNUCU.test(a.hostname) || gorulen.has(gorselKimlik(a))) continue;
     const k = KAT_AD[u.k] ? u.k : "", rol = ROLLER.has(u.rol) ? u.rol : KAT_ROL[k] || "";
+    if (acikGiysi(u.k, u.ad)) continue;   // iç giyim ve mayo kişinin üstünde çizilmez (uygulama zaten göndermez)
     if (!rol || (aksMi(rol) && !izin.has(rol))) continue;   // izinli olmayan aksesuar gönderilmez ("gösterilmeyen" notunda kalır)
     gorulen.add(gorselKimlik(a));
     const tur = rol === "canta" ? cantaTuru(u.ad) : disTuru(k, u.ad);   // dış giyimin (v165) ve çantanın türü ürün adından

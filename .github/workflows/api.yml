@@ -56,6 +56,10 @@ jobs:
 
       - name: Mağaza fiyatı testi
         run: node tools/fiyat-testi.mjs
+      # Uygunsuz içerik kuralları (App Store 1.2). Kalırsa API yayınlanmaz.
+      - name: Uygunsuz içerik testi
+        run: node tools/uygunsuz-testi.mjs
+
       # Dipbu AI sohbetlerinin cihazlar arasında eşitlenmesi. Kalırsa API yayınlanmaz.
       - name: Sohbet eşitleme testi
         run: node tools/sohbet-testi.mjs
