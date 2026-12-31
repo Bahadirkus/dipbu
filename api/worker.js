@@ -22,6 +22,7 @@ import { anlaSor, anlaSina, anlaYazi, anlaCevap, anlaModeli } from "./anla.js";
 import { Defter, hakIstek, defter, hakAl, hakTamam, hakGeri, hakTuket, kimlikBul, asistanIzin, engelSay, frenSiniri } from "./hak.js";
 import { uygunsuz, uygunsuzFoto, MESAJ as UYGUNSUZ, FOTO_UYGUNSUZ } from "./uygunsuz.js";
 import { geriTik, geriDeneOku } from "./geri.js";
+import { dosyaUcu } from "./dosya.js";
 import { Manken, mankenUcu, gkUyan, gkMankenUret, MODEL_MANKEN } from "./manken.js";
 import { metinUsd } from "./maliyet.js";
 import { guncellemeTik, geceTik, gunduzTik, yoklaTik, sosyalTik, hazirTik, gkYayinTik, guncellemeOku } from "./guncelleme.js";
@@ -266,6 +267,7 @@ export default {
     if (url.pathname === "/uygulama" && req.method === "GET") { const D = defter(env); return D ? cevap({ kapali: await D.ayarOku("uygKapali") === "1" ? 1 : 0 }, 200, izinli) : cevap({ hata: "kapalı" }, 503, izinli); }   // telefonlar siteden güncellensin mi (mobile/acilis.js)
     if (url.pathname === "/metinler" && req.method === "GET") { const D = defter(env); return D ? cevap(await D.metinler(), 200, izinli) : cevap({ hata: "kapalı" }, 503, izinli); }   // yönetimden değiştirilen yasal metinler (assets/app.js metinOku, gizlilik.html)
     if (url.pathname === "/saglik") { const D = defter(env), y = D ? await guncellemeOku(D) : {}; const geri = D ? await geriDeneOku(D) : null; return cevap({ ok: true, geri, guncelleme: { anahtar: !!env.GITHUB_ANAHTAR, gecerli: !!env.GITHUB_ANAHTAR && !y.hata && !!(y.sinav || y.n) }, model: modelAdi(env), metin: metinModeli(env), uye: { google: !!String(env.GOOGLE_AUD || "").trim(), apple: !!String(env.APPLE_AUD || "").trim(), depo: !!env.UYE, appleIptal: await appleOzet(env, D) }, manken: { acik: !!(env.MANKEN && env.IMAGES), model: env.MODEL_MANKEN || "@cf/black-forest-labs/flux-2-klein-4b", fren: frenSiniri(env) }, bildirim: { acik: !!(env.BILDIRIM && saOku(env)) }, fiyat: await fiyatAnahtar(env, D), fiyatGoogle: await fiyatAnahtar(env, D, "google"), googleSatis: D ? await googleSatisOku(env, D) : null, yonetim: { acik: yonetimAcik(env) }, kod: { inceleme: ozetVar(env.INCELEME_KOD_OZETI), deneme: ozetVar(env.TEST_KOD_OZETI) } }, 200, izinli); }
+    if (url.pathname.startsWith("/dosya/")) return dosyaUcu(req, env, url);   // bağlantıyı bilenin açabildiği video (api/dosya.js)
     if (url.pathname === "/manken" || url.pathname.startsWith("/manken/")) return mankenUcu(req, env, url, cevap, izinli, ctx);
     if (url.pathname.startsWith("/uye/basla/") && req.method === "GET") return uyeBasla(env, url, cevap);   // giriş sayfasına gönderir
     if (url.pathname.startsWith("/uye/donus/")) return uyeDonus(req, env, url, cevap, izinli);   // Google/Apple dönüşü (köken sağlayıcı)

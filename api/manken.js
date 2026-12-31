@@ -515,6 +515,12 @@ export class Manken extends DurableObject {
   // "g|<adres>": mağazadan alınmış ürün fotoğrafı (gorselAl); 14 gün sonra alarm siler
   async gorselOku() { const v = await this.ctx.storage.get("g"); return v && v.veri ? { veri: new Uint8Array(v.veri), tip: v.tip || "image/jpeg" } : null; }
   async gorselYaz(veri, tip) { await this.ctx.storage.put("g", { veri: tampon(veri), tip, at: Date.now() }); await this.ctx.storage.setAlarm(Date.now() + GORSEL_SAKLA_GUN * 864e5); return true; }
+  // "dosya" nesnesi: bağlantıyla açılan video (api/dosya.js); alarm kurulmaz
+  async dosyaBilgi() { return (await this.ctx.storage.get("dosya")) || null; }
+  async dosyaOku(s, i) { return (await this.ctx.storage.get("dp|" + s + "|" + i)) || null; }
+  async dosyaYaz(s, i, veri) { await this.ctx.storage.put("dp|" + s + "|" + i, veri); return true; }
+  async dosyaBitir(s, boy) { if (boy) await this.ctx.storage.put("dosya", { s, boy, at: Date.now() }); else await this.ctx.storage.delete("dosya");
+    for (const k of (await this.ctx.storage.list({ prefix: "dp|" })).keys()) if (!boy || !k.startsWith("dp|" + s + "|")) await this.ctx.storage.delete(k); return true; }
   async oku() { const v = await this.ctx.storage.get("img"); return v ? { tip: (await this.ctx.storage.get("tip")) || "image/jpeg", veri: v } : null; }
   async var_() { return !!(await this.ctx.storage.get("tip")); }
   async denetimli(roller) { const m = await this.ctx.storage.get(["den", "dens"]); return !!m.get("den") && DEN.gecerli(m.get("dens"), roller); }   // günün kombini görseli denetimden geçti mi
