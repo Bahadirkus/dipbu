@@ -36,6 +36,7 @@ import { yonetimRet } from "./yonetim.js";
 import { kombinVideoListe, kombinVideoIzle, kombinVideoDur, kombinVideoKime } from "./kombin-video.js";
 import { guncellemeOku } from "./guncelleme.js";
 import { izlemeOzet } from "./izleme.js";
+import { faturaOku } from "./fatura.js";
 import { gkYonetim } from "./manken.js";
 import { DURDU, ENGEL_GUN } from "./uygunsuz.js";
 import { magazaListe, magazaIstek } from "./magaza.js";
@@ -898,6 +899,8 @@ export class Defter extends DurableObject {
     const o = { kurAt: +k.kurAt || 0, kurElle: !!k.kurElle, kurResmi: +k.kurResmi || 0, kurTarih: k.kurTarih || "" }; for (const [a, [v]] of Object.entries(GENEL_AYAR)) o[a] = typeof k[a] === "number" ? k[a] : v;
     return o;
   }
+  // Yapay zekâ gideri gün gün (api/fatura.js tahmini); bas: sayacın başladığı an
+  aiGunler(g1) { return { bas: +this._ayar("tuketim_bas") || 0, l: this._q("SELECT gun, SUM(usd) usd FROM tuketim WHERE gun >= ? GROUP BY gun", g1) }; }
   // Günlük resmî kur (TCMB, api/izleme.js): elle kur girildiyse yalnızca saklanır, kullanılmaz
   kurResmi(kur, tarih) {
     if (!(kur > 5 && kur < 1000)) return null;
@@ -1210,6 +1213,7 @@ export async function hakIstek(req, env, url, cevap, izinli) {
         { const y = await guncellemeOku(D); o.guncelleme = { anahtar: !!env.GITHUB_ANAHTAR, bitis: y.bitis || 0, hata: y.hata || "", donem: y.donem || 0, n: y.n || 0, ilk: y.ilk || 0 }; }   // api/guncelleme.js
         o.fiyatMagaza = await fiyatAnahtar(env, D); o.fiyatGoogle = await fiyatAnahtar(env, D, "google"); o.googleSatis = await googleSatisOku(env, D);   // api/magaza-fiyat.js
         o.izleme = await izlemeOzet(D);   // api/izleme.js
+        o.fatura = await faturaOku(env, D).catch(() => null);   // api/fatura.js
         return cevap(Object.assign(o, { uyeler: o.uyeler.map(r => ({ no: r.no, saglayici: r.saglayici || r.kim.slice(2).split(":")[0], kupon: r.kod || "", bakiye: (r.jeton || 0) + (r.hediye || 0), eposta: r.eposta || "", ad: r.ad || "", olusturma: r.olusturma || 0, son: r.son || 0, plus: !!r.plus, plusBitis: r.plus_bitis || 0, bedelsiz: r.bedelsiz, inceleme: !!r.inceleme_hesap, sinirsiz: !!r.sinirsiz,
           odenen: r.odenen, diger: r.diger, test: r.test, testTL: r.testTL, jeton: r.tuketilen, mankende: r.mankende, kendinde: r.kendinde, avatar: r.avatar, usd: r.usd })) }), 200, izinli);
       }

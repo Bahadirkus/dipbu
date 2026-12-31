@@ -69,6 +69,7 @@ const kurus = n => Math.round(n * 100) / 100, elma = (n, pay = 15) => kurus(n / 
 const BIRIM = 4 * 0.000287 + 3 * 0.000059;   // iki pano + manken
 
 try {
+  { const F = (await genel()).fatura; bak("Cloudflare faturası: anahtar yokken tahmini yazar", F && F.tahmini && F.ai === 0 && F.sabit === 5, F); }
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
   const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
