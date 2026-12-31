@@ -33,7 +33,7 @@ if (MF) {
   /* Sahte model. Ürün adı: IYI → ilk görsel uyar · IKI → ikincisi · UST → yalnız üst model · HIC → hiçbiri · BOZUK → kontrol modeli cevap vermez */
   const giris = { type: "ESModule", path: path.join(KOK, "api", "__k.js"), contents: `
 import W, { Uye, Manken, Defter, Avatar, Bildirim } from "./worker.js"; export { Uye, Defter, Avatar, Bildirim };
-const ac = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), G = ac("${duz(504, 504)}"), C = ac("${duz(576, 768)}"), S = { cizim: [], tohum: [], soru: 0, mod: "", donusum: 0 }, T = ${JSON.stringify(T())};
+const ac = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), G = ac("${duz(504, 504)}"), C = ac("${duz(576, 768)}"), S = { cizim: [], tohum: [], soru: 0, mod: "", donusum: 0 }, T = ${JSON.stringify({ ...T(), body: "clothed" })};
 const IM = () => { const o = { transform: () => o, draw: () => o, output: async () => (S.donusum++, { response: () => new Response(G) }) }; return o; };
 const AI = { async run(m, o) {
   if (o.multipart) { const F = await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData(); S.cizim.push(/9b/.test(m) ? "9" : "4"); S.tohum.push(F.get("seed")); return { image: btoa(C.reduce((a, x) => a + String.fromCharCode(x), "")) }; }
@@ -56,9 +56,9 @@ export default { async fetch(r, env, ctx) { const u = new URL(r.url); if (u.path
     const c = await dene("UST"); bak("iki kez uymazsa son deneme üst modelle yapılır", c.st === 200 && c.c === "449", c);
     const d = await dene("HIC"); bak("hiçbiri uymazsa görsel gösterilmez, nedeni yazılır, hak düşmez", d.st === 503 && !d.j.resim && /doğru çizemedik\. Jetonun düşmedi/.test(d.j.hata) && d.c === "449" && d.kalan === a.kalan + 1, [d, a.kalan]);
     const e = await dene("HIC", "1", 1); bak("uymayan kombin hemen yeniden istenince baştan üç kez çizilmez", e.st === 503 && e.c === "" && e.kalan === d.kalan, e);
-    const g = await dene("BOZUK"); bak("kontrol modeli cevap vermezse görsel engellenmez, bugünkü gibi verilir", g.st === 200 && g.c === "4", g);
+    const g = await dene("BOZUK"); bak("kontrol modeli cevap vermezse görsel bir kez daha sorulur, sonra gösterilmez; yeniden çizilmez, hak düşmez, yeniden denenebilir", g.st === 503 && !g.j.resim && g.c === "4" && /kontrol edemedik/.test(g.j.hata) && g.kalan === 3, g);
     let t0 = Date.now(); const y = await dene("YAVAS"), ys = Date.now() - t0; bak("kontrol modeli takılırsa aynı soru yeniden gönderilir, ilk gelen cevap kullanılır", y.st === 200 && y.c === "4" && y.s.soru === 8 && ys < 5000, [y, ys]);
-    t0 = Date.now(); const z = await dene("TAKILI"), zs = Date.now() - t0; bak("kontrol modeli hiç cevap vermezse görsel bekletilmez, gösterilir", z.st === 200 && z.c === "4" && zs < 5000, [z, zs]);
+    t0 = Date.now(); const z = await dene("TAKILI"), zs = Date.now() - t0; bak("kontrol modeli takılırsa en çok iki süre beklenir, görsel gösterilmez", z.st === 503 && z.c === "4" && zs < 9000, [z, zs]);
     const ac = await dene("ACIK"); bak("görselde açık vücut görülürse ürün uysa da hiçbir denemede gösterilmez", ac.st === 503 && !ac.j.resim && ac.c === "449" && /Jetonun düşmedi/.test(ac.j.hata), ac);
     { const H = { origin: "https://dipbu.app", "content-type": "application/json", "x-dipbu-cihaz": "cihaz-0000000000000000999" }, u = (ad, k, rol, n) => ({ img: "https://x.mncdn.com/i" + n + ".jpg", ad, k, rol }), r = await fetch(U + "/manken", { method: "POST", headers: H, body: JSON.stringify({ cins: "kadin", urunler: [u("Bikini Üstü", "bluz", "ust", 1), u("Bikini Altı", "pantolon", "alt", 2), u("Sütyen", "icgiyim", "ust", 3)] }) }); bak("bikini ve sütyen başka kategoriyle gönderilse de mankende çizilmez", r.status === 400, r.status); }
     const h = await dene("HIC", ""); bak("kontrol kapalıyken bugünkü akış: tek çizim, model sorusu yok", h.st === 200 && h.c === "4" && h.s.soru === 0, h);

@@ -73,10 +73,11 @@ export function fark(u, roller, a, b) {
 /* Üretilen görselin bütün parçaları. l: parçalar · urun(u), gorsel(u): iki resmin data adresi · sorgu(istek) → modelin cevabı.
    olc(u): renk görüntüden ölçülür, kaymışsa true (renk.js). sade: ürün süzgeç yüzünden amblemsiz çizildi, büyük baskının olmaması sayılmaz. Döner: [{ rol, ne }] ([] = uyuyor). Okunamayan parça karar vermez (görsel engellenmez); o = okunamayan parça sayısı */
 export async function kontrolEt(l, urun, gorsel, sorgu, sade, olc) {
-  const roller = l.map(u => u.rol), S = []; S.okunmaz = 0;
+  const roller = l.map(u => u.rol), S = []; S.okunmaz = 0; S.vucutsuz = 0;   // vucutsuz: açıklık sorusu cevapsız kalan giysi sayısı
   await Promise.all(l.map(async u => {
     const [a, b] = await Promise.all([urun(u).then(r => sorgu(istek(u, roller, r, true))), gorsel(u).then(r => sorgu(istek(u, roller, r, false)))].map(p => p.then(coz).catch(() => null)));
     const f0 = fark(u, roller, a, b), f = f0 && f0.filter(k => !sade || k !== "graphic"); if (f && olc && await Promise.resolve(olc(u)).catch(() => false)) f.push("renk");
+    if (!GIYSI_DEGIL.has(u.rol) && !(b && /^(clothed|underwear|swimwear|naked)/.test(b.body || ""))) S.vucutsuz++;
     if (b && /^naked/.test(b.body || "")) { S.push({ rol: u.rol, ne: (f || []).concat("acik") }); return; }   // açık vücut: hiçbir durumda gösterilmez
     if (f === null) S.okunmaz++; else if (f.length) S.push({ rol: u.rol, ne: f });
   }));

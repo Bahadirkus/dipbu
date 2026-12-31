@@ -443,13 +443,13 @@ export const sureli = (is, yedekMs, sureMs) => new Promise((tamam, olmadi) => {
 });
 // hucre(u): ürünün modele giden panodaki yeri { b: pano, x, y, w, h }. Yeni küçültme yapılmaz (api/kes.js)
 async function kontrol(env, l, veri, urunR, sade, hucre) {
-  const o = { usd: 0, fark: [], okunmaz: 0 }, m = env.MODEL_KONTROL || MODEL_KONTROL, acik = new Map(), ac = b => { if (!acik.has(b)) acik.set(b, coz(b)); return acik.get(b); }, sorgu = q => sureli(async () => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); }, +env.KONTROL_YEDEK_MS || 3000, +env.KONTROL_SURE_MS || 7000);
+  const o = { usd: 0, fark: [], okunmaz: 0, vucutsuz: 1 }, m = env.MODEL_KONTROL || MODEL_KONTROL, acik = new Map(), ac = b => { if (!acik.has(b)) acik.set(b, coz(b)); return acik.get(b); }, sorgu = q => sureli(async () => { const r = await cagir(env, m, q); o.usd += metinUsd(m, r) || 0; return yanit(r); }, +env.KONTROL_YEDEK_MS || 3000, +env.KONTROL_SURE_MS || 7000);
   try {
     const cikti = coz(veri), G = new Map(), gor = u => { if (!G.has(u)) G.set(u, bolge(cikti, yer(u.rol))); return G.get(u); };
     const urun = u => { if (!urunR.has(u)) { const h = hucre(u); urunR.set(u, kes(ac(h.b), h.x, h.y, h.w, h.h)); } return urunR.get(u); };
     const f = await kontrolEt(l, async u => veriAdres(urun(u).jpeg), async u => veriAdres(gor(u).jpeg), sorgu, sade,
-      u => l.length > 1 && l.some(y => y.rol === "dis" || y.rol === "ceket") && u.rol === "ust" ? false : kaydi(renkOlc(urun(u).px, gor(u).px, u.rol))); o.fark = f.slice(); o.okunmaz = f.okunmaz;
-  } catch (e) { o.hata = String((e && e.message) || e).slice(0, 120); }   // kontrol çalışmazsa görsel engellenmez, bugünkü gibi gösterilir
+      u => l.length > 1 && l.some(y => y.rol === "dis" || y.rol === "ceket") && u.rol === "ust" ? false : kaydi(renkOlc(urun(u).px, gor(u).px, u.rol))); o.fark = f.slice(); o.okunmaz = f.okunmaz; o.vucutsuz = f.vucutsuz;
+  } catch (e) { o.hata = String((e && e.message) || e).slice(0, 120); }   // vucutsuz 1 kalır: açıklığına bakılamayan görsel gösterilmez (olustur)
   return o;
 }
 /* FLUX çağrısı: çıktı işaretlenirse (3030) en çok iki kez daha. Süzgeç büyük marka amblemini (Nike, Puma, adidas) çoğu üründe geçirmiyor: aynı istem
@@ -613,9 +613,14 @@ export class Manken extends DurableObject {
           catch (e) { usd += bu * ((e && e.isaret) || 0); throw e; }
           usd += bu * f.deneme; deneme += f.deneme; veri = await jpegYap(this.env, f.veri);
           if (!kip) break;
-          const t1 = Date.now(), k = await kontrol(this.env, P.flat(), veri, urunR, f.sade, u => { const p = P.findIndex(l => l.includes(u)); return hucreYeri(panoB[p], P[p].length + (yuz && p === yy.i ? 1 : 0), P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); }); usd += k.usd; kSn += (Date.now() - t1) / 1000; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
-          if (kip !== "1" || !k.fark.length) break;
-          if (ust && k.fark.every(x => x.ne.join() === "renk")) break;   // yalnız tonu kaymış: üst model de düzeltemediyse gösterilir
+          const t1 = Date.now(), sor = () => kontrol(this.env, P.flat(), veri, urunR, f.sade, u => { const p = P.findIndex(l => l.includes(u)); return hucreYeri(panoB[p], P[p].length + (yuz && p === yy.i ? 1 : 0), P[p].indexOf(u), P[p].some(y => aksMi(y.rol))); }); let k = await sor(); usd += k.usd;
+          if (kip === "1" && k.vucutsuz) { k = await sor(); usd += k.usd; }   // açıklık cevabı gelmedi: aynı görsel bir kez daha sorulur (canlıda 97 görselin 1'i, 25-31 Aralık 2026)
+          kSn += (Date.now() - t1) / 1000; KN.push(k.hata || k.fark.map(x => x.rol + ":" + x.ne.join("+")).join(" ") || (k.okunmaz ? "okunamadı " + k.okunmaz : "uygun"));
+          if (kip !== "1") break;
+          if (!k.fark.length || (ust && k.fark.every(x => x.ne.join() === "renk"))) {
+            if (!k.vucutsuz) break;
+            kayit({ ok: false, hata: "kontrol cevapsız", kontrol: KN, cins: istek.cins, usd, sn: (Date.now() - t0) / 1000 }); await sayac.say({ ucretsiz: fren ? deneme : 0 });
+            return { ok: false, durum: 503, usd, hata: "Görseli şu an kontrol edemedik, bu yüzden göstermiyoruz. Jetonun düşmedi, biraz sonra yeniden dene." }; }   // yalnız tonu kaymış: üst model de düzeltemediyse gösterilir
           if (ust) { await this.ctx.storage.put("uymadi", Date.now()); kayit({ ok: false, uymadi: KN, cins: istek.cins, usd, urunler: istek.urunler.map(u => u.img.slice(0, 90)), sn: (Date.now() - t0) / 1000 });
             await sayac.say({ ucretsiz: fren ? deneme : 0 }); return { ok: false, durum: 503, usd, uymadi: 1, hata: UYMADI(istek.tek) }; }
         }
