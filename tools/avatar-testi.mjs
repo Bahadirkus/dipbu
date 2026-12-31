@@ -47,17 +47,17 @@ try {
   const P = await giris("ayse"), B = await giris("bora"), C = await giris("can"), D = await giris("derya"), E = await giris("elif");   // ayse: Plus, ötekiler ücretsiz üye
   bak("girişsiz: avatar ve Kendinde gör 401", (await olustur(null, "ben")).st === 401 && (await uret(null, "a", { avatar: "ben" })).st === 401);
   { const G = await giris("gonca"), kareli = son => api("/avatar", { kisi: "ben", cins: "kadin", boy: 170, kilo: 60, kareler: [kare + son, kare, kare] }, G), c1 = await kareli("COCUK"), c2 = await kareli("BOZUK"), c3 = await kareli("");
-    bak("açıkça çocuk görünen kişinin avatarı oluşturulmaz; kontrol cevap vermezse de oluşturulmaz; ikisinde de hak düşmez, yeniden denenir", c1.st === 400 && /yalnızca yetişkinler/.test(c1.j.hata) && c2.st === 503 && /yeniden dene/.test(c2.j.hata) && c3.st === 200 && c3.j.kalan === 2, [c1, c2, c3]); }
+    bak("açıkça çocuk görünen kişinin avatarı oluşturulmaz; kontrol cevap vermezse de oluşturulmaz; ikisinde de hak düşmez, yeniden denenir", c1.st === 400 && /yalnızca yetişkinler/.test(c1.j.hata) && c2.st === 503 && /yeniden dene/.test(c2.j.hata) && c3.st === 200 && c3.j.kalan === 1, [c1, c2, c3]); }
   const a1 = await olustur(B, "ben"), d0 = await durum(B), a2 = await olustur(B, "ben"), s1 = await sec(B, "ben"), d1 = await durum(B);
-  bak("ücretsiz üye avatar oluşturur; seçmeden yeniden deneyebilir, seçince hakkı biter, jeton düşmez", a1.st === 200 && a1.j.adaylar.length === 2 && a1.j.kalan === 2 && !d0.avatarDolu && a2.st === 200 && a2.j.kalan === 1 && s1.st === 200 && d1.avatarDolu === true && d1.manken.kalan === 3 && !d1.plus, [a1, d0, a2, s1, d1]);
+  bak("ücretsiz üye avatar oluşturur; seçmeden yeniden deneyebilir, seçince hakkı biter, jeton düşmez", a1.st === 200 && a1.j.adaylar.length === 2 && a1.j.kalan === 1 && !d0.avatarDolu && a2.st === 200 && a2.j.kalan === 0 && s1.st === 200 && d1.avatarDolu === true && d1.manken.kalan === 3 && !d1.plus, [a1, d0, a2, s1, d1]);
   bak("ikinci avatar: başka kişi için de aynı kişi için de Plus ekranı", dolu_(await olustur(B, "ben")) && dolu_(await olustur(B, "es")));
   const k1 = await uret(B, "a", { avatar: "ben" }), k2 = await uret(B, "a", { avatar: "ben" }), k3 = await uret(B, "b", { avatar: "ben" });
   bak("Kendinde gör Plus olmadan: 2 jeton düşer, aynı görsel yeniden düşmez; 1 jeton yetmez, o jeton durur", k1.st === 200 && k1.j.hak.manken.kalan === 1 && k2.st === 200 && k2.j.yeni === false && k3.st === 429 && k3.j.limit && k3.j.gerek === 2 && !k3.j.plusGerek && (await durum(B)).manken.kalan === 1, [k1, k2, k3]);
   bak("avatarı silmek yeni hak vermez", (await api("/avatar/sil", { kisi: "ben" }, B)).st === 200 && dolu_(await olustur(B, "ben")) && (await durum(B)).avatarDolu === true);
   const sl = await api("/uye/sil", {}, B), B2 = await giris("bora"); bak("hesabı silip yeniden açmak yeni hak vermez", sl.st === 200 && dolu_(await olustur(B2, "ben")), sl);
   const h1 = await olustur(C, "ben", 110), l = await Promise.all([1, 2, 3, 4, 5].map(i => olustur(C, "k" + i + "x")));
-  bak("çıkmayan deneme sayılmaz; seçilmeden ayda en çok 3 üretim, aynı anda istense de", h1.st === 503 && say(l) === "200,200,200,429,429" && l.some(r => r.j.kalan === 0), [h1, l.map(r => r.j)]);
-  const ky = l.map((r, i) => r.st === 200 ? "k" + (i + 1) + "x" : "").filter(Boolean), s2 = await Promise.all(ky.map(k => sec(C, k))); bak("aynı anda üç kişi için seçim: yalnız biri olur", say(s2) === "200,403,403", s2);
+  bak("çıkmayan deneme sayılmaz; seçilmeden ayda en çok 2 üretim, aynı anda istense de", h1.st === 503 && say(l) === "200,200,429,429,429" && l.some(r => r.j.kalan === 0), [h1, l.map(r => r.j)]);
+  const ky = l.map((r, i) => r.st === 200 ? "k" + (i + 1) + "x" : "").filter(Boolean), s2 = await Promise.all(ky.map(k => sec(C, k))); bak("aynı anda iki kişi için seçim: yalnız biri olur", say(s2) === "200,403", s2);
   bak("adayın süresi dolduysa hak bitmez", (await sec(D, "yok")).st === 410 && !(await durum(D)).avatarDolu);
   await ic("AVATAR", kim("derya"), "adayYaz", "ben", ["d".repeat(32)], "kadin"); await ic("AVATAR", kim("derya"), "sec", "ben", 0); await api("/__", { ns: "AVATAR", ad: "t|" + "d".repeat(32), is: "gorselYaz", veri: [255, 216, 1] });
   bak("Plus'ı biten: eski avatarı durur ve çalışır, yenisini oluşturamaz", (await uret(D, "c", { avatar: "ben" })).st === 200 && dolu_(await olustur(D, "es")));

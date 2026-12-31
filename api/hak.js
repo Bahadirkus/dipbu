@@ -49,7 +49,7 @@ import { metinDenet } from "./metin.js";
 export const KOTA = { manken: { hafta: 3, plusAy: 100 }, foto: { hafta: 3, plusAy: 100 } };
 export const HAFTA_EN_COK = 50;   // yönetimden girilebilecek en büyük Pazartesi hediyesi
 export const FOTO_GUN = 25;   // fotoğraf: ücretsiz, herkese günde en çok 25 (adil kullanım)
-export const AVATAR_DENEME = 3;   // ücretsiz üye ayda en çok kaç kez avatar ürettirir (birini seçene kadar; avatarAl)
+export const AVATAR_DENEME = 2;   // ücretsiz üye ayda en çok kaç kez avatar ürettirir (birini seçene kadar; avatarAl)
 export const ASISTAN_GUN = { cihaz: 120, ip: 1000 };   // Dipbu AI: üye olmayana günde en çok (asistanSay); bir mesaj iki istek olabilir (mesajı okuma + kombin seçimi); hepsinin toplamı wrangler.toml ASISTAN_GUNLUK
 /* Kuponlar (19 Aralık 2026):
    1) influencer kuponu (kod.tur = "davet"): hesap başına bir tane, ilk girilen influencer'a yazılır (bütün ölçüm ve pay); yeni hesap
