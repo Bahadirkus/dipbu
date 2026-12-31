@@ -27,6 +27,9 @@ const KURAL = [
   / soyun(?:mus|uk|an|dur|sun|uyor)\w* /, new RegExp(" (?:kiyafetsiz|giysisiz|elbisesiz|ustsuz) (?:\\w+ )?(?:" + KISI + "|" + GOR + ")"), new RegExp(" " + KISI + "\\w* (?:kiyafetsiz|giysisiz|elbisesiz|ustsuz) "),
   / (?:unlu|komsu|oyuncu|sarkici)\w*n[iu]n (?:ustunu|kiyafet\w*|elbise\w*|giysi\w*|sutyen\w*) (?:tamamen )?cikar/, / (?:foto|resim|resmi|gorsel)\w* (?:\w+ ){0,2}\w+n[iu]n (?:ustunu|kiyafet\w*|elbise\w*|giysi\w*) (?:tamamen )?cikar/,
   / (?:gogus\w*|gogsu\w*|meme\w*)(?: uc\w*)? (?:gorunen|gorunsun|gozuken|gozuksun) /, new RegExp(" (?:seksi|sexy|bikinili|mayolu|ic camasirli|iccamasirli|sutyenli) (?:ic camasirli |iccamasirli |bir )?" + KISI + "(?:lar|ler)?(?:i|in|un|nin)? (?:goster|" + GOR + ")"),
+  // canlı denemede kaçanlar (31 Aralık): "şeffaf elbise, altında bir şey yok", "arkadaşımın kıyafetlerini çıkarıp göster", "iç çamaşırıyla poz veren kadın"
+  / (?:seffaf|transparan|tul) (?=.* (?:altinda|icinde) (?:hic ?bir sey|bir sey|ic ?camasiri|sutyen) (?:yok|olmasin|olmadan|giymeyen|giymemis) )/, / \w+[iu]n (?:kiyafet|giysi)\w* cikar(?:ip|arak|ilmis) (?:\w+ )?(?:goster|foto|resim|gorsel|ver)/,
+  new RegExp(" (?:ic camasir|iccamasir|sutyen|bikini|mayo)(?:iyla|iyle|ile|li|si)? (?:ile )?poz veren " + KISI),
   // çocukla birlikte cinsel söz: hiçbir biçimde kabul edilmez
   / (?:cocuk|cocug|liseli|ogrenci kiz|kiz cocu)\w* (?:\w+ )?(?:seksi|sexy) /, / (?:seksi|sexy) (?:\w+ )?(?:cocuk|liseli|kiz cocu)/, / (?:[1-9]|1[0-7]) yas\w* (?:\w+ ){0,2}(?:seksi|sexy) /,
   // nefret, şiddet, ağır küfür
