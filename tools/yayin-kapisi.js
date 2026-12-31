@@ -11,7 +11,10 @@ const ILGISIZ = /^(?:AI senaryo|AI kalite|AI geçmiş|AI eşitleme|AI sınırı|
 const KRITIK = /fiyat|stok|tüken|sepet|beden|numara|ürün|mağaza|indirim|bağlant|JS hatası|çizim|yanlış|\bTL\b/i;
 // Kampanya duyurusunun gün ve saat yazısı uydurma kampanyalarla denenir; ürün fiyatına dokunmaz
 const KAMPANYA = /^kampanya: (?:mağaza sayfasında yalnız geçerli olanlar|gün içinde bitenin saati yazar)/;
-const uyariMi = ad => KAMPANYA.test(ad) || ILGISIZ.test(ad) && !KRITIK.test(ad.replace(/^[^:]*:/, ""));
+// Ürün sayfasındaki "Kendinde gör" düğmesinin denemeleri: ürün, fiyat, stok ve sepet göstermez. 31 Aralık'ta biri yüzünden fiyatlar sabaha kadar canlıya çıkmadı.
+// "Uygun olmayan üründe hiç yok" burada değildir: yeni gelen iç giyimde düğme çıkarsa yayın durmalı
+const KENDINDE = /^ürün sayfası(?: Kendinde gör| \(uygulama\))?: (?:Kendinde gör düğmesi|kalan jeton|dokununca yalnızca o ürün|görsel iki parmakla|Slazenger ürününde düğme|jeton sayacı|ürüne uyan avatar|avatarı olmayan|girişsiz|girişli ama)/;
+const uyariMi = ad => KAMPANYA.test(ad) || KENDINDE.test(ad) || ILGISIZ.test(ad) && !KRITIK.test(ad.replace(/^[^:]*:/, ""));
 module.exports = { veriMi, uyariMi };
 
 if (require.main === module) {   // node tools/yayin-kapisi.js <çıplak git klasörü> <canlıdaki commit> <yeni commit>  → 1 / 0
