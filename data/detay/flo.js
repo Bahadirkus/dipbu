@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-31T12:28", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2026-12-31T12:29", base: "", items: {
   "https://www.flo.com.tr/urun/lumberjack-flexa-wmn-siyah-kadin-comfort-ayakkabi-102695426": {"d":"Sportif görünüm ile gündelik kullanım Lumberjack FLEXA WMN modelinde birleşir; tasarımı siyah rengi tamamlar. Casual tarzın öne çıktığı günlerde şehir içindeki rutinlere eşlik eder. Günlük gardıroptaki rahat kesimli parçalarla kullanılarak farklı şehiriçi stillere taşınabilir."},
   "https://www.flo.com.tr/urun/lumberjack-newton-lacivert-erkek-sneaker-102695448": {"d":"Şehrin dinamik ritmine Lumberjack kalitesiyle ayak uydurun! NEWTON Lacivert Erkek Sneaker, hakiki deri saya detayları ve nefes alabilen tekstil astarıyla konforlu bir kullanım sunar. Esnek Phylon taban yapısı modelin fonksiyonel tasarımını desteklerken, bağcıklı yapısı sportif görünümünü tamamlar."},
   "https://www.flo.com.tr/urun/lumberjack-flowery-kahverengi-kiz-cocuk-kar-botu-102719014": {"d":"Lumberjack FLOWERY Kahverengi Kız Çocuk Bot, soğuk havalarda günlük kullanıma uygun tasarımıyla öne çıkar. Süet görünümlü dış yüzeyi şık bir görünüm sunarken, suni kürk astarı rahat bir kullanım deneyimine katkıda bulunur."},

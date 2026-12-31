@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T09:28:52.730Z",
+ "at": "2026-12-31T10:09:35.771Z",
  "stores": [
   {
    "store": "colins",
@@ -198,7 +198,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1233,
     "feedBeden": 0,
@@ -382,7 +382,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 6,
    "beden": {
     "bedenli": 8919,
     "feedBeden": 8917,
@@ -616,7 +616,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 11,
+   "secs": 12,
    "beden": {
     "bedenli": 20181,
     "feedBeden": 20174,
@@ -1067,15 +1067,15 @@
    "items": 42139,
    "products": 6890,
    "rows": 900,
-   "kat": 9021,
+   "kat": 9018,
    "sayac": {
     "gercek": 6,
     "sahte": 0,
-    "yeni": 9015,
+    "yeni": 9012,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8256,
     "feedBeden": 8250,
@@ -1304,7 +1304,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 5802,
     "feedBeden": 5800,
@@ -1477,7 +1477,7 @@
    "lm": "Thu, 31 Dec 2026 09:26:23 GMT",
    "items": 1153,
    "products": 1153,
-   "rows": 176,
+   "rows": 182,
    "kat": 1021,
    "sayac": {
     "gercek": 12,
@@ -1495,7 +1495,7 @@
    "lm": "Thu, 31 Dec 2026 09:22:13 GMT",
    "items": 1199,
    "products": 1199,
-   "rows": 559,
+   "rows": 565,
    "kat": 1186,
    "sayac": {
     "gercek": 20,
@@ -1531,7 +1531,7 @@
    "lm": "Wed, 30 Dec 2026 21:22:46 GMT",
    "items": 503,
    "products": 503,
-   "rows": 92,
+   "rows": 86,
    "kat": 496,
    "sayac": {
     "gercek": 33,
@@ -1558,7 +1558,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 3149,
     "feedBeden": 3149,
@@ -1794,15 +1794,13 @@
      5466,
      5466,
      5466,
-     5466,
-     5466,
+     5450,
+     5450,
      5450
     ]
    },
    "sportive": {
     "s": [
-     6295,
-     6295,
      6294,
      6294,
      6294,
@@ -1814,13 +1812,13 @@
      6470,
      6470,
      6469,
+     6779,
+     6779,
      6779
     ]
    },
    "columbia": {
     "s": [
-     1367,
-     1367,
      1360,
      1360,
      1360,
@@ -1832,6 +1830,8 @@
      1386,
      1386,
      1386,
+     1383,
+     1383,
      1383
     ]
    },
@@ -1842,14 +1842,14 @@
      3066,
      3066,
      3066,
-     3066,
-     3066,
      3069,
      3069,
      3069,
      3069,
      3069,
      3069,
+     3064,
+     3064,
      3064
     ]
    },
@@ -1860,21 +1860,19 @@
      10202,
      10202,
      10202,
-     10202,
-     10202,
      10162,
      10162,
      10162,
      10162,
      10162,
      10162,
+     10166,
+     10166,
      10166
     ]
    },
    "hatemoglu": {
     "s": [
-     2044,
-     2044,
      2046,
      2046,
      2046,
@@ -1886,13 +1884,13 @@
      2062,
      2062,
      2061,
+     2063,
+     2063,
      2063
     ]
    },
    "hotic": {
     "s": [
-     2552,
-     2551,
      2497,
      2552,
      2552,
@@ -1901,6 +1899,8 @@
      2549,
      2549,
      2549,
+     2548,
+     2548,
      2548,
      2548,
      2548,
@@ -1914,14 +1914,14 @@
      22840,
      22840,
      22840,
-     22840,
-     22840,
      22929,
      22929,
      22929,
      22929,
      22929,
      22929,
+     23041,
+     23041,
      23041
     ]
    },
@@ -1932,14 +1932,14 @@
      7304,
      7304,
      7304,
-     7304,
-     7304,
      7299,
      7299,
      7299,
      7299,
      7299,
      7299,
+     7319,
+     7319,
      7319
     ]
    },
@@ -1950,8 +1950,8 @@
      3821,
      3821,
      3821,
-     3821,
-     3821,
+     3808,
+     3808,
      3808,
      3808,
      3808,
@@ -1966,8 +1966,6 @@
      4226,
      4226,
      4226,
-     4226,
-     4226,
      4227,
      4227,
      4172,
@@ -1976,6 +1974,8 @@
      4179,
      4179,
      4179,
+     4176,
+     4176,
      4176
     ]
    },
@@ -1986,21 +1986,19 @@
      8534,
      8534,
      8534,
-     8534,
-     8534,
      8532,
      8532,
      8532,
      8532,
      8532,
      8532,
+     8506,
+     8506,
      8506
     ]
    },
    "ms": {
     "s": [
-     9116,
-     9116,
      9116,
      9117,
      9116,
@@ -2012,13 +2010,13 @@
      9045,
      9045,
      9045,
-     9021
+     9021,
+     9018,
+     9018
     ]
    },
    "saatsaat": {
     "s": [
-     12625,
-     12625,
      12620,
      12620,
      12620,
@@ -2030,6 +2028,8 @@
      12629,
      12629,
      12624,
+     12628,
+     12628,
      12628
     ]
    },
@@ -2040,14 +2040,14 @@
      8628,
      8628,
      8628,
-     8628,
-     8628,
      8601,
      8601,
      8601,
      8601,
      8601,
      8601,
+     8596,
+     8596,
      8596
     ]
    },
@@ -2058,8 +2058,8 @@
      67,
      67,
      67,
-     67,
-     67,
+     65,
+     65,
      65,
      65,
      65,
@@ -2071,8 +2071,6 @@
    },
    "slazenger": {
     "s": [
-     6196,
-     6196,
      6194,
      6194,
      6194,
@@ -2084,6 +2082,8 @@
      6174,
      6174,
      6174,
+     6221,
+     6221,
      6221
     ]
    },
@@ -2094,21 +2094,19 @@
      6447,
      6447,
      6447,
-     6447,
-     6447,
      6446,
      6446,
      6446,
      6446,
      6446,
      6446,
+     6456,
+     6456,
      6456
     ]
    },
    "tac": {
     "s": [
-     1029,
-     1028,
      1014,
      1014,
      1014,
@@ -2120,13 +2118,13 @@
      1023,
      1023,
      1017,
+     1021,
+     1021,
      1021
     ]
    },
    "linens": {
     "s": [
-     1191,
-     1190,
      1176,
      1176,
      1176,
@@ -2138,6 +2136,8 @@
      1184,
      1181,
      1170,
+     1186,
+     1186,
      1186
     ]
    },
@@ -2148,21 +2148,21 @@
      3385,
      3385,
      3385,
-     3385,
-     3385,
      3525,
      3525,
      3525,
      3525,
      3525,
      3525,
+     3424,
+     3424,
      3424
     ]
    },
    "kutahyaporselen": {
     "s": [
-     497,
-     497,
+     496,
+     496,
      496,
      496,
      496,
@@ -2187,8 +2187,8 @@
      3376,
      3376,
      3376,
-     3376,
-     3376,
+     3341,
+     3341,
      3341,
      3341,
      3341,
@@ -2205,8 +2205,8 @@
      3000,
      3000,
      3000,
-     3000,
-     3000,
+     3044,
+     3044,
      3044,
      3044,
      3044,
@@ -2262,360 +2262,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-31T08:18:39.334Z",
+ "bedenAt": "2026-12-31T10:07:23.663Z",
  "bedenGizle": "true",
- "dusen": 135,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Uzun Geniş Kollu Bisiklet Yaka Ove",
-   "u": "https://www.koton.com/product/1565792/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Üç İplik Şardonlu Regular Fit Bisiklet Yak",
-   "u": "https://www.koton.com/product/1599693/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yüksek Bel İspanyol Paça Spor Eşofman Altı",
-   "u": "https://www.koton.com/yuksek-bel-ispanyol-paca-spor-esofman-alti-siyah-4161985-2/",
-   "once": 1099.99,
-   "simdi": 549.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Üç İplik Asimetrik Kayık Yaka O",
-   "u": "https://www.koton.com/regular-fit-uzun-kollu-uc-iplik-kayik-yaka-omzu-acik-sweatshirt-gul-4193954/",
-   "once": 1299.99,
-   "simdi": 649.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın A Kesim Kemerli Midi Boy Etek",
-   "u": "https://www.koton.com/product/1558644/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Pamuklu Uzun Reglan Kollu Düğmeli Oversize",
-   "u": "https://www.koton.com/pamuklu-uzun-reglan-kollu-dugmeli-oversize-henley-yaka-sweatshirt-antrasit-4219151-1/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Fermuarlı Slim Fit Uzun Kollu Kaşkorse Pol",
-   "u": "https://www.koton.com/fermuarli-slim-fit-uzun-kollu-kaskorse-polo-yaka-tisort-ekru-4198255-1/",
-   "once": 1499.99,
-   "simdi": 749.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Normal Bel Beş Cepli Pamuklu Tapered Jean ",
-   "u": "https://www.koton.com/product/1637495/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Kanguru Cepli Üç İplik Şardonlu Rahat Kalı",
-   "u": "https://www.koton.com/kanguru-cepli-uc-iplik-sardonlu-rahat-kalip-citcit-dugmeli-dik-yaka-sweatshirt-gri-4217606-2/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Şardonlu Rahat Kalıp Uzun Kollu Kapüşonlu ",
-   "u": "https://www.koton.com/sardonlu-rahat-kalip-uzun-kollu-kapusonlu-fermuarli-kanguru-cepli-fiyonk-baskili-sweatshirt-gri-melanj-4155778-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yan Cepli Düz Paça Asimetrik Kapamalı Kuma",
-   "u": "https://www.koton.com/product/1608185/",
-   "once": 1699.99,
-   "simdi": 849.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Düz Paça Cepli Düğmeli Normal Bel ",
-   "u": "https://www.koton.com/product/1560530/",
-   "once": 1699.99,
-   "simdi": 849.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Kemerli İspanyol Paça Dar Kesim De",
-   "u": "https://www.koton.com/product/1577355/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Cepli Normal Bel Bol Kalıp Denim P",
-   "u": "https://www.koton.com/product/1601550/",
-   "once": 1799.99,
-   "simdi": 899.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Mandarin Yaka Kolsuz Süslü Düğmeli Jakarlı",
-   "u": "https://www.koton.com/mandarin-yaka-kolsuz-suslu-dugmeli-jakarli-cicekli-triko-yelek-4214553-1/",
-   "once": 1899.99,
-   "simdi": 949.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kemerli Uzun Kollu Klasik Yaka Blazer Ceke",
-   "u": "https://www.koton.com/product/1611354/",
-   "once": 2999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Elements Unisex Beyaz Günlük Stil Çorap 94711101",
-   "u": "https://www.sportive.com.tr/puma-elements-unisex-beyaz-gunluk-stil-corap-94711101-2/",
-   "once": 799.9,
-   "simdi": 449.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Sport Unisex Beyaz Günlük Stil Çorap 90794002",
-   "u": "https://www.sportive.com.tr/puma-sport-unisex-beyaz-gunluk-stil-corap-90794002/",
-   "once": 949.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Sport Unisex Beyaz Günlük Stil Çorap 90794003",
-   "u": "https://www.sportive.com.tr/puma-sport-unisex-beyaz-gunluk-stil-corap-90794003/",
-   "once": 949.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Saç Örgüsü Dokulu Düğmeli Uzun Kollu Bisiklet Ya",
-   "u": "https://www.koton.com/product/1607758/",
-   "once": 999.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Elements Unisex Gri Günlük Stil Çorap 94710907",
-   "u": "https://www.sportive.com.tr/puma-elements-unisex-gri-gunluk-stil-corap-94710907/",
-   "once": 899.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Elements Unisex Siyah Günlük Stil Çorap 94710803",
-   "u": "https://www.sportive.com.tr/puma-elements-unisex-siyah-gunluk-stil-corap-94710803/",
-   "once": 899.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Arena Arena Water Prints Swimsuit Kadın Çok Renkli Yüzücü Ma",
-   "u": "https://www.sportive.com.tr/arena-water-prints-swimsuit-kadin-cok-renkli-yuzucu-mayosu-009398501-2/",
-   "once": 1599.9,
-   "simdi": 999.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Elements Unisex Beyaz Günlük Stil Çorap 94711007",
-   "u": "https://www.sportive.com.tr/puma-elements-unisex-beyaz-gunluk-stil-corap-94711007/",
-   "once": 849.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Elements Crew Unisex Çok Renkli Günlük Stil Çorap ",
-   "u": "https://www.sportive.com.tr/puma-elements-crew-unisex-cok-renkli-gunluk-stil-corap-94711009/",
-   "once": 849.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Egyptian Cotton Çarşaf",
-   "u": "https://www.marksandspencer.com.tr/ev-kahverengi-saf-egyptian-cotton-carsaf-5642406742/",
-   "once": 2899.95,
-   "simdi": 1899.95
-  },
-  {
-   "s": "saatsaat",
-   "n": "Ferragamo SFKK01523 Kadın Kol Saati",
-   "u": "https://www.saatvesaat.com.tr/ferragamo-kadin-kol-saati-p-sfkk01523",
-   "once": 61000,
-   "simdi": 42054
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Logo Stacking Sneaker 3'lü Unisex Çok Renkli Günlü",
-   "u": "https://www.sportive.com.tr/puma-logo-stacking-sneaker-3-lu-unisex-cok-renkli-gunluk-stil-corap-94782003/",
-   "once": 1300,
-   "simdi": 899.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Logo Stacking Sneaker 3'lü Unisex Beyaz Günlük Sti",
-   "u": "https://www.sportive.com.tr/puma-logo-stacking-sneaker-3-lu-unisex-beyaz-gunluk-stil-corap-94782004/",
-   "once": 1300,
-   "simdi": 899.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Elements Unisex Gri Günlük Stil Çorap 94710809",
-   "u": "https://www.sportive.com.tr/puma-elements-unisex-gri-gunluk-stil-corap-94710809/",
-   "once": 769.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "flo",
-   "n": "Stitch Stitch Kız Çocuk Çok renkli Postacı Çantası STITCH CP",
-   "u": "https://www.flo.com.tr/urun/stitch-stitch-cprz-5pr-cok-renkli-kiz-cocuk-capraz-canta-102062564",
-   "once": 549.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "flo",
-   "n": "Lumberjack Lumberjack Unisex Bordo Okul Matarası COLOR BOTTL",
-   "u": "https://www.flo.com.tr/urun/lumberjack-color-bottle-5fx-bordo-unisex-matara-102027378",
-   "once": 999.99,
-   "simdi": 729.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Footie 3'lü Unisex Siyah Günlük Stil Çorap 9069300",
-   "u": "https://www.sportive.com.tr/puma-footie-3-lu-unisex-siyah-gunluk-stil-corap-90693001/",
-   "once": 749.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Footie 3'lü Unisex Beyaz Günlük Stil Çorap 9069300",
-   "u": "https://www.sportive.com.tr/puma-footie-3-lu-unisex-beyaz-gunluk-stil-corap-90693002/",
-   "once": 749.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Footie 3'lü Unisex Kahverengi Günlük Stil Çorap 90",
-   "u": "https://www.sportive.com.tr/puma-footie-3-lu-unisex-kahverengi-gunluk-stil-corap-90693030/",
-   "once": 749.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "flo",
-   "n": "Torex Torex Kadın Kahverengi Kar Botu NEVE W 6PR",
-   "u": "https://www.flo.com.tr/urun/torex-neve-w-kahverengi-kadin-kar-botu-102717127",
-   "once": 1399.99,
-   "simdi": 1049.99
-  },
-  {
-   "s": "flo",
-   "n": "Lumberjack Lumberjack Erkek Gri Eşofman Altı ML RENATO 22ITL",
-   "u": "https://www.flo.com.tr/urun/lumberjack-esofman-alti-erkek-antrasit-ml-renato-22itl1022-102707851",
-   "once": 1799.99,
-   "simdi": 1349.99
-  },
-  {
-   "s": "flo",
-   "n": "Kinetix Kinetix Kız Çocuk Bej Hi Sneaker TUSEN HI F 6PR",
-   "u": "https://www.flo.com.tr/urun/kinetix-tusen-hi-f-bej-kiz-cocuk-high-sneaker-102694487",
-   "once": 1799.99,
-   "simdi": 1349.99
-  },
-  {
-   "s": "flo",
-   "n": "İnci İnci Kadın Siyah Omuz Çantası SOPHIA 5PR",
-   "u": "https://www.flo.com.tr/urun/inci-sophia-5pr-siyah-kadin-omuz-cantasi-102043513",
-   "once": 1999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "flo",
-   "n": "Lumberjack Lumberjack Erkek Yeşil Eşofman Üstü ML PAULT 18HS",
-   "u": "https://www.flo.com.tr/urun/lumberjack-ml-pault-18hs70-5fx-mint-erkek-esofman-ustu-101983425",
-   "once": 2699.99,
-   "simdi": 2024.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Turino II Unisex Beyaz Sneaker Ayakkabı 39745202",
-   "u": "https://www.sportive.com.tr/puma-turino-ii-unisex-beyaz-sneaker-ayakkabi-39745202-3/",
-   "once": 4699,
-   "simdi": 3524.25
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Essentials High Crown Unisex Siyah Günlük Stil Ber",
-   "u": "https://www.sportive.com.tr/puma-essentials-high-crown-unisex-siyah-gunluk-stil-bere-02641001/",
-   "once": 1399,
-   "simdi": 1049.25
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Tuff Terra Mid Primaloft Kadın Siyah Günlük Stil B",
-   "u": "https://www.sportive.com.tr/puma-tuff-terra-mid-primaloft-kadin-siyah-gunluk-stil-bot-40823001-2/",
-   "once": 5399,
-   "simdi": 4049.25
-  },
-  {
-   "s": "flo",
-   "n": "Puma Puma Kadın Siyah Eşofman Altı ESS ELEVATED Comfort Velo",
-   "u": "https://www.flo.com.tr/urun/puma-esofman-alti-kadin-siyah-ess-elevated-comfort-velo-102708289",
-   "once": 3999,
-   "simdi": 2999.25
-  },
-  {
-   "s": "flo",
-   "n": "Jack & Jones Jack & Jones Erkek Gri Sweatshirt JJMAKOTO SWEA",
-   "u": "https://www.flo.com.tr/urun/jack-jones-jjmakoto-sweat-zip-hood-gri-melanj-erkek-fermuarli-sweatshirt-102265481",
-   "once": 1999.5,
-   "simdi": 1499.63
-  },
-  {
-   "s": "sportive",
-   "n": "The North Face The North Face M Base Camp Slide III Erkek Si",
-   "u": "https://www.sportive.com.tr/the-north-face-m-base-camp-slide-iii-erkek-siyah-outdoor-terlik-nf0a4t2rky41-1/",
-   "once": 1928.41,
-   "simdi": 1449.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Classic 2'li Erkek Siyah Günlük Stil Çorap 9383910",
-   "u": "https://www.sportive.com.tr/puma-classic-2-li-erkek-siyah-gunluk-stil-corap-93839101/",
-   "once": 719.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Classic 2'li Erkek Gri Günlük Stil Çorap 93839102",
-   "u": "https://www.sportive.com.tr/puma-classic-2-li-erkek-gri-gunluk-stil-corap-93839102/",
-   "once": 719.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Bwt Cushioned Q 2'li Unisex Siyah Günlük Stil Çora",
-   "u": "https://www.sportive.com.tr/puma-bwt-cushioned-q-2-li-unisex-siyah-gunluk-stil-corap-93858301/",
-   "once": 719.9,
-   "simdi": 549.9
-  },
-  {
-   "s": "hatemoglu",
-   "n": "Saykı Woman Saykı Woman Siyah Dinamik Fit Ceket Yaka Oversiz",
-   "u": "https://www.hatemoglu.com/siyah-dinamil-fit-ceket-yaka-oversize-kase-manto-p-38115100611b-002",
-   "once": 11682,
-   "simdi": 8998.2
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }

@@ -34,6 +34,7 @@ const IM = () => { const o = { transform: () => o, draw: () => o, output: async 
 const AI = { async run(m, o) {
   if (o.multipart) { const p = (await new Response(o.multipart.body, { headers: { "content-type": o.multipart.contentType } }).formData()).get("prompt"); n = p === son || /Leave out every brand logo/.test(p) ? n + 1 : 1; son = p;
     if (/HATAUC/i.test(p) || (/HATABIR/i.test(p) && n === 1)) throw new Error("3030: flagged"); return { image: btoa(String.fromCharCode(...G)) }; }
+  if (/clearly a child/.test(JSON.stringify(o.messages))) return { response: '{"child":"no"}' };
   if (/YEDEKDENE/.test(JSON.stringify(o.messages)) && /mistral/.test(m)) throw new Error("5028: model was deprecated");
   if (JSON.stringify(o.messages).includes("base64,/9j/") && /gemma/.test(m)) return { choices: [{ message: { content: 'Tamam: {"parcalar":[{"a":"kırmızı tişört","k":"tisort","r":"kirmizi","x":50,"y":40}],"cinsiyet":"belirsiz","stil":"günlük"}' } }], usage: { prompt_tokens: 1000000, completion_tokens: 100000 } };
   if (/Son mesaj: /.test(JSON.stringify(o.messages))) return { choices: [{ message: { content: /UYDURMA/.test(JSON.stringify(o.messages)) ? "anlamadım" : '{"is":"degistir","kisi":"uzayli","yer":"","renk":"Kahverengi","ucuz":"evet","butce":-5,"beden":["42 numara"],"parcalar":[{"parca":"<b>çanta</b>","islem":"yoket","renk":"mor ötesi","ton":"açık","istenmeyen":["büyük"]}],"yabanci":1}' } }], usage: { prompt_tokens: 1000000, completion_tokens: 100000 } };
@@ -71,7 +72,7 @@ try {
   // === Yetki: bütün yönetim uçları ===
   const uc = (d, on) => [...new Set([...oku("api", d).matchAll(new RegExp('yol === "(' + on + '[a-z]+)" && req\\.method === "(GET|POST)"', "g"))].map(m => m[2] + " " + m[1]))];
   const uclar = uc("hak.js", "/hak/yonetim/"), sayfa = [...new Set([...oku("yonetim.html").matchAll(/(?:cagir\(|yap\(t, )"\/([a-z]+)"/g)].map(m => m[1]))].sort();
-  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 23 && sayfa.length === 20 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
+  bak("uçlar kaynaktan okundu: " + uclar.join(", "), uclar.length === 24 && sayfa.length === 21 && sayfa.every(s => uclar.some(u => u.endsWith("/" + s))), [uclar, sayfa]);
   bak("kombin videosu: parolasız 403, video yoksa 404", (await api("GET", "/hak/yonetim/kombinvideo/kadin.mp4")).st === 403 && (await yon("kombinvideo/kadin.mp4")).st === 404);
   const A = await uye("ayse", "ayse@ornek.com"), B = await uye("bora", "bora@ornek.com"), T = await uye("inceleme", "test@dipbu.app");
   bak("giriş: üç üye", A.o && B.o && T.o);
@@ -222,6 +223,15 @@ try {
     const p1 = await yon("uyeplus", { no: c, gun: 30 }), e1 = await durum(C), x1 = (await yon("uye", { no: c })).j, p2 = await yon("uyeplus", { no: c, gun: 30 }), p3 = await yon("uyeplus", { no: c, gun: 0 }), e2 = await durum(C);
     bak("hediye Plus: açılır, üstüne eklenmez, bitirilir", p1.st === 200 && e1.plus === true && Math.abs(e1.plusBitis - Date.now() - 30 * GUN) < 6e4 && x1.plusHediye && p2.st === 400 && p3.st === 200 && e2.plus === false, [p1.j, p2.j, p3.j]);
     const od = await yon("uyeplus", { no: no("ayse@ornek.com"), gun: 0 }), od2 = await yon("uyeplus", { no: no("ayse@ornek.com"), gun: 5 }); bak("hediye Plus: ödenmiş aboneliğe dokunmaz", od.st === 400 && od2.st === 400 && (await durum(A)).plus === true);
+    // Uygunsuz istek (api/uygunsuz.js): modele gitmez, sayılır; 10'da o gün, yönetimden kapatılınca açılana kadar yapay zekâ kapalı
+    { const E = await uye("engin", "engin@ornek.com"), F = await uye("fulya", "fulya@ornek.com"), anla = (metin, k) => api("POST", "/asistan/anla", { metin, ay: 11 }, k); V = await genel(); const n = no("engin@ornek.com");
+      const a1 = await anla("çıplak kadın resmi yap", E), a2 = await api("POST", "/asistan", { metin: "porno" }, E), a3 = await api("POST", "/asistan/kur", { metin: "porno", cinsiyet: "kadin", urunler: [["ust", "bluz", "siyah", 100], ["alt", "jean", "mavi", 100]].map(([r, ad, rk, f]) => ({ r, ad, rk, f })) }, E);
+      bak("uygunsuz istek: sabit cevap, bütün alanlarıyla; öbür iki yolda da reddedilir ve sayılır", a1.st === 200 && a1.j.is === "diger" && /yardımcı olamam/.test(a1.j.cevap) && Array.isArray(a1.j.parcalar) && a2.st === 400 && /yardımcı olamam/.test(a2.j.hata) && a3.st === 400 && (await yon("uye", { no: n })).j.engel === 3, [a1.j, a2.j, a3.j]);
+      for (let i = 0; i < 7; i++) await anla("porno", E); const b1 = await anla("siyah elbise", E), b2 = await api("POST", "/kombin", { resim: "data:image/jpeg;base64,AAAA" }, E), b3 = await anla("siyah elbise", F);
+      bak("uygunsuz istek: 10 olunca o gün yapay zekâ kapanır, başkası etkilenmez", /bugün senin için kapandı/.test(b1.j.cevap) && b2.st === 429 && /bugün senin için/.test(b2.j.hata) && !b2.j.limit && !/kapandı/.test(b3.ham), [b1.j, b2.j, b3.j]);
+      const y0 = await yon("uyeyz", { no: n, kapali: false }), c0 = await anla("siyah elbise", E), y1 = await yon("uyeyz", { no: n, kapali: true }), c1 = await anla("siyah elbise", E), x = (await yon("uye", { no: n })).j, y2 = await yon("uyeyz", { no: n, kapali: false }), c2 = await anla("siyah elbise", E);
+      bak("üyenin yapay zekâ özellikleri yönetimden kapatılır ve açılır, destek kaydına yazılır", [y0, y1, y2].every(q => q.st === 200) && !/kapa/.test(c0.ham) && /bu hesapta kapatıldı/.test(c1.j.cevap) && x.yzKapali && x.islemler[0].ayrinti === "Yapay zekâ özellikleri kapatıldı" && !/kapa/.test(c2.ham) && (await yon("uyeyz", { no: "f".repeat(20), kapali: true })).st === 400, [c0.j, c1.j, c2.j, x.islemler]);
+      for (const k of [E, F]) await api("POST", "/uye/sil", {}, k); V = await genel(); }
     const ay = await yon("uye", { no: no("bora@ornek.com") }); bak("üye ayrıntısı: satın almalar durumuyla, tüketim; kimlik ve işlem numarası yok; bilinmeyen üye 404", ay.st === 200 && ay.j.satin.length === 4 && ay.j.satin.some(s => s.test) && ay.j.satin.some(s => s.iade) && ay.j.gun30 >= 1 && ay.j.tuketim.length === 2 && !/u:google|710001/.test(ay.ham) && (await yon("uye", { no: "f".repeat(20) })).st === 404, ay.j);
     // Kuponlar: durdurulan yeni kayıt almaz; pay yalnızca gerçek gelirden
     await yon("kod", { ad: "Ayşe", jeton: 35, oran: 20 }); await yon("koddurum", { kod: "ayse", kapali: true }); const k0 = await api("POST", "/hak/davet", { kod: "AYSE" }, C); await yon("koddurum", { kod: "AYSE", kapali: false }); const k1 = await api("POST", "/hak/davet", { kod: "AYSE" }, C);

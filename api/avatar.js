@@ -21,7 +21,8 @@
    Kendinde gör isteği /manken'e gider ({ ..., avatar: kisi }); manken.js bu dosyadaki kendindeUcu'ya devreder. */
 import { DurableObject } from "cloudflare:workers";
 import { kimlikBul, dakikaAnahtari, defter, hakAl, hakTamam, hakGeri, hakTuket, ucretliHak, frenSiniri, avatarFreni } from "./hak.js";
-import { mankenIstek, panolar, aksIzin, tekTur, aiIsaret } from "./manken.js";
+import { mankenIstek, panolar, aksIzin, tekTur, aiIsaret, MODEL_KONTROL } from "./manken.js";
+import { yapay, yanit } from "./yapay.js"; import { metinUsd } from "./maliyet.js";
 import { giyilirRol, katalogUrun } from "./giyilir.js";
 import { izsiz } from "./avatar-iz.js";
 import { galeriYaz, galeriSatirSil } from "./galeri.js";
@@ -75,6 +76,21 @@ export function avatarIstem(cins, boy, kilo, genis) {
     o + " has " + yapiTarifi(cins, boy, kilo).yapi + ". Natural adult proportions: the head is small compared to the body, the whole figure is seven and a half heads tall, with a clearly visible neck and long legs. " +
     o + " wears a plain fitted heather grey crew-neck " + (k ? "long-sleeve top" : "t-shirt") + ", plain grey straight trousers and plain white low sneakers. " +
     "The whole body is in the frame from the top of the head to the shoes. Plain light grey seamless background, soft daylight, 85mm lens, natural skin texture.";
+}
+/* Yaş (Bahadir, 31 Aralık 2026): açıkça çocuk görünen kişinin avatarı oluşturulmaz. Önden çekilen kare, üretimden önce görme modeline tek soruyla gider;
+   sınırda kalan ve genç görünen yetişkin geçer. Sonuç ne saklanır ne kayda yazılır. Cevap alınamazsa (iki deneme) avatar oluşturulmaz, hak düşmez, yeniden denenir.
+   Döner: { cocuk: true | false | null (okunamadı), usd } · yaklaşık 0,0001 $ */
+export const YAS_ISTEM = "Selfie of one person. Is this person clearly a child, obviously too young to be an adult? Young-looking adults and people whose age is uncertain are not children: answer no for them. Answer only with JSON: {\"child\": \"yes\"} or {\"child\": \"no\"}";
+export const COCUK = "Avatar yalnızca yetişkinler için. Yetişkinsen aydınlık bir yerde, yüzün tam görünecek şekilde yeniden tara.";
+export const yasIstek = resim => ({ max_tokens: 40, temperature: 0, messages: [{ role: "user", content: [{ type: "text", text: YAS_ISTEM }, { type: "image_url", image_url: { url: resim } }] }] });
+export const yasCevap = y => { const m = /"child"\s*:\s*"?(yes|no|true|false)/i.exec(typeof y === "string" ? y : JSON.stringify(y || "")); return m ? /yes|true/i.test(m[1]) : null; };
+async function cocukMu(env, resim) {
+  let usd = 0; const ilk = env.MODEL_KONTROL || MODEL_KONTROL;
+  for (let d = 0; d < 2; d++) try {
+    const { r, model } = await Promise.race([yapay(env, "foto", ilk, yasIstek(resim), defter(env)), new Promise((_, h) => setTimeout(() => h(new Error("gecikti")), 15e3))]);
+    usd += metinUsd(model, r) || 0; const c = yasCevap(yanit(r)); if (c !== null) return { cocuk: c, usd };
+  } catch (e) {}
+  return { cocuk: null, usd };
 }
 const YUZ_ORTA = 0.763;   // uygulamanın yüz karesinin (yüzün 1,9 katı) ortası: yüzün 1,45 katı
 const BAS_ORTA = 0.667;   // geniş karenin (yüzün 3,6 katı) ortası: baş ve saç, omuzsuz (yüzün 2,4 katı)
@@ -175,6 +191,7 @@ async function uyeBak(req, env, govde) {
   const K = await kimlikBul(req, env, govde);
   if (!K.uye) return { hata: "Avatar için giriş yapmalısın.", giris: true, durum: 401 };
   const D = defter(env); if (!D) return { hata: "Şu an kullanılamıyor. Biraz sonra yeniden dene.", durum: 503 };
+  const dur = await D.durdu(K.kim); if (dur) return { hata: dur, durum: 403 };
   const d = await D.durum(K.kim, "");
   return { K, D, plus: !!(d.plus || d.sinirsiz), sinirsiz: !!d.sinirsiz };
 }
@@ -219,6 +236,8 @@ export async function avatarUcu(req, env, url, cevap, izinli) {
   if (!P.plus && await A.vardi()) return cevap({ hata: AVATAR_DOLU, plusGerek: true }, 403, izinli);
   if (P.plus && !P.sinirsiz && !(await A.ayBak(ay, AVATAR_AY))) return cevap({ hata: "Bu ay en çok " + AVATAR_AY + " kez avatar oluşturabilirsin." }, 429, izinli);
   if (env.RL) { const { success } = await env.RL.limit({ key: "av|" + P.K.kim }); if (!success) return cevap({ hata: "Çok sık deneme yapıldı. Bir dakika sonra yeniden dene." }, 429, izinli); }
+  const yas = await cocukMu(env, kareler[0]); if (yas.usd) await hakTuket(env, P.K.kim, { tur: "avatar", adet: 0, usd: yas.usd });
+  if (yas.cocuk !== false) return cevap({ hata: yas.cocuk ? COCUK : "Avatar oluşturulamadı. Biraz sonra yeniden dene." }, yas.cocuk ? 400 : 503, izinli);
   if (/^[0-9a-z-]{4,20}$/.test(String(g.riza || ""))) await A.rizaYaz(kisi, String(g.riza));   // eski uygulama göndermez
   const H = await P.D.avatarAl(P.K.kim, avatarFreni(env));   // üretimden önce ayrılır: aynı anda gelen istekler sınırı aşamaz
   if (!H.izin) return H.neden === "dolu" ? cevap({ hata: AVATAR_DOLU, plusGerek: true }, 403, izinli)
