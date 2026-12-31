@@ -499,7 +499,6 @@
   "https://www.jeanslab.com/beyaz-logolu-kadin-kazak-p-388872": {"im":["W6BR52.Z1453.G012-1-261008114801761.jpg","W6BR52.Z1453.G012-2-261008114801855.jpg"]},
   "https://www.jeanslab.com/lacivert-kadin-denim-bustiyer-p-388936": {"im":["W6YH15.D1351.TCDL-1-260811150930501.jpg","W6YH15.D1351.TCDL-2-260811150930588.jpg"]},
   "https://www.jeanslab.com/lacivert-desenli-kadin-gomlek-p-388937": {"im":["W6YH23.W2946.PMPW-1-260911154935269.jpg","W6YH23.W2946.PMPW-2-260911154935432.jpg"]},
-  "https://www.jeanslab.com/siyah-strazli-logolu-kadin-t-shirt-p-388973": {"im":["W6YI18.K4331.JBLK-1-260811150934262.jpg","W6YI18.K4331.JBLK-2-260811150934361.jpg"]},
   "https://www.jeanslab.com/beyaz-kadin-askili-triko-bluz-p-389083": {"im":["W6YR15.Z0956.G012-1-260811150942276.jpg","W6YR15.Z0956.G012-2-260811150942382.jpg"]},
   "https://www.jeanslab.com/siyah-logolu-erkek-t-shirt-p-389113": {"im":["Z6BI05.K6536.JBLK-1-260918144004848.jpg","Z6BI05.K6536.JBLK-2-260918144004996.jpg"]},
   "https://www.jeanslab.com/gri-logolu-erkek-esofman-p-389165": {"im":["Z6YB14.K4966.G7HT-1-260722131443079.jpg","Z6YB14.K4966.G7HT-2-260722131443162.jpg"]},
@@ -891,5 +890,6 @@
   "https://www.jeanslab.com/gomlek-p-362621": {"im":["LV04RD765G.57L-1-250924092507227.jpg","LV04RD765G.57L-2-250924092507318.jpg"]},
   "https://www.jeanslab.com/lacivert-erkek-bomber-ceket-p-363838": {"im":["D26813.D750.C742-1-251017074953108.jpg","D26813.D750.C742-2-251017074953205.jpg"]},
   "https://www.jeanslab.com/etek-p-366453": {"im":["LV047D306G.NSU-1-251002073454734.jpg","LV047D306G.NSU-2-251002073454867.jpg"]},
-  "https://www.jeanslab.com/gomlek-p-366520": {"im":["LV04LD125G.GRO-1-250924092505826.jpg","LV04LD125G.GRO-2-250924092505920.jpg"]}
+  "https://www.jeanslab.com/gomlek-p-366520": {"im":["LV04LD125G.GRO-1-250924092505826.jpg","LV04LD125G.GRO-2-250924092505920.jpg"]},
+  "https://www.jeanslab.com/sweatshirt-p-366552": {"im":["LV04RD313G.XWI-1-251121152711301.jpg","LV04RD313G.XWI-2-251121152711360.jpg"]}
 } };
