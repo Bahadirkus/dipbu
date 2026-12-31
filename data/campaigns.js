@@ -220,7 +220,7 @@ const K = ["kadin"], E = ["erkek"], C = ["cocuk"], KE = ["kadin","erkek"], ALL =
 
 /* KAMPANYA-BAŞ (tools/kampanya/yaz.js yazar, elle değiştirilmez) */
 window.CAMPAIGNS = [
-  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.000 TL ve üzeri alışverişe tutara göre 100 TL ile 1.000 TL arası indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2027-01-03","checked":"2027-01-01","gor":"2026-12-31T21:30:29.678Z"}
+  {"brand":"saatsaat","title":"Seçili online özel ürünlerde 1.000 TL ve üzeri alışverişe tutara göre 100 TL ile 1.000 TL arası indirim","badge":"1.000 TL'ye varan","pct":0,"type":"indirim","gen":["kadin","erkek"],"prod":["Seçili ürünler"],"channel":"online","src":"https://www.saatvesaat.com.tr/kampanyalar-bilgilendirme","end":"2027-01-03","checked":"2027-01-01","gor":"2026-12-31T22:22:22.645Z"}
 ];
 /* KAMPANYA-SON */
 

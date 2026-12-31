@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T21:28:39.557Z",
+ "at": "2026-12-31T22:20:12.820Z",
  "stores": [
   {
    "store": "colins",
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 5641,
     "feedBeden": 5641,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1226,
     "feedBeden": 0,
@@ -284,7 +284,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 2750,
     "feedBeden": 2750,
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8876,
     "feedBeden": 8874,
@@ -614,7 +614,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 8,
+   "secs": 11,
    "beden": {
     "bedenli": 20282,
     "feedBeden": 20275,
@@ -717,7 +717,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 5479,
     "feedBeden": 0,
@@ -765,7 +765,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 3528,
     "feedBeden": 3519,
@@ -973,7 +973,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 7881,
     "feedBeden": 7876,
@@ -1066,15 +1066,15 @@
    "items": 42461,
    "products": 6958,
    "rows": 900,
-   "kat": 9116,
+   "kat": 9108,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9109,
+    "yeni": 9101,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8344,
     "feedBeden": 8338,
@@ -1180,7 +1180,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1303,7 +1303,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 5,
    "beden": {
     "bedenli": 5800,
     "feedBeden": 5798,
@@ -1399,7 +1399,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 5,
    "beden": {
     "bedenli": 5883,
     "feedBeden": 5883,
@@ -1557,7 +1557,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 3149,
     "feedBeden": 3149,
@@ -1658,7 +1658,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 2358,
     "feedBeden": 2346,
@@ -1783,7 +1783,7 @@
    "colins": {
     "s": [
      5466,
-     5466,
+     5450,
      5450,
      5450,
      5450,
@@ -1800,7 +1800,6 @@
    },
    "sportive": {
     "s": [
-     6470,
      6469,
      6779,
      6779,
@@ -1813,13 +1812,13 @@
      6778,
      6778,
      6778,
+     6763,
      6763
     ]
    },
    "columbia": {
     "s": [
      1386,
-     1386,
      1383,
      1383,
      1383,
@@ -1831,13 +1830,14 @@
      1380,
      1380,
      1380,
+     1374,
      1374
     ]
    },
    "puma": {
     "s": [
      3069,
-     3069,
+     3064,
      3064,
      3064,
      3064,
@@ -1855,7 +1855,6 @@
    "sporthink": {
     "s": [
      10162,
-     10162,
      10166,
      10166,
      10166,
@@ -1867,12 +1866,12 @@
      10166,
      10166,
      10166,
+     10118,
      10118
     ]
    },
    "hatemoglu": {
     "s": [
-     2062,
      2061,
      2063,
      2063,
@@ -1885,12 +1884,12 @@
      2062,
      2062,
      2062,
+     2071,
      2071
     ]
    },
    "hotic": {
     "s": [
-     2548,
      2548,
      2548,
      2548,
@@ -1903,13 +1902,13 @@
      2547,
      2547,
      2547,
+     2550,
      2550
     ]
    },
    "koton": {
     "s": [
      22929,
-     22929,
      23041,
      23041,
      23041,
@@ -1921,13 +1920,13 @@
      23041,
      23041,
      23041,
+     23162,
      23162
     ]
    },
    "ayakkabidunyasi": {
     "s": [
      7299,
-     7299,
      7319,
      7319,
      7319,
@@ -1939,6 +1938,7 @@
      7319,
      7319,
      7319,
+     7283,
      7283
     ]
    },
@@ -1956,13 +1956,12 @@
      3808,
      3808,
      3808,
-     3808,
+     3794,
      3794
     ]
    },
    "jeanslab": {
     "s": [
-     4179,
      4179,
      4176,
      4176,
@@ -1975,13 +1974,13 @@
      4144,
      4143,
      4143,
+     4139,
      4139
     ]
    },
    "gap": {
     "s": [
      8532,
-     8532,
      8506,
      8506,
      8506,
@@ -1993,12 +1992,12 @@
      8506,
      8506,
      8506,
+     8473,
      8473
     ]
    },
    "ms": {
     "s": [
-     9045,
      9045,
      9021,
      9018,
@@ -2011,12 +2010,12 @@
      9017,
      9017,
      9017,
-     9116
+     9116,
+     9108
     ]
    },
    "saatsaat": {
     "s": [
-     12629,
      12624,
      12628,
      12628,
@@ -2029,13 +2028,13 @@
      12623,
      12623,
      12623,
+     12622,
      12622
     ]
    },
    "konyalisaat": {
     "s": [
      8601,
-     8601,
      8596,
      8596,
      8596,
@@ -2047,6 +2046,7 @@
      8596,
      8596,
      8596,
+     8610,
      8610
     ]
    },
@@ -2064,14 +2064,13 @@
      65,
      65,
      65,
-     65,
+     64,
      64
     ]
    },
    "slazenger": {
     "s": [
      6174,
-     6174,
      6221,
      6221,
      6221,
@@ -2083,13 +2082,13 @@
      6194,
      6194,
      6194,
+     6187,
      6187
     ]
    },
    "flo": {
     "s": [
      6446,
-     6446,
      6456,
      6456,
      6456,
@@ -2101,12 +2100,12 @@
      6456,
      6456,
      6456,
+     6420,
      6420
     ]
    },
    "tac": {
     "s": [
-     1023,
      1017,
      1021,
      1021,
@@ -2119,12 +2118,12 @@
      1011,
      1011,
      1011,
+     1010,
      1010
     ]
    },
    "linens": {
     "s": [
-     1181,
      1170,
      1186,
      1186,
@@ -2137,13 +2136,13 @@
      1166,
      1166,
      1166,
+     1167,
      1167
     ]
    },
    "madamecoco": {
     "s": [
      3525,
-     3525,
      3424,
      3424,
      3424,
@@ -2155,6 +2154,7 @@
      3424,
      3424,
      3424,
+     3454,
      3454
     ]
    },
@@ -2172,7 +2172,7 @@
      496,
      496,
      496,
-     496,
+     524,
      524
     ]
    },
@@ -2254,136 +2254,9 @@
    ]
   }
  },
- "bedenAt": "2026-12-31T20:35:49.920Z",
+ "bedenAt": "2026-12-31T22:18:13.929Z",
  "bedenGizle": "true",
- "dusen": 18,
- "dusenler": [
-  {
-   "s": "sporthink",
-   "n": "Levi's Levi's 512 Slim Taper Fit Erkek Mavi Jean A2087-0070",
-   "u": "https://www.sporthink.com.tr/levis-erkek-mavi-jean-a2087-0070",
-   "once": 4499.9,
-   "simdi": 999.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Aurole %100 Pamuk Yüz Havlusu - Bej - 50x70 cm",
-   "u": "https://www.madamecoco.com/aurole-100-pamuk-yuz-havlusu-bej-50x70-cm-hvlu0000000448-149/",
-   "once": 449.99,
-   "simdi": 172.49
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Pamuklu Beli Lastikli Cepli Düğmeli Tüvit Şort",
-   "u": "https://www.koton.com/pamuklu-beli-lastikli-cepli-dugme-detayli-tuvit-sort-gul-4181840/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Regular Fit Biyeli Cepli Beli Bağcıklı Eşo",
-   "u": "https://www.koton.com/regular-fit-biyeli-cepli-beli-bagcikli-esofman-alti-siyah-4223148-1/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Straight Jakarlı Çiçek Desenli Bol Paça Pa",
-   "u": "https://www.koton.com/product/1630948/",
-   "once": 1599.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Slim Fit Peplum Kolsuz Bisiklet Yaka Payet",
-   "u": "https://www.koton.com/slim-fit-peplum-kolsuz-bisiklet-yaka-payetli-bluz-siyah-4246895-1/",
-   "once": 2299.99,
-   "simdi": 1149.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Cepli Rahat Kalıp Düğmeli Uzun Kollu Yakas",
-   "u": "https://www.koton.com/cepli-rahat-kalip-dugmeli-uzun-kollu-yakasi-sal-desenli-denim-ceket-dark-indigo-4234589-1/",
-   "once": 2599.99,
-   "simdi": 1299.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Santos Halı",
-   "u": "https://www.madamecoco.com/santos-hali-hali0000000076-123/",
-   "once": 1612.49,
-   "simdi": 824.99
-  },
-  {
-   "s": "madamecoco",
-   "n": "Madame Coco Dublin 4'lü Şarap Kadehi Seti - 240 ml - Şeffaf",
-   "u": "https://www.madamecoco.com/dublin-4-lu-sarap-kadehi-seti-240-ml-seffaf-kade0000000061-289/",
-   "once": 599.99,
-   "simdi": 329.99
-  },
-  {
-   "s": "flo",
-   "n": "Reebok Reebok Erkek Siyah Eşofman Altı ID RLX CLSS SL PANT",
-   "u": "https://www.flo.com.tr/urun/reebok-esofman-alti-erkek-siyah-id-rlx-clss-sl-pant-102697483",
-   "once": 1699.99,
-   "simdi": 1274.99
-  },
-  {
-   "s": "flo",
-   "n": "Kinetix Kinetix Kadın Siyah Kar Botu SARO 6PR",
-   "u": "https://www.flo.com.tr/urun/kinetix-saro-siyah-kadin-kar-botu-102706798",
-   "once": 2399.99,
-   "simdi": 1799.99
-  },
-  {
-   "s": "kutahyaporselen",
-   "n": "Kütahya Porselen Albor 14 Parça 6 Kişilik Kahvaltı Takımı",
-   "u": "https://kutahyaporselen.com/kutahya-porselen-albor-14-parca-6-kisilik-kahvalti-takimi",
-   "once": 3819,
-   "simdi": 2899
-  },
-  {
-   "s": "sporthink",
-   "n": "Under Armour Under Armour Charged Pursuit 4 Erkek Siyah Koşu",
-   "u": "https://www.sporthink.com.tr/under-armour-charged-rogue-5-erkek-siyah-kosu-ayakkabisi-3028254-001",
-   "once": 2499.99,
-   "simdi": 1899.99
-  },
-  {
-   "s": "kutahyaporselen",
-   "n": "Kütahya Porselen Bone Rive 12 Parça 6 Kişilik Kahve Takımı",
-   "u": "https://kutahyaporselen.com/kutahya-porselen-bone-rive-12-parca-6-kisilik-kahve-takimi",
-   "once": 5259,
-   "simdi": 3999
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Air Winflo 12 Erkek Siyah Koşu Ayakkabısı HV9272-0",
-   "u": "https://www.sportive.com.tr/nike-air-winflo-12-erkek-siyah-kosu-ayakkabisi-hv9272-005-2/",
-   "once": 5609.9,
-   "simdi": 5048.91
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Pamuk Karışımlı Slim Fit Pantolon",
-   "u": "https://www.marksandspencer.com.tr/product/708874/",
-   "once": 2099.99,
-   "simdi": 1999.99
-  },
-  {
-   "s": "kutahyaporselen",
-   "n": "Kütahya Porselen Kardan Adam 4 Parça 2 Kişilik Kahve Takımı",
-   "u": "https://kutahyaporselen.com/kutahya-porselen-kardan-adam-kahve-takimi",
-   "once": 649,
-   "simdi": 629
-  },
-  {
-   "s": "kutahyaporselen",
-   "n": "Kütahya Porselen Puantiyeli 4 Parça 2 Kişilik Kahve Takımı",
-   "u": "https://kutahyaporselen.com/kutahya-porselen-puantiyeli-kahve-takimi",
-   "once": 649,
-   "simdi": 629
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
