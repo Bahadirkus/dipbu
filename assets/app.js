@@ -3466,7 +3466,7 @@
     }
     if (!sadece && !SEPET_REHBER(s) && kutuSorulsun()) { kutuSor(s); return; }
     GECIS = Date.now();
-    Promise.all([drvSrc(), izleSrc()]).then(([src, izle]) => cartAutoGo(s, rows, src, !!sadece || !SEPET_REHBER(s) && !addrOk(addr), izle), () => { GECIS = 0; toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."); });
+    Promise.all([drvSrc(), izleSrc(), sadece || SEPET_REHBER(s) || !addrOk(addr) ? "" : pkAl(addr)]).then(([src, izle, pkm]) => cartAutoGo(s, rows, src, !!sadece || !SEPET_REHBER(s) && !addrOk(addr), izle, pkm), () => { GECIS = 0; toast("Sepet hazırlanamadı. İnternet bağlantını denetleyip yeniden dene."); });
   }
   /* Mağazanın zorunlu kutuları için izin, ilk "Ödemeye geç"te bir kez sorulur: yalnız izni boş kalmış eski adreslerde (kutu isteğe bağlıydı,
      görülmüyor, her mağazada ödemeden önce duruluyordu) ya da izin metninin kapsamı değişince. Pencere yanıtsız kapanırsa mağazaya gidilmez, sonraki basışta yeniden sorulur. s boşsa sırayla öde */
@@ -3514,7 +3514,7 @@
     sira.i = i; cartAuto(sira.l[i], sira.sadece);
   }
   let MAG_ACIK = 0;   // mağaza ekranı açıkken Infinity, kapanınca kapandığı an (DIPBU_BOS)
-  function cartAutoGo(s, rows, src, sadece, izle) {
+  function cartAutoGo(s, rows, src, sadece, izle, pkm) {
     const base = new URL(rows[0].x.u).origin, aki = SEPET_AKINON.indexOf(s) >= 0;
     const dm = Math.round(rows.reduce((t, r) => t + r.f, 0) * 100) / 100;      // Dipbu'daki ürün tutarı
     // Mağazanın zorunlu kutuları: yalnız kullanıcı izin verdiyse (kutuSor) onun adına işaretlenir, vermediyse sürücü durup söyler
@@ -3523,7 +3523,7 @@
     // açık rızayı da kapsıyorsa (MKUTU 30 Aralık; Bahadır: "herkesin yerine işaretle") form atlanır, sayfadaki zorunlu rıza kutusunu sürücü işaretler (rizaVer)
     const rizaVar = onayVar && izinGecerli(ADR.os, MKUTU.s, "kutu") ? 1 : 0, rizaForm = !rizaVar && (SITE.rizaForm || ["gap", "ms", "sportive", "madamecoco"]).indexOf(s) >= 0 ? 1 : 0;
     const reh = SEPET_REHBER(s), cfg = { run: "r" + Date.now(), dm, ind: sepetInd(s, dm), kayit: sepetOlcum() ? 1 : 0, store: s, cart: SEPET_YOL[s] || "", kod: SEPET_KOD.indexOf(s) >= 0 ? 1 : 0, sadeceSepet: sadece ? 1 : 0, dvm: !sadece && (reh || addrOk(addr)) ? 1 : 0, liste: reh && BRANDS[s].liste ? 1 : 0, onay: onayVar, riza: rizaVar, items: rows.map(r => ({ u: r.x.u, sz: reh && r.x.tekB && !(r.x.sz || []).length ? "OS" : yerTutucu(r.c.sz) ? "" : r.c.sz || "", n: r.x.n, ...(reh && (r.x.sz || []).length === 1 ? { bir: 1 } : {}) })),
-      addr: !sadece && !reh && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", onay: onayVar, riza: rizaForm } : null };
+      addr: !sadece && !reh && addrOk(addr) ? { ad: addr.ad, soyad: addr.soyad, eposta: addr.eposta, tel: addr.tel, il: addr.il, ilce: addr.ilce, mahalle: addr.mahalle, adres: addr.adres, pk: addr.pk || "", pkm: pkm || "", onay: onayVar, riza: rizaForm } : null };
     const drv = src + ";window.DIPBU_DRV(" + JSON.stringify(cfg) + ");0";
     const prep = "(" + INJ_PREP.toString() + ")(" + JSON.stringify(cfg.run) + "," + (aki ? 0 : 1) + ");0", bos = "return JSON.stringify({ items: [{ ok: true }], count: 0, total: null, fallback: 1 });";
     const entry = (!sepetOlcum() || load("ir-ortak", 0) === 1) && rows[0].x.aff && /^https:/.test(rows[0].x.aff) ? rows[0].x.aff : "";      // mağazaya ortaklık bağlantısıyla girilir
@@ -9967,7 +9967,7 @@
   const ADRES = { t: null, id: "", sec: 0 };     // t: yazılmakta olan taslak, id: hangi adresin (sayfa yeniden çizilince yazılanlar kaybolmasın); sec: sepetten eklendi, ödemede o kullanılır
   // Uygulamada önce paket içindeki kopya (internet gerekmez), olmazsa dipbu.app denenir
   function adresYukle(ad, bitince) {
-    const hazir = () => ad === "iller" ? Array.isArray(window.ADRES_IL) : !!(window.ADRES_MAH && window.ADRES_MAH[ad]);
+    const hazir = () => ad === "iller" ? Array.isArray(window.ADRES_IL) : ad[0] === "p" ? !!(window.ADRES_PK && window.ADRES_PK[ad.slice(1)]) : !!(window.ADRES_MAH && window.ADRES_MAH[ad]);
     if (hazir()) { bitince(true); return; }
     const kok = NATIVE ? ["data/adres/", "https://dipbu.app/data/adres/"] : ["/data/adres/"];
     const dene = i => {
@@ -9979,6 +9979,13 @@
     };
     dene(0);
   }
+  /* Bazı mağazalar (Hotiç, 30 Aralık) posta kodunu zorunlu tutuyor. Adreste yoksa seçilen mahallenin kodu, formdaki mahallelerin de geldiği listeden alınır
+     (her mahallenin tek kodu var). Liste 1,5 sn'de gelmezse beklenmez, boş gider. Adrese yazılmaz: kullanıcının kendi yazdığı kod hep önce gelir */
+  const pkMahalle = (a, iller, kodlar) => { const il = (iller || []).find(x => x[1] === a.il), l = (il && kodlar && kodlar[il[0]] || {})[a.ilce] || {}, k = Object.keys(l).filter(x => l[x].indexOf(a.mahalle) >= 0); return k.length === 1 ? k[0] : ""; };
+  const pkAl = a => !a || a.pk || !a.mahalle ? Promise.resolve("") : new Promise(r => {
+    const bit = () => r(pkMahalle(a, window.ADRES_IL, window.ADRES_PK)); setTimeout(() => r(""), 1500);
+    adresYukle("iller", ok => { const il = ok && window.ADRES_IL.find(x => x[1] === a.il); if (il) adresYukle("p" + il[0], bit); else r(""); });
+  });
   const ADDR_AD = { ad: "Ad", soyad: "Soyad", tel: "Cep telefonu", eposta: "E-posta", il: "İl", ilce: "İlçe", mahalle: "Mahalle", adres: "Adres" };
   const telTemiz = t => String(t || "").replace(/\D/g, "").replace(/^(90|0)+(?=5)/, "");
   // Kurallar: mağazaların reddettiği yazımlar burada kabul edilmez. [hatalı alan, ileti] döner; hata yoksa ["", ""].
@@ -10084,6 +10091,17 @@
     E.ilce.addEventListener("change", () => mahKur(""));
     E.tel.addEventListener("input", () => { const d = telTemiz(E.tel.value).slice(0, 10); if (d !== E.tel.value) E.tel.value = d; });
     E.pk.addEventListener("input", () => { const d = E.pk.value.replace(/\D/g, "").slice(0, 5); if (d !== E.pk.value) E.pk.value = d; });
+    /* Posta kodu: mahalle seçilince kutuya yazılır, kullanıcı görür ve değiştirir. Kendi yazdığı kod (kutuda ya da açık adreste) hiçbir zaman değişmez;
+       yalnız bizim yazdığımız kod mahalleyle birlikte yenilenir. Sildiği kod, mahalle değişmeden geri gelmez */
+    let pkBiz = ""; const pkOku = m => pkMahalle(m, window.ADRES_IL, window.ADRES_PK), acikta = () => /(^|\D)\d{5}(\D|$)/.test(E.adres.value);
+    const pkOner = m => { if (!m.mahalle) return; pkAl({ il: m.il, ilce: m.ilce, mahalle: m.mahalle }).then(k => {
+      if (!document.body.contains(f) || E.mahalle.value && E.mahalle.value !== m.mahalle) return;
+      if (!pkBiz && a.pk && a.pk === pkOku(a)) pkBiz = a.pk;      // önceki açılışta bizim yazdığımız
+      if ((E.pk.value && E.pk.value !== pkBiz) || acikta()) return; if (!k && !E.pk.value) return;
+      E.pk.value = pkBiz = k; if (ADRES.t) ADRES.t.pk = k; }); };
+    E.mahalle.addEventListener("change", () => pkOner({ il: E.il.value, ilce: E.ilce.value, mahalle: E.mahalle.value }));
+    E.adres.addEventListener("input", () => { if (pkBiz && E.pk.value === pkBiz && acikta()) E.pk.value = pkBiz = ""; });
+    if (!a.pk && !ADRES.t) pkOner(a);
     // Kalan yer yalnızca sınıra yaklaşınca yazar
     const say = () => { const k = document.getElementById("adr-say"), n = E.adres.value.length, m = adrSinir(E.mahalle.value || a.mahalle); if (!k) return; E.adres.maxLength = m; k.hidden = n < m * .8; k.classList.toggle("dolu", n >= m);
       k.textContent = n + "/" + m + (n > m ? " · Biraz kısalt." : n === m ? " · Bina ve daire numarası sığdı mı?" : ""); };

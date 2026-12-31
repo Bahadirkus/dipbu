@@ -21,15 +21,16 @@ const satir = bas => al(bas, "\n"), blok = bas => al(bas, "\n  };\n");
 // Uygulamanın kodu: sabitler ve cartAutoGo olduğu gibi alınır, yalnız cihaz ve hesap tarafı taklittir
 const KOD = [al("  const SEPET_AKINON = ", "const SEPET_DENENMEDI = Object.keys(BRANDS)").replace("const SEPET_DENENMEDI = Object.keys(BRANDS)", ""), /const SEPET_REHBER/.test(APP) ? satir("  const SEPET_REHBER = ") : "", satir("  const SEPET_YALNIZ = "),
   al("  const MKUTU = ", "};\n"), satir("  const metinSurum = "), satir("  const izinGecerli = "), satir("  const kutuVar = "), blok("  const INJ_CHECKOUT = "), blok("  const SEPET_FARK = "), blok("  const INJ_CART = "), blok("  const INJ_PREP = "), blok("  const INJ_TAKIP = "),
-  al("  function cartAutoGo(", "\n  }\n")].join("\n");
-const ADR0 = { id: "a1", ad: "Deneme", soyad: "Kişi", eposta: "test@ornek.com", tel: "5321234567", il: "İstanbul", ilce: "Kadıköy", mahalle: "Moda", adres: "Deneme Caddesi No 12 Daire 3", pk: "" };
-function uygulama(s, izin) {
+  al("  function cartAutoGo(", "\n  }\n"), /const pkMahalle = /.test(APP) ? satir("  const pkMahalle = ") : "const pkMahalle = () => '';"].join("\n");
+const ADR0 = { id: "a1", ad: "Deneme", soyad: "Kişi", eposta: "test@ornek.com", tel: "5321234567", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa Mah", adres: "Deneme Caddesi No 12 Daire 3", pk: "" };
+const AW = {}; ["iller", "p34"].forEach(f => { try { new Function("window", oku("data/adres/" + f + ".js"))(AW); } catch (e) {} });
+function uygulama(s, izin, adr, pksiz) {
   let o = null;
-  new Function("SITE", "BRANDS", "ver", "izin", "addr", `const METIN = {}, load = () => 0, sepetOlcum = () => false, sepetInd = () => 0, addrOk = a => !!a, yerTutucu = v => /^(STD|ONESIZE)$/.test(v || ""), gorAnahtar = () => "", izleBetik = () => "", sipAc = () => {}, track = () => {}, hakOlay = () => {}, toast = () => {};
+  new Function("SITE", "BRANDS", "ver", "izin", "addr", "AW", `const METIN = {}, load = () => 0, sepetOlcum = () => false, sepetInd = () => 0, addrOk = a => !!a, yerTutucu = v => /^(STD|ONESIZE)$/.test(v || ""), gorAnahtar = () => "", izleBetik = () => "", sipAc = () => {}, track = () => {}, hakOlay = () => {}, toast = () => {};
     let autoRes, autoStore, autoKey, MAG_ACIK, GECIS; const NP = { StoreCart: { open: o => { ver(o); return Promise.resolve(); } } };
     ${KOD}
     const ADR = { on: izin ? 1 : 0, os: metinSurum(MKUTU.s) };
-    cartAutoGo(${JSON.stringify(s)}, [{ f: 100, x: { s: ${JSON.stringify(s)}, u: "https://magaza.test/urun-1", n: "Bot", sz: ["M", "L"] }, c: { sz: "M" } }], ${JSON.stringify(SRC)}, !!SEPET_YALNIZ[${JSON.stringify(s)}], "");`)(C.SITE || {}, C.BRANDS, x => { o = x; }, izin, ADR0);
+    cartAutoGo(${JSON.stringify(s)}, [{ f: 100, x: { s: ${JSON.stringify(s)}, u: "https://magaza.test/urun-1", n: "Bot", sz: ["M", "L"] }, c: { sz: "M" } }], ${JSON.stringify(SRC)}, !!SEPET_YALNIZ[${JSON.stringify(s)}], "", ${pksiz ? '""' : "pkMahalle(addr, AW.ADRES_IL, AW.ADRES_PK)"});`)(C.SITE || {}, C.BRANDS, x => { o = x; }, izin, Object.assign({}, ADR0, adr), AW);
   return o;
 }
 const bekle = ms => new Promise(r => setTimeout(r, ms)), AF = Object.getPrototypeOf(async function () {}).constructor;
@@ -52,7 +53,7 @@ function odeme(o, magaza) {
   const bas = f => d.getElementById("ileri").addEventListener("click", e => { e.preventDefault(); d.querySelectorAll("input[type=checkbox]").forEach(c => { p.kutu[c.id] = c.checked; }); if ([].every.call(d.querySelectorAll("[required]"), x => x.type === "checkbox" ? x.checked : x.value)) f(); });
   const kart = () => { p.iz.push("kart"); k.innerHTML = '<h2>Ödeme</h2><form><label>Kart Numarası<input name="cardnumber" autocomplete="cc-number"></label></form><label><input type="checkbox" id="son" required>Mesafeli satış sözleşmesini okudum, onaylıyorum</label><button id="ode">Siparişi tamamla</button>'; g("ode").addEventListener("click", () => p.iz.push("SİPARİŞ")); };
   const adres = () => { p.iz.push(magaza === "dagi" ? "kart" : "adres"); k.innerHTML = '<form><label>Ad *<input name="first_name" required></label><label>Soyad *<input name="last_name" required></label><label>Telefon *<input name="phone" type="tel" required></label>' + sec("city", "İl", ADR0.il) + sec("township", "İlçe", ADR0.ilce) + sec("district", "Mahalle", ADR0.mahalle) +
-    '<label>Adres *<textarea name="address" required></textarea></label><label>Posta kodu<input name="postcode"></label>' + (magaza === "dagi" ? '</form><h2>Ödeme</h2><form><label>Kart Numarası<input name="cardnumber" autocomplete="cc-number"></label></form><button id="ode">Şimdi öde</button>' : kutu("so", 1) + '<button type="button" id="ileri">Kaydet ve Devam Et</button></form>');   // Dagi: adres ve kart aynı sayfada
+    '<label>Adres *<textarea name="address" required></textarea></label><label>Posta kodu<input name="postcode"' + (magaza === "hotic" ? " required" : "") + "></label>" + (magaza === "dagi" ? '</form><h2>Ödeme</h2><form><label>Kart Numarası<input name="cardnumber" autocomplete="cc-number"></label></form><button id="ode">Şimdi öde</button>' : kutu("so", 1) + '<button type="button" id="ileri">Kaydet ve Devam Et</button></form>');   // Dagi: adres ve kart aynı sayfada
     if (magaza === "dagi") g("ode").addEventListener("click", () => p.iz.push("SİPARİŞ")); else bas(kart); };
   const kod = () => { p.iz.push("kod"); k.innerHTML = '<form><label>Doğrulama kodu<input name="otp" id="otp" required></label><button type="button" id="ileri">Onayla</button></form>'; bas(adres); };
   p.iz.push("misafir"); k.innerHTML = '<form><label>E-posta *<input name="user_email" type="email" required></label>' + (TABLO[magaza] === "kod" ? '<label>Telefon *<input name="phone" type="tel" required></label>' : "") + kutu("ay", 1) + kutu("rz", 1) + kutu("ti", 0) + '<button type="submit" id="ileri">Üye olmadan devam et</button></form>';
@@ -94,6 +95,13 @@ async function servis(o) {
     else bak(ad + ": kart ekranına varır", yer === "kart" && p.msj.includes("pay") && p.kutu.rz !== false && !p.kutu.son, y0 + " | " + JSON.stringify(p.kutu) + " " + p.msj.slice(-4).join() + " | " + kayit(p));
     if (!(sonuc[s] || {})[izin]) yaz(y0 + (el ? " > " + yer : "")); else sonuc[s][izin] += " · form: " + y0;
     bak(ad + ": sipariş verilmez, ileti kutusuna ve son onaya dokunulmaz", !p.iz.includes("SİPARİŞ") && !p.kutu.ti && !(p.g("son") && p.g("son").checked));
+    p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(300); p.w.close();
+  })());
+  // Zorunlu posta kodu, adreste boş (Hotiç, 30 Aralık): mahallenin kodu yazılır; kullanıcının kodu önce gelir; hiçbiri yoksa uydurulmaz, eksik olan söylenir
+  for (const [ad, adr, pksiz, kod] of [["adreste yok, mahalleden gelir", {}, 0, "34710"], ["kullanıcının yazdığı", { pk: "34718" }, 0, "34718"], ["listede olmayan mahalle", { mahalle: "Olmayan Mah" }, 0, ""], ["liste inmedi", {}, 1, ""]]) is.push((async () => {
+    const o = uygulama("hotic", 1, adr, pksiz), p = odeme(o, "hotic"); let yz = ""; p.w.document.addEventListener("change", e => { if (e.target.name === "postcode") yz = e.target.value; }, true);
+    p.w.sessionStorage.setItem("dipbuCo", "0"); p.calis(o.fill.replace('"items":', '"basla":"pay","items":')); const yer = await bekleSon(p);
+    bak("zorunlu posta kodu, " + ad, yz === kod && (kod ? yer === "kart" && p.msj.includes("pay") : yer === "adres" && (adr.mahalle ? 1 : /posta kodu/.test(serit(p)))), yer + " " + yz + " " + serit(p) + " | " + kayit(p));
     p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(300); p.w.close();
   })());
   // Eski uygulama + yeni sürücü
