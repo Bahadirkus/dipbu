@@ -697,6 +697,10 @@ const kizErkekVeri = () => {
     bak("kendinde gör (ürün): alt giyimde üst, üst giyimde pantolon yerinde kalır; mont kendi üstünün üstüne", /shorts/.test(T("alt", "pantolon", "Kot Şort")) && /plain grey top and the plain white sneakers of image 0 stay/.test(T("alt", "pantolon", "Kot Şort")) && /grey trousers and the plain white sneakers of image 0 stay/.test(T("ust", "bluz", "Bluz")) && /worn open over the plain grey top/.test(T("dis", "mont", "Mont")) && /top, the plain grey trousers and the plain white sneakers/.test(T("canta", "canta", "Omuz Çantası")) && !/sportswear set/.test(T("alt", "spor", "Tayt")));
   });
   bolum(14, async () => { if (katVar) {
+    // Yalnız fiyat yenilenirken "Kendinde gör" düğmesinin denemesi uyarıdır; ürünün kendisi, sepeti, giysiye uygunluğu ve JS hatası her zaman durdurur
+    { const { uyariMi } = require("./yayin-kapisi.js"), U = ["ürün sayfası: Slazenger ürününde düğme fotoğraf listesi inince çıkar", "ürün sayfası: Kendinde gör düğmesi sepetin yanında, 2 jeton yazar", "ürün sayfası (uygulama): avatarı olmayan, ürüne uyan kişinin sayfasına gider"],
+        D = ["ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", "ürün sayfası Kendinde gör: JS hatası yok", "ürün sayfası: fotoğrafı alınamamış üründe Kendinde gör yok, sepet düğmesi durur", "ürün sayfası: fiyat doğru", "sepet: Kendinde gör", "yayın kapısı: x"];
+      bak("yayın kapısı: Kendinde gör düğmesinin denemesi fiyat yayınını durdurmaz, ürün ve fiyat denemeleri durdurur", U.every(uyariMi) && !D.some(uyariMi), JSON.stringify([U.filter(x => !uyariMi(x)), D.filter(uyariMi)])); }
     const HP = { plus: true, plusBitis: Date.now() + 9e9, odeme: true, jeton: 0, hediye: 0, uye: true, manken: { kalan: 50, sinir: 100, ek: 0, yenilenme: 0 }, foto: { kalan: 3, sinir: 3, yenilenme: 0 } }, UYE = JSON.stringify({ oturum: "oturum.y", ad: "Deneme", eposta: "deneme@example.com", saglayici: "google" });
     const kur = (H, kisiler, istek, uyg) => w => { w.DIPBU_TEST = {}; if (uyg) uyg(w); w.localStorage.clear(); w.localStorage.setItem("ir-consent", '"no"'); if (H) { w.localStorage.setItem("ir-uye", UYE); w.localStorage.setItem("ir-hak", JSON.stringify(H)); } w.localStorage.setItem("ir-kisiler", JSON.stringify(kisiler));
       w.Image = class { set src(v) { setTimeout(() => this.onload && this.onload(), 5); } };
@@ -708,7 +712,7 @@ const kizErkekVeri = () => {
     const tikla = async (t, sec, ms) => { const el = typeof sec === "string" ? t.d.querySelector(sec) : sec; if (!el) return false; el.dispatchEvent(new t.w.MouseEvent("click", { bubbles: true, cancelable: true })); await bekle(ms || 300); return true; };
     const yazi = t => (t.d.getElementById("sheet") || {}).textContent || "", ac1 = async (sec, ...a) => { const t = await ac("/dipbu?k=all", kur(...a)), x = t.w.DEALS.find(sec), id = x && t.w.DIPBU_TEST.bil.pidOf(x.u);
       if (x) { t.w.history.pushState(null, "", "/dipbu?p=" + id); t.w.dispatchEvent(new t.w.PopStateEvent("popstate")); await bekle(500); await t.durul(); } return { t, x, id }; };
-    const jean = x => x.p === "pantolon" && (x.g || []).join() === "erkek" && x.img && /jean|pantolon/i.test(x.n) && !/transparan|deniz|plaj/i.test(x.n), i1 = [];
+    const jean = x => x.p === "pantolon" && (x.g || []).join() === "erkek" && x.img && /jean|pantolon/i.test(x.n) && !/transparan|deniz|plaj|\d+\s*['’]?(l[iıuü]|L[İIUÜ]) /i.test(x.n), i1 = [];
     const a = await ac1(jean, HP, [{ id: "k1", ad: "Ali", k: "erkek", av: { t: "b".repeat(32), at: 1, cins: "erkek" } }], i1), dg = a.t.d.querySelector(".actionbar [data-av-urun]");
     bak("ürün sayfası: Kendinde gör düğmesi sepetin yanında, 2 jeton yazar", !!dg && /Kendinde gör2 jeton/.test(dg.textContent) && !!a.t.d.querySelector(".actionbar .it-sep"), dg ? dg.textContent : "düğme yok");
     const jt = t => { const e = t.d.querySelector(".appbar .jt-pill"); return e ? e.textContent.trim() : "yok"; }, jt0 = jt(a.t);
@@ -730,9 +734,13 @@ const kizErkekVeri = () => {
     const i2 = [], b = await ac1(x => /^(corap|icgiyim|aksesuar|taki|pijama)$/.test(x.p) || /^ev/.test(x.p), HP, [], i2);
     bak("ürün sayfası: uygun olmayan üründe Kendinde gör hiç yok", !!b.x && !!b.t.d.querySelector(".actionbar") && !b.t.d.querySelector("[data-av-urun]"), b.x && b.x.p + " " + b.x.n);
     bak("ürün sayfası: Kendinde gör olmayan üründe jeton sayacı da yok", jt(b.t) === "yok", jt(b.t)); b.t.w.close();
+    /* Denenen ürün kategorisiyle değil uygulamanın kendi kuralıyla seçilir (giyilirRol): 31 Aralık gecesi listede ilk sıraya "2 Lİ SET" sweatshirt geldi, düğme doğru olarak
+       çıkmadı ve fiyat yayını sabaha kadar durdu. Kuralın kendisi ayrıca denenir ("kendinde gör (ürün)"). Hiç uygun ürün kalmazsa test yine kalır */
+    const AJ = fs.readFileSync(path.join(ROOT, "assets/app.js"), "utf8"), AI = AJ.indexOf("  function giyilirRol("), GIY = new Function(AJ.slice(AI, AJ.indexOf("\n  }\n", AI) + 4) + "; return giyilirRol;")();
+    bak("ürün sayfası: Kendinde gör denemesi çoklu paketi seçmez, tekini seçer", !GIY("sweat", "KURTIS 2 Lİ SET Erkek Kapüşonlu Sweatshirt", ["erkek"]) && GIY("sweat", "Erkek Kapüşonlu Sweatshirt", ["erkek"]) === "ust");
     /* Depodan okunan mağaza (Slazenger): liste inmeden düğme yok; inince fotoğrafı olan üründe çıkar, olmayanda çıkmaz */
     { const tut = w => { const ek = w.Node.prototype.appendChild; w.Node.prototype.appendChild = function (e) { if (/gorsel\/eksik\.js/.test(e.src || "")) { w.EKSIK_EL = e; return e; } return ek.call(this, e); }; };
-      const in_ = async (t, l) => { const e = t.w.EKSIK_EL; if (!e) return false; t.w.GORSEL_EKSIK = l; e.onload(); await bekle(400); return true; }, uygun = s => x => x.s === s && /^(tisort|ayakkabi|pantolon|sweat|mont)$/.test(x.p) && (x.g || []).join() === "erkek" && x.img, sla = uygun("slazenger");
+      const in_ = async (t, l) => { const e = t.w.EKSIK_EL; if (!e) return false; t.w.GORSEL_EKSIK = l; e.onload(); await bekle(400); return true; }, uygun = s => x => x.s === s && /^(tisort|ayakkabi|pantolon|sweat|mont)$/.test(x.p) && (x.g || []).join() === "erkek" && /^https:/.test(x.img || "") && GIY(x.p, x.n, x.g), sla = uygun("slazenger");
       const s = await ac1(sla, HP, [], [], tut), var_ = () => !!s.t.d.querySelector("[data-av-urun]"), S = [var_()]; S.push(await in_(s.t, []), var_());
       bak("ürün sayfası: Slazenger ürününde düğme fotoğraf listesi inince çıkar", !!s.x && S.join() === "false,true,true", (s.x ? s.x.n : "ürün bulunamadı") + " " + S); s.t.w.close();
       const y = await ac1(sla, HP, [], [], tut), e = await in_(y.t, [new URL(y.x.img).toString()]);
