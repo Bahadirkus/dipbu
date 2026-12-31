@@ -31,4 +31,6 @@ async function paylas(klasor) {
 module.exports = { girdi };
 // Zamanlanan gönderilerin sonucu (yalnız okur): SONUC=id,id
 async function sonuc(l) { for (const id of l.split(",")) console.log("sonuç " + id + ": " + JSON.stringify((await gql("query($i: PostInput!) { post(input: $i) { status dueAt error { message } } }", { i: { id } })).post)); }
-if (require.main === module) (process.argv[2] === "tools/sosyal/gonderi/sonuc" ? sonuc(process.env.SAAT) : process.argv[2] ? paylas(process.argv[2]) : denetle()).catch(e => { console.error("HATA: " + e.message); process.exit(1); });
+// Buffer'da EditPostInput alanları (yalnız okur)
+async function sema() { for (const n of ["EditPostInput", "CreatePostInput", "PostStatus", "Mutation"]) { const T = (await gql("query($n: String!) { __type(name: $n) { inputFields { name type { name kind ofType { name } } } enumValues { name } fields { name } } }", { n })).__type; console.log("sema " + n + ": " + JSON.stringify(T)); } }
+if (require.main === module) (process.argv[2] === "tools/sosyal/gonderi/sema" ? sema() : process.argv[2] === "tools/sosyal/gonderi/sonuc" ? sonuc(process.env.SAAT) : process.argv[2] ? paylas(process.argv[2]) : denetle()).catch(e => { console.error("HATA: " + e.message); process.exit(1); });
