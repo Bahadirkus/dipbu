@@ -1083,6 +1083,14 @@ const bekle = async ms => { for (let n = Math.ceil((ms >= 4000 ? ms * 1.5 : ms) 
     p.w.DIPBU_DRV({ run, store: "puma", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); const iste = () => JSON.parse(p.w.sessionStorage.getItem("dipbuDrv") || "{}").it || [{}]; for (let t = 0; t < 40 && !p.w.__dipbuNext && !/err|ok/.test(iste()[0].st); t++) await bekle(500);
     bak("yanıtsız ekleme, sayfada \"" + yz + "\": " + (bekle_ ? "stokta yok denir" : "stok hatası denmez"), /stokta kalmamış/.test(JSON.stringify(iste())) === !!bekle_ && /err|ok/.test(iste()[0].st), JSON.stringify(iste()) + kayit(p)); p.w.close();
   })());
+  // Puma (1 Ocak): mağaza eklemeyi reddeder, nedenini sonradan yazar; "Mağaza sepete eklemedi" yerine neden söylenir, yazı yoksa neden uydurulmaz
+  for (const [yz, stok] of [["Stoklarımızda istediğin adette mevcut değil.", 1], ["Bir sorun oluştu.", 0], ["Stoklarımızda binlerce ürün var, mağaza kartın hesabında mevcut değil.", 0]]) is.push((async () => {
+    const run = "rd" + stok + yz.length, p = sayfa("https://magaza.test/urun-1", '<main><h1>Eldiven</h1><button>Sepete Ekle</button></main>', yazi); p.w.sessionStorage.setItem("dipbuDrv", JSON.stringify({ run, i: 0, step: "add", it: [{ st: "", err: "", nav: 1 }], cnav: 0, bnav: 0, bdeneme: 0, log: [], bas: {} }));
+    p.w.fetch = async () => ({ status: 400, clone() { return { text: async () => "" }; } });
+    p.w.document.querySelector("button").addEventListener("click", () => { p.w.fetch("/checkout/cart/add", { method: "POST" }); setTimeout(() => { const e = p.w.document.createElement("div"); e.textContent = yz; p.w.document.body.appendChild(e); }, 2200); });
+    p.w.DIPBU_DRV({ run, store: "puma", cart: "/sepet", hold: 1, items: [{ u: "https://magaza.test/urun-1", sz: "" }], addr: ADR }); const iste = () => JSON.parse(p.w.sessionStorage.getItem("dipbuDrv") || "{}").it || [{}]; for (let t = 0; t < 40 && !/err|ok/.test(iste()[0].st); t++) await bekle(500);
+    bak("mağaza reddetti, sayfada \"" + yz + "\": " + (stok ? "stokta yok denir" : "stok nedeni uydurulmaz"), iste()[0].st === "err" && (iste()[0].err === "Mağazada stokta kalmamış") === !!stok && (stok || /^Mağaza sepete eklemedi/.test(iste()[0].err)), JSON.stringify(iste())); p.w.close();
+  })());
   // Koton kot: bel ve boy ayrı seçenek ("31" + "32"), Dipbu'da "31/32". Siteden gelen düzeltme (data/campaigns.js) tek bedene çevirir; başka renk ve başka ürünün bedeni alınmaz
   is.push((async () => {
     const acilan = [], SC = { open: async o => { acilan.push(o); }, addListener: () => {} }, W = { Capacitor: { Plugins: { StoreCart: SC } } };

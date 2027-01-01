@@ -530,9 +530,9 @@ window.DIPBU_DRV = function (CFG) {
   }
   var OKTX = /sepete eklendi|sepetinize eklen|urun sepet(iniz|e)|sepetine eklendi|added to (your )?(cart|bag|basket)|sepete eklenmistir|basariyla eklendi/;
   var NEEDSZ = /beden sec|numara sec|lutfen (bir )?(beden|numara|secenek|varyant)|select a size|please select|secim yap/;
-  var NOSTK = /stokta yok|stok(ta)? kalma|tukendi|yeterli stok|stok yetersiz|out of stock|stoklarimizda (yok|bulunm|kalmam|mevcut degil)/;
+  var NOSTK = /stokta yok|stok(ta)? kalma|tukendi|yeterli stok|stok yetersiz|out of stock|stoklarimizda (yok|bulunm|kalmam|([a-z]+ ){0,3}mevcut degil)/;
   // Beden seçilince çıkan "stoklarımızda yok" (Puma, 29 Aralık) düğmeye basmadan önce de yazar, "yeni yazı" sayılmaz: mağaza yanıt vermediyse ona da bakılır
-  function stokYazi() { return [].slice.call(document.querySelectorAll("main p,main span,main div,main strong,form p,form span,form div")).some(function (e) { return e.childElementCount < 3 && (e.textContent || "").length < 160 && /stoklarimizda (yok|bulunm|kalmam|mevcut degil)/.test(txt(e)) && vis(e) && !e.closest("header,footer,nav,#dipbu-serit") && !ctxCard(e); }); }
+  function stokYazi() { return [].slice.call(document.querySelectorAll("main p,main span,main div,main strong,form p,form span,form div")).some(function (e) { return e.childElementCount < 3 && (e.textContent || "").length < 160 && /stoklarimizda (yok|bulunm|kalmam|([a-z]+ ){0,3}mevcut degil)/.test(txt(e)) && vis(e) && !e.closest("header,footer,nav,#dipbu-serit") && !ctxCard(e); }); }
   function pageSignal(base) {
     var now = fold((document.body && document.body.innerText) || "");
     var cnt = function (s, rx) { return (s.match(new RegExp(rx.source, "g")) || []).length; };
@@ -544,8 +544,10 @@ window.DIPBU_DRV = function (CFG) {
     for (var t = 0; t < ms; t += 250) {
       await sleep(250);
       var live = NET.slice(n0).filter(function (x) { return x.s > 0; });            // yarıda kesilen istek (0) sonuç sayılmaz
-      if (live.length) { await sleep(450); var vs = live.map(netVerdict), good = vs.filter(function (v) { return v.ok; }); if (good.length) return { r: "ok" }; if (t > 1500) return { r: "err", why: vs[0].why, soft: true }; }
-      var s = pageSignal(base); if (s === "ok") return { r: "ok" }; if (s === "size") return { r: "size" }; if (s === "stock") return { r: "err", why: "Mağazada stokta kalmamış" };
+      if (live.length) { await sleep(450); var vs = live.map(netVerdict), good = vs.filter(function (v) { return v.ok; }); if (good.length) return { r: "ok" };
+        // Mağaza "hayır" dedi: nedenini sayfada yazıyorsa o söylenir (Puma, 1 Ocak: "Stoklarımızda istediğin adette mevcut değil"); yazı yanıttan sonra çizilebilir, en çok 3,5 sn beklenir
+        if (t > 1500) { var genel = /^Mağaza sepete eklemedi/.test(vs[0].why); if (genel && (pageSignal(base) === "stock" || stokYazi())) return { r: "err", why: "Mağazada stokta kalmamış", soft: true }; if (!genel || t > 3500) return { r: "err", why: vs[0].why, soft: true }; } }
+      var s = pageSignal(base); if (s === "ok") return { r: "ok" }; if (s === "size") return { r: "size" }; if (s === "stock") return { r: "err", why: "Mağazada stokta kalmamış", soft: true };      // "istediğin adette" yok: önceki denemeden sepette olabilir, sepete yine bakılır
     }
     return { r: "?" };
   }
