@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (columbia): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2027-01-01T05:50", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2027-01-01T12:26", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
   "https://www.columbia.com.tr/siyah-whirlibird-v-kadin-3-in-1-mont-p-42818": {"im":["WK7396_010-0-261001160135241.jpg","WK7396_010-1-261001160138235.jpg","WK7396_010-2-261001160140922.jpg","WK7396_010-3-261001160141771.jpg"]},
   "https://www.columbia.com.tr/siyah-whirlibird-v-erkek-3-in-1-mont-p-44242": {"im":["WM9191_010-0-260731120303075.jpg","WM9191_010-1-260731120304243.jpg","WM9191_010-2-260731120305210.jpg","WM9191_010-3-260731120306251.jpg"]},
   "https://www.columbia.com.tr/bej-cascade-peak-vi-interchange-erkek-3-in-1-mont-p-45014": {"im":["WM6671_278-0-260819160731072.jpg","WM6671_278-1-260819160732019.jpg","WM6671_278-2-260819160732833.jpg","WM6671_278-3-260819160733574.jpg"]},
@@ -539,7 +539,6 @@
   "https://www.columbia.com.tr/siyah-summit-valley-kadin-teknik-kisa-kollu-t-shirt-p-39533": {"im":["AK5544_010-0-260521142705951.jpg","AK5544_010-1-260521142706244.jpg","AK5544_010-2-260521142706544.jpg","AK5544_010-3-260521142706862.jpg"]},
   "https://www.columbia.com.tr/bej-sandy-shores-cocuk-deniz-sortu-p-40286": {"im":["AB0033_278-0-260521145340234.jpg","AB0033_278-1-260521145340574.jpg"]},
   "https://www.columbia.com.tr/bej-triple-canyon-grid-fz-kadin-polar-ust-p-43894": {"im":["AK9835_278-0-260521170142291.jpg","AK9835_278-1-260521170143106.jpg","AK9835_278-2-260521170143861.jpg","AK9835_278-3-260521170144328.jpg"]},
-  "https://www.columbia.com.tr/beyaz-benson-crz-erkek-ayakkabi-p-46296": {"im":["BM5164_100-0-260720105416432.jpg","BM5164_100-1-260720105419183.jpg","BM5164_100-2-260720105421912.jpg","BM5164_100-3-260720105423012.jpg"]},
   "https://www.columbia.com.tr/deve-tuyu-cedar-crest-kadin-pantolon-p-46530": {"im":["AL5247_271-0-260617161229163.jpg","AL5247_271-1-260617161230156.jpg","AL5247_271-2-260617161230988.jpg","AL5247_271-3-260617161231769.jpg"]},
   "https://www.columbia.com.tr/beyaz-boundless-trek-button-up-ii-kadin-kisa-kollu-gomlek-p-46540": {"im":["AL3061_100-0-260521154628483.jpg","AL3061_100-1-260521154628816.jpg","AL3061_100-2-260521154629155.jpg","AL3061_100-3-260521154629395.jpg"]},
   "https://www.columbia.com.tr/beyaz-boundless-trek-layering-ii-kadin-uzun-kollu-gomlek-p-46696": {"im":["AL3316_100-0-260521141838951.jpg","AL3316_100-1-260521141839292.jpg","AL3316_100-2-260521141839679.jpg","AL3316_100-3-260521141840029.jpg"]},
@@ -670,7 +669,6 @@
   "https://www.columbia.com.tr/siyah-coolhead-zero-ii-unisex-sapka-p-46618": {"im":["CU0294_010-0-260622180518536.jpg","CU0294_010-1-260622180519454.jpg","CU0294_010-2-260622180520563.jpg","CU0294_010-3-260622180521812.jpg"]},
   "https://www.columbia.com.tr/ekru-bora-bora-ii-cocuk-sapka-p-46653": {"im":["CY2921_279-0-260521153738269.jpg","CY2921_279-1-260521153738584.jpg","CY2921_279-2-260521153738835.jpg"]},
   "https://www.columbia.com.tr/mavi-bora-bora-ii-cocuk-sapka-p-46655": {"im":["CY2921_431-0-260521153739193.jpg","CY2921_431-1-260521153739415.jpg","CY2921_431-2-260521153739644.jpg"]},
-  "https://www.columbia.com.tr/tas-yesili-valley-creek-graphic-cocuk-kisa-kollu-t-shirt-p-46666": {"im":["AB7178_398-0-260521163718072.jpg","AB7178_398-1-260521163718612.jpg"]},
   "https://www.columbia.com.tr/cagla-yesili-sandy-shoresprinted-cocuk-deniz-sortu-p-47044": {"im":["AB0033_397-0-260521145341185.jpg","AB0033_397-1-260521145341794.jpg"]},
   "https://www.columbia.com.tr/siyah-granite-point-knit-kadin-sort-p-47105": {"im":["AL4769_010-0-260610182057542.jpg","AL4769_010-1-260610182058643.jpg","AL4769_010-2-260610182059632.jpg","AL4769_010-3-260610182100332.jpg"]},
   "https://www.columbia.com.tr/siyah-kwick-hike-back-graphic-erkek-teknik-kisa-kollu-t-shirt-p-48196": {"im":["AO9595_014-0-260521164105865.jpg","AO9595_014-1-260521164106269.jpg","AO9595_014-2-260521164106762.jpg","AO9595_014-3-260521164107193.jpg"]},
@@ -725,6 +723,5 @@
   "https://www.columbia.com.tr/kahverengi-northwest-explorer-3l-erkek-yagmurluk-p-47842": {"im":["WO0180_262-0-260610183109081.jpg","WO0180_262-1-260610161508121.jpg","WO0180_262-2-260610161326174.jpg","WO0180_262-3-260610161327212.jpg"]},
   "https://www.columbia.com.tr/cagla-yesili-roc-straight-leg-kadin-pantolon-p-53108": {"im":["AL7416_397-0-260521164608701.jpg","AL7416_397-1-260521164608988.jpg","AL7416_397-2-260521164609280.jpg","AL7416_397-3-260521164609536.jpg"]},
   "https://www.columbia.com.tr/kahve-driventure-yarim-fermuarli-kadin-teknik-uzun-kollu-t-shirt-p-57737": {"im":["AK9202_254-0-260921084622999.jpg","AK9202_254-1-260921084626531.jpg","AK9202_254-2-260921084627434.jpg","AK9202_254-3-260921084630510.jpg"]},
-  "https://www.columbia.com.tr/mavi-pike-lake-novelty-erkek-mont-p-58955": {"im":["WM5256_433-0-260720110123649.jpg","WM5256_433-1-260720110125831.jpg","WM5256_433-2-260720110129625.jpg","WM5256_433-3-260720110132899.jpg"]},
-  "https://www.columbia.com.tr/siyah-zero-rules-light-erkek-teknik-kisa-kollu-t-shirt-p-56787": {"im":["AO2717_011-0-260921083317694.jpg","AO2717_011-1-260921083318531.jpg","AO2717_011-2-260921083321138.jpg","AO2717_011-3-260921083323495.jpg"]}
+  "https://www.columbia.com.tr/mavi-pike-lake-novelty-erkek-mont-p-58955": {"im":["WM5256_433-0-260720110123649.jpg","WM5256_433-1-260720110125831.jpg","WM5256_433-2-260720110129625.jpg","WM5256_433-3-260720110132899.jpg"]}
 } };
