@@ -858,6 +858,7 @@
   "https://www.jeanslab.com/lacivert-erkek-streem-slim-tapered-jean-pantolon-p-391112": {"im":["D28534.E205.J365-1-260929074850945.jpg","D28534.E205.J365-2-260929074851192.jpg"]},
   "https://www.jeanslab.com/mavi-kadin-loux-boyfriend-stretch-jean-pantolon-p-391136": {"im":["D29953.E205.J361-1-260821155031479.jpg","D29953.E205.J361-2-260821155031569.jpg"]},
   "https://www.jeanslab.com/bej-erkek-kisa-kollu-regular-gomlek-p-391137": {"im":["D29033.E523.1603-1-261102144518538.jpg","D29033.E523.1603-2-261102144518681.jpg"]},
+  "https://www.jeanslab.com/gri-erkek-relaxed-mont-p-391544": {"im":["A22767.0AEBV.129A-1-260910010057881.jpg","A22767.0AEBV.129A-2-260910010058002.jpg"]},
   "https://www.jeanslab.com/mont-p-391603": {"im":["A23024.0BKCP.9XX-1-260910010103444.jpg","A23024.0BKCP.9XX-2-260910010103584.jpg"]},
   "https://www.jeanslab.com/beyaz-kadin-slim-gomlek-p-391687": {"im":["A25702.0TJCZ.3EFA-1-260911150731211.jpg","A25702.0TJCZ.3EFA-2-260911150731346.jpg"]},
   "https://www.jeanslab.com/beyaz-kadin-slim-gomlek-p-391688": {"im":["A25706.0SJCL.100-1-260911150731480.jpg","A25706.0SJCL.100-2-260911150731639.jpg"]},
@@ -890,6 +891,5 @@
   "https://www.jeanslab.com/lacivert-erkek-bomber-ceket-p-363838": {"im":["D26813.D750.C742-1-251017074953108.jpg","D26813.D750.C742-2-251017074953205.jpg"]},
   "https://www.jeanslab.com/running-p-365248": {"im":["50548581.026-1-251017073838939.jpg","50548581.026-2-251017073839097.jpg"]},
   "https://www.jeanslab.com/etek-p-366453": {"im":["LV047D306G.NSU-1-251002073454734.jpg","LV047D306G.NSU-2-251002073454867.jpg"]},
-  "https://www.jeanslab.com/gomlek-p-366520": {"im":["LV04LD125G.GRO-1-250924092505826.jpg","LV04LD125G.GRO-2-250924092505920.jpg"]},
-  "https://www.jeanslab.com/sweatshirt-p-366552": {"im":["LV04RD313G.XWI-1-251121152711301.jpg","LV04RD313G.XWI-2-251121152711360.jpg"]}
+  "https://www.jeanslab.com/gomlek-p-366520": {"im":["LV04LD125G.GRO-1-250924092505826.jpg","LV04LD125G.GRO-2-250924092505920.jpg"]}
 } };
