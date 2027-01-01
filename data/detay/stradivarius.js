@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (stradivarius): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["stradivarius"] = { at: "2027-01-01T16:33", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["stradivarius"] = { at: "2027-01-01T18:20", base: "", items: {
   "https://www.stradivarius.com/tr/basic-blazer-ceket-l01900173?colorId=250": {"d":"Katlı yaka, çizgili astar detaylı, kıvrılabilen uzun kollu blazer ceket. Ön kısımda kapaklı cepler. Önden düğmeli kapama. Farklı renk seçenekleri mevcuttur."},
   "https://www.stradivarius.com/tr/sal-yaka-balon-trenckot-l05781100?colorId=430": {"d":"Kısa kesim trençkot. Şal yaka. Şerit ve düğme detaylı uzun kollu. Ön cepli. Balon efektli elastik etek ucu. Kruvaze düğmeli ön kapama. Farklı renk seçenekleri mevcuttur."},
   "https://www.stradivarius.com/tr/sal-yaka-balon-trenckot-l05781100?colorId=550": {"d":"Kısa kesim trençkot. Şal yaka. Uzun kollu, bant ve düğme detaylı. Ön cepli. Balon etkili elastik alt kısım. Kruvaze düğmeli. Farklı renk seçenekleri mevcut."},
