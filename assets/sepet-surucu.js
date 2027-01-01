@@ -61,8 +61,11 @@ window.DIPBU_DRV = function (CFG) {
   }
   var ACIK = CFG.run + "/" + (CFG.devam || 0);
   if (window.__dipbuDrvOn === ACIK) return; window.__dipbuDrvOn = ACIK;
+  // Kod onaylandıktan sonra kendiliğinden sürdürme (assets/siparis-izle.js DIPBU_KOD, "o1"): ekran kullanıcıya açıktır. Kullanıcı sayfaya dokunursa ya da
+  // uygulamadaki "Devam et"e basarsa bu çalışma biter; durunca uygulamanın yaptığı gibi dur işareti konur
+  var OTO = /^o\d/.test(CFG.devam || ""), otoBit = function () { try { sessionStorage.removeItem("dipbuOto"); sessionStorage.setItem("dipbuStop", "1"); window.__dipbuStop = 1; } catch (e) {} };
   var KEY = "dipbuDrv", LOG = (window.__dipbuLog = window.__dipbuLog || []);
-  var sleep = function (ms) { return new Promise(function (r, j) { setTimeout(function () { if (durdu()) j(new Error("dipbu-dur")); else r(); }, ms); }); };
+  var sleep = function (ms) { return new Promise(function (r, j) { setTimeout(function () { if (durdu() || OTO && window.__dipbuDrvOn !== ACIK) j(new Error("dipbu-dur")); else r(); }, ms); }); };
   var fold = function (s) { return String(s == null ? "" : s).toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[âîû]/g, function (c) { return c === "â" ? "a" : c === "î" ? "i" : "u"; }).replace(/[^a-z0-9]+/g, " ").trim(); };
   var vis = function (e) { return !!(e && e.getClientRects && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"); };
   var txt = function (e) { return fold(e.innerText || e.textContent || e.value || e.getAttribute("aria-label") || ""); };
@@ -86,7 +89,7 @@ window.DIPBU_DRV = function (CFG) {
     l = l.filter(function (e) { return !l.some(function (x) { return x !== e && e.contains(x); }); });
     return !l.length || l.some(function (e) { return vis(e) && !kapaliKutu(e); });
   };
-  var post = function (c) { LOG.push("msg:" + c.slice(0, 60)); try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} };
+  var post = function (c) { LOG.push("msg:" + c.slice(0, 60)); try { window.webkit.messageHandlers.dipbu.postMessage(c); } catch (e) {} if (OTO && /^(pay|manual|cart|self|bos)$/.test(c)) otoBit(); };
   var S = null;
   try { S = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) {}
   if (ORTAK) try { var OS = JSON.parse(cOku(KEY) || "null"); if (OS && OS.run === CFG.run && (!S || S.run !== CFG.run || (OS.v || 0) > (S.v || 0))) { OS.log = S && S.run === CFG.run ? S.log : []; OS.bas = S && S.run === CFG.run ? S.bas : {}; S = OS; } } catch (e) {}
@@ -95,7 +98,7 @@ window.DIPBU_DRV = function (CFG) {
   // "Devam et": kullanıcı kendi adımını (giriş, onay kodu, T.C., beden seçimi) bitirip uygulamadaki düğmeye bastı. Sürücü durduğu yerin
   // bıraktığı adımdan sürer. Girişten sonra sepet baştan denetlenir: mağaza, üyenin eski sepetini bununla birleştirmiş olabilir
   if (CFG.devam && S.devam !== CFG.devam) {
-    var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); } catch (e) {}
+    var dv = ""; try { dv = sessionStorage.getItem("dipbuDevam") || ""; sessionStorage.removeItem("dipbuDevam"); sessionStorage.removeItem("dipbuUye"); sessionStorage.removeItem("dipbuKod"); } catch (e) {}
     if (ORTAK && !dv) dv = S.dvy || "";
     S.devam = CFG.devam; S.kodDur = ""; S.bas = {}; S.cnav = 0; S.bnav = 0; S.bsay = 0; S.bdeneme = 0; S.byen = 0; S.takil = 0; S.silYen = 0; S.hataYen = 0; S.formBos = 0; S.formOde = 0; S.odeT = 0; S.silKotu = null; S.silSon = ""; S.akiBos = 0; S.adEkle = 0; S.adAc = 0; if (S.adKontrol) { S.adKontrol = 0; S.adGor = 1; }
     if (dv === "kendin") { S.step = "add"; S.kendinDon = 1; } else if (dv === "sec") { S.step = "add"; S.elle = S.i; } else if (dv === "beden") { S.step = "cart"; S.bedenTamam = 1; } else S.step = dv === "cart" || dv === "bos" ? dv : "pay";
@@ -1814,9 +1817,15 @@ window.DIPBU_DRV = function (CFG) {
   async function stepCheckout() {
     var idle = 0, said = "", miss = 0, dry = [], bekleme = 0, pmSay = 0, uyeB = 0, basilan = new WeakSet();
     var say = function (c) { if (said !== c) { said = c; post(c); } };
-    var dur = function (kod, yazi, yer) { devamYeri(yer || "pay"); S.step = "done"; save(); say(kod); say("manual");
+    // Mağaza kod isteyecek: kullanıcı kodu girip onaylayınca sıradaki adımın geldiğini siparis-izle.js görür ve sürücüyü sürdürür. a: adres kutusu durulurken zaten açıktı
+    var kodBekle = function (yazi) {
+      if (CFG.dry || !CFG.dvm || !/onay kodu|kod gonder|kodu gir|kod gelirse/.test(fold(yazi))) return;
+      try { sessionStorage.setItem("dipbuKod", JSON.stringify({ m: CFG.store, a: [].slice.call(document.querySelectorAll("input,textarea")).some(function (x) { return gorunur(x) && kindOf(x) === "adres"; }) ? 1 : 0 })); } catch (e) {}
+    };
+    var dur = function (kod, yazi, yer) { devamYeri(yer || "pay"); S.step = "done"; save(); kodBekle(yazi); say(kod); say("manual");
       // Eksik ürün en üstte ve kırmızı (Bahadır soluk yazıyı görmedi, 29 Aralık); altında durma yazısı, bedeni Dipbu'da yazmayan ürün, tutar farkı (GAP, M&S, FLO'da durma yazısı bunları örtüyordu)
       var eks = eksikSoz(), ek = [eks, yazi, hizliSoz("dipbuTek"), tutarFarki() || hizliSoz("dipbuFark")].filter(Boolean); if (ek.length) banner(ek.join("\n"), eks ? "bad" : ""); note("durdu: " + kod + " " + here()); };
+    if (OTO && S.step !== "done") banner("Ödemeye geçiliyor");
     // Yalnızca sepet istendi (kayıtlı adres yok): mağazanın sepet sayfasında durulur, ödeme adımına geçilmez
     if (CFG.sadeceSepet) {
       if (!CART_RX.test(here()) && CFG.cart && !S.sepeteGitti) { S.sepeteGitti = 1; save(); location.assign(new URL(CFG.cart, location.origin).href); return; }

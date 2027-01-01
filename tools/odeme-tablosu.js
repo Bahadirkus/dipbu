@@ -13,24 +13,24 @@ const TABLO = {
   tac: "kod", linens: "kod", fitmoda: "kod",
   kutahyaporselen: "sepet", pullbear: "musteri", stradivarius: "musteri"
 };
-const oku = f => fs.readFileSync(path.join(KOK, f), "utf8"), APP = process.env.DIPBU_APP ? fs.readFileSync(process.env.DIPBU_APP, "utf8") : oku("assets/app.js"), SRC = oku("assets/sepet-surucu.js");
+const oku = f => fs.readFileSync(path.join(KOK, f), "utf8"), APP = process.env.DIPBU_APP ? fs.readFileSync(process.env.DIPBU_APP, "utf8") : oku("assets/app.js"), SRC = oku("assets/sepet-surucu.js"), IZLE = oku("assets/siparis-izle.js");
 const C = {}; new Function("window", oku("data/campaigns.js"))(C);
 let gecen = 0, kalan = 0; const bak = (ad, ok, ek) => { if (ok) gecen++; else { kalan++; console.log("KALDI: " + ad + (ek ? " — " + ek : "")); } };
 const al = (bas, son) => { const i = APP.indexOf(bas); if (i < 0) throw new Error("app.js'te yok: " + bas); const j = APP.indexOf(son, i); return APP.slice(i, j + son.length); };
 const satir = bas => al(bas, "\n"), blok = bas => al(bas, "\n  };\n");
 // Uygulamanın kodu: sabitler ve cartAutoGo olduğu gibi alınır, yalnız cihaz ve hesap tarafı taklittir
-const KOD = [al("  const SEPET_AKINON = ", "const SEPET_DENENMEDI = Object.keys(BRANDS)").replace("const SEPET_DENENMEDI = Object.keys(BRANDS)", ""), /const SEPET_REHBER/.test(APP) ? satir("  const SEPET_REHBER = ") : "", satir("  const SEPET_YALNIZ = "),
+const KOD = [al("  const SEPET_AKINON = ", "const SEPET_DENENMEDI = Object.keys(BRANDS)").replace("const SEPET_DENENMEDI = Object.keys(BRANDS)", ""), /const SEPET_REHBER/.test(APP) ? satir("  const SEPET_REHBER = ") : "", satir("  const SEPET_YALNIZ = "), satir("  const izleBetik = "),
   al("  const MKUTU = ", "};\n"), satir("  const metinSurum = "), satir("  const izinGecerli = "), satir("  const kutuVar = "), blok("  const INJ_CHECKOUT = "), blok("  const SEPET_FARK = "), blok("  const INJ_CART = "), blok("  const INJ_PREP = "), blok("  const INJ_TAKIP = "),
   al("  function cartAutoGo(", "\n  }\n"), /const pkMahalle = /.test(APP) ? satir("  const pkMahalle = ") : "const pkMahalle = () => '';"].join("\n");
 const ADR0 = { id: "a1", ad: "Deneme", soyad: "Kişi", eposta: "test@ornek.com", tel: "5321234567", il: "İstanbul", ilce: "Kadıköy", mahalle: "Caferağa Mah", adres: "Deneme Caddesi No 12 Daire 3", pk: "" };
 const AW = {}; ["iller", "p34"].forEach(f => { try { new Function("window", oku("data/adres/" + f + ".js"))(AW); } catch (e) {} });
 function uygulama(s, izin, adr, pksiz) {
   let o = null;
-  new Function("SITE", "BRANDS", "ver", "izin", "addr", "AW", `const METIN = {}, load = () => 0, sepetOlcum = () => false, sepetInd = () => 0, addrOk = a => !!a, yerTutucu = v => /^(STD|ONESIZE)$/.test(v || ""), gorAnahtar = () => "", izleBetik = () => "", sipAc = () => {}, track = () => {}, hakOlay = () => {}, toast = () => {};
+  new Function("SITE", "BRANDS", "ver", "izin", "addr", "AW", `const METIN = {}, load = () => 0, sepetOlcum = () => false, sepetInd = () => 0, addrOk = a => !!a, yerTutucu = v => /^(STD|ONESIZE)$/.test(v || ""), gorAnahtar = () => "", sipAc = () => {}, track = () => {}, hakOlay = () => {}, toast = () => {};
     let autoRes, autoStore, autoKey, MAG_ACIK, GECIS; const NP = { StoreCart: { open: o => { ver(o); return Promise.resolve(); } } };
     ${KOD}
     const ADR = { on: izin ? 1 : 0, os: metinSurum(MKUTU.s) };
-    cartAutoGo(${JSON.stringify(s)}, [{ f: 100, x: { s: ${JSON.stringify(s)}, u: "https://magaza.test/urun-1", n: "Bot", sz: ["M", "L"] }, c: { sz: "M" } }], ${JSON.stringify(SRC)}, !!SEPET_YALNIZ[${JSON.stringify(s)}], "", ${pksiz ? '""' : "pkMahalle(addr, AW.ADRES_IL, AW.ADRES_PK)"});`)(C.SITE || {}, C.BRANDS, x => { o = x; }, izin, Object.assign({}, ADR0, adr), AW);
+    cartAutoGo(${JSON.stringify(s)}, [{ f: 100, x: { s: ${JSON.stringify(s)}, u: "https://magaza.test/urun-1", n: "Bot", sz: ["M", "L"] }, c: { sz: "M" } }], ${JSON.stringify(SRC)}, !!SEPET_YALNIZ[${JSON.stringify(s)}], ${JSON.stringify(IZLE)}, ${pksiz ? '""' : "pkMahalle(addr, AW.ADRES_IL, AW.ADRES_PK)"});`)(C.SITE || {}, C.BRANDS, x => { o = x; }, izin, Object.assign({}, ADR0, adr), AW);
   return o;
 }
 const bekle = ms => new Promise(r => setTimeout(r, ms)), AF = Object.getPrototypeOf(async function () {}).constructor;
@@ -57,7 +57,7 @@ function odeme(o, magaza) {
     if (magaza === "dagi") g("ode").addEventListener("click", () => p.iz.push("SİPARİŞ")); else bas(kart); };
   const kod = () => { p.iz.push("kod"); k.innerHTML = '<form><label>Doğrulama kodu<input name="otp" id="otp" required></label><button type="button" id="ileri">Onayla</button></form>'; bas(adres); };
   p.iz.push("misafir"); k.innerHTML = '<form><label>E-posta *<input name="user_email" type="email" required></label>' + (TABLO[magaza] === "kod" ? '<label>Telefon *<input name="phone" type="tel" required></label>' : "") + kutu("ay", 1) + kutu("rz", 1) + kutu("ti", 0) + '<button type="submit" id="ileri">Üye olmadan devam et</button></form>';
-  bas(TABLO[magaza] === "kod" ? kod : adres); p.g = g; p.calis = s => p.w.eval(s); return p;
+  bas(TABLO[magaza] === "kod" ? kod : adres); p.g = g; p.adres = adres; p.kart = kart; p.calis = s => p.w.eval(s); return p;
 }
 const bekleSon = async p => { const n = p.msj.length; for (let t = 0; t < 180 && !p.msj.slice(n).some(m => /^(pay|manual|cart|login)$/.test(m)); t++) await bekle(250); await bekle(300); return p.iz[p.iz.length - 1]; };
 // Akinon mağazasının ödeme servisi: üyeliksiz giriş → adres → kargo → kart
@@ -104,6 +104,34 @@ async function servis(o) {
     bak("zorunlu posta kodu, " + ad, yz === kod && (kod ? yer === "kart" && p.msj.includes("pay") : yer === "adres" && (adr.mahalle ? 1 : /posta kodu/.test(serit(p)))), yer + " " + yz + " " + serit(p) + " | " + kayit(p));
     p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(300); p.w.close();
   })());
+  /* Kod onaylanınca "Devam et"e basılmadan karta varılır; onay kesin değilse hiçbir şey yapılmaz. Uygulamanın yaptığı taklit edilir: sürücü durunca dur işareti konur,
+     izleme betiği 2 saniyede bir çalışır, "Devam et" betiği hiç çalıştırılmaz. bekler: müşteri kodu girip onayladıktan sonra ne oldu */
+  const nobet = (p, o) => { const w = p.w; w.sessionStorage.setItem("dipbuStop", "1"); w.__dipbuStop = 1; const f = () => { try { w.eval(o.izle); } catch (e) { p.hata = e.message; } }; f(); return setInterval(f, 2000); };
+  const KODLU = ["tac", "linens", "fitmoda"];
+  for (const s of KODLU) for (const [durum, varir] of [["kod onaylandı", 1], ["kod yanlış, kutu duruyor", 0], ["kod penceresi kapatıldı, misafir formuna dönüldü", 0], ["adres geldi ama kod yazısı duruyor", 0], ["onaydan sonra sayfa yenilendi", 1], ["kullanıcı araya girdi", 0]]) is.push((async () => {
+    const o = uygulama(s, 1); let p = odeme(o, s); p.w.sessionStorage.setItem("dipbuCo", "0"); p.calis(o.fill.replace('"items":', '"basla":"pay","items":')); await bekleSon(p); o.izle = o.izle.replace('"items":', '"basla":"pay","items":'); let t = nobet(p, o);
+    const misafir = p.w.document.getElementById("k").innerHTML; if (p.iz[p.iz.length - 1] === "misafir") p.g("ileri").click(); await bekle(2600); const k0 = p.iz[p.iz.length - 1] === "kod" && !!p.w.sessionStorage.getItem("dipbuStop");
+    if (/yanlış/.test(durum)) p.g("k").insertAdjacentHTML("beforeend", "<p>Kod hatalı</p>"); else if (/kapatıldı/.test(durum)) p.g("k").innerHTML = misafir; else { p.g("otp").value = "123456"; p.g("ileri").click(); }
+    if (/kod yazısı/.test(durum)) p.g("k").insertAdjacentHTML("beforeend", "<p>Telefonunuza gönderilen kodu giriniz</p>");
+    if (/yenilendi/.test(durum)) { const ss = Object.assign({}, p.w.sessionStorage), iz = p.iz; clearInterval(t); p.w.close(); p = odeme(o, s); Object.keys(ss).forEach(k => p.w.sessionStorage.setItem(k, ss[k])); p.adres(); p.iz = iz.concat("adres"); t = nobet(p, o); }
+    if (/araya/.test(durum)) { for (let i = 0; i < 40 && !p.w.sessionStorage.getItem("dipbuOto"); i++) await bekle(50); p.w.__dipbuStop = 1; p.w.sessionStorage.setItem("dipbuStop", "1"); }
+    for (let i = 0; i < (varir ? 120 : 24) && !p.msj.slice(-1).includes("pay"); i++) await bekle(250); const son = p.iz[p.iz.length - 1]; clearInterval(t);
+    bak(C.BRANDS[s].name + ", " + durum + ": " + (varir ? "kendiliğinden karta varır" : "ilerlenmez"), k0 && !p.hata && (varir ? son === "kart" && p.msj.includes("pay") && !p.iz.includes("SİPARİŞ") && !!p.w.sessionStorage.getItem("dipbuStop") && !p.w.sessionStorage.getItem("dipbuOto") : son !== "kart" && !p.msj.includes("pay")), k0 + " " + p.iz.join() + " " + p.msj.slice(-4).join() + " " + (p.hata || "") + " " + serit(p) + " | " + kayit(p));
+    p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(300); p.w.close();
+  })());
+  // Saat&Saat: adres dolu, Kaydet'e kullanıcı basar; kod penceresi adresin üstünde açılır. Pencere vazgeçilip kapanırsa adres formu açık kalır: sürdürülmez
+  for (const [durum, varir] of [["kod onaylandı", 1], ["pencere kapatıldı", 0], ["kod hiç sorulmadan form kapandı", 0]]) is.push((async () => {
+    const o = uygulama("saatsaat", 1), p = odeme(o, "saatsaat"); p.w.sessionStorage.setItem("dipbuCo", "0"); p.adres(); const d = p.w.document, f = d.querySelector("main form"); f.id = "shipping_address"; const kayd = p.g("ileri"), y = kayd.cloneNode(true); kayd.replaceWith(y); y.textContent = "Kaydet"; p.iz = ["adres"];
+    const kapat = () => { f.style.display = "none"; f.querySelectorAll("*").forEach(x => { x.hidden = true; }); d.getElementById("k").insertAdjacentHTML("beforeend", '<p>Deneme Kişi, ' + ADR0.adres + " " + ADR0.mahalle + " " + ADR0.ilce + '</p><button type="button" id="sonraki">Devam et</button>'); p.g("sonraki").addEventListener("click", () => p.kart()); };
+    y.addEventListener("click", e => { e.preventDefault(); if (/hiç/.test(durum)) { kapat(); return; } d.body.insertAdjacentHTML("beforeend", '<div role="dialog" id="pen"><label>Doğrulama kodu<input name="otp" id="otp"></label><button type="button" id="on">Onayla</button></div>'); });
+    p.calis(o.fill.replace('"items":', '"basla":"pay","items":')); await bekleSon(p); const yer0 = [].every.call(f.querySelectorAll("textarea[required],select[required]"), x => x.value); o.izle = o.izle.replace('"items":', '"basla":"pay","items":'); const t = nobet(p, o);
+    y.click(); await bekle(2600); if (p.g("pen")) { p.g("pen").remove(); if (varir) kapat(); }
+    for (let i = 0; i < (varir ? 120 : 24) && !p.msj.includes("pay"); i++) await bekle(250); clearInterval(t); const son = p.iz[p.iz.length - 1];
+    bak("Saat&Saat, " + durum + ": " + (varir ? "kendiliğinden karta varır" : "ilerlenmez"), yer0 && !p.hata && (varir ? son === "kart" && p.msj.includes("pay") && !p.iz.includes("SİPARİŞ") : son !== "kart"), yer0 + " " + p.iz.join() + " " + p.msj.slice(-4).join() + " " + (p.hata || "") + " " + serit(p) + " | " + kayit(p));
+    p.w.sessionStorage.setItem("dipbuStop", "1"); await bekle(300); p.w.close();
+  })());
+  // Kod istemeyen mağazada izleme betiği sürücüyü taşımaz
+  for (const s of ["gap", "dagi", "koton"]) bak(C.BRANDS[s].name + ": izleme betiğinde sürdürme yok", !/DIPBU_DRV\(/.test(uygulama(s, 1).izle));
   // Eski uygulama + yeni sürücü
   for (const s of Object.keys(TABLO).filter(s => C.BRANDS[s] && !/musteri|sepet/.test(TABLO[s]))) is.push((async () => {
     const o = uygulama(s, 1), p = odeme(o, s), cfg = o.fill.split('"riza":1').join('"eski":1'); p.w.sessionStorage.setItem("dipbuCo", "0"); p.calis(cfg.replace('"items":', '"basla":"pay","items":')); await bekleSon(p);
