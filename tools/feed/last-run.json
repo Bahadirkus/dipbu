@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T21:26:21.660Z",
+ "at": "2027-01-01T22:18:06.042Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 4779,
     "feedBeden": 4773,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 5698,
     "feedBeden": 5698,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1219,
     "feedBeden": 0,
@@ -381,7 +381,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8855,
     "feedBeden": 8853,
@@ -478,13 +478,13 @@
    "rows": 0,
    "kat": 0,
    "sayac": {
-    "gercek": 703,
+    "gercek": 683,
     "sahte": 0,
-    "yeni": 1359,
+    "yeni": 1378,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 1089,
     "feedBeden": 1089,
@@ -557,9 +557,9 @@
    "dogrulama": {
     "sonuc": "uyusmuyor",
     "art": 0,
-    "az": 601,
-    "ort": 2063,
-    "kayip": 10
+    "az": 581,
+    "ort": 2062,
+    "kayip": 11
    }
   },
   {
@@ -622,7 +622,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 10,
+   "secs": 6,
    "beden": {
     "bedenli": 20272,
     "feedBeden": 20265,
@@ -725,7 +725,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 5489,
     "feedBeden": 0,
@@ -773,7 +773,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3520,
     "feedBeden": 3509,
@@ -980,7 +980,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 7809,
     "feedBeden": 7804,
@@ -1073,15 +1073,15 @@
    "items": 42204,
    "products": 6929,
    "rows": 900,
-   "kat": 9091,
+   "kat": 9089,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9084,
+    "yeni": 9082,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 8320,
     "feedBeden": 8314,
@@ -1187,7 +1187,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1217,7 +1217,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1310,7 +1310,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 5785,
     "feedBeden": 5783,
@@ -1406,7 +1406,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 5797,
     "feedBeden": 5797,
@@ -1492,7 +1492,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1502,11 +1502,11 @@
    "items": 1173,
    "products": 1173,
    "rows": 559,
-   "kat": 1164,
+   "kat": 1165,
    "sayac": {
     "gercek": 22,
     "sahte": 1,
-    "yeni": 1141,
+    "yeni": 1142,
     "toplu": 0
    },
    "kesik": {},
@@ -1788,7 +1788,7 @@
   "m": {
    "colins": {
     "s": [
-     5450,
+     5545,
      5545,
      5545,
      5545,
@@ -1806,7 +1806,6 @@
    },
    "sportive": {
     "s": [
-     6761,
      6854,
      6854,
      6854,
@@ -1819,12 +1818,12 @@
      6851,
      6851,
      6851,
+     6814,
      6814
     ]
    },
    "columbia": {
     "s": [
-     1373,
      1370,
      1370,
      1370,
@@ -1837,12 +1836,12 @@
      1370,
      1370,
      1370,
+     1361,
      1361
     ]
    },
    "puma": {
     "s": [
-     3064,
      2567,
      2567,
      2567,
@@ -1855,12 +1854,12 @@
      2567,
      2567,
      2567,
+     2223,
      2223
     ]
    },
    "sporthink": {
     "s": [
-     10118,
      10117,
      10117,
      10117,
@@ -1873,6 +1872,7 @@
      10117,
      10117,
      10117,
+     10094,
      10094
     ]
    },
@@ -1902,7 +1902,6 @@
    },
    "hotic": {
     "s": [
-     2573,
      2572,
      2572,
      2573,
@@ -1915,12 +1914,12 @@
      2476,
      2480,
      2481,
+     2471,
      2471
     ]
    },
    "koton": {
     "s": [
-     23162,
      23146,
      23146,
      23146,
@@ -1933,12 +1932,12 @@
      23146,
      23146,
      23146,
+     23145,
      23145
     ]
    },
    "ayakkabidunyasi": {
     "s": [
-     7283,
      7307,
      7307,
      7307,
@@ -1951,12 +1950,12 @@
      7307,
      7307,
      7307,
+     7289,
      7289
     ]
    },
    "dagi": {
     "s": [
-     3794,
      3841,
      3841,
      3841,
@@ -1969,12 +1968,12 @@
      3841,
      3841,
      3841,
+     3789,
      3789
     ]
    },
    "jeanslab": {
     "s": [
-     4195,
      4194,
      4194,
      4194,
@@ -1987,12 +1986,12 @@
      4159,
      4159,
      4159,
+     4134,
      4134
     ]
    },
    "gap": {
     "s": [
-     8473,
      8461,
      8461,
      8461,
@@ -2005,12 +2004,12 @@
      8461,
      8461,
      8461,
+     8394,
      8394
     ]
    },
    "ms": {
     "s": [
-     9101,
      9131,
      9131,
      9131,
@@ -2023,12 +2022,12 @@
      9131,
      9131,
      9131,
-     9091
+     9091,
+     9089
     ]
    },
    "saatsaat": {
     "s": [
-     12617,
      12612,
      12612,
      12612,
@@ -2041,12 +2040,12 @@
      12596,
      12596,
      12596,
+     12521,
      12521
     ]
    },
    "konyalisaat": {
     "s": [
-     8610,
      8606,
      8606,
      8606,
@@ -2059,6 +2058,7 @@
      8606,
      8606,
      8606,
+     8590,
      8590
     ]
    },
@@ -2076,13 +2076,12 @@
      64,
      64,
      64,
-     64,
+     62,
      62
     ]
    },
    "slazenger": {
     "s": [
-     6214,
      6225,
      6225,
      6225,
@@ -2095,12 +2094,12 @@
      6224,
      6224,
      6224,
+     6196,
      6196
     ]
    },
    "flo": {
     "s": [
-     6420,
      6415,
      6415,
      6415,
@@ -2113,13 +2112,14 @@
      6415,
      6415,
      6415,
+     6315,
      6315
     ]
    },
    "tac": {
     "s": [
-     1010,
      1011,
+     1010,
      1010,
      1010,
      1010,
@@ -2142,19 +2142,18 @@
      1166,
      1166,
      1166,
-     1166,
      1165,
      1165,
      1165,
      1165,
      1165,
      1165,
-     1164
+     1164,
+     1165
     ]
    },
    "madamecoco": {
     "s": [
-     3454,
      3448,
      3448,
      3448,
@@ -2167,6 +2166,7 @@
      3448,
      3448,
      3448,
+     3395,
      3395
     ]
    },
@@ -2266,45 +2266,9 @@
    ]
   }
  },
- "bedenAt": "2027-01-01T19:45:52.290Z",
+ "bedenAt": "2027-01-01T22:16:10.314Z",
  "bedenGizle": "true",
- "dusen": 5,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Rahat Kalıp Cepli Beli Bağcıklı Kısa Spor ",
-   "u": "https://www.koton.com/product/1602881/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "ms",
-   "n": "Marks & Spencer Saf Egyptian Pamuklu Havlu",
-   "u": "https://www.marksandspencer.com.tr/ev-mavi-saf-egyptian-pamuklu-havlu-5645938340/",
-   "once": 1699.95,
-   "simdi": 1299.95
-  },
-  {
-   "s": "sportive",
-   "n": "Columbia Columbia Tech Trail Utility Erkek Yeşil Outdoor T-S",
-   "u": "https://www.sportive.com.tr/columbia-tech-trail-utility-erkek-yesil-outdoor-t-shirt-ao1671-397-1/",
-   "once": 3359.9,
-   "simdi": 2735.91
-  },
-  {
-   "s": "sportive",
-   "n": "Nike Nike Phantom 6 High Elite Fg Erkek Pembe Futbol Krampon",
-   "u": "https://www.sportive.com.tr/nike-phantom-6-high-elite-fg-erkek-pembe-futbol-krampon-ih1779-900/",
-   "once": 15299.9,
-   "simdi": 13004.92
-  },
-  {
-   "s": "sportive",
-   "n": "New Balance New Balance 565 Erkek Siyah Sneaker Ayakkabı ML5",
-   "u": "https://www.sportive.com.tr/new-balance-565-erkek-siyah-sneaker-ayakkabi-ml565blk-5/",
-   "once": 3999.2,
-   "simdi": 3499.9
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
