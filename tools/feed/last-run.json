@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T09:26:00.752Z",
+ "at": "2027-01-01T09:42:37.084Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 4779,
     "feedBeden": 4773,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 2,
    "beden": {
     "bedenli": 5729,
     "feedBeden": 5729,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1222,
     "feedBeden": 0,
@@ -284,7 +284,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2288,
     "feedBeden": 2288,
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 3,
    "beden": {
     "bedenli": 8875,
     "feedBeden": 8873,
@@ -613,7 +613,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 13,
+   "secs": 6,
    "beden": {
     "bedenli": 20271,
     "feedBeden": 20264,
@@ -716,7 +716,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 5498,
     "feedBeden": 0,
@@ -764,7 +764,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3571,
     "feedBeden": 3560,
@@ -862,7 +862,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3409,
     "feedBeden": 0,
@@ -971,7 +971,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 2,
    "beden": {
     "bedenli": 7870,
     "feedBeden": 7865,
@@ -1072,7 +1072,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 3,
    "beden": {
     "bedenli": 8354,
     "feedBeden": 8348,
@@ -1178,7 +1178,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1208,7 +1208,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 1,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1238,7 +1238,7 @@
     "toplu": 63
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 39,
     "feedBeden": 0,
@@ -1301,7 +1301,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 3,
    "beden": {
     "bedenli": 5811,
     "feedBeden": 5809,
@@ -1397,7 +1397,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 3,
    "beden": {
     "bedenli": 5888,
     "feedBeden": 5888,
@@ -1475,15 +1475,15 @@
    "items": 1140,
    "products": 1140,
    "rows": 175,
-   "kat": 1011,
+   "kat": 1010,
    "sayac": {
     "gercek": 12,
     "sahte": 0,
-    "yeni": 1114,
+    "yeni": 1113,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1555,7 +1555,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 3164,
     "feedBeden": 3164,
@@ -1656,7 +1656,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2373,
     "feedBeden": 2361,
@@ -1791,7 +1791,7 @@
      5450,
      5450,
      5450,
-     5450,
+     5545,
      5545
     ]
    },
@@ -1799,7 +1799,6 @@
     "s": [
      6779,
      6779,
-     6779,
      6778,
      6778,
      6778,
@@ -1810,13 +1809,13 @@
      6761,
      6761,
      6761,
+     6854,
      6854
     ]
    },
    "columbia": {
     "s": [
      1383,
-     1383,
      1380,
      1380,
      1380,
@@ -1828,6 +1827,7 @@
      1373,
      1373,
      1373,
+     1370,
      1370
     ]
    },
@@ -1845,7 +1845,7 @@
      3064,
      3064,
      3064,
-     3064,
+     2567,
      2567
     ]
    },
@@ -1857,19 +1857,18 @@
      10166,
      10166,
      10166,
-     10166,
      10118,
      10118,
      10118,
      10118,
      10118,
      10118,
+     10117,
      10117
     ]
    },
    "hatemoglu": {
     "s": [
-     2063,
      2063,
      2062,
      2062,
@@ -1882,12 +1881,12 @@
      2070,
      2070,
      2069,
+     2067,
      2067
     ]
    },
    "hotic": {
     "s": [
-     2550,
      2550,
      2546,
      2547,
@@ -1900,6 +1899,7 @@
      2577,
      2573,
      2573,
+     2572,
      2572
     ]
    },
@@ -1911,13 +1911,13 @@
      23041,
      23041,
      23041,
-     23041,
      23162,
      23162,
      23162,
      23162,
      23162,
      23162,
+     23146,
      23146
     ]
    },
@@ -1929,13 +1929,13 @@
      7319,
      7319,
      7319,
-     7319,
      7283,
      7283,
      7283,
      7283,
      7283,
      7283,
+     7307,
      7307
     ]
    },
@@ -1947,19 +1947,18 @@
      3808,
      3808,
      3808,
-     3808,
      3794,
      3794,
      3794,
      3794,
      3794,
      3794,
+     3841,
      3841
     ]
    },
    "jeanslab": {
     "s": [
-     4176,
      4174,
      4153,
      4144,
@@ -1972,6 +1971,7 @@
      4195,
      4195,
      4195,
+     4194,
      4194
     ]
    },
@@ -1983,19 +1983,18 @@
      8506,
      8506,
      8506,
-     8506,
      8473,
      8473,
      8473,
      8473,
      8473,
      8473,
+     8461,
      8461
     ]
    },
    "ms": {
     "s": [
-     9017,
      9017,
      9017,
      9017,
@@ -2008,12 +2007,12 @@
      9101,
      9101,
      9101,
+     9131,
      9131
     ]
    },
    "saatsaat": {
     "s": [
-     12628,
      12628,
      12623,
      12623,
@@ -2026,6 +2025,7 @@
      12622,
      12622,
      12617,
+     12612,
      12612
     ]
    },
@@ -2037,13 +2037,13 @@
      8596,
      8596,
      8596,
-     8596,
      8610,
      8610,
      8610,
      8610,
      8610,
      8610,
+     8606,
      8606
     ]
    },
@@ -2055,7 +2055,7 @@
      65,
      65,
      65,
-     65,
+     64,
      64,
      64,
      64,
@@ -2068,7 +2068,6 @@
    "slazenger": {
     "s": [
      6221,
-     6221,
      6194,
      6194,
      6194,
@@ -2080,6 +2079,7 @@
      6214,
      6214,
      6214,
+     6225,
      6225
     ]
    },
@@ -2091,19 +2091,18 @@
      6456,
      6456,
      6456,
-     6456,
      6420,
      6420,
      6420,
      6420,
      6420,
      6420,
+     6415,
      6415
     ]
    },
    "tac": {
     "s": [
-     1020,
      1019,
      1011,
      1011,
@@ -2116,12 +2115,12 @@
      1010,
      1010,
      1010,
-     1011
+     1011,
+     1010
     ]
    },
    "linens": {
     "s": [
-     1186,
      1184,
      1166,
      1166,
@@ -2134,6 +2133,7 @@
      1167,
      1167,
      1166,
+     1166,
      1166
     ]
    },
@@ -2145,13 +2145,13 @@
      3424,
      3424,
      3424,
-     3424,
      3454,
      3454,
      3454,
      3454,
      3454,
      3454,
+     3448,
      3448
     ]
    },
@@ -2163,7 +2163,7 @@
      496,
      496,
      496,
-     496,
+     524,
      524,
      524,
      524,
@@ -2184,7 +2184,7 @@
      3341,
      3341,
      3341,
-     3341,
+     3361,
      3361,
      3361,
      3361,
@@ -2202,7 +2202,7 @@
      3044,
      3044,
      3044,
-     3044,
+     3078,
      3078,
      3078,
      3078,
@@ -2251,101 +2251,9 @@
    ]
   }
  },
- "bedenAt": "2027-01-01T08:18:37.501Z",
+ "bedenAt": "2027-01-01T09:40:47.636Z",
  "bedenGizle": "true",
- "dusen": 13,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton Beli Lastikli Basic İspanyol Paça Pantolon",
-   "u": "https://www.koton.com/beli-lastikli-basic-ispanyol-paca-pantolon-siyah-4194922-1/",
-   "once": 799.99,
-   "simdi": 399.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Pamuklu Rahat Kalıp Kısa Kollu Bisiklet Ya",
-   "u": "https://www.koton.com/pamuklu-rahat-kalip-kisa-kollu-bisiklet-yaka-yikamali-ayicik-baskili-tisort-gri-4157167-5/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Yüksek Bel Dikiş Detaylı Slim Fit İspanyol",
-   "u": "https://www.koton.com/yuksek-bel-dikis-detayli-slim-fit-ispanyol-paca-spor-tayt-kahve-4171412-1/",
-   "once": 1099.99,
-   "simdi": 549.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Şardonlu Bisiklet Yaka Uzun Ko",
-   "u": "https://www.koton.com/rahat-kalip-sardonlu-bisiklet-yaka-uzun-kollu-kolej-baskili-sweatshirt-kirmizi-4215463-1/",
-   "once": 1199.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Rahat Kalıp Düğmeli Uzun Kollu V Yaka Hırk",
-   "u": "https://www.koton.com/rahat-kalip-dugmeli-uzun-kollu-v-yaka-hirka-antrasit-4179755-3/",
-   "once": 1199.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Cepli Fermuarlı Dik Yaka Gabardin Kumaş Uz",
-   "u": "https://www.koton.com/cepli-fermuarli-dik-yaka-gabardin-kumas-uzun-kollu-mevsimlik-ceket-ekru-4184804-1/",
-   "once": 2999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "flo",
-   "n": "Polaris Polaris Erkek Çocuk Gri Klasik Sneaker BRIGHT.I6PR",
-   "u": "https://www.flo.com.tr/urun/polaris-brighti-gri-erkek-cocuk-sneaker-102695459",
-   "once": 1299.99,
-   "simdi": 974.99
-  },
-  {
-   "s": "flo",
-   "n": "Reebok Reebok Erkek Gri Eşofman Altı NIKI JOGGER",
-   "u": "https://www.flo.com.tr/urun/reebok-esofman-alti-erkek-gri-niki-jogger-102697561",
-   "once": 1499.99,
-   "simdi": 1124.99
-  },
-  {
-   "s": "linens",
-   "n": "LINENS Linens Cozynest Throw Gri",
-   "u": "https://www.linens.com.tr/linens-cozynest-throw-gri-p-644",
-   "once": 4290,
-   "simdi": 3590
-  },
-  {
-   "s": "linens",
-   "n": "LINENS Linens Cozynest Throw Bej",
-   "u": "https://www.linens.com.tr/linens-cozynest-throw-bej-p-2160",
-   "once": 4290,
-   "simdi": 3590
-  },
-  {
-   "s": "flo",
-   "n": "Lumberjack Lumberjack Unisex Gri Valiz KUCUK HEXAGON -K ABS ",
-   "u": "https://www.flo.com.tr/urun/lumberjack-hexagon-k-abs-6fx-antrasit-unisex-kucuk-boy-valiz-102689238",
-   "once": 2399.99,
-   "simdi": 2024.99
-  },
-  {
-   "s": "flo",
-   "n": "Lotto Lotto Erkek Çocuk Mavi Halı Saha Ayakkabısı BOLTWAY TF",
-   "u": "https://www.flo.com.tr/urun/lotto-boltway-tf-b-ps-5pr-turkuaz-erkek-cocuk-hali-saha-ayakkabisi-102032465",
-   "once": 1799.99,
-   "simdi": 1699.99
-  },
-  {
-   "s": "sportive",
-   "n": "Puma Puma Elements Unisex Siyah Günlük Stil Çorap 94710908",
-   "u": "https://www.sportive.com.tr/puma-elements-unisex-siyah-gunluk-stil-corap-94710908-1/",
-   "once": 577.92,
-   "simdi": 549.9
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }

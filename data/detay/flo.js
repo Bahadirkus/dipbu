@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2027-01-01T12:26", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2027-01-01T12:27", base: "", items: {
   "https://www.flo.com.tr/urun/reebok-quantum-peak-i-beyaz-kadin-kosu-ayakkabisi-102697729": {"d":"Günlük spor stiline uygun Reebok Quantum Peak I, kırık beyaz rengiyle hareketli kombinlere uyum sağlar. Günlük yaşamda hareketli bir programın olduğu günlerde spor kıyafetlerle tamamlanabilir. Renk uyumlu spor parçalarla sade bir bütünlük, zıt tonlarla daha enerjik bir stil yakalanabilir."},
   "https://www.flo.com.tr/urun/us-polo-assn-martell-hi-4fx-siyah-erkek-high-sneaker-101501951": {"d":"MARTELL HI Siyah Erkek High Sneaker, U.S. Polo Assn. imzasıyla karşınıza çıkıyor! Aktif yaşam tarzınıza mükemmel uyum sağlayacak bu şık sneaker, suni deri dış yüzeyi ve konforlu tekstil iç astarıyla dikkat çekiyor."},
   "https://www.flo.com.tr/urun/us-polo-assn-baxter-glb-beyaz-erkek-spor-ayakkabi-102693320": {"d":"Dinamik görünüme önem veren beylerin tercihi U.S. Polo Assn. imzalı BAXTER GLB Beyaz Erkek Spor Ayakkabı ile tanışın. Gündelik şıklığı yansıtan bağcıklı tasarım, suni deri sayası ve tekstil astarıyla konfor sunuyor. Dayanıklı termo taban, harekette hafiflik hissi verirken casual giyiminizi tamamlar."},
