@@ -2,19 +2,19 @@
  "v": 1,
  "k": {
   "sportive:teklif": {
-   "t": "2027-01-01T19:49:40.919Z",
+   "t": "2027-01-01T21:28:39.167Z",
    "l": []
   },
   "koton:teklif": {
-   "t": "2027-01-01T19:49:40.919Z",
+   "t": "2027-01-01T21:28:39.167Z",
    "l": []
   },
   "koton:sayfa": {
-   "t": "2027-01-01T19:49:40.919Z",
+   "t": "2027-01-01T21:28:39.167Z",
    "l": []
   },
   "saatsaat:sayfa": {
-   "t": "2027-01-01T19:49:40.919Z",
+   "t": "2027-01-01T21:28:39.167Z",
    "l": [
     {
      "brand": "saatsaat",
@@ -36,11 +36,11 @@
    ]
   },
   "hotic:sayfa": {
-   "t": "2027-01-01T19:49:40.919Z",
+   "t": "2027-01-01T21:28:39.167Z",
    "l": []
   },
   "hatemoglu:sayfa": {
-   "t": "2027-01-01T19:49:40.919Z",
+   "t": "2027-01-01T21:28:39.167Z",
    "l": [
     {
      "brand": "hatemoglu",
@@ -50,7 +50,8 @@
      "type": "indirim",
      "gen": [
       "kadin",
-      "erkek"
+      "erkek",
+      "cocuk"
      ],
      "prod": [
       "sweat"
@@ -67,7 +68,8 @@
      "type": "indirim",
      "gen": [
       "kadin",
-      "erkek"
+      "erkek",
+      "cocuk"
      ],
      "prod": [
       "takim"
@@ -84,7 +86,8 @@
      "type": "indirim",
      "gen": [
       "kadin",
-      "erkek"
+      "erkek",
+      "cocuk"
      ],
      "prod": [
       "gomlek"
@@ -101,7 +104,8 @@
      "type": "indirim",
      "gen": [
       "kadin",
-      "erkek"
+      "erkek",
+      "cocuk"
      ],
      "prod": [
       "triko"
@@ -118,7 +122,8 @@
      "type": "indirim",
      "gen": [
       "kadin",
-      "erkek"
+      "erkek",
+      "cocuk"
      ],
      "prod": [
       "pantolon"
@@ -135,7 +140,8 @@
      "type": "indirim",
      "gen": [
       "kadin",
-      "erkek"
+      "erkek",
+      "cocuk"
      ],
      "prod": [
       "Seçili ürünler"
@@ -151,7 +157,7 @@
    "l": []
   },
   "madamecoco:teklif": {
-   "t": "2027-01-01T18:49:45.563Z",
+   "t": "2027-01-01T21:28:39.167Z",
    "l": []
   }
  }
