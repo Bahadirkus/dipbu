@@ -623,6 +623,22 @@ window.DIPBU_DRV = function (CFG) {
       return iyi.some(function (x) { return b.pk.indexOf(x) >= 0; });
     }));
   }
+  /* Ölçüsü adında yazan ürün (Dagi havlusu, 1 Ocak: "80x150"; mağazanın tek varyantı "Turkuaz / ST"): düğmeye basıldı, mağazaya istek gitmedi, hata da yazmadı.
+     Ürünün mağazadaki verisinde tek varyant varsa ve adında aynı ölçü yazıyorsa o varyant mağazanın kendi sepet servisiyle bir kez eklenir; birden çoksa dokunulmaz */
+  async function shopifyTek(it, st) {
+    if (!window.Shopify || !st.adOlcu || st.adOlcu !== nz(it.sz) || here() !== pathOf(it.u) || st.shTek) return null;
+    st.shTek = 1; save();
+    var al = async function (u, o) { var r = await fetch(u, Object.assign({ credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } }, o || {})); return { s: r.status, j: await r.json().catch(function () { return null; }) }; };
+    try {
+      var tk = lastSeg(it.u), d = await al("/products/" + encodeURIComponent(tk) + ".js"), u = d.j, v = u && u.variants;
+      if (!v || v.length !== 1 || String(u.handle).toLowerCase() !== tk || (String(u.title || "").toLocaleUpperCase("tr").replace(/(\d)\s*X\s*(\d)/g, "$1X$2").match(/\d+(?:X\d+)+/g) || []).indexOf(st.adOlcu) < 0) { note("tek varyant degil: " + d.s + "," + (v ? v.length : "?")); return null; }
+      if (v[0].available === false) return { r: "err", why: "Mağazada stokta kalmamış", soft: true };
+      var sepet = async function () { var c = await al("/cart.js"); return c.j && Array.isArray(c.j.items) ? c.j.items.some(function (x) { return x.variant_id === v[0].id || x.id === v[0].id; }) : null; };
+      var var0 = await sepet(); if (var0 !== false) return var0 ? { r: "ok" } : null;      // geç eklenmiş olabilir: iki kez eklenmez; sepet okunamadıysa dokunulmaz
+      var e = await al("/cart/add.js", { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ id: v[0].id, quantity: 1 }] }) });
+      note("tek varyant servisle eklendi: " + e.s); return e.s === 200 && await sepet() ? { r: "ok" } : e.s === 422 ? { r: "err", why: "Mağazada stokta kalmamış", soft: true } : null;
+    } catch (x) { note("tek varyant okunamadi"); return null; }
+  }
   async function stepAdd() {
     while (S.eksikEkle && S.i < CFG.items.length && S.it[S.i].st) S.i++;      // eksik ürün turu: sepette olan ya da baştan eklenemeyen ürüne dönülmez
     var it = CFG.items[S.i], st = S.it[S.i];
@@ -717,12 +733,13 @@ window.DIPBU_DRV = function (CFG) {
       var base = fold((document.body && document.body.innerText) || ""), n0 = NET.length;
       st.st = "sent"; save();
       try { btn.scrollIntoView({ block: "center" }); } catch (e) {}
-      (btn.querySelector(".pz-button__text") || btn).click(); note("sepete ekle basildi #" + S.i);
+      (btn.querySelector(".pz-button__text") || btn).click(); note("sepete ekle basildi #" + S.i); if (CFG.kayit && !sz.el) note("basilan: " + ogeYazi(btn) + " · form " + (btn.form ? pathOf(btn.form.action) + " " + [].slice.call(btn.form.querySelectorAll("[name=id],input[type=radio]")).map(function (e) { return e.name + (e.checked ? "+" : "") + (e.disabled ? "-" : "") + "=" + e.value; }).join(",").slice(0, 70) : "yok"));
       var r = await waitAdded(n0, base, 8000); if (baskaAd()) { st.yon = 1; note("eklerken baslik degisti: " + h1().slice(0, 80)); }
       if (r.r === "size" && !round) { st.st = ""; var okk = sz.none ? await pickOnly() : false; if (!okk && sz.el) { clickEl(sz.el.querySelector("input,button,a,span") || sz.el); await sleep(600); okk = true; } if (okk) { btn = findAdd(sz.el) || btn; continue; } if (tekBeden && !CFG.dvm) return fail(tekSoz()); return (it.sz && !etk && st.boy !== "?") || !CFG.dvm ? fail("Mağaza beden seçimini kabul etmedi") : sec(); }
       if (r.r === "size" && (!it.sz || etk || st.boy === "?") && CFG.dvm) return sec();
       if (r.r === "size") return fail("Mağaza beden seçimini kabul etmedi");
       if (r.r === "?" && stokYazi()) r = { r: "err", why: "Mağazada stokta kalmamış", soft: true };      // sepette görünürse yine eklenmiş sayılır
+      if (r.r === "?" && NET.length === n0 && !PEND.some(function (x) { return Date.now() - x.t < 10000; })) r = await shopifyTek(it, st) || r;
       if (r.r === "err") { st.soft = !!r.soft; return fail(r.why); }
       st.st = r.r === "ok" ? "ok" : "ok?"; note("sonuc #" + S.i + ": " + st.st); if (CFG.kayit) NET.slice(n0).slice(-2).forEach(function (x) { note("magaza yaniti: " + x.s + " " + pathOf(x.u).slice(-60) + " " + x.t.replace(/\s+/g, " ").slice(0, 140)); });
       break;
