@@ -2,19 +2,19 @@
  "v": 1,
  "k": {
   "sportive:teklif": {
-   "t": "2027-01-01T06:13:41.637Z",
+   "t": "2027-01-01T08:22:27.934Z",
    "l": []
   },
   "koton:teklif": {
-   "t": "2027-01-01T06:13:41.637Z",
+   "t": "2027-01-01T08:22:27.934Z",
    "l": []
   },
   "koton:sayfa": {
-   "t": "2027-01-01T06:13:41.637Z",
+   "t": "2027-01-01T08:22:27.934Z",
    "l": []
   },
   "saatsaat:sayfa": {
-   "t": "2027-01-01T06:13:41.637Z",
+   "t": "2027-01-01T08:22:27.934Z",
    "l": [
     {
      "brand": "saatsaat",
@@ -36,12 +36,115 @@
    ]
   },
   "hotic:sayfa": {
-   "t": "2027-01-01T06:13:41.637Z",
+   "t": "2027-01-01T08:22:27.934Z",
    "l": []
   },
   "hatemoglu:sayfa": {
-   "t": "2027-01-01T06:13:41.637Z",
-   "l": []
+   "t": "2027-01-01T08:22:27.934Z",
+   "l": [
+    {
+     "brand": "hatemoglu",
+     "title": "Seçili ürünlerde 2 sweatshirt alana 555 TL indirim",
+     "badge": "555 TL",
+     "pct": 0,
+     "type": "indirim",
+     "gen": [
+      "kadin",
+      "erkek"
+     ],
+     "prod": [
+      "sweat"
+     ],
+     "channel": "belirsiz",
+     "src": "https://www.hatemoglu.com/sweatshirt-kampanyasi",
+     "end": "2027-01-31"
+    },
+    {
+     "brand": "hatemoglu",
+     "title": "Seçili ürünlerde 2 takım elbise alana 2.000 TL indirim",
+     "badge": "2.000 TL",
+     "pct": 0,
+     "type": "indirim",
+     "gen": [
+      "kadin",
+      "erkek"
+     ],
+     "prod": [
+      "takim"
+     ],
+     "channel": "belirsiz",
+     "src": "https://www.hatemoglu.com/takim-elbise-kampanyasi",
+     "end": "2027-01-31"
+    },
+    {
+     "brand": "hatemoglu",
+     "title": "Seçili ürünlerde 2 gömlek alana 555 TL indirim",
+     "badge": "555 TL",
+     "pct": 0,
+     "type": "indirim",
+     "gen": [
+      "kadin",
+      "erkek"
+     ],
+     "prod": [
+      "gomlek"
+     ],
+     "channel": "belirsiz",
+     "src": "https://www.hatemoglu.com/gomlek-kampanyasi",
+     "end": "2027-01-31"
+    },
+    {
+     "brand": "hatemoglu",
+     "title": "Seçili ürünlerde 2 kazak alana 555 TL indirim",
+     "badge": "555 TL",
+     "pct": 0,
+     "type": "indirim",
+     "gen": [
+      "kadin",
+      "erkek"
+     ],
+     "prod": [
+      "triko"
+     ],
+     "channel": "belirsiz",
+     "src": "https://www.hatemoglu.com/kazak-kampanyasi",
+     "end": "2027-01-31"
+    },
+    {
+     "brand": "hatemoglu",
+     "title": "Seçili ürünlerde 2 pantolon alana 555 TL indirim",
+     "badge": "555 TL",
+     "pct": 0,
+     "type": "indirim",
+     "gen": [
+      "kadin",
+      "erkek"
+     ],
+     "prod": [
+      "pantolon"
+     ],
+     "channel": "belirsiz",
+     "src": "https://www.hatemoglu.com/pantolon-firsatlari-kampanyasi",
+     "end": "2027-01-31"
+    },
+    {
+     "brand": "hatemoglu",
+     "title": "Seçili ürünlerde sepette ilk ürüne %10, sonrakilere %15 indirim",
+     "badge": "%10 + %15",
+     "pct": 15,
+     "type": "indirim",
+     "gen": [
+      "kadin",
+      "erkek"
+     ],
+     "prod": [
+      "Seçili ürünler"
+     ],
+     "channel": "belirsiz",
+     "src": "https://www.hatemoglu.com/yeni-sezon-kampanyasi",
+     "end": "2027-01-31"
+    }
+   ]
   },
   "ms:teklif": {
    "t": "2026-12-29T21:30:57.182Z",
