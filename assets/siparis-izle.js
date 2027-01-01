@@ -1,5 +1,6 @@
 /* Sipariş onayını tanıma — uygulamanın mağaza penceresinde, sayfa kullanıcıya açıkken 2 saniyede bir çalışır (CapacitorView.swift, MagazaEkrani.java).
    Yalnızca okur: hiçbir düğmeye basmaz, hiçbir alana dokunmaz, sayfayı değiştirmez, hiçbir yere istek göndermez.
+   Ayrık: kod isteyen mağazada kod onaylanınca sürücüyü sürdürür (DIPBU_KOD, aşağıda); sonrasını sürücü yapar.
    Döner (metin):
      ""                          söylenecek bir şey yok
      {"d":"odeme"}               ödeme ekranı görünüyor (kart alanı ya da son sipariş düğmesi)
@@ -11,7 +12,8 @@
    ödeme düğmesi ya da kart alanı olan sayfa, reddedilen ya da beklenen ödeme, adım çubuğu, koşul cümlesi, eski siparişler, doldurulan form.
    Rehberli mağazada (Pull&Bear; sepet-surucu.js) ayrıca DIPBU_REHBER başlar: yalnız ona ait bilgi şeridini yazar ve sıradaki ürünün sayfasını açar.
    Siteden okunur: mağaza sayfasını değiştirirse uygulama güncellemesi beklemeden düzeltilir (tools/siparis-testi.js). */
-window.DIPBU_SIP = function () {
+window.DIPBU_SIP = function (sur) {
+  try { if (sur && !window.__dipbuKodTm && (sessionStorage.getItem("dipbuKod") || sessionStorage.getItem("dipbuOto"))) { window.DIPBU_KOD(sur); window.__dipbuKodTm = setInterval(function () { window.DIPBU_KOD(sur); }, 500); } } catch (e) {}
   try { if (!window.__dipbuRehberTm && sessionStorage.getItem("dipbuRehber")) { window.DIPBU_REHBER(); window.__dipbuRehberTm = setInterval(window.DIPBU_REHBER, 700); } } catch (e) {}
   try {
     // Harf sayısı değişmeden sadeleştirilir: yazıdaki yer, özgün yazıdaki yerle aynı kalır
@@ -71,6 +73,38 @@ window.DIPBU_SIP = function () {
     if (sepet || bekleyen || form || !(tam || kisaBaslik || no || adres)) return '{"d":"belki"}';
     var c = { d: "tamam", no: no }; if (adres) c.y = 1; return JSON.stringify(c);
   } catch (e) { return ""; }
+};
+
+/* Kod isteyen mağaza (Linens, Taç, Fitmoda, Saat&Saat): kodu kullanıcı ister, girer ve onaylar; kutuya yazılan okunmaz, hiçbir düğmeye basılmaz.
+   Sıradaki adımın geldiği ekranda görülünce sürücü kaldığı yerden sürdürülür (sur: uygulamanın "Devam et" betiği), müşteri "Devam et"e basmaz.
+   Geldi sayılması: kod kutusu ve kod yazısı yok; adres kutusu yeni açılmış. Saat&Saat'te adres kod penceresinden önce açıktır: kod kutusu görülmüş ve
+   teslimat formu kapanmış olmalı. Bu hâl 1,2 sn sürmeli. Görülmezse hiçbir şey olmaz, "Devam et" durur. Bir alışverişte en çok 3 kez */
+window.DIPBU_KOD = function (sur) {
+  try {
+    var ss = sessionStorage, n = ss.getItem("dipbuOto"), dur = window.__dipbuStop || ss.getItem("dipbuStop");
+    if (n) { if (dur) ss.removeItem("dipbuOto"); else if (document.readyState !== "loading" && !/\/o\d+$/.test(window.__dipbuDrvOn || "")) sur("o" + n); return; }      // sürdürülen akışta yeni sayfa geldi
+    var K = JSON.parse(ss.getItem("dipbuKod") || "null"); if (!K || !dur || !document.body) { window.__dipbuKodT = 0; return; }
+    var duz = function (s) { return String(s || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, " "); };
+    var acik = function (e) {
+      if (!e.getClientRects().length) return false; var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.right <= 1 || r.left >= innerWidth - 1) return false;
+      for (var p = e; p && p.nodeType === 1; p = p.parentElement) { var c = getComputedStyle(p); if (c.display === "none" || c.visibility === "hidden" || parseFloat(c.opacity) < 0.05 || p.getAttribute("aria-hidden") === "true") return false; }
+      return true;
+    };
+    var l = [].slice.call(document.querySelectorAll("input,textarea,select")).filter(function (e) { return !/^(hidden|checkbox|radio|submit|button|password|search|image)$/.test(e.type) && !e.closest("header,footer,nav,#dipbu-serit") && acik(e); });
+    var ad = function (e) { return duz([e.name, e.id, e.placeholder, e.getAttribute("aria-label"), e.autocomplete, e.labels && e.labels[0] && e.labels[0].textContent].join(" ")); };
+    var kod = l.some(function (e) { var a = ad(e); return /one time code|otp|sms|dogrulama|verif|onay kod|(^| )(code|kod|kodu|pin)( |$)/.test(a) && !/posta|postal|post ?code|zip|kupon|promo|indirim|hediye|coupon|ulke|country|alan kod|telefon kod/.test(a); })
+      || l.filter(function (e) { return e.maxLength === 1; }).length > 3;
+    if (kod && !K.g) { K.g = 1; ss.setItem("dipbuKod", JSON.stringify(K)); }
+    var hazir = document.readyState === "complete" && !kod && !/sms dogrulama|otp dogrulama|gonderilen (kodu|sifreyi)|(onay|dogrulama) kodunu(zu)? gir|(telefonunuza|adresinize) gelen/.test(duz(document.body.innerText));
+    if (hazir) {
+      if (K.m === "saatsaat") { var f = document.querySelector("form#shipping_address"); hazir = !!K.g && !!f && !l.some(function (e) { return f.contains(e); }); }
+      else hazir = !K.a && l.some(function (e) { var a = ad(e); return /adres|address/.test(a) && !/posta adres|mail|(^| )ip( |$)/.test(a); });
+    }
+    if (!hazir) { window.__dipbuKodT = 0; return; }
+    if (!window.__dipbuKodT) { window.__dipbuKodT = Date.now(); return; } if (Date.now() - window.__dipbuKodT < 1200) return;
+    window.__dipbuKodT = 0; ss.removeItem("dipbuKod"); n = +(ss.getItem("dipbuOtoN") || 0) + 1; if (n > 3) return;
+    ss.setItem("dipbuOtoN", n); ss.setItem("dipbuOto", n); ss.removeItem("dipbuStop"); delete window.__dipbuStop; sur("o" + n);
+  } catch (e) {}
 };
 
 /* Rehber: bedeni ve "Ekle"yi kullanıcı seçer. Mağazanın "Sepete ekle" penceresinde ürünün adı, rengi ve bedeni birebir okunursa sıradaki ürün açılır;

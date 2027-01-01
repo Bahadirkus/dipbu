@@ -3237,7 +3237,8 @@
     const get = u => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("zaman")), 3000); fetch(u, { cache: "no-store" }).then(r => r.ok ? r.text() : Promise.reject(new Error(r.status))).then(x => { clearTimeout(t); /DIPBU_SIP/.test(x) ? ok(x) : no(new Error("icerik")); }, e => { clearTimeout(t); no(e); }); });
     return izleP || (izleP = (sepetOlcum() ? get("/assets/siparis-izle.js") : get("https://dipbu.app/assets/siparis-izle.js").catch(() => get("/assets/siparis-izle.js"))).then(x => { IZLE = x; izleP = null; return x; }, () => { izleP = null; return ""; }));
   }
-  const izleBetik = src => src ? "(function(){if(!window.DIPBU_SIP){" + src + "}return window.DIPBU_SIP();})()" : "";
+  // sur: kod isteyen mağazada "Devam et" betiği; kod onaylanınca siparis-izle.js (DIPBU_KOD) onunla sürdürür, müşteri düğmeye basmaz
+  const izleBetik = (src, sur) => src ? "(function(){if(!window.DIPBU_SIP){" + src + "}return window.DIPBU_SIP(" + (sur ? "function(__n){" + sur.split('"DEVAM_NO"').join("__n") + "}" : "") + ");})()" : "";
   if (NATIVE && NP.StoreCart) setTimeout(() => { drvSrc().catch(() => {}); izleSrc(); }, 2500);
   // Mağaza sayfasında çalışır: her ürünün seçilen bedenini mağazanın kendi verisinden bulur, stoktaysa sepete ekler. Bulamadığını eklemez.
   // Akinon ödeme adımları mağazanın kendi servisiyle: üyeliksiz giriş, adres, kargo; kart sayfasında durur
@@ -3557,7 +3558,7 @@
     // Servisle kurulan sepette bütün işler giriş sayfasında yapılır; oradan ayrılmadan önce takip kaydı beklenir (o ana dek çoğunlukla bitmiştir)
     if (aki && entry) o.checkoutScript = "try { await (" + INJ_TAKIP.toString() + ")(); } catch (e) {} " + o.checkoutScript;
     o.title = BRANDS[s].name; o.prep = prep; o.adim = sadece ? 2 : 4; if (entry) o.entry = entry;
-    o.izle = izleBetik(izle); sipAc(s, rows);
+    o.izle = izleBetik(izle, SEPET_KOD.concat("saatsaat").indexOf(s) >= 0 ? o.resume : ""); sipAc(s, rows);
     MAG_ACIK = Infinity; GECIS = Date.now(); NP.StoreCart.open(o).catch(() => { MAG_ACIK = GECIS = 0; toast("Mağaza sayfası açılamadı"); });
     track("begin_checkout", { store: s, items: rows.length }); hakOlay("magaza_git", { deger: rows.length, magaza: s });
   }
