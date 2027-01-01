@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2027-01-01T05:50", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2027-01-01T05:51", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/siyah-kadin-melissa-quantum-platform-sandalet-p-359406": {"im":["P01608.PS916.T8246-1-260710010037819.jpg","P01608.PS916.T8246-2-260710010037996.jpg"]},
   "https://www.jeanslab.com/2024-d-macs-lacivert-erkek-regular-jean-pantolon-p-371042": {"im":["A18974.09I27.01-1-251107135404900.jpg","A18974.09I27.01-2-251107135404976.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-melissa-quantum-platform-sandalet-p-389297": {"im":["P01608.PS916.HB702-1-261102144609168.jpg","P01608.PS916.HB702-2-261102144609326.jpg"]},

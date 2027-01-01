@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2027-01-01T05:50", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2027-01-01T05:51", base: "", items: {
   "https://www.flo.com.tr/urun/reebok-mooy-polar-jacket-siyah-erkek-polar-102032029": {"d":"Reebok uzmanlığıyla tasarlanan MOOY POLAR JACKET Siyah Erkek Polar, serin günlerde üstün sıcaklık sunar. Modern giyim dolabınızın favorisi olacak bu dinamik parça, tamamen polyester yapısıyla gün boyu maksimum konfor vadediyor."},
   "https://www.flo.com.tr/urun/lumberjack-lioness-siyah-kiz-cocuk-outdoor-102039423": {"d":"Lumberjack Kız Çocuk Siyah Trekking Ve Outdoor Bot LIONESS 5PR Modeli"},
   "https://www.flo.com.tr/urun/lumberjack-alabama-gri-erkek-cocuk-outdoor-102041896": {"d":"Macera dolu anlar düşünülerek hazırlanan Lumberjack kalitesiyle tanışın! Doğada veya şehirde güvenle giyilebilen ALABAMA Gri Erkek Çocuk Outdoor bot, miniklerin bitmek bilmeyen enerjisine mükemmel uyum sağlar."},
