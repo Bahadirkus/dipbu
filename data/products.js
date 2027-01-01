@@ -11,7 +11,7 @@
 window.PRODUCTS_UPDATED = "2027-01-01";
 window.PRODUCTS_SEEN_AT = "2027-01-01T12:26";   // stok ve fiyatın okunduğu an (İstanbul saati)
 // Mağaza başına son okuma anı: uygulama 14 saatten eski okunmuş mağazanın ürünlerini göstermez
-window.PRODUCT_SEEN = {"gap":"2027-01-01T12:26","columbia":"2027-01-01T12:26","dagi":"2027-01-01T12:26","hatemoglu":"2027-01-01T12:26","hotic":"2027-01-01T12:26","jeanslab":"2027-01-01T12:26","koton":"2027-01-01T12:26","ms":"2027-01-01T12:26","puma":"2027-01-01T12:26","sporthink":"2027-01-01T12:26","sportive":"2027-01-01T12:26","ayakkabidunyasi":"2027-01-01T12:26","colins":"2027-01-01T12:26","saatsaat":"2027-01-01T12:26","konyalisaat":"2027-01-01T12:26","fitmoda":"2027-01-01T12:27","kutahyaporselen":"2027-01-01T12:27","linens":"2027-01-01T12:27","madamecoco":"2027-01-01T12:27","tac":"2027-01-01T12:27","slazenger":"2027-01-01T12:27","flo":"2027-01-01T12:27","pullbear":"2027-01-01T15:33","stradivarius":"2027-01-01T15:33"};
+window.PRODUCT_SEEN = {"gap":"2027-01-01T12:26","columbia":"2027-01-01T12:26","dagi":"2027-01-01T12:26","hatemoglu":"2027-01-01T12:26","hotic":"2027-01-01T12:26","jeanslab":"2027-01-01T12:26","koton":"2027-01-01T12:26","ms":"2027-01-01T12:26","puma":"2027-01-01T12:26","sporthink":"2027-01-01T12:26","sportive":"2027-01-01T12:26","ayakkabidunyasi":"2027-01-01T12:26","colins":"2027-01-01T12:26","saatsaat":"2027-01-01T12:26","konyalisaat":"2027-01-01T12:26","fitmoda":"2027-01-01T12:27","kutahyaporselen":"2027-01-01T12:27","linens":"2027-01-01T12:27","madamecoco":"2027-01-01T12:27","tac":"2027-01-01T12:27","slazenger":"2027-01-01T12:27","flo":"2027-01-01T12:27","pullbear":"2027-01-01T16:33","stradivarius":"2027-01-01T16:33"};
 
 // Toplayıcıyla (tools/collect.js) okunan mağazalar
 window.PRODUCT_COLLECT = {
