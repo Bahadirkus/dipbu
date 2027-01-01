@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T16:34:55.963Z",
+ "at": "2027-01-01T18:37:52.239Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 4779,
     "feedBeden": 4773,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 5729,
     "feedBeden": 5729,
@@ -275,12 +275,12 @@
    "lm": "Fri, 01 Jan 2027 09:21:34 GMT",
    "items": 9287,
    "products": 2567,
-   "rows": 382,
+   "rows": 383,
    "kat": 2567,
    "sayac": {
-    "gercek": 1,
+    "gercek": 23,
     "sahte": 0,
-    "yeni": 2566,
+    "yeni": 2544,
     "toplu": 0
    },
    "kesik": {},
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 4,
    "beden": {
     "bedenli": 8875,
     "feedBeden": 8873,
@@ -613,7 +613,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 10,
+   "secs": 8,
    "beden": {
     "bedenli": 20271,
     "feedBeden": 20264,
@@ -854,7 +854,7 @@
    "items": 4198,
    "products": 4198,
    "rows": 900,
-   "kat": 4158,
+   "kat": 4159,
    "sayac": {
     "gercek": 673,
     "sahte": 0,
@@ -869,11 +869,11 @@
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 3409,
-    "dolu": 3180,
+    "dolu": 3181,
     "sayfaTek": 0,
-    "gizli": 39,
+    "gizli": 38,
     "neden": {
-     "okuma-eski": 39
+     "okuma-eski": 38
     },
     "kat": {
      "icgiyim": {
@@ -883,8 +883,8 @@
      },
      "pantolon": {
       "toplam": 523,
-      "dolu": 495,
-      "gizli": 8
+      "dolu": 496,
+      "gizli": 7
      },
      "tisort": {
       "toplam": 903,
@@ -971,7 +971,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 7870,
     "feedBeden": 7865,
@@ -1064,15 +1064,15 @@
    "items": 42531,
    "products": 6962,
    "rows": 900,
-   "kat": 9132,
+   "kat": 9131,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9125,
+    "yeni": 9124,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 8354,
     "feedBeden": 8348,
@@ -1178,7 +1178,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1301,7 +1301,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 5811,
     "feedBeden": 5809,
@@ -1397,7 +1397,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 5888,
     "feedBeden": 5888,
@@ -1656,7 +1656,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 2373,
     "feedBeden": 2361,
@@ -1738,8 +1738,8 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1247,
-  "bedenIcinKalan": 1082,
+  "gizlenen": 1246,
+  "bedenIcinKalan": 1083,
   "yon": {
    "tac > linens": 90,
    "linens > tac": 194,
@@ -1748,8 +1748,8 @@
    "sporthink > flo": 15,
    "sportive > sporthink": 274,
    "puma > sporthink": 127,
-   "sportive > puma": 27,
-   "sportive > flo": 11,
+   "sportive > puma": 28,
+   "sportive > flo": 10,
    "sporthink > puma": 18,
    "puma > sportive": 60,
    "gap > sportive": 5,
@@ -1764,7 +1764,7 @@
    "ayakkabidunyasi > sportive": 8,
    "ayakkabidunyasi > sporthink": 10,
    "ayakkabidunyasi > flo": 1,
-   "puma > flo": 6,
+   "puma > flo": 5,
    "puma > ayakkabidunyasi": 8,
    "ayakkabidunyasi > fitmoda": 2,
    "flo > fitmoda": 3,
@@ -1783,7 +1783,7 @@
      5450,
      5450,
      5450,
-     5450,
+     5545,
      5545,
      5545,
      5545,
@@ -1798,7 +1798,6 @@
    "sportive": {
     "s": [
      6763,
-     6763,
      6761,
      6761,
      6761,
@@ -1808,6 +1807,7 @@
      6854,
      6854,
      6854,
+     6851,
      6851,
      6851,
      6851
@@ -1816,10 +1816,10 @@
    "columbia": {
     "s": [
      1374,
-     1374,
      1373,
      1373,
      1373,
+     1370,
      1370,
      1370,
      1370,
@@ -1837,7 +1837,7 @@
      3064,
      3064,
      3064,
-     3064,
+     2567,
      2567,
      2567,
      2567,
@@ -1855,7 +1855,7 @@
      10118,
      10118,
      10118,
-     10118,
+     10117,
      10117,
      10117,
      10117,
@@ -1870,7 +1870,6 @@
    "hatemoglu": {
     "s": [
      2071,
-     2071,
      2070,
      2070,
      2069,
@@ -1882,12 +1881,12 @@
      2067,
      2067,
      2066,
+     2066,
      2066
     ]
    },
    "hotic": {
     "s": [
-     2550,
      2550,
      2577,
      2573,
@@ -1900,6 +1899,7 @@
      2576,
      2473,
      2475,
+     2476,
      2476
     ]
    },
@@ -1909,7 +1909,7 @@
      23162,
      23162,
      23162,
-     23162,
+     23146,
      23146,
      23146,
      23146,
@@ -1927,7 +1927,7 @@
      7283,
      7283,
      7283,
-     7283,
+     7307,
      7307,
      7307,
      7307,
@@ -1945,7 +1945,7 @@
      3794,
      3794,
      3794,
-     3794,
+     3841,
      3841,
      3841,
      3841,
@@ -1959,7 +1959,6 @@
    },
    "jeanslab": {
     "s": [
-     4139,
      4140,
      4195,
      4195,
@@ -1972,7 +1971,8 @@
      4194,
      4160,
      4159,
-     4158
+     4158,
+     4159
     ]
    },
    "gap": {
@@ -1981,7 +1981,7 @@
      8473,
      8473,
      8473,
-     8473,
+     8461,
      8461,
      8461,
      8461,
@@ -1996,7 +1996,6 @@
    "ms": {
     "s": [
      9108,
-     9108,
      9101,
      9101,
      9101,
@@ -2008,12 +2007,12 @@
      9131,
      9131,
      9131,
-     9132
+     9132,
+     9131
     ]
    },
    "saatsaat": {
     "s": [
-     12622,
      12622,
      12622,
      12622,
@@ -2026,6 +2025,7 @@
      12612,
      12596,
      12596,
+     12596,
      12596
     ]
    },
@@ -2035,7 +2035,7 @@
      8610,
      8610,
      8610,
-     8610,
+     8606,
      8606,
      8606,
      8606,
@@ -2068,7 +2068,6 @@
    "slazenger": {
     "s": [
      6187,
-     6187,
      6214,
      6214,
      6214,
@@ -2078,6 +2077,7 @@
      6225,
      6225,
      6225,
+     6224,
      6224,
      6224,
      6224
@@ -2089,7 +2089,7 @@
      6420,
      6420,
      6420,
-     6420,
+     6415,
      6415,
      6415,
      6415,
@@ -2107,8 +2107,8 @@
      1010,
      1010,
      1010,
-     1010,
      1011,
+     1010,
      1010,
      1010,
      1010,
@@ -2124,7 +2124,6 @@
      1167,
      1167,
      1167,
-     1167,
      1166,
      1166,
      1166,
@@ -2132,6 +2131,7 @@
      1166,
      1166,
      1166,
+     1165,
      1165,
      1165,
      1165
@@ -2143,7 +2143,7 @@
      3454,
      3454,
      3454,
-     3454,
+     3448,
      3448,
      3448,
      3448,
@@ -2176,7 +2176,7 @@
    "pullbear": {
     "s": [
      3341,
-     3341,
+     3361,
      3361,
      3361,
      3361,
@@ -2194,7 +2194,7 @@
    "stradivarius": {
     "s": [
      3044,
-     3044,
+     3078,
      3078,
      3078,
      3078,
@@ -2251,9 +2251,164 @@
    ]
   }
  },
- "bedenAt": "2027-01-01T16:32:54.516Z",
+ "bedenAt": "2027-01-01T18:35:40.108Z",
  "bedenGizle": "true",
- "dusen": 0,
- "dusenler": [],
+ "dusen": 22,
+ "dusenler": [
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Pounce LITE Koşu Ayakkabısı",
+   "u": "https://tr.puma.com/pounce-lite-kosu-ayakkabisi-310778-08.html",
+   "once": 6749,
+   "simdi": 3749
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA GV SPECIAL Ayakkabı",
+   "u": "https://tr.puma.com/gv-special-ayakkabi-398374-01.html",
+   "once": 6999,
+   "simdi": 4200
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA CARINA 3.0 Kadın Ayakkabı",
+   "u": "https://tr.puma.com/carina-3-0-kadin-ayakkabi-406176-01.html",
+   "once": 4399,
+   "simdi": 2859
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Speedcat OG PS Çocuk Ayakkabısı",
+   "u": "https://tr.puma.com/speedcat-og-ps-cocuk-ayakkabisi-405960-35.html",
+   "once": 4499,
+   "simdi": 2924
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Suede Forever UNISEX Ayakkabı",
+   "u": "https://tr.puma.com/suede-forever-unisex-ayakkabi-404627-03.html",
+   "once": 6699,
+   "simdi": 4354
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA RS Surge HAIRY Suede UNISEX Ayakkabı",
+   "u": "https://tr.puma.com/rs-surge-hairy-suede-unisex-ayakkabi-404327-07.html",
+   "once": 8399,
+   "simdi": 5459
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA RS Surge UNISEX Ayakkabı",
+   "u": "https://tr.puma.com/rs-surge-unisex-ayakkabi-405596-02.html",
+   "once": 8399,
+   "simdi": 5459
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Skyrocket LITE UNISEX Koşu Ayakkabısı",
+   "u": "https://tr.puma.com/skyrocket-lite-unisex-kosu-ayakkabisi-379437-39.html",
+   "once": 6749,
+   "simdi": 4499
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA EVOSTRIPE Kadın Grafik Baskılı Geniş Kesim Tişört",
+   "u": "https://tr.puma.com/evostripe-kadin-grafik-baskili-genis-kesim-tisort-688139-01.html",
+   "once": 1899,
+   "simdi": 1424
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA HOUSE OF T7 FOUNDATION Kadın Ceket",
+   "u": "https://tr.puma.com/house-of-t7-foundation-kadin-ceket-692466-01.html",
+   "once": 3499,
+   "simdi": 2624
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Pounce LITE Koşu Ayakkabısı",
+   "u": "https://tr.puma.com/pounce-lite-kosu-ayakkabisi-310778-02.html",
+   "once": 4999,
+   "simdi": 3749
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Pounce LITE Koşu Ayakkabısı",
+   "u": "https://tr.puma.com/pounce-lite-kosu-ayakkabisi-310778-34.html",
+   "once": 4999,
+   "simdi": 3749
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA SOFTRIDE COSMIC Street SLIPTECH UNISEX Ayakkabı",
+   "u": "https://tr.puma.com/softride-cosmic-street-sliptech-unisex-ayakkabi-402632-01.html",
+   "once": 5399,
+   "simdi": 4049
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA X-Ray 4 LIGHT UNISEX Ayakkabı",
+   "u": "https://tr.puma.com/x-ray-4-light-unisex-ayakkabi-407361-02.html",
+   "once": 5399,
+   "simdi": 4049
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA SHAPELUXE Kadın Antrenman Sütyeni",
+   "u": "https://tr.puma.com/shapeluxe-kadin-antrenman-sutyeni-528138-96.html",
+   "once": 2474,
+   "simdi": 2144
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA ATTACANTO II TT Erkek Krampon",
+   "u": "https://tr.puma.com/attacanto-ii-tt-erkek-krampon-108494-08.html",
+   "once": 2699,
+   "simdi": 2339
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA PUMA MORPHIC Ayakkabı",
+   "u": "https://tr.puma.com/puma-morphic-ayakkabi-392724-37.html",
+   "once": 5549,
+   "simdi": 4809
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA RS Surge HAIRY Suede UNISEX Ayakkabı",
+   "u": "https://tr.puma.com/rs-surge-hairy-suede-unisex-ayakkabi-404327-05.html",
+   "once": 6299,
+   "simdi": 5459
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA ANZARUN LITE Ayakkabı",
+   "u": "https://tr.puma.com/anzarun-lite-ayakkabi-371128-05.html",
+   "once": 4499,
+   "simdi": 4049
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA PUMA PRESTIGE Futbol Topu",
+   "u": "https://tr.puma.com/puma-prestige-futbol-topu-084585-01.html",
+   "once": 1124,
+   "simdi": 1049.25
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Darter Pro Koşu Ayakkabısı",
+   "u": "https://tr.puma.com/darter-pro-kosu-ayakkabisi-310152-22.html",
+   "once": 4274,
+   "simdi": 4049
+  },
+  {
+   "s": "puma",
+   "n": "PUMA PUMA Darter Pro Koşu Ayakkabısı",
+   "u": "https://tr.puma.com/darter-pro-kosu-ayakkabisi-310152-33.html",
+   "once": 4274,
+   "simdi": 4049
+  }
+ ],
  "feedDegisti": true
 }
