@@ -553,6 +553,8 @@ window.DIPBU_DRV = function (CFG) {
   }
   // Her ölçüsü ayrı sayfada olan ürün (Linens): ad ya da adres, ölçü sözleri ve numara atılınca birebir aynıysa sayfa aynı ürünün başka ölçüsüdür. Renk ya da model farklıysa değildir
   function olcusuz(t) { return fold(String(t || "").replace(/-p-\d+$/, "").replace(/[-_]+/g, " ")).replace(/\d+(?:[.,]\d+)?(?: ?[x*×+] ?\d+(?:[.,]\d+)?)+/g, " ").replace(/(^| )(?:(?:tek|cift|bir|iki) ?kisilik|super king|king|queen|size|battal( boy)?|cm)(?= |$)/g, " ").replace(/(^| )(?:size|cm)(?= |$)/g, " ").replace(/\s+/g, " ").trim(); }
+  // Başlığa adda zaten yazan sözün eklenmesi aynı üründür (Ayakkabı Dünyası, 1 Ocak: beden seçilince "Bordo Provoq AD82 …" başına marka geldi, "Provoq Bordo Provoq AD82 …"). Yeni tek bir söz bile başka ürün sayılır
+  function yinelenen(a, b) { a = fold(a); b = fold(b); if (a.length < b.length) { var c = a; a = b; b = c; } return b.length > 9 && (" " + a + " ").indexOf(" " + b + " ") >= 0 && (" " + a + " ").replace(" " + b + " ", " ").trim().split(" ").every(function (x) { return (" " + b + " ").indexOf(" " + x + " ") >= 0; }); }
   var baslik = function () { return olcusuz((document.querySelector("h1") || {}).textContent); };
   function olcuSayfasi(it, st) { var a = olcusuz(lastSeg(it.u)); return a.length > 9 && olcusuz(lastSeg(location.href)) === a || !!st.ad && st.ad.length > 9 && baslik() === st.ad; }
   /* Ürün kimliği (Madame Coco, 25 Aralık: "King Size Plus" yerine Plus'sız eşi sepete girdi). Adres ve ad birebir karşılaştırılır; "içinde geçiyor" yetmez.
@@ -694,10 +696,12 @@ window.DIPBU_DRV = function (CFG) {
       if (ol ? ol.length > 1 : bedenCok()) { if (CFG.dvm) return sec(); return fail("Bu ürünün birden çok ölçüsü var; ölçüsünü mağazada seç"); }
       if (ol) { st.elle = 2; sz = { el: null, none: true }; note("tek olculu urun"); }
     }
+    // Puma bitmiş bedeni listesinden çıkarır (1 Ocak: 40 numarası biten botta yalnız 38 ve 39 yazıyordu): başka bedenler duruyorsa bu beden bitmiştir
+    if (sz.bul && CFG.store === "puma" && [].slice.call(document.querySelectorAll("select")).some(function (s) { return !/qty|adet|quantity/i.test(s.name + " " + s.id + " " + s.className) && ctxScore(s).sc >= 4 && [].slice.call(s.options).some(function (o) { return !!o.value && GERCEK.test(nz(o.textContent)); }); })) return fail("Bu beden mağazada stokta kalmamış");
     if (sz.err) return fail(sz.err);
     // Seçim başka bir ürüne/varyanta geçirdiyse (renk/model düğmesi) eklenmez: yanlış ürün sepete girmesin
     await sleep(300); if (etk && sz.el) await gorene(function () { return here() !== p0 || h1() !== h10; }, 2000);
-    var baskaAd = function () { var h = h1(); return !!h && !!h10 && h !== h10 && olcusuz(h) !== olcusuz(h10) && S.elle !== S.i; };      // adres değişmeden ürün değişebilir: başlıkta ölçüden başka söz değiştiyse
+    var baskaAd = function () { var h = h1(); return !!h && !!h10 && h !== h10 && olcusuz(h) !== olcusuz(h10) && !(here() === p0 && yinelenen(h, h10)) && S.elle !== S.i; };      // adres değişmeden ürün değişebilir: başlıkta ölçüden başka söz değiştiyse
     if (baskaAd()) { note("baslik baska urune gecti: " + h1().slice(0, 80)); return fail("Seçim başka bir ürüne geçti; yanlış ürün eklenmesin diye eklenmedi"); }
     if (here() !== p0 && lastSeg(location.href) !== lastSeg(it.u)) { note("sayfa baska urune gecti: " + here()); return fail("Seçim başka bir ürüne geçti; yanlış ürün eklenmesin diye eklenmedi"); }
     st.img = anaGorsel();
