@@ -1,0 +1,5 @@
+/* Dipbu katalog: sporthink · taki · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["sporthink|taki"] = {ub:"",ib:"",ab:"",at:"2027-01-02T12:31",r:[
+["Cockpit 2841 Erkek Siyah Saat",599.99,749.99,"https://www.sporthink.com.tr/cockpit-2841-erkek-siyah-saat-ck-2841-bk","https://sporthink.sm.mncdn.com/mnresize/1080/1080/sporthink/uploads/products/original_145364_1.jpeg","e",["STANDART"],"","https://ad.reklm.com/aff_c?offer_id=60536&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.sporthink.com.tr%2Fcockpit-2841-erkek-siyah-saat-ck-2841-bk%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}","Siyah"]
+]};

@@ -1,0 +1,5 @@
+/* Dipbu katalog: sportive · taki · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["sportive|taki"] = {ub:"",ib:"",ab:"",at:"2027-01-02T12:31",r:[
+["Finger Sleeves Unisex Siyah Basketbol Parmaklık N.KS.05.010.MD",419.93,599.9,"https://www.sportive.com.tr/nike-finger-sleeves-unisex-siyah-basketbol-parmaklik-n-ks-05-010-md/","https://0990b9-sportive.akinoncloudcdn.com/products/2023/10/03/269357/e8468a4c-dd81-4456-9163-49c5ac5d45d5.jpg","ke",["M"],"Nike","https://ad.reklm.com/aff_c?offer_id=1603&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.sportive.com.tr%2Fnike-finger-sleeves-unisex-siyah-basketbol-parmaklik-n-ks-05-010-md%2F%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}","Siyah","",0,599.9]
+]};

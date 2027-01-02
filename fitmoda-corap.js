@@ -1,0 +1,5 @@
+/* Dipbu katalog: fitmoda · corap · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["fitmoda|corap"] = {ub:"",ib:"",ab:"",at:"2027-01-02T12:32",r:[
+["Sport Crew Lightweight Çorap 3'lü Paket Siyah",379,949,"https://www.fitmoda.com/urun/puma-sport-crew-lightweight-corap-3lu-paket-siyah-26831","https://fitmoda.mncdn.com/mnresize/500/-/Assets/Supplementler/Thumbs/puma_sport_crew_lightweight_orap_3l_paket_siyah_123716.jpeg","e",["STD"],"Puma","https://ad.reklm.com/aff_c?offer_id=61275&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.fitmoda.com%2Furun%2Fpuma-sport-crew-lightweight-corap-3lu-paket-siyah-26831%3Futm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}"]
+]};

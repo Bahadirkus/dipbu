@@ -1,0 +1,5 @@
+/* Dipbu katalog: stradivarius · corap · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["stradivarius|corap"] = {ub:"",ib:"",ab:"",at:"2027-01-02T14:29",r:[
+["Kaydırmaz Spor Çorap",550,950,"https://www.stradivarius.com/tr/kayd%C4%B1rmaz-sportif-corap-l04059203?colorId=045","https://static.e-stradivarius.net/assets/public/ec8a/c63a/d17c4e8294cd/c5c911950e45/04059203045-c/04059203045-c.jpg?ts=1785311340827&w=746","k",["OS"],"Stradivarius","https://pdt.tradedoubler.com/click?a(3513599)p(392595)product(256829-0405920304503-I2026)ttid(3)url(https%3A%2F%2Fwww.stradivarius.com%2Ftr%2Fkayd%C4%B1rmaz-sportif-corap-l04059203%3Fpelement%3D513369995%26colorId%3D045)","Mavi"]
+]};

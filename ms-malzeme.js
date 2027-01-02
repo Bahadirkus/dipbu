@@ -1,0 +1,5 @@
+/* Dipbu katalog: ms · malzeme · 1. parça (1 parçanın) · 1 ürün · tools/build-catalog.js yazar, elle düzenlenmez.
+   Satır: [ad, fiyat, eski fiyat (0 = indirim yok), ürün adresi, görsel, cinsiyet (k/e/c), bedenler, marka, ortaklık bağlantısı, renk (feed'deki ham değer; varsa), model (aynı modelin renkleri; varsa), modelin renk sayısı, etiket fiyatı (yalnızca fiyat sepette geçerliyse)] */
+(window.KATALOG = window.KATALOG || {})["ms|malzeme"] = {ub:"",ib:"",ab:"",at:"2027-01-02T12:31",r:[
+["2’li Pamuk Karışımlı Crop Top Seti",999.99,1499.95,"https://www.marksandspencer.com.tr/mavi-mix-2li-pamuk-karisimli-crop-top-seti-10000001700052/","https://a53e12-mns.akinoncloudcdn.com/products/2026/05/14/876991/b5a0ebc2-65f6-4536-a523-fc91dec82215.jpg","cq",["7-8 Y"],"Marks & Spencer","https://ad.reklm.com/aff_c?offer_id=56329&aff_id=44037&aff_sub5=xmlfeed&url=https%3A%2F%2Fwww.marksandspencer.com.tr%2Fmavi-mix-2li-pamuk-karisimli-crop-top-seti-10000001700052%2F%3Ffilter_color1%3DMavi%2BMix%26integration_size%3D7-8%2BY%26utm_source%3Dreklamaction%26utm_medium%3Daffiliate%26utm_campaign%3D{affiliate_id}%26transaction_id%3D{transaction_id}","Mavi Mix"]
+]};
