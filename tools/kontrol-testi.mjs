@@ -21,9 +21,11 @@ bak("kontrol: açık ceketin altındaki üst yalnız göğsünden okunur", !f({ 
 bak("kontrol: okunamayan cevap karar vermez", K.fark(sw, ["ust"], null, T()) === null && K.coz("anlamadım") === null && K.coz("```json\n{\"chest\":\"White\"}\n```").chest === "white");
 bak("kontrol: hiçbir rolde görselin üst bölümü (yüz) modele gitmez", ["dis", "ceket", "ust", "alt", "tek", "takim", "ayak", "canta", "atki", "kemer", "bilinmeyen"].every(r => K.yer(r)[0] >= 0.17));
 
-const { renkOlc, kaydi } = await import("../api/renk.js");
+const { renkOlc, kaydi, acikKoyu } = await import("../api/renk.js");
 const duz = (r, g, b) => { const d = new Uint8Array(200 * 240 * 4).fill(255); for (let y = 20; y < 220; y++) for (let x = 20; x < 180; x++) d.set([r, g, b, 255], (y * 200 + x) * 4); return { data: d, width: 200, height: 240 }; };
 bak("renk: gri ceket kahve, kırmızı sweatshirt turuncu çizilirse yakalanır; aynı renk ve biraz açık ton yakalanmaz", kaydi(renkOlc(duz(98, 92, 95), duz(90, 65, 48), "ceket")) && kaydi(renkOlc(duz(190, 45, 35), duz(200, 95, 40), "ust")) && !kaydi(renkOlc(duz(30, 40, 80), duz(30, 40, 80), "ust")) && !kaydi(renkOlc(duz(90, 90, 92), duz(120, 120, 122), "ust")) && renkOlc(duz(1, 1, 1), duz(1, 1, 1), "canta") === null);
+{ const f = (a, b, rol) => { const r = renkOlc(duz(...a), duz(...b), rol); return [kaydi(r), acikKoyu(r)].map(Number).join(""); };
+  bak("renk: açık gri pantolon koyu gri çizilirse günün kombininde yakalanır, biraz koyusu yakalanmaz; kişinin görselinin kuralı aynı", f([124, 114, 115], [58, 57, 63], "alt") === "01" && f([124, 114, 115], [104, 98, 100], "alt") === "00", f([124, 114, 115], [58, 57, 63], "alt") + " " + f([124, 114, 115], [104, 98, 100], "alt")); }
 const yalnizRenk = await K.kontrolEt([sw], async () => "u", async () => "g", async () => JSON.stringify(T()), 0, async () => true);
 bak("renk: yalnız ton farkı ayrı yazılır (üst model de düzeltemezse görsel gösterilir)", JSON.stringify(yalnizRenk) === '[{"rol":"ust","ne":["renk"]}]', yalnizRenk);
 

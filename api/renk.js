@@ -35,6 +35,9 @@ export function renkOlc(urun, gorsel, rol) {
 }
 // Renk kaymış mı: canlı renkte pay daha geniş. Açıklık çok farklıysa bakılan yer giysi değildir (kısa şortta bacak), karar verilmez
 export const kaydi = r => !!r && Math.abs(r.dl) < 45 && r.d > 11.5 + 0.04 * Math.hypot(r.u[1], r.u[2]);
+/* Yalnız günün kombininde: ton aynı, açıklık farklı (2 Ocak 2027: açık gri pantolon koyu gri çizildi, fark 24, onaylandı). Eldeki 123 ölçümde fark 11'inde 14'ü aşıyor,
+   çoğu gözle de farklı (antrasit jean siyah, gri ceket bej). Kişinin Mankende / Kendinde gör'ünde kullanılmaz: yeniden çizim masrafı artmasın. */
+export const acikKoyu = r => !!r && Math.abs(r.dl) > 14 && Math.abs(r.dl) < 45;
 /* Ayakkabı: görselin tamamında ayakların olduğu şerit, arka plandan ayrılarak ölçülür. urun: panodaki hücre (beyaz zemin), gorsel: çizilen görselin tamamı.
    27 Aralık 2026, 8 görsel: tutan 7'sinde uzaklık en çok 5, siyaha yakın kahve botun kızıl çizildiği görselde 8,5. Açık renk ayakkabıda karar verilmez.
    Şeridin üstüne geniş paça girince renk karışıyor (29 Aralık 2026: gri kahve loafer kızıl kahve çizildi, 5,9 ölçüldü); alt şerit de ayrıca ölçülür: o görselde 9,9, tutan 3'ünde en çok 2,7. */

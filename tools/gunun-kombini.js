@@ -11,7 +11,7 @@ const { JSDOM, requestInterceptor, VirtualConsole } = J;
 const ADAY = 3, SABAH = 8, bekle = ms => new Promise(r => setTimeout(r, ms));
 /* Önceki yayının dosyası (GK_ESKI: adres ya da dosya yolu): günün kombini gün boyu aynı kalır. Kombin kuralları değişince GK_KURAL artırılır;
    görseli onaylanmamış kombin o zaman yeniden kurulur. */
-const GK_KURAL = 11, ESKI = process.env.GK_ESKI || "";
+const GK_KURAL = 12, ESKI = process.env.GK_ESKI || "";
 // Kurulamazsa boş dosya yazılır: site dosyayı bulur (404 yok), "Günün kombini" bölümü görünmez
 const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)"); fs.writeFileSync(CIKTI, "/* Günün kombini kurulamadı: " + String(neden).replace(/\*\//g, "") + " */\nwindow.GUNUN_KOMBINI = { at: \"" + new Date().toISOString() + "\", gunler: {} };\n"); };
 
@@ -59,10 +59,11 @@ const bos = neden => { console.log("HATA: " + neden + " (boş dosya yazıldı)")
   const redMi = k => { const l = red.filter(x => x.gun === k.gun && x.cins === k.cins), i = imza(k.parcalar.map(p => p.u)); return l.length < 16 && l.some(x => imza(x.u) === i); }, kotu = new Set(red.flatMap(x => x.kotu || []));
   const hazirMi = k => !!k && hazir.some(x => x.cins === k.cins && imza(x.u) === imza(k.parcalar.map(p => p.u)));
   const kul = (cins, gun) => { const l = gecmis.concat(adaylar.kadin.concat(adaylar.erkek).map(kayit)), yakin = l.filter(x => Math.abs(MODA.gunFark(gun, x.gun)) < 7), s = { u: new Set(yakin.flatMap(x => x.u).concat([...kotu])), ad: new Set(yakin.flatMap(x => x.ad || [])), trend: {}, son: new Set(yakin.filter(x => x.cins === cins && Math.abs(MODA.gunFark(gun, x.gun)) < 3).map(x => x.trend)), tarif: {}, imza: new Set(l.concat(red).map(x => imza(x.u))),
-      /* Loaferların çoğu zincirli ya da tokalı, denetimden geçmiyor (30 Aralık 2026: 9 adayın 9'u loaferdı, hepsi elendi, gün mankensiz kaldı): adaylar aynı tür ayakkabıya bağlı kalmaz */
-      loafersiz: adaylar[cins].some(k => k.parcalar.some(p => /loafer/i.test(p.n + " " + p.u))) || red.some(x => x.gun === gun && x.cins === cins && (x.kotu || []).some(u => /loafer/i.test(u))) };
+      /* Denetimden sürekli dönen ürünler (loafer, suni deri ceket, renkli bot) seçilmez; adaylar aynı aileye bağlı kalmaz, hepsi aynı nedenle elenmesin */
+      kacin: KUR.kacinilan(red, hazir, adaylar[cins], cins, gun) };
+    if (yakin.some(x => x.cins === cins && (x.gun === gun || MODA.gunFark(gun, x.gun) === 1) && (x.ad || []).some(a => /spor ayakkab|sneaker/i.test(a)))) s.kacin.add("sneaker");   // her gün aynı siyah sneaker gelmesin
     yakin.filter(x => x.cins === cins && x.trend).forEach(x => { s.trend[x.trend] = (s.trend[x.trend] || 0) + 1; }); l.filter(x => x.cins === cins && x.trend && MODA.gunFark(gun, x.gun) < 28).forEach(x => { const t = x.trend + x.tarif; s.tarif[t] = (s.tarif[t] || 0) + 1; }); return s; };
-  const trendli = async (cins, gun) => { const kl = kul(cins, gun); return (await trendliKur(cins, gun, kl)) || (kl.loafersiz ? trendliKur(cins, gun, Object.assign(kl, { loafersiz: false })) : null); };
+  const trendli = async (cins, gun) => { const kl = kul(cins, gun); return (await trendliKur(cins, gun, kl)) || (kl.kacin.delete("sneaker") ? await trendliKur(cins, gun, kl) : null) || (kl.kacin.size ? trendliKur(cins, gun, Object.assign(kl, { kacin: null })) : null); };
   const trendliKur = async (cins, gun, kl) => {
     // Önce bu hafta kullanılmamış trendler, hepsi pahalıysa üç günden eski olanlar: hedefe yakın (YAKIN) çıkan ilk kombin; öyle bir şey yoksa bulunanların en ucuzu
     const YAKIN = AY.hedefTL + 500; let en = null;
