@@ -4386,7 +4386,9 @@ bak("AI: Değiştir markaları karışık: " + c + " " + a.arama, r.esMarka < 6 
       if (uyg) { t.w.location.hash = "#/sepet"; await bekle(500); }
       await tikla(t, '#tabbar [data-tab="dipbu"]', 900); await t.durul();
       const liste = sf(t), n0 = t.w.history.length;
-      await tikla(t, "#app [data-fopen]", 400); const acik = pencere(); await geri();
+      // Yavaş makinede sabit süre yetmiyordu (2 Ocak 2027): pencerenin açılması ve kapanması beklenir, en çok 5 sn
+      const olsun = async f => { for (let i = 0; i < 50 && !f(); i++) await bekle(100); return !!f(); };
+      await tikla(t, "#app [data-fopen]", 400); const acik = await olsun(pencere); await geri(); await olsun(() => !pencere());
       bak("geri (" + ad + "): açık pencerede önce yalnızca pencere kapanır, sayfa aynı kalır", acik && !pencere() && sf(t) === liste && t.kart() > 0, sf(t));
       await tikla(t, "#app [data-fopen]", 400); await tikla(t, "#sheet [data-close-sheet]", 700);
       const kapandi = !pencere() && sf(t) === liste; await geri();
