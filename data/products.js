@@ -11,7 +11,7 @@
 window.PRODUCTS_UPDATED = "2027-01-02";
 window.PRODUCTS_SEEN_AT = "2027-01-02T12:31";   // stok ve fiyatın okunduğu an (İstanbul saati)
 // Mağaza başına son okuma anı: uygulama 14 saatten eski okunmuş mağazanın ürünlerini göstermez
-window.PRODUCT_SEEN = {"gap":"2027-01-02T12:31","columbia":"2027-01-02T12:31","dagi":"2027-01-02T12:31","hatemoglu":"2027-01-02T12:31","hotic":"2027-01-02T12:31","jeanslab":"2027-01-02T12:31","koton":"2027-01-02T12:31","ms":"2027-01-02T12:31","puma":"2027-01-02T12:31","sporthink":"2027-01-02T12:31","sportive":"2027-01-02T12:31","ayakkabidunyasi":"2027-01-02T12:31","colins":"2027-01-02T12:31","saatsaat":"2027-01-02T12:32","konyalisaat":"2027-01-02T12:32","fitmoda":"2027-01-02T12:32","kutahyaporselen":"2027-01-02T12:32","linens":"2027-01-02T12:32","madamecoco":"2027-01-02T12:32","tac":"2027-01-02T12:32","slazenger":"2027-01-02T12:32","flo":"2027-01-02T12:32","pullbear":"2027-01-02T13:29","stradivarius":"2027-01-02T13:29"};
+window.PRODUCT_SEEN = {"gap":"2027-01-02T12:31","columbia":"2027-01-02T12:31","dagi":"2027-01-02T12:31","hatemoglu":"2027-01-02T12:31","hotic":"2027-01-02T12:31","jeanslab":"2027-01-02T12:31","koton":"2027-01-02T12:31","ms":"2027-01-02T12:31","puma":"2027-01-02T12:31","sporthink":"2027-01-02T12:31","sportive":"2027-01-02T12:31","ayakkabidunyasi":"2027-01-02T12:31","colins":"2027-01-02T12:31","saatsaat":"2027-01-02T12:32","konyalisaat":"2027-01-02T12:32","fitmoda":"2027-01-02T12:32","kutahyaporselen":"2027-01-02T12:32","linens":"2027-01-02T12:32","madamecoco":"2027-01-02T12:32","tac":"2027-01-02T12:32","slazenger":"2027-01-02T12:32","flo":"2027-01-02T12:32","pullbear":"2027-01-02T14:29","stradivarius":"2027-01-02T14:29"};
 
 // Toplayıcıyla (tools/collect.js) okunan mağazalar
 window.PRODUCT_COLLECT = {
@@ -14741,7 +14741,7 @@ window.DEALS = [
 
 /* Mağaza başına gerçek indirimli ürün sayısı: yalnızca listesi üst sınırla (tools/feed/run.js CAP_STORE, CAP_CAT, CAP_ONAYLI)
    kesilen mağazalar; diğerlerinde DEALS'taki sayı gerçektir. Mağazalar listesindeki "N indirimli" buradan okunur. */
-window.INDIRIMLI = {"dagi":2831,"gap":1454,"jeanslab":3783,"konyalisaat":1056,"ms":1277,"puma":345,"sporthink":5574,"sportive":2664,"saatsaat":2170,"slazenger":2049,"koton":2628,"linens":621,"hotic":2561};
+window.INDIRIMLI = {"dagi":2831,"gap":1454,"jeanslab":3783,"konyalisaat":1056,"ms":1277,"puma":345,"sporthink":5574,"sportive":2663,"saatsaat":2170,"slazenger":2049,"koton":2628,"linens":621,"hotic":2561};
 
 /* Dipbu'daki mağazalar (ürünü olan): sitedeki ve uygulamadaki bütün "N mağaza" sayıları buradan okunur (tek kaynak) */
 window.MAGAZALAR = ["ayakkabidunyasi","colins","columbia","dagi","fitmoda","flo","gap","hatemoglu","hotic","jeanslab","konyalisaat","koton","linens","madamecoco","ms","puma","saatsaat","slazenger","sporthink","sportive","stradivarius","tac"];
