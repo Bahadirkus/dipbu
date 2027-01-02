@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (puma): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["puma"] = { at: "2027-01-02T00:26", base: "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/", items: {
+(window.PDETAIL = window.PDETAIL || {})["puma"] = { at: "2027-01-02T05:51", base: "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,e_sharpen/global/", items: {
   "https://tr.puma.com/speedcat-og-ps-cocuk-ayakkabisi-405960-35.html": {"im":["405960/35/sv01/fnd/TUR/w/1000/h/1000/fmt/png","405960/35/fnd/TUR/w/1000/h/1000/fmt/png","405960/35/bv/fnd/TUR/w/1000/h/1000/fmt/png","405960/35/sv02/fnd/TUR/w/1000/h/1000/fmt/png","405960/35/sv03/fnd/TUR/w/1000/h/1000/fmt/png","405960/35/sv04/fnd/TUR/w/1000/h/1000/fmt/png"]},
   "https://tr.puma.com/play-uv-graphic-cocuk-tisort-846964-02.html": {"im":["846964/02/fnd/TUR/w/1000/h/1000/fmt/png","846964/02/bv/fnd/TUR/w/1000/h/1000/fmt/png"]},
   "https://tr.puma.com/mostro-camo-unisex-ayakkabi-401540-01.html": {"im":["401540/01/sv01/fnd/TUR/w/1000/h/1000/fmt/png","401540/01/mod01/fnd/TUR/w/1000/h/1000/fmt/png","401540/01/mod02/fnd/TUR/w/1000/h/1000/fmt/png","401540/01/fnd/TUR/w/1000/h/1000/fmt/png","401540/01/bv/fnd/TUR/w/1000/h/1000/fmt/png","401540/01/sv02/fnd/TUR/w/1000/h/1000/fmt/png"]},
