@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (flo): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2027-01-02T12:31", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["flo"] = { at: "2027-01-02T12:32", base: "", items: {
   "https://www.flo.com.tr/urun/lotto-sky-tf-gr-yesil-unisex-hali-saha-ayakkabisi-102249153": {"d":"Lotto'nun SKY TF GR Neon Yeşil Unisex Halı Saha Ayakkabısı ile sahanın yıldızı siz olun! Yüksek performans sunan bu özel ayakkabı, PVC dış malzemesi ve tabanı sayesinde üstün zemin tutuşu sağlar. Her adımda gücü ve çevikliği hissedin. Bağcıklı yapısı, ayağınıza etkili uyum sunarak maç boyunca konforunuzu eder."},
   "https://www.flo.com.tr/urun/reebok-flip-charge-yesil-erkek-fitness-ayakkabisi-102707032": {"d":"Reebok Erkek Yeşil Fitness Ayakkabısı FLIP CHARGE Modeli"},
   "https://www.flo.com.tr/urun/reebok-fermuarli-sweatshirt-erkek-siyah-prime-fz-102732934": {"d":"Sportif şıklığı zirveye çıkaran Reebok imzasını üzerinizde hissedin. Modern giyim dünyasının favorisi Fermuarlı Sweatshirt Erkek Siyah PRIME FZ, pamuklu yumuşak dokusuyla daima üstün konfor sunar. Aktif antrenmanlarda veya günlük temponuzda sıcak tutan yapısı sayesinde özgürce hareket edebilirsiniz."},

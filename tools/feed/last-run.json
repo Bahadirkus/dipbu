@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T09:31:21.368Z",
+ "at": "2027-01-02T09:49:22.085Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 4768,
     "feedBeden": 4762,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1212,
     "feedBeden": 0,
@@ -387,7 +387,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8858,
     "feedBeden": 8856,
@@ -490,7 +490,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 1089,
     "feedBeden": 1089,
@@ -620,7 +620,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 10,
+   "secs": 12,
    "beden": {
     "bedenli": 20260,
     "feedBeden": 20253,
@@ -1080,7 +1080,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 8302,
     "feedBeden": 8296,
@@ -1303,13 +1303,13 @@
    "rows": 900,
    "kat": 6198,
    "sayac": {
-    "gercek": 72,
+    "gercek": 71,
     "sahte": 0,
-    "yeni": 6126,
+    "yeni": 6127,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 5784,
     "feedBeden": 5782,
@@ -1405,7 +1405,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 5,
    "beden": {
     "bedenli": 5792,
     "feedBeden": 5792,
@@ -1491,7 +1491,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1501,15 +1501,15 @@
    "items": 1173,
    "products": 1173,
    "rows": 558,
-   "kat": 1163,
+   "kat": 1164,
    "sayac": {
     "gercek": 22,
     "sahte": 1,
-    "yeni": 1140,
+    "yeni": 1141,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "madamecoco",
@@ -1564,7 +1564,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 3,
    "beden": {
     "bedenli": 3164,
     "feedBeden": 3164,
@@ -1801,13 +1801,12 @@
      5545,
      5545,
      5545,
-     5545,
+     5531,
      5531
     ]
    },
    "sportive": {
     "s": [
-     6851,
      6851,
      6851,
      6851,
@@ -1820,6 +1819,7 @@
      6812,
      6812,
      6811,
+     6807,
      6807
     ]
    },
@@ -1830,7 +1830,6 @@
      1370,
      1370,
      1370,
-     1370,
      1361,
      1361,
      1361,
@@ -1838,6 +1837,7 @@
      1358,
      1358,
      1358,
+     1355,
      1355
     ]
    },
@@ -1848,7 +1848,6 @@
      2567,
      2567,
      2567,
-     2567,
      2223,
      2223,
      2223,
@@ -1856,6 +1855,7 @@
      2223,
      2223,
      2223,
+     1853,
      1853
     ]
    },
@@ -1866,7 +1866,6 @@
      10117,
      10117,
      10117,
-     10117,
      10094,
      10094,
      10094,
@@ -1874,12 +1873,12 @@
      10094,
      10094,
      10094,
+     10097,
      10097
     ]
    },
    "hatemoglu": {
     "s": [
-     2067,
      2067,
      2067,
      2067,
@@ -1892,12 +1891,12 @@
      2061,
      2061,
      2062,
+     2061,
      2061
     ]
    },
    "hotic": {
     "s": [
-     2473,
      2475,
      2476,
      2476,
@@ -1906,6 +1905,7 @@
      2471,
      2471,
      2471,
+     2592,
      2592,
      2592,
      2592,
@@ -1920,7 +1920,6 @@
      23146,
      23146,
      23146,
-     23146,
      23145,
      23145,
      23145,
@@ -1928,6 +1927,7 @@
      23145,
      23145,
      23145,
+     23123,
      23123
     ]
    },
@@ -1938,7 +1938,6 @@
      7307,
      7307,
      7307,
-     7307,
      7289,
      7289,
      7289,
@@ -1946,6 +1945,7 @@
      7289,
      7289,
      7289,
+     7287,
      7287
     ]
    },
@@ -1956,7 +1956,6 @@
      3841,
      3841,
      3841,
-     3841,
      3789,
      3789,
      3789,
@@ -1964,12 +1963,12 @@
      3789,
      3789,
      3789,
+     3757,
      3757
     ]
    },
    "jeanslab": {
     "s": [
-     4160,
      4159,
      4158,
      4159,
@@ -1982,6 +1981,7 @@
      4167,
      4167,
      4167,
+     4166,
      4166
     ]
    },
@@ -1992,7 +1992,6 @@
      8461,
      8461,
      8461,
-     8461,
      8394,
      8394,
      8394,
@@ -2000,12 +1999,12 @@
      8394,
      8394,
      8394,
+     8398,
      8398
     ]
    },
    "ms": {
     "s": [
-     9131,
      9131,
      9132,
      9131,
@@ -2018,6 +2017,7 @@
      9077,
      9077,
      9077,
+     9071,
      9071
     ]
    },
@@ -2028,7 +2028,6 @@
      12596,
      12596,
      12596,
-     12596,
      12521,
      12521,
      12521,
@@ -2036,6 +2035,7 @@
      12521,
      12521,
      12521,
+     12400,
      12400
     ]
    },
@@ -2046,7 +2046,6 @@
      8606,
      8606,
      8606,
-     8606,
      8590,
      8590,
      8590,
@@ -2054,6 +2053,7 @@
      8590,
      8590,
      8590,
+     8601,
      8601
     ]
    },
@@ -2064,7 +2064,7 @@
      64,
      64,
      64,
-     64,
+     62,
      62,
      62,
      62,
@@ -2082,7 +2082,6 @@
      6224,
      6224,
      6224,
-     6224,
      6196,
      6196,
      6196,
@@ -2090,6 +2089,7 @@
      6197,
      6197,
      6197,
+     6198,
      6198
     ]
    },
@@ -2100,7 +2100,6 @@
      6415,
      6415,
      6415,
-     6415,
      6315,
      6315,
      6315,
@@ -2108,6 +2107,7 @@
      6315,
      6315,
      6315,
+     6308,
      6308
     ]
    },
@@ -2136,7 +2136,6 @@
      1165,
      1165,
      1165,
-     1165,
      1164,
      1165,
      1165,
@@ -2144,7 +2143,8 @@
      1165,
      1165,
      1163,
-     1163
+     1163,
+     1164
     ]
    },
    "madamecoco": {
@@ -2154,7 +2154,6 @@
      3448,
      3448,
      3448,
-     3448,
      3395,
      3395,
      3395,
@@ -2162,6 +2161,7 @@
      3395,
      3395,
      3395,
+     3401,
      3401
     ]
    },
@@ -2223,7 +2223,7 @@
      3078,
      3078,
      3078,
-     3078,
+     1905,
      1905,
      1905,
      1905,
@@ -2273,360 +2273,9 @@
    ]
   }
  },
- "bedenAt": "2027-01-02T08:18:36.119Z",
+ "bedenAt": "2027-01-02T09:47:23.667Z",
  "bedenGizle": "true",
- "dusen": 120,
- "dusenler": [
-  {
-   "s": "koton",
-   "n": "Koton Koton X Sibil Çetinkaya - Büzgülü Uzun Kollu V Yaka Sl",
-   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-buzgulu-uzun-kollu-v-yaka-slim-fit-bolero-bluz-siyah-4242144/",
-   "once": 1299.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Transparan Tül Simli Drapeli Slim Fit Uzun",
-   "u": "https://www.koton.com/transparan-tul-simli-drapeli-slim-fit-uzun-kollu-bisiklet-yaka-elbise-siyah-4237760/",
-   "once": 1699.99,
-   "simdi": 799.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton X Sibil Çetinkaya - Derin V Yaka Uzun İspanyol K",
-   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-derin-v-yaka-uzun-ispanyol-kollu-slim-fit-tisort-mor-4251350/",
-   "once": 899.99,
-   "simdi": 449.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Yarım Fermuarlı Uzun Kollu Dik Yaka Sweatshirt",
-   "u": "https://www.koton.com/yarim-fermuarli-uzun-kollu-dik-yaka-sweatshirt-kahve-4170107-1/",
-   "once": 999.99,
-   "simdi": 499.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Dar Kalıp Beli Lastikli Şardonlu İspanyol ",
-   "u": "https://www.koton.com/product/1584479/",
-   "once": 1199.99,
-   "simdi": 599.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Süs Düğmeli Dar Kesim Dokulu İspanyol Paça",
-   "u": "https://www.koton.com/sus-dugme-detayli-dar-kesim-dokulu-ispanyol-paca-tayt-pantolon-lacivert-4198276/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Asimetrik Kesim Kısa Balon Kollu Bisiklet ",
-   "u": "https://www.koton.com/asimetrik-kesim-kisa-balon-kollu-bisiklet-yaka-slim-fit-bluz-gri-4214978/",
-   "once": 1399.99,
-   "simdi": 699.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Uzun Kollu Yuvarlak Yaka Yandan Büzgülü Ba",
-   "u": "https://www.koton.com/uzun-kollu-yuvarlak-yaka-yandan-buzgulu-baglamali-asimetrik-triko-kazak-mor-4230609-1/",
-   "once": 1899.99,
-   "simdi": 949.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Erkek Regular Fit Uzun Kollu Renk Kontrastlı Bis",
-   "u": "https://www.koton.com/regular-fit-uzun-kollu-renk-kontrastli-bisiklet-yaka-triko-kazak-lacivert-4204337-1/",
-   "once": 1999.99,
-   "simdi": 999.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Kapüşonlu Melek Kanat Baskılı Pullu Payetl",
-   "u": "https://www.koton.com/kapusonlu-melek-kanat-baskili-pullu-payetli-fermuarli-rahat-kalip-sweatshirt-yesil-4252358/",
-   "once": 2199.99,
-   "simdi": 1099.99
-  },
-  {
-   "s": "koton",
-   "n": "Koton Koton Kadın Düğmeli Uzun Kollu Kruvaze Oversize Blazer",
-   "u": "https://www.koton.com/product/1592964/",
-   "once": 2999.99,
-   "simdi": 1499.99
-  },
-  {
-   "s": "saatsaat",
-   "n": "Fossil JF04429-791 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/fossil-kadin-kolye-p-jf04429-791",
-   "once": 5170,
-   "simdi": 2585
-  },
-  {
-   "s": "saatsaat",
-   "n": "Lacoste LACJ2040086 Erkek Küpe",
-   "u": "https://www.saatvesaat.com.tr/lacoste-erkek-kupe-p-lacj2040086",
-   "once": 6220,
-   "simdi": 3110
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000223 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000223",
-   "once": 7120,
-   "simdi": 3560
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000209 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-erkek-bileklik-p-ckj35000209",
-   "once": 7990,
-   "simdi": 3995
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000201C Kadın Yüzük (54 mm)",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-yuzuk-p-ckj35000201c",
-   "once": 7120,
-   "simdi": 3560
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000201B Kadın Yüzük (52 mm)",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-yuzuk-p-ckj35000201b",
-   "once": 7120,
-   "simdi": 3560
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000164 Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000164",
-   "once": 7990,
-   "simdi": 3995
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000087 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000087",
-   "once": 8890,
-   "simdi": 4445
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000036 Kalpli Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000036",
-   "once": 7120,
-   "simdi": 3560
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000043 Kalpli Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000043",
-   "once": 6220,
-   "simdi": 3110
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000042 Kalpli Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000042",
-   "once": 6220,
-   "simdi": 3110
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000012 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000012",
-   "once": 10740,
-   "simdi": 5370
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1554AN-710 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1554an-710",
-   "once": 10710,
-   "simdi": 5355
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1246AN-040 Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1246an-040",
-   "once": 7190,
-   "simdi": 3595
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1033AN-710 Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kupe-p-mkc1033an-710",
-   "once": 7400,
-   "simdi": 3700
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1404AN-040 Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1404an-040",
-   "once": 9190,
-   "simdi": 4595
-  },
-  {
-   "s": "saatsaat",
-   "n": "Fossil JF03689-040 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/fossil-erkek-kolye-p-jf03689-040",
-   "once": 4550,
-   "simdi": 2275
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1655CZ-791 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1655cz-791",
-   "once": 10490,
-   "simdi": 5245
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1665CZ-040 Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kupe-p-mkc1665cz-040",
-   "once": 7190,
-   "simdi": 3595
-  },
-  {
-   "s": "saatsaat",
-   "n": "Fossil JF04529-710 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/fossil-kadin-kolye-p-jf04529-710",
-   "once": 5070,
-   "simdi": 2535
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKJ8063-710504 Kadın Yüzük (52 mm)",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkj8063-710504",
-   "once": 9190,
-   "simdi": 4595
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000562 İnci Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000562",
-   "once": 7040,
-   "simdi": 3520
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1674CZ-931508 Kadın Yüzük (56 mm)",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1674cz-931508",
-   "once": 10490,
-   "simdi": 5245
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1689CZ-040 Kalpli Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1689cz-040",
-   "once": 10490,
-   "simdi": 5245
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1555AN-791504 Kadın Yüzük (52 mm)",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1555an-791504",
-   "once": 9200,
-   "simdi": 4600
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1555AN-791506 Kadın Yüzük (55 mm)",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1555an-791506",
-   "once": 9200,
-   "simdi": 4600
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1555AN-791508 Kadın Yüzük (56 mm)",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1555an-791508",
-   "once": 9200,
-   "simdi": 4600
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKJ8277CZ-040 Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkj8277cz-040",
-   "once": 11180,
-   "simdi": 5590
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1429AN-040506 Kadın Yüzük (55 mm)",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1429an-040506",
-   "once": 14480,
-   "simdi": 7240
-  },
-  {
-   "s": "saatsaat",
-   "n": "Calvin Klein CKJ35000448D Kadın Yüzük (56 mm)",
-   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-yuzuk-p-ckj35000448d",
-   "once": 7920,
-   "simdi": 3960
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1730CZ-710 Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-product-definition-p-mkc1730cz-710",
-   "once": 9190,
-   "simdi": 4595
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790567 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790567",
-   "once": 7970,
-   "simdi": 3985
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790582 Erkek Bileklik",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790582",
-   "once": 6050,
-   "simdi": 3025
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790599 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kolye-p-thj2790599",
-   "once": 6050,
-   "simdi": 3025
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1734CZ-931 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1734cz-931",
-   "once": 10500,
-   "simdi": 5250
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1737CZ-931 Kadın Bileklik",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1737cz-931",
-   "once": 9190,
-   "simdi": 4595
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKJ8416CZ-710 Kadın Küpe",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kupe-p-mkj8416cz-710",
-   "once": 10500,
-   "simdi": 5250
-  },
-  {
-   "s": "saatsaat",
-   "n": "Tommy Hilfiger THJ2790635 Erkek Kolye",
-   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kolye-p-thj2790635",
-   "once": 6890,
-   "simdi": 3445
-  },
-  {
-   "s": "saatsaat",
-   "n": "Michael Kors MKC1769-040 Kadın Kolye",
-   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1769-040",
-   "once": 9110,
-   "simdi": 4555
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }
