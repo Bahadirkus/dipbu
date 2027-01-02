@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (columbia): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2027-01-02T05:51", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["columbia"] = { at: "2027-01-02T12:31", base: "https://img-phantomcolumbia.mncdn.com/img/assets/base/originals/", items: {
   "https://www.columbia.com.tr/siyah-steens-mountain-full-zip-20-erkek-polar-ust-p-28341": {"im":["WM3220_008-0-261012120141860.jpg","WM3220_008-1-261012120146171.jpg","WM3220_008-2-261012120149753.jpg","WM3220_008-3-261012120152837.jpg"]},
   "https://www.columbia.com.tr/yesil-powder-lite-ii-mid-kadin-mont-p-63133": {"im":["WK9575_342-0-261210080130165.jpg","WK9575_342-1-261210080131687.jpg","WK9575_342-2-261210080132630.jpg","WK9575_342-3-261210080133805.jpg"]},
   "https://www.columbia.com.tr/pudra-pembe-fire-side-ii-sherpa-tam-fermuarli-kadin-polar-p-53360": {"im":["AL1086_659-0-260731121132151.jpg","AL1086_659-1-260731121132927.jpg","AL1086_659-2-260731121133957.jpg","AL1086_659-3-260731121134657.jpg"]},
@@ -617,7 +617,6 @@
   "https://www.columbia.com.tr/beyaz-silver-ridge-utility-ii-erkek-kisa-kollu-gomlek-p-56135": {"im":["AM3556_100-0-260921090307868.jpg","AM3556_100-1-260921090310646.jpg","AM3556_100-2-260921090313640.jpg","AM3556_100-3-260921090316623.jpg"]},
   "https://www.columbia.com.tr/mor-tamiami-kadin-kolsuz-gomlek-p-56164": {"im":["FL7157_580-0-260921083812996.jpg","FL7157_580-1-260921083816298.jpg","FL7157_580-2-260921083817123.jpg","FL7157_580-3-260921083817893.jpg"]},
   "https://www.columbia.com.tr/siyah-chill-creek-woven-kadin-teknik-atlet-p-56264": {"im":["AL9041_010-0-260921085751511.jpg","AL9041_010-1-260921085752253.jpg","AL9041_010-2-260921085754925.jpg","AL9041_010-3-260921085757263.jpg"]},
-  "https://www.columbia.com.tr/ekru-konos-elevate-strap-kadin-sandalet-p-56340": {"im":["BL9431_125-0-260921090050530.jpg","BL9431_125-1-260921090053758.jpg","BL9431_125-2-260921090057317.jpg","BL9431_125-3-260921090058703.jpg"]},
   "https://www.columbia.com.tr/mavi-bonefish-flats-printed-erkek-kisa-kollu-gomlek-p-56349": {"im":["FM3369_443-0-260921081655368.jpg","FM3369_443-1-260921081656409.jpg","FM3369_443-2-260921081659867.jpg","FM3369_443-3-260921081702725.jpg"]},
   "https://www.columbia.com.tr/beyaz-super-slack-tide-camp-erkek-kisa-kollu-gomlek-p-56744": {"im":["FM1039_113-0-260921080358528.jpg","FM1039_113-1-260921080406004.jpg","FM1039_113-2-260921080409452.jpg","FM1039_113-3-260921080412393.jpg"]},
   "https://www.columbia.com.tr/kirmizi-utilizer-print-camp-erkek-kisa-kollu-gomlek-p-56985": {"im":["AM3889_643-0-260921081726284.jpg","AM3889_643-1-260921081728001.jpg","AM3889_643-2-260921081730099.jpg","AM3889_643-3-260921081730890.jpg"]},
@@ -655,7 +654,6 @@
   "https://www.columbia.com.tr/yesil-tamiami-womens-kadin-kolsuz-gomlek-p-32545": {"im":["FL7157_380-0-260521151801664.jpg","FL7157_380-1-260521151801989.jpg","FL7157_380-2-260521151802348.jpg","FL7157_380-3-260521151802612.jpg"]},
   "https://www.columbia.com.tr/bej-endless-trail-running-tech-kadin-teknik-kisa-kollu-t-shirt-p-40292": {"im":["AK4343_278-0-260521153812226.jpg","AK4343_278-1-260521153812462.jpg","AK4343_278-2-260521153812664.jpg","AK4343_278-3-260521153812833.jpg"]},
   "https://www.columbia.com.tr/deve-tuyu-silver-ridge-utility-cocuk-kargo-pantolon-p-40446": {"im":["AG5504_271-0-260521154200895.jpg","AG5504_271-1-260521154201139.jpg"]},
-  "https://www.columbia.com.tr/siyah-coolhead-zero-ii-unisex-sapka-p-46618": {"im":["CU0294_010-0-260622180518536.jpg","CU0294_010-1-260622180519454.jpg","CU0294_010-2-260622180520563.jpg","CU0294_010-3-260622180521812.jpg"]},
   "https://www.columbia.com.tr/ekru-bora-bora-ii-cocuk-sapka-p-46653": {"im":["CY2921_279-0-260521153738269.jpg","CY2921_279-1-260521153738584.jpg","CY2921_279-2-260521153738835.jpg"]},
   "https://www.columbia.com.tr/mavi-bora-bora-ii-cocuk-sapka-p-46655": {"im":["CY2921_431-0-260521153739193.jpg","CY2921_431-1-260521153739415.jpg","CY2921_431-2-260521153739644.jpg"]},
   "https://www.columbia.com.tr/cagla-yesili-sandy-shoresprinted-cocuk-deniz-sortu-p-47044": {"im":["AB0033_397-0-260521145341185.jpg","AB0033_397-1-260521145341794.jpg"]},
@@ -669,6 +667,7 @@
   "https://www.columbia.com.tr/sari-tech-trail-utility-erkek-teknik-kisa-kollu-t-shirt-p-55621": {"im":["AO1671_764-0-260921084855005.jpg","AO1671_764-1-260921084858908.jpg","AO1671_764-2-260921084900058.jpg","AO1671_764-3-260921084900860.jpg"]},
   "https://www.columbia.com.tr/deve-tuyu-mountaindale-erkek-kargo-sort-p-55675": {"im":["AM2164_271-0-260921084731779.jpg","AM2164_271-1-260921084734668.jpg","AM2164_271-2-260921084737532.jpg","AM2164_271-3-260921084740836.jpg"]},
   "https://www.columbia.com.tr/kirmizi-columbia-broad-spectrum-ii-unisex-sapka-p-55691": {"im":["CU0874_661-0-260921091502663.jpg","CU0874_661-1-260921091506572.jpg","CU0874_661-2-260921091510856.jpg","CU0874_661-3-260921091515267.jpg"]},
+  "https://www.columbia.com.tr/safari-coolhead-zero-ii-unisex-sapka-p-56075": {"im":["CU0294_348-0-260921083319498.jpg","CU0294_348-1-260921083323433.jpg","CU0294_348-2-260921083324574.jpg","CU0294_348-3-260921083329013.jpg"]},
   "https://www.columbia.com.tr/zeytin-yesili-pfg-elite-3d-stretch-snap-back-unisex-sapka-p-56255": {"im":["CU4582_319-0-260921091055297.jpg","CU4582_319-1-260921091056578.jpg","CU4582_319-2-260921091101769.jpg","CU4582_319-3-260921091106809.jpg"]},
   "https://www.columbia.com.tr/cagla-yesili-parsons-point-erkek-kisa-kollu-polo-t-shirt-p-56458": {"im":["AO9166_397-0-260921081532385.jpg","AO9166_397-1-260921081533578.jpg","AO9166_397-2-260921081537913.jpg","AO9166_397-3-260921081541289.jpg"]},
   "https://www.columbia.com.tr/mavi-pfg-freezer-erkek-teknik-kisa-kollu-t-shirt-p-56683": {"im":["FM3898_443-0-260921094318667.jpg","FM3898_443-1-260921094320095.jpg","FM3898_443-2-260921094320712.jpg","FM3898_443-3-260921094322332.jpg"]},

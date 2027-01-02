@@ -1,26 +1,26 @@
 {
- "at": "2027-01-02T08:20:27.790Z",
+ "at": "2027-01-02T09:31:21.368Z",
  "stores": [
   {
    "store": "colins",
    "ok": true,
-   "etag": "\"6b376c80-677e3\"",
-   "lm": "Fri, 01 Jan 2027 09:06:08 GMT",
-   "items": 15894,
-   "products": 5548,
+   "etag": "\"6b38bdf1-67139\"",
+   "lm": "Sat, 02 Jan 2027 09:05:53 GMT",
+   "items": 15801,
+   "products": 5534,
    "rows": 0,
-   "kat": 5539,
+   "kat": 5525,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
-    "yeni": 5545,
+    "yeni": 5531,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 3,
    "beden": {
-    "bedenli": 4779,
-    "feedBeden": 4773,
+    "bedenli": 4768,
+    "feedBeden": 4762,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 6,
@@ -47,12 +47,12 @@
       "gizli": 0
      },
      "triko": {
-      "toplam": 577,
+      "toplam": 572,
       "dolu": 0,
       "gizli": 1
      },
      "sweat": {
-      "toplam": 316,
+      "toplam": 315,
       "dolu": 0,
       "gizli": 5
      },
@@ -67,17 +67,17 @@
       "gizli": 0
      },
      "spor": {
-      "toplam": 90,
+      "toplam": 89,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 187,
+      "toplam": 186,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 167,
+      "toplam": 164,
       "dolu": 0,
       "gizli": 0
      },
@@ -92,23 +92,23 @@
   {
    "store": "sportive",
    "ok": true,
-   "etag": "\"6b38195b-2f7e78\"",
-   "lm": "Fri, 01 Jan 2027 21:23:39 GMT",
-   "items": 20671,
-   "products": 4179,
+   "etag": "\"6b38c242-2f65b3\"",
+   "lm": "Sat, 02 Jan 2027 09:24:18 GMT",
+   "items": 20641,
+   "products": 4175,
    "rows": 1400,
-   "kat": 6811,
+   "kat": 6807,
    "sayac": {
-    "gercek": 1808,
+    "gercek": 1805,
     "sahte": 76,
-    "yeni": 4927,
+    "yeni": 4926,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
-    "bedenli": 5698,
-    "feedBeden": 5698,
+    "bedenli": 5694,
+    "feedBeden": 5694,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
@@ -118,7 +118,7 @@
     "neden": {},
     "kat": {
      "ayakkabi": {
-      "toplam": 2328,
+      "toplam": 2324,
       "dolu": 0,
       "gizli": 0
      },
@@ -183,36 +183,36 @@
   {
    "store": "columbia",
    "ok": true,
-   "etag": "\"6b38153b-29205\"",
-   "lm": "Fri, 01 Jan 2027 21:06:03 GMT",
-   "items": 1364,
-   "products": 1364,
-   "rows": 745,
-   "kat": 1358,
+   "etag": "\"6b38bde5-28e2f\"",
+   "lm": "Sat, 02 Jan 2027 09:05:41 GMT",
+   "items": 1356,
+   "products": 1356,
+   "rows": 744,
+   "kat": 1355,
    "sayac": {
     "gercek": 842,
     "sahte": 0,
-    "yeni": 522,
+    "yeni": 514,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
-    "bedenli": 1219,
+    "bedenli": 1212,
     "feedBeden": 0,
     "tekBeden": 0,
     "bedensizTur": 0,
-    "aday": 1219,
-    "dolu": 1213,
+    "aday": 1212,
+    "dolu": 1211,
     "sayfaTek": 0,
-    "gizli": 6,
+    "gizli": 1,
     "neden": {
-     "sayfada-stok-yok": 6
+     "sayfada-stok-yok": 1
     },
     "kat": {
      "tisort": {
-      "toplam": 193,
-      "dolu": 193,
+      "toplam": 192,
+      "dolu": 192,
       "gizli": 0
      },
      "sweat": {
@@ -221,9 +221,9 @@
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 93,
+      "toplam": 91,
       "dolu": 90,
-      "gizli": 3
+      "gizli": 1
      },
      "pantolon": {
       "toplam": 180,
@@ -251,14 +251,14 @@
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 92,
-      "dolu": 92,
+      "toplam": 91,
+      "dolu": 91,
       "gizli": 0
      },
      "mont": {
-      "toplam": 290,
+      "toplam": 287,
       "dolu": 287,
-      "gizli": 3
+      "gizli": 0
      },
      "bot": {
       "toplam": 46,
@@ -271,23 +271,23 @@
   {
    "store": "puma",
    "ok": true,
-   "etag": "\"6b3818e4-c78ec\"",
-   "lm": "Fri, 01 Jan 2027 21:21:40 GMT",
-   "items": 7440,
-   "products": 2223,
-   "rows": 361,
-   "kat": 2223,
+   "etag": "\"6b38c1c5-a2e8b\"",
+   "lm": "Sat, 02 Jan 2027 09:22:13 GMT",
+   "items": 5947,
+   "products": 1853,
+   "rows": 337,
+   "kat": 1853,
    "sayac": {
-    "gercek": 2,
+    "gercek": 0,
     "sahte": 0,
-    "yeni": 2221,
+    "yeni": 1853,
     "toplu": 0
    },
    "kesik": {},
    "secs": 1,
    "beden": {
-    "bedenli": 1964,
-    "feedBeden": 1964,
+    "bedenli": 1618,
+    "feedBeden": 1618,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
@@ -297,27 +297,27 @@
     "neden": {},
     "kat": {
      "ayakkabi": {
-      "toplam": 730,
+      "toplam": 545,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 316,
+      "toplam": 276,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 58,
+      "toplam": 53,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 140,
+      "toplam": 130,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 354,
+      "toplam": 314,
       "dolu": 0,
       "gizli": 0
      },
@@ -327,27 +327,27 @@
       "gizli": 0
      },
      "bot": {
-      "toplam": 7,
+      "toplam": 5,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 160,
+      "toplam": 134,
       "dolu": 0,
       "gizli": 0
      },
      "bluz": {
-      "toplam": 14,
-      "dolu": 0,
-      "gizli": 0
-     },
-     "sweat": {
-      "toplam": 117,
+      "toplam": 11,
       "dolu": 0,
       "gizli": 0
      },
      "mont": {
-      "toplam": 41,
+      "toplam": 26,
+      "dolu": 0,
+      "gizli": 0
+     },
+     "sweat": {
+      "toplam": 98,
       "dolu": 0,
       "gizli": 0
      },
@@ -357,33 +357,40 @@
       "gizli": 0
      },
      "triko": {
-      "toplam": 4,
+      "toplam": 3,
       "dolu": 0,
       "gizli": 0
      }
     }
+   },
+   "dogrulama": {
+    "sonuc": "uyuyor",
+    "art": 0,
+    "az": 0,
+    "ort": 1853,
+    "kayip": 1212
    }
   },
   {
    "store": "sporthink",
    "ok": true,
-   "etag": "\"6b381934-3a1faa\"",
-   "lm": "Fri, 01 Jan 2027 21:23:00 GMT",
-   "items": 36679,
-   "products": 8729,
+   "etag": "\"6b38c219-3a10f5\"",
+   "lm": "Sat, 02 Jan 2027 09:23:37 GMT",
+   "items": 36672,
+   "products": 8731,
    "rows": 1400,
-   "kat": 10094,
+   "kat": 10097,
    "sayac": {
-    "gercek": 2915,
+    "gercek": 2914,
     "sahte": 1,
-    "yeni": 7178,
+    "yeni": 7182,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 4,
    "beden": {
-    "bedenli": 8855,
-    "feedBeden": 8853,
+    "bedenli": 8858,
+    "feedBeden": 8856,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 2,
@@ -414,8 +421,13 @@
       "dolu": 0,
       "gizli": 1
      },
+     "ceket": {
+      "toplam": 629,
+      "dolu": 0,
+      "gizli": 0
+     },
      "mont": {
-      "toplam": 337,
+      "toplam": 338,
       "dolu": 0,
       "gizli": 0
      },
@@ -429,25 +441,20 @@
       "dolu": 0,
       "gizli": 0
      },
-     "ceket": {
-      "toplam": 628,
-      "dolu": 0,
-      "gizli": 0
-     },
      "sweat": {
       "toplam": 747,
       "dolu": 0,
       "gizli": 0
      },
-     "tisort": {
-      "toplam": 1914,
-      "dolu": 0,
-      "gizli": 1
-     },
      "icgiyim": {
       "toplam": 431,
       "dolu": 0,
       "gizli": 0
+     },
+     "tisort": {
+      "toplam": 1915,
+      "dolu": 0,
+      "gizli": 1
      },
      "triko": {
       "toplam": 3,
@@ -470,20 +477,20 @@
   {
    "store": "hatemoglu",
    "ok": true,
-   "etag": "\"6b3817ff-8651b\"",
-   "lm": "Fri, 01 Jan 2027 21:17:51 GMT",
-   "items": 8655,
-   "products": 3474,
-   "rows": 279,
-   "kat": 2062,
+   "etag": "\"6b38be90-86119\"",
+   "lm": "Sat, 02 Jan 2027 09:08:32 GMT",
+   "items": 8641,
+   "products": 3468,
+   "rows": 280,
+   "kat": 2061,
    "sayac": {
-    "gercek": 102,
+    "gercek": 103,
     "sahte": 0,
-    "yeni": 1960,
+    "yeni": 1958,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
     "bedenli": 1089,
     "feedBeden": 1089,
@@ -501,12 +508,12 @@
       "gizli": 0
      },
      "triko": {
-      "toplam": 129,
+      "toplam": 128,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 218,
+      "toplam": 219,
       "dolu": 0,
       "gizli": 0
      },
@@ -556,8 +563,8 @@
   {
    "store": "hotic",
    "ok": true,
-   "etag": "\"6b38180e-5cfd1\"",
-   "lm": "Fri, 01 Jan 2027 21:18:06 GMT",
+   "etag": "\"6b38be99-5cffc\"",
+   "lm": "Sat, 02 Jan 2027 09:08:41 GMT",
    "items": 6232,
    "products": 6232,
    "rows": 542,
@@ -569,7 +576,7 @@
     "toplu": 2111
    },
    "kesik": {},
-   "secs": 0,
+   "secs": 1,
    "beden": {
     "bedenli": 2257,
     "feedBeden": 0,
@@ -600,23 +607,23 @@
   {
    "store": "koton",
    "ok": true,
-   "etag": "\"6b381861-1368898\"",
-   "lm": "Fri, 01 Jan 2027 21:19:29 GMT",
-   "items": 71712,
-   "products": 23847,
+   "etag": "\"6b38c13a-1361630\"",
+   "lm": "Sat, 02 Jan 2027 09:19:54 GMT",
+   "items": 71642,
+   "products": 23822,
    "rows": 1400,
-   "kat": 23140,
+   "kat": 23118,
    "sayac": {
-    "gercek": 2876,
+    "gercek": 2869,
     "sahte": 0,
-    "yeni": 20269,
+    "yeni": 20254,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 10,
    "beden": {
-    "bedenli": 20272,
-    "feedBeden": 20265,
+    "bedenli": 20260,
+    "feedBeden": 20253,
     "tekBeden": 0,
     "bedensizTur": 2,
     "aday": 5,
@@ -628,7 +635,7 @@
     },
     "kat": {
      "elbise": {
-      "toplam": 2984,
+      "toplam": 2981,
       "dolu": 0,
       "gizli": 0
      },
@@ -638,7 +645,7 @@
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 969,
+      "toplam": 966,
       "dolu": 0,
       "gizli": 0
      },
@@ -648,42 +655,42 @@
       "gizli": 0
      },
      "bluz": {
-      "toplam": 1665,
+      "toplam": 1663,
       "dolu": 0,
       "gizli": 0
      },
      "gomlek": {
-      "toplam": 1293,
+      "toplam": 1292,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 1630,
+      "toplam": 1628,
       "dolu": 0,
       "gizli": 2
      },
      "pantolon": {
-      "toplam": 3507,
+      "toplam": 3504,
       "dolu": 0,
       "gizli": 0
      },
      "triko": {
-      "toplam": 1778,
+      "toplam": 1779,
       "dolu": 0,
       "gizli": 3
      },
      "mont": {
-      "toplam": 798,
+      "toplam": 796,
       "dolu": 0,
       "gizli": 0
      },
      "pijama": {
-      "toplam": 406,
+      "toplam": 407,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 993,
+      "toplam": 995,
       "dolu": 0,
       "gizli": 0
      },
@@ -703,31 +710,31 @@
   {
    "store": "ayakkabidunyasi",
    "ok": true,
-   "etag": "\"6b38152a-142e80\"",
-   "lm": "Fri, 01 Jan 2027 21:05:46 GMT",
-   "items": 7624,
-   "products": 5796,
+   "etag": "\"6b38bdd4-142bdc\"",
+   "lm": "Sat, 02 Jan 2027 09:05:24 GMT",
+   "items": 7622,
+   "products": 5795,
    "rows": 12,
-   "kat": 7289,
+   "kat": 7287,
    "sayac": {
     "gercek": 89,
     "sahte": 0,
-    "yeni": 7200,
+    "yeni": 7198,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 3,
    "beden": {
-    "bedenli": 5489,
+    "bedenli": 5488,
     "feedBeden": 0,
     "tekBeden": 0,
     "bedensizTur": 0,
-    "aday": 5489,
+    "aday": 5488,
     "dolu": 0,
     "sayfaTek": 0,
-    "gizli": 5489,
+    "gizli": 5488,
     "neden": {
-     "sayfa-okunamiyor": 5489
+     "sayfa-okunamiyor": 5488
     },
     "kat": {
      "ayakkabi": {
@@ -741,9 +748,9 @@
       "gizli": 169
      },
      "bot": {
-      "toplam": 818,
+      "toplam": 817,
       "dolu": 0,
-      "gizli": 818
+      "gizli": 817
      }
     }
    }
@@ -751,23 +758,23 @@
   {
    "store": "dagi",
    "ok": true,
-   "etag": "\"6b38154a-d9e8d\"",
-   "lm": "Fri, 01 Jan 2027 21:06:18 GMT",
-   "items": 17244,
-   "products": 3790,
+   "etag": "\"6b38be09-d8253\"",
+   "lm": "Sat, 02 Jan 2027 09:06:17 GMT",
+   "items": 17094,
+   "products": 3758,
    "rows": 900,
-   "kat": 3786,
+   "kat": 3754,
    "sayac": {
     "gercek": 3,
     "sahte": 1,
-    "yeni": 3785,
+    "yeni": 3753,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 2,
    "beden": {
-    "bedenli": 3520,
-    "feedBeden": 3509,
+    "bedenli": 3491,
+    "feedBeden": 3480,
     "tekBeden": 0,
     "bedensizTur": 8,
     "aday": 3,
@@ -779,17 +786,17 @@
     },
     "kat": {
      "spor": {
-      "toplam": 77,
+      "toplam": 76,
       "dolu": 0,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 120,
+      "toplam": 117,
       "dolu": 0,
       "gizli": 0
      },
      "pijama": {
-      "toplam": 929,
+      "toplam": 923,
       "dolu": 0,
       "gizli": 0
      },
@@ -799,7 +806,7 @@
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 1477,
+      "toplam": 1459,
       "dolu": 0,
       "gizli": 3
      },
@@ -814,7 +821,7 @@
       "gizli": 0
      },
      "elbise": {
-      "toplam": 60,
+      "toplam": 59,
       "dolu": 0,
       "gizli": 0
      },
@@ -849,31 +856,31 @@
   {
    "store": "jeanslab",
    "ok": true,
-   "etag": "\"6b381811-4f866\"",
-   "lm": "Fri, 01 Jan 2027 21:18:09 GMT",
-   "items": 4173,
-   "products": 4173,
+   "etag": "\"6b38be9d-4f747\"",
+   "lm": "Sat, 02 Jan 2027 09:08:45 GMT",
+   "items": 4169,
+   "products": 4169,
    "rows": 900,
-   "kat": 4167,
+   "kat": 4166,
    "sayac": {
-    "gercek": 667,
+    "gercek": 665,
     "sahte": 0,
-    "yeni": 3505,
+    "yeni": 3503,
     "toplu": 0
    },
    "kesik": {},
    "secs": 1,
    "beden": {
-    "bedenli": 3394,
+    "bedenli": 3390,
     "feedBeden": 0,
     "tekBeden": 0,
     "bedensizTur": 0,
-    "aday": 3394,
-    "dolu": 3201,
+    "aday": 3390,
+    "dolu": 3200,
     "sayfaTek": 0,
-    "gizli": 5,
+    "gizli": 2,
     "neden": {
-     "sayfada-stok-yok": 4,
+     "henuz-okunmadi": 1,
      "okuma-eski": 1
     },
     "kat": {
@@ -888,9 +895,9 @@
       "gizli": 1
      },
      "tisort": {
-      "toplam": 900,
+      "toplam": 899,
       "dolu": 899,
-      "gizli": 1
+      "gizli": 0
      },
      "spor": {
       "toplam": 108,
@@ -898,14 +905,14 @@
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 419,
-      "dolu": 418,
+      "toplam": 418,
+      "dolu": 417,
       "gizli": 0
      },
      "sweat": {
-      "toplam": 243,
+      "toplam": 241,
       "dolu": 241,
-      "gizli": 2
+      "gizli": 0
      },
      "mont": {
       "toplam": 267,
@@ -959,23 +966,23 @@
   {
    "store": "gap",
    "ok": true,
-   "etag": "\"6b3817ea-36dc93\"",
-   "lm": "Fri, 01 Jan 2027 21:17:30 GMT",
-   "items": 34817,
-   "products": 4757,
+   "etag": "\"6b38be75-36db32\"",
+   "lm": "Sat, 02 Jan 2027 09:08:05 GMT",
+   "items": 34813,
+   "products": 4759,
    "rows": 900,
-   "kat": 8394,
+   "kat": 8398,
    "sayac": {
     "gercek": 2,
     "sahte": 0,
-    "yeni": 8392,
+    "yeni": 8396,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
-    "bedenli": 7809,
-    "feedBeden": 7804,
+    "bedenli": 7814,
+    "feedBeden": 7809,
     "tekBeden": 5,
     "bedensizTur": 0,
     "aday": 0,
@@ -985,12 +992,12 @@
     "neden": {},
     "kat": {
      "sweat": {
-      "toplam": 853,
+      "toplam": 858,
       "dolu": 0,
       "gizli": 0
      },
      "spor": {
-      "toplam": 573,
+      "toplam": 572,
       "dolu": 0,
       "gizli": 0
      },
@@ -1000,22 +1007,22 @@
       "gizli": 0
      },
      "elbise": {
-      "toplam": 722,
+      "toplam": 721,
       "dolu": 0,
       "gizli": 0
      },
      "tisort": {
-      "toplam": 1638,
+      "toplam": 1641,
       "dolu": 0,
       "gizli": 0
      },
      "pantolon": {
-      "toplam": 1565,
+      "toplam": 1564,
       "dolu": 0,
       "gizli": 0
      },
      "icgiyim": {
-      "toplam": 330,
+      "toplam": 329,
       "dolu": 0,
       "gizli": 0
      },
@@ -1030,12 +1037,12 @@
       "gizli": 0
      },
      "pijama": {
-      "toplam": 466,
+      "toplam": 468,
       "dolu": 0,
       "gizli": 0
      },
      "triko": {
-      "toplam": 543,
+      "toplam": 542,
       "dolu": 0,
       "gizli": 0
      },
@@ -1060,23 +1067,23 @@
   {
    "store": "ms",
    "ok": true,
-   "etag": "\"6b3818c1-3d0704\"",
-   "lm": "Fri, 01 Jan 2027 21:21:05 GMT",
-   "items": 42204,
-   "products": 6929,
+   "etag": "\"6b38c1a0-3cd632\"",
+   "lm": "Sat, 02 Jan 2027 09:21:36 GMT",
+   "items": 42054,
+   "products": 6914,
    "rows": 900,
-   "kat": 9077,
+   "kat": 9071,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9070,
+    "yeni": 9064,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
-    "bedenli": 8320,
-    "feedBeden": 8314,
+    "bedenli": 8302,
+    "feedBeden": 8296,
     "tekBeden": 6,
     "bedensizTur": 0,
     "aday": 0,
@@ -1086,7 +1093,7 @@
     "neden": {},
     "kat": {
      "pantolon": {
-      "toplam": 1548,
+      "toplam": 1545,
       "dolu": 0,
       "gizli": 0
      },
@@ -1101,7 +1108,7 @@
       "gizli": 0
      },
      "tisort": {
-      "toplam": 702,
+      "toplam": 700,
       "dolu": 0,
       "gizli": 0
      },
@@ -1116,27 +1123,27 @@
       "gizli": 0
      },
      "bluz": {
-      "toplam": 557,
+      "toplam": 556,
       "dolu": 0,
       "gizli": 0
      },
      "ayakkabi": {
-      "toplam": 163,
+      "toplam": 162,
       "dolu": 0,
       "gizli": 0
      },
      "pijama": {
-      "toplam": 848,
+      "toplam": 842,
       "dolu": 0,
       "gizli": 0
      },
      "ceket": {
-      "toplam": 371,
+      "toplam": 370,
       "dolu": 0,
       "gizli": 0
      },
      "triko": {
-      "toplam": 422,
+      "toplam": 418,
       "dolu": 0,
       "gizli": 0
      },
@@ -1166,20 +1173,20 @@
   {
    "store": "saatsaat",
    "ok": true,
-   "etag": "\"6b3818f2-20f78d\"",
-   "lm": "Fri, 01 Jan 2027 21:21:54 GMT",
-   "items": 25878,
-   "products": 25878,
+   "etag": "\"6b38c1d3-20c294\"",
+   "lm": "Sat, 02 Jan 2027 09:22:27 GMT",
+   "items": 25703,
+   "products": 25703,
    "rows": 1400,
-   "kat": 12521,
+   "kat": 12400,
    "sayac": {
-    "gercek": 2103,
+    "gercek": 2170,
     "sahte": 9,
-    "yeni": 10409,
+    "yeni": 10221,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1196,20 +1203,20 @@
   {
    "store": "konyalisaat",
    "ok": true,
-   "etag": "\"6b38181b-18fd96\"",
-   "lm": "Fri, 01 Jan 2027 21:18:19 GMT",
-   "items": 13046,
-   "products": 6832,
+   "etag": "\"6b38c0ef-190785\"",
+   "lm": "Sat, 02 Jan 2027 09:18:39 GMT",
+   "items": 13061,
+   "products": 6847,
    "rows": 150,
-   "kat": 8590,
+   "kat": 8601,
    "sayac": {
     "gercek": 82,
     "sahte": 439,
-    "yeni": 8069,
+    "yeni": 8080,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1226,8 +1233,8 @@
   {
    "store": "fitmoda",
    "ok": true,
-   "etag": "\"6b3817a4-425d5\"",
-   "lm": "Fri, 01 Jan 2027 21:16:20 GMT",
+   "etag": "\"6b38be48-425da\"",
+   "lm": "Sat, 02 Jan 2027 09:07:20 GMT",
    "items": 663,
    "products": 256,
    "rows": 23,
@@ -1289,23 +1296,23 @@
   {
    "store": "slazenger",
    "ok": true,
-   "etag": "\"6b381907-3216d2\"",
-   "lm": "Fri, 01 Jan 2027 21:22:15 GMT",
-   "items": 29394,
-   "products": 6202,
+   "etag": "\"6b38c1e7-321517\"",
+   "lm": "Sat, 02 Jan 2027 09:22:47 GMT",
+   "items": 29391,
+   "products": 6203,
    "rows": 900,
-   "kat": 6197,
+   "kat": 6198,
    "sayac": {
-    "gercek": 40,
+    "gercek": 72,
     "sahte": 0,
-    "yeni": 6157,
+    "yeni": 6126,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
-    "bedenli": 5785,
-    "feedBeden": 5783,
+    "bedenli": 5784,
+    "feedBeden": 5782,
     "tekBeden": 0,
     "bedensizTur": 2,
     "aday": 0,
@@ -1345,7 +1352,7 @@
       "gizli": 0
      },
      "sweat": {
-      "toplam": 671,
+      "toplam": 670,
       "dolu": 0,
       "gizli": 0
      },
@@ -1385,23 +1392,23 @@
   {
    "store": "flo",
    "ok": true,
-   "etag": "\"6b3817ac-21af86\"",
-   "lm": "Fri, 01 Jan 2027 21:16:28 GMT",
-   "items": 27459,
-   "products": 6378,
-   "rows": 842,
-   "kat": 6315,
+   "etag": "\"6b38be50-21ab2f\"",
+   "lm": "Sat, 02 Jan 2027 09:07:28 GMT",
+   "items": 27429,
+   "products": 6371,
+   "rows": 834,
+   "kat": 6308,
    "sayac": {
-    "gercek": 1036,
+    "gercek": 1027,
     "sahte": 0,
-    "yeni": 5340,
+    "yeni": 5342,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 4,
    "beden": {
-    "bedenli": 5797,
-    "feedBeden": 5797,
+    "bedenli": 5792,
+    "feedBeden": 5792,
     "tekBeden": 0,
     "bedensizTur": 0,
     "aday": 0,
@@ -1410,43 +1417,13 @@
     "gizli": 0,
     "neden": {},
     "kat": {
-     "pantolon": {
-      "toplam": 69,
-      "dolu": 0,
-      "gizli": 0
-     },
-     "sweat": {
-      "toplam": 404,
-      "dolu": 0,
-      "gizli": 0
-     },
-     "ceket": {
-      "toplam": 28,
-      "dolu": 0,
-      "gizli": 0
-     },
      "ayakkabi": {
-      "toplam": 3239,
+      "toplam": 3236,
       "dolu": 0,
       "gizli": 0
      },
      "bot": {
-      "toplam": 1289,
-      "dolu": 0,
-      "gizli": 0
-     },
-     "pijama": {
-      "toplam": 117,
-      "dolu": 0,
-      "gizli": 0
-     },
-     "tisort": {
-      "toplam": 175,
-      "dolu": 0,
-      "gizli": 0
-     },
-     "spor": {
-      "toplam": 305,
+      "toplam": 1293,
       "dolu": 0,
       "gizli": 0
      },
@@ -1455,8 +1432,38 @@
       "dolu": 0,
       "gizli": 0
      },
+     "pantolon": {
+      "toplam": 69,
+      "dolu": 0,
+      "gizli": 0
+     },
+     "spor": {
+      "toplam": 302,
+      "dolu": 0,
+      "gizli": 0
+     },
      "mont": {
-      "toplam": 143,
+      "toplam": 142,
+      "dolu": 0,
+      "gizli": 0
+     },
+     "sweat": {
+      "toplam": 405,
+      "dolu": 0,
+      "gizli": 0
+     },
+     "tisort": {
+      "toplam": 173,
+      "dolu": 0,
+      "gizli": 0
+     },
+     "ceket": {
+      "toplam": 27,
+      "dolu": 0,
+      "gizli": 0
+     },
+     "pijama": {
+      "toplam": 117,
       "dolu": 0,
       "gizli": 0
      },
@@ -1484,13 +1491,13 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "linens",
    "ok": true,
-   "etag": "\"6b3818ac-14379\"",
-   "lm": "Fri, 01 Jan 2027 21:20:44 GMT",
+   "etag": "\"6b38c18b-14377\"",
+   "lm": "Sat, 02 Jan 2027 09:21:15 GMT",
    "items": 1173,
    "products": 1173,
    "rows": 558,
@@ -1502,25 +1509,25 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "madamecoco",
    "ok": true,
-   "etag": "\"6b3818da-d5036\"",
-   "lm": "Fri, 01 Jan 2027 21:21:30 GMT",
-   "items": 3638,
-   "products": 1473,
-   "rows": 106,
-   "kat": 3395,
+   "etag": "\"6b38c1bb-d5111\"",
+   "lm": "Sat, 02 Jan 2027 09:22:03 GMT",
+   "items": 3643,
+   "products": 1484,
+   "rows": 108,
+   "kat": 3401,
    "sayac": {
-    "gercek": 132,
+    "gercek": 131,
     "sahte": 0,
-    "yeni": 3263,
+    "yeni": 3270,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 0
+   "secs": 1
   },
   {
    "store": "kutahyaporselen",
@@ -1529,8 +1536,8 @@
    "lm": "Thu, 31 Dec 2026 21:21:48 GMT",
    "items": 531,
    "products": 531,
-   "rows": 6,
-   "kat": 524,
+   "rows": 0,
+   "kat": 0,
    "sayac": {
     "gercek": 5,
     "sahte": 31,
@@ -1538,7 +1545,8 @@
     "toplu": 286
    },
    "kesik": {},
-   "secs": 0
+   "secs": 0,
+   "gizli": 1
   },
   {
    "store": "pullbear",
@@ -1740,24 +1748,23 @@
   }
  ],
  "ayni": {
-  "gizlenen": 1168,
-  "bedenIcinKalan": 1026,
+  "gizlenen": 1126,
+  "bedenIcinKalan": 973,
   "yon": {
    "tac > linens": 90,
    "linens > tac": 194,
-   "sporthink > sportive": 105,
-   "flo > sporthink": 123,
-   "sporthink > flo": 15,
-   "sportive > sporthink": 271,
-   "puma > sporthink": 93,
-   "sportive > puma": 18,
+   "sporthink > sportive": 104,
+   "flo > sporthink": 125,
+   "sporthink > flo": 13,
+   "sportive > sporthink": 274,
+   "puma > sporthink": 76,
+   "sportive > puma": 11,
    "sportive > flo": 11,
-   "sporthink > puma": 15,
-   "puma > sportive": 54,
-   "gap > sportive": 5,
-   "flo > sportive": 59,
-   "puma > fitmoda": 2,
-   "flo > puma": 4,
+   "puma > sportive": 43,
+   "sporthink > puma": 11,
+   "flo > sportive": 58,
+   "puma > fitmoda": 1,
+   "flo > puma": 3,
    "sportive > gap": 25,
    "sportive > fitmoda": 6,
    "sportive > ayakkabidunyasi": 3,
@@ -1765,9 +1772,10 @@
    "sporthink > ayakkabidunyasi": 17,
    "ayakkabidunyasi > sportive": 8,
    "ayakkabidunyasi > sporthink": 10,
+   "gap > sportive": 4,
    "ayakkabidunyasi > flo": 1,
    "puma > flo": 3,
-   "puma > ayakkabidunyasi": 5,
+   "puma > ayakkabidunyasi": 4,
    "ayakkabidunyasi > fitmoda": 2,
    "flo > fitmoda": 3,
    "flo > ayakkabidunyasi": 2,
@@ -1794,12 +1802,11 @@
      5545,
      5545,
      5545,
-     5545
+     5531
     ]
    },
    "sportive": {
     "s": [
-     6854,
      6851,
      6851,
      6851,
@@ -1812,7 +1819,8 @@
      6812,
      6812,
      6812,
-     6811
+     6811,
+     6807
     ]
    },
    "columbia": {
@@ -1823,14 +1831,14 @@
      1370,
      1370,
      1370,
-     1370,
      1361,
      1361,
      1361,
      1358,
      1358,
      1358,
-     1358
+     1358,
+     1355
     ]
    },
    "puma": {
@@ -1841,14 +1849,14 @@
      2567,
      2567,
      2567,
-     2567,
      2223,
      2223,
      2223,
      2223,
      2223,
      2223,
-     2223
+     2223,
+     1853
     ]
    },
    "sporthink": {
@@ -1859,14 +1867,14 @@
      10117,
      10117,
      10117,
-     10117,
      10094,
      10094,
      10094,
      10094,
      10094,
      10094,
-     10094
+     10094,
+     10097
     ]
    },
    "hatemoglu": {
@@ -1875,7 +1883,6 @@
      2067,
      2067,
      2067,
-     2067,
      2066,
      2066,
      2066,
@@ -1884,12 +1891,12 @@
      2061,
      2061,
      2061,
-     2062
+     2062,
+     2061
     ]
    },
    "hotic": {
     "s": [
-     2576,
      2473,
      2475,
      2476,
@@ -1899,6 +1906,7 @@
      2471,
      2471,
      2471,
+     2592,
      2592,
      2592,
      2592,
@@ -1913,14 +1921,14 @@
      23146,
      23146,
      23146,
-     23146,
      23145,
      23145,
      23145,
      23145,
      23145,
      23145,
-     23145
+     23145,
+     23123
     ]
    },
    "ayakkabidunyasi": {
@@ -1931,14 +1939,14 @@
      7307,
      7307,
      7307,
-     7307,
      7289,
      7289,
      7289,
      7289,
      7289,
      7289,
-     7289
+     7289,
+     7287
     ]
    },
    "dagi": {
@@ -1949,19 +1957,18 @@
      3841,
      3841,
      3841,
-     3841,
      3789,
      3789,
      3789,
      3789,
      3789,
      3789,
-     3789
+     3789,
+     3757
     ]
    },
    "jeanslab": {
     "s": [
-     4194,
      4160,
      4159,
      4158,
@@ -1974,7 +1981,8 @@
      4167,
      4167,
      4167,
-     4167
+     4167,
+     4166
     ]
    },
    "gap": {
@@ -1985,19 +1993,18 @@
      8461,
      8461,
      8461,
-     8461,
      8394,
      8394,
      8394,
      8394,
      8394,
      8394,
-     8394
+     8394,
+     8398
     ]
    },
    "ms": {
     "s": [
-     9131,
      9131,
      9131,
      9132,
@@ -2010,12 +2017,12 @@
      9076,
      9077,
      9077,
-     9077
+     9077,
+     9071
     ]
    },
    "saatsaat": {
     "s": [
-     12612,
      12596,
      12596,
      12596,
@@ -2028,7 +2035,8 @@
      12521,
      12521,
      12521,
-     12521
+     12521,
+     12400
     ]
    },
    "konyalisaat": {
@@ -2039,14 +2047,14 @@
      8606,
      8606,
      8606,
-     8606,
      8590,
      8590,
      8590,
      8590,
      8590,
      8590,
-     8590
+     8590,
+     8601
     ]
    },
    "fitmoda": {
@@ -2057,7 +2065,7 @@
      64,
      64,
      64,
-     64,
+     62,
      62,
      62,
      62,
@@ -2069,7 +2077,6 @@
    },
    "slazenger": {
     "s": [
-     6225,
      6224,
      6224,
      6224,
@@ -2082,7 +2089,8 @@
      6197,
      6197,
      6197,
-     6197
+     6197,
+     6198
     ]
    },
    "flo": {
@@ -2093,14 +2101,14 @@
      6415,
      6415,
      6415,
-     6415,
      6315,
      6315,
      6315,
      6315,
      6315,
      6315,
-     6315
+     6315,
+     6308
     ]
    },
    "tac": {
@@ -2123,7 +2131,6 @@
    },
    "linens": {
     "s": [
-     1166,
      1165,
      1165,
      1165,
@@ -2136,6 +2143,7 @@
      1165,
      1165,
      1165,
+     1163,
      1163
     ]
    },
@@ -2147,14 +2155,14 @@
      3448,
      3448,
      3448,
-     3448,
      3395,
      3395,
      3395,
      3395,
      3395,
      3395,
-     3395
+     3395,
+     3401
     ]
    },
    "kutahyaporselen": {
@@ -2173,7 +2181,13 @@
      524,
      524,
      524
-    ]
+    ],
+    "d": {
+     "ne": "gizli",
+     "t": "2027-01-02T09:31:21.368Z",
+     "n": 0,
+     "once": 524
+    }
    },
    "pullbear": {
     "s": [
@@ -2210,7 +2224,7 @@
      3078,
      3078,
      3078,
-     3078,
+     1905,
      1905,
      1905,
      1905,
@@ -2225,7 +2239,7 @@
      "madamecoco",
      "Ev & Yaşam > Ev Giyim > Terlik > Kadın Terlik",
      9,
-     "Marla Ev Botu",
+     "Near Kadın Terlik - Gri",
      ""
     ],
     [
@@ -2261,7 +2275,358 @@
  },
  "bedenAt": "2027-01-02T08:18:36.119Z",
  "bedenGizle": "true",
- "dusen": 0,
- "dusenler": [],
+ "dusen": 120,
+ "dusenler": [
+  {
+   "s": "koton",
+   "n": "Koton Koton X Sibil Çetinkaya - Büzgülü Uzun Kollu V Yaka Sl",
+   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-buzgulu-uzun-kollu-v-yaka-slim-fit-bolero-bluz-siyah-4242144/",
+   "once": 1299.99,
+   "simdi": 599.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Kadın Transparan Tül Simli Drapeli Slim Fit Uzun",
+   "u": "https://www.koton.com/transparan-tul-simli-drapeli-slim-fit-uzun-kollu-bisiklet-yaka-elbise-siyah-4237760/",
+   "once": 1699.99,
+   "simdi": 799.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton X Sibil Çetinkaya - Derin V Yaka Uzun İspanyol K",
+   "u": "https://www.koton.com/koton-x-sibil-cetinkaya-derin-v-yaka-uzun-ispanyol-kollu-slim-fit-tisort-mor-4251350/",
+   "once": 899.99,
+   "simdi": 449.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Yarım Fermuarlı Uzun Kollu Dik Yaka Sweatshirt",
+   "u": "https://www.koton.com/yarim-fermuarli-uzun-kollu-dik-yaka-sweatshirt-kahve-4170107-1/",
+   "once": 999.99,
+   "simdi": 499.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Kadın Dar Kalıp Beli Lastikli Şardonlu İspanyol ",
+   "u": "https://www.koton.com/product/1584479/",
+   "once": 1199.99,
+   "simdi": 599.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Kadın Süs Düğmeli Dar Kesim Dokulu İspanyol Paça",
+   "u": "https://www.koton.com/sus-dugme-detayli-dar-kesim-dokulu-ispanyol-paca-tayt-pantolon-lacivert-4198276/",
+   "once": 1399.99,
+   "simdi": 699.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Kadın Asimetrik Kesim Kısa Balon Kollu Bisiklet ",
+   "u": "https://www.koton.com/asimetrik-kesim-kisa-balon-kollu-bisiklet-yaka-slim-fit-bluz-gri-4214978/",
+   "once": 1399.99,
+   "simdi": 699.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Kadın Uzun Kollu Yuvarlak Yaka Yandan Büzgülü Ba",
+   "u": "https://www.koton.com/uzun-kollu-yuvarlak-yaka-yandan-buzgulu-baglamali-asimetrik-triko-kazak-mor-4230609-1/",
+   "once": 1899.99,
+   "simdi": 949.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Erkek Regular Fit Uzun Kollu Renk Kontrastlı Bis",
+   "u": "https://www.koton.com/regular-fit-uzun-kollu-renk-kontrastli-bisiklet-yaka-triko-kazak-lacivert-4204337-1/",
+   "once": 1999.99,
+   "simdi": 999.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Kadın Kapüşonlu Melek Kanat Baskılı Pullu Payetl",
+   "u": "https://www.koton.com/kapusonlu-melek-kanat-baskili-pullu-payetli-fermuarli-rahat-kalip-sweatshirt-yesil-4252358/",
+   "once": 2199.99,
+   "simdi": 1099.99
+  },
+  {
+   "s": "koton",
+   "n": "Koton Koton Kadın Düğmeli Uzun Kollu Kruvaze Oversize Blazer",
+   "u": "https://www.koton.com/product/1592964/",
+   "once": 2999.99,
+   "simdi": 1499.99
+  },
+  {
+   "s": "saatsaat",
+   "n": "Fossil JF04429-791 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/fossil-kadin-kolye-p-jf04429-791",
+   "once": 5170,
+   "simdi": 2585
+  },
+  {
+   "s": "saatsaat",
+   "n": "Lacoste LACJ2040086 Erkek Küpe",
+   "u": "https://www.saatvesaat.com.tr/lacoste-erkek-kupe-p-lacj2040086",
+   "once": 6220,
+   "simdi": 3110
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000223 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000223",
+   "once": 7120,
+   "simdi": 3560
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000209 Erkek Bileklik",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-erkek-bileklik-p-ckj35000209",
+   "once": 7990,
+   "simdi": 3995
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000201C Kadın Yüzük (54 mm)",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-yuzuk-p-ckj35000201c",
+   "once": 7120,
+   "simdi": 3560
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000201B Kadın Yüzük (52 mm)",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-yuzuk-p-ckj35000201b",
+   "once": 7120,
+   "simdi": 3560
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000164 Kadın Küpe",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000164",
+   "once": 7990,
+   "simdi": 3995
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000087 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000087",
+   "once": 8890,
+   "simdi": 4445
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000036 Kalpli Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000036",
+   "once": 7120,
+   "simdi": 3560
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000043 Kalpli Kadın Küpe",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000043",
+   "once": 6220,
+   "simdi": 3110
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000042 Kalpli Kadın Küpe",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000042",
+   "once": 6220,
+   "simdi": 3110
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000012 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kolye-p-ckj35000012",
+   "once": 10740,
+   "simdi": 5370
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1554AN-710 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1554an-710",
+   "once": 10710,
+   "simdi": 5355
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1246AN-040 Kadın Bileklik",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1246an-040",
+   "once": 7190,
+   "simdi": 3595
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1033AN-710 Kadın Küpe",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kupe-p-mkc1033an-710",
+   "once": 7400,
+   "simdi": 3700
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1404AN-040 Kadın Bileklik",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1404an-040",
+   "once": 9190,
+   "simdi": 4595
+  },
+  {
+   "s": "saatsaat",
+   "n": "Fossil JF03689-040 Erkek Kolye",
+   "u": "https://www.saatvesaat.com.tr/fossil-erkek-kolye-p-jf03689-040",
+   "once": 4550,
+   "simdi": 2275
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1655CZ-791 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1655cz-791",
+   "once": 10490,
+   "simdi": 5245
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1665CZ-040 Kadın Küpe",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kupe-p-mkc1665cz-040",
+   "once": 7190,
+   "simdi": 3595
+  },
+  {
+   "s": "saatsaat",
+   "n": "Fossil JF04529-710 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/fossil-kadin-kolye-p-jf04529-710",
+   "once": 5070,
+   "simdi": 2535
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKJ8063-710504 Kadın Yüzük (52 mm)",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkj8063-710504",
+   "once": 9190,
+   "simdi": 4595
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000562 İnci Kadın Küpe",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-kupe-p-ckj35000562",
+   "once": 7040,
+   "simdi": 3520
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1674CZ-931508 Kadın Yüzük (56 mm)",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1674cz-931508",
+   "once": 10490,
+   "simdi": 5245
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1689CZ-040 Kalpli Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1689cz-040",
+   "once": 10490,
+   "simdi": 5245
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1555AN-791504 Kadın Yüzük (52 mm)",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1555an-791504",
+   "once": 9200,
+   "simdi": 4600
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1555AN-791506 Kadın Yüzük (55 mm)",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1555an-791506",
+   "once": 9200,
+   "simdi": 4600
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1555AN-791508 Kadın Yüzük (56 mm)",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1555an-791508",
+   "once": 9200,
+   "simdi": 4600
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKJ8277CZ-040 Kadın Bileklik",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkj8277cz-040",
+   "once": 11180,
+   "simdi": 5590
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1429AN-040506 Kadın Yüzük (55 mm)",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-yuzuk-p-mkc1429an-040506",
+   "once": 14480,
+   "simdi": 7240
+  },
+  {
+   "s": "saatsaat",
+   "n": "Calvin Klein CKJ35000448D Kadın Yüzük (56 mm)",
+   "u": "https://www.saatvesaat.com.tr/calvin-klein-kadin-yuzuk-p-ckj35000448d",
+   "once": 7920,
+   "simdi": 3960
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1730CZ-710 Kadın Bileklik",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-product-definition-p-mkc1730cz-710",
+   "once": 9190,
+   "simdi": 4595
+  },
+  {
+   "s": "saatsaat",
+   "n": "Tommy Hilfiger THJ2790567 Erkek Bileklik",
+   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790567",
+   "once": 7970,
+   "simdi": 3985
+  },
+  {
+   "s": "saatsaat",
+   "n": "Tommy Hilfiger THJ2790582 Erkek Bileklik",
+   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-bileklik-p-thj2790582",
+   "once": 6050,
+   "simdi": 3025
+  },
+  {
+   "s": "saatsaat",
+   "n": "Tommy Hilfiger THJ2790599 Erkek Kolye",
+   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kolye-p-thj2790599",
+   "once": 6050,
+   "simdi": 3025
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1734CZ-931 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1734cz-931",
+   "once": 10500,
+   "simdi": 5250
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1737CZ-931 Kadın Bileklik",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-bileklik-p-mkc1737cz-931",
+   "once": 9190,
+   "simdi": 4595
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKJ8416CZ-710 Kadın Küpe",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kupe-p-mkj8416cz-710",
+   "once": 10500,
+   "simdi": 5250
+  },
+  {
+   "s": "saatsaat",
+   "n": "Tommy Hilfiger THJ2790635 Erkek Kolye",
+   "u": "https://www.saatvesaat.com.tr/tommy-hilfiger-erkek-kolye-p-thj2790635",
+   "once": 6890,
+   "simdi": 3445
+  },
+  {
+   "s": "saatsaat",
+   "n": "Michael Kors MKC1769-040 Kadın Kolye",
+   "u": "https://www.saatvesaat.com.tr/michael-kors-kadin-kolye-p-mkc1769-040",
+   "once": 9110,
+   "simdi": 4555
+  }
+ ],
  "feedDegisti": true
 }

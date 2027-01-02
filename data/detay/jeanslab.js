@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (jeanslab): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2027-01-02T05:51", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
+(window.PDETAIL = window.PDETAIL || {})["jeanslab"] = { at: "2027-01-02T12:31", base: "https://img-jeanslab.mncdn.com/img/assets/base/originals/", items: {
   "https://www.jeanslab.com/siyah-kadin-melissa-quantum-platform-sandalet-p-359406": {"im":["P01608.PS916.T8246-1-260710010037819.jpg","P01608.PS916.T8246-2-260710010037996.jpg"]},
   "https://www.jeanslab.com/2024-d-macs-lacivert-erkek-regular-jean-pantolon-p-371042": {"im":["A18974.09I27.01-1-251107135404900.jpg","A18974.09I27.01-2-251107135404976.jpg"]},
   "https://www.jeanslab.com/gumus-kadin-melissa-quantum-platform-sandalet-p-389297": {"im":["P01608.PS916.HB702-1-261102144609168.jpg","P01608.PS916.HB702-2-261102144609326.jpg"]},
@@ -633,7 +633,6 @@
   "https://www.jeanslab.com/bej-desenli-kadin-gomlek-p-390949": {"im":["W6YH68.W3212.PMPV-1-260811150932934.jpg","W6YH68.W3212.PMPV-2-260811150933014.jpg"]},
   "https://www.jeanslab.com/classic-side-siyah-erkek-capraz-canta-p-391006": {"im":["L8258.D57-1-260815010031255.jpg","L8258.D57-2-260815010031320.jpg"]},
   "https://www.jeanslab.com/tonal-classic-small-siyah-erkek-capraz-canta-p-391009": {"im":["L2166.774-1-260815010030721.jpg","L2166.774-2-260815010030773.jpg"]},
-  "https://www.jeanslab.com/siyah-kadin-sneaker-carey3-p-391259": {"im":["FLTC3Y.FAL12.BLACK-1-260827080239439.jpg","FLTC3Y.FAL12.BLACK-2-260827080239522.jpg"]},
   "https://www.jeanslab.com/lacivert-logolu-erkek-atki-p-392540": {"im":["50522445.404-1-260925010022113.jpg","50522445.404-2-260925010022168.jpg"]},
   "https://www.jeanslab.com/beyaz-logolu-erkek-t-shirt-p-392652": {"im":["50570044.118-1-261008114702146.jpg","50570044.118-2-261008114702386.jpg"]},
   "https://www.jeanslab.com/siyah-kadin-capraz-canta-p-392712": {"im":["50573238.208-1-260930145557378.jpg","50573238.208-2-260930145557468.jpg"]},
@@ -891,5 +890,6 @@
   "https://www.jeanslab.com/top-p-358616": {"im":["LV044A212G.XEC-1-250628010101486.jpg","LV044A212G.XEC-2-250628010101622.jpg"]},
   "https://www.jeanslab.com/esofman-p-362406": {"im":["LV04RC279G.UB1-1-250822010112678.jpg","LV04RC279G.UB1-2-250822010112781.jpg"]},
   "https://www.jeanslab.com/gomlek-p-362621": {"im":["LV04RD765G.57L-1-250924092507227.jpg","LV04RD765G.57L-2-250924092507318.jpg"]},
-  "https://www.jeanslab.com/lacivert-erkek-bomber-ceket-p-363838": {"im":["D26813.D750.C742-1-251017074953108.jpg","D26813.D750.C742-2-251017074953205.jpg"]}
+  "https://www.jeanslab.com/lacivert-erkek-bomber-ceket-p-363838": {"im":["D26813.D750.C742-1-251017074953108.jpg","D26813.D750.C742-2-251017074953205.jpg"]},
+  "https://www.jeanslab.com/running-p-365248": {"im":["50548581.026-1-251017073838939.jpg","50548581.026-2-251017073839097.jpg"]}
 } };
