@@ -3,7 +3,6 @@
    adresinde, en az EN_AZ_BEDEN beden (çanta, kemer hariç), fiyatı son TAZE_SAAT içinde okunmuş mağaza, son 7 günde kullanılmamış ürün.
    Kombinde en çok bir desenli parça ve en çok bir canlı renk olur; toplam enCokTL'yi aşmaz. Tutmayan tarif hiç kurulmaz. */
 "use strict";
-const { BOT, SNEAKER } = require("./sozluk");
 const KAZAK_OLMAZ = /\b(panco|pelerin|yarasa|3 4|crop|kolsuz|kisa kol|kisa kollu|askili|kisa|kayik|krose|straplez|yelek|suveter|payetli|tasli|dugmeli|degaje)\b/;   // düğmeli, degaje: 27 Aralık 2026 mankeninde kazağın düğmeleri çizilmedi
 /* Rengin sağlaması: mağazanın renk alanı kaba olabiliyor (Koton'da antrasit "siyah", taş "gri" geliyor; "gri palto" diye bej palto çıkmıştı).
    Renk, ürünün adındaki ya da adresindeki renk sözüyle de aynı olmalı; adı da adresi de renk söylemeyen ürünün rengi doğrulanamaz, seçilmez. */
@@ -29,22 +28,6 @@ const ZOR = /\b(kemerli|kusakli|tokali|zincirli?|toka detayli|gold detayli|metal
 /* Manken görselinde birebir çizilemeyen ayrıntılar: trendi taşıyan parçada da, yalnız adreste yazsa da seçilmez (27 Aralık 2026: jean'deki yırtık ve ekosenin
    çizgileri ürüne benzemedi, görsel denetimi bunları ayıramadı). Adında yazmayanı api/denetim.js fotoğraftan eler. */
 const CIZILMEZ = /\b(yirtikl?i?|yipratilmis|yipratmali|yamali|patchwork|kolaj|parcali|ripped|distressed|destroyed|nakis|nakisli|islemeli|isleme|aplikeli|aplike|armali|baskili|baski|slogan|sloganli|yazili|grafik|tasli|payet|payetli|pullu|boncuklu|incili|zimbali|simli|glitter|dantel|dantelli|gupur|gupurlu|tul|tullu|file|fileli|transparan|ajurlu|delikli|lazer kesim|asimetrik|puskullu|puskul|firfirli|volanli|drapeli|buzgulu|fiyonklu|renk bloklu|cift renkli|batik|degrade|culotte|kapri|palazzo|ispanyol paca|atkili|suslu dugmeli|(?:renk )?kontrastli|(?:krop|crop) (?:[a-z]+ ){0,3}(?:paca|pantolon|jean))\b/;
-/* Görsel denetiminden sürekli dönen ürün aileleri (2 Ocak 2027, 25 Aralık'tan beri kadında elenen / uyan: loafer 14/3, suni deri ceket 9/0, kahverengi ve süet bot 7/0; siyah bot,
-   mont, kazak ve spor ayakkabı uyuyor). Hangisinden kaçınılacağına kacinilan() her gün denetimin kendi kayıtlarıyla karar verir; kayıtlar 40 günde silinir, aile yeniden denenir. */
-const AILE = { loafer: /\bloafer\b/, "deri ceket": /\bderi\b.*\bceket\b|\bceket\b.*\bderi\b/, "renkli bot": /^(?=.*\b(?:bot|cizme)\b)(?=.*\b(?:kahve(?:rengi)?|taba|vizon|bej|bordo|suet|haki)\b)/ };
-const aileden = (t, kacin) => { if (!kacin.size) return false; t = duz(t); return [...kacin].some(a => AILE[a] && AILE[a].test(t)); }, duz = t => String(t).toLocaleLowerCase("tr-TR").replace(/[çğıöşü]/g, h => "cgiosu"["çğıöşü".indexOf(h)]).replace(/[^a-z0-9]+/g, " ");
-/* red, ok: /manken/gk.json · adaylar: o gün için kurulmuş kombinler. Bugün bir kez ya da kayıtlarda uyanın iki katından çok (en az 2) elenen aile seçilmez; adaylardan birinde varsa öteki adaylara girmez */
-function kacinilan(red, ok, adaylar, cins, gun) {
-  const r = red.filter(x => x.cins === cins), say = (l, R) => l.filter(x => x.some(u => R.test(duz(u)))).length;
-  return new Set(Object.keys(AILE).filter(a => { const R = AILE[a], n = say(r.map(x => x.kotu || []), R), o = say(ok.filter(x => x.cins === cins).map(x => x.u), R);
-    return (n >= 2 && n > o * 2) || say(r.filter(x => x.gun === gun).map(x => x.kotu || []), R) > 0 || say(adaylar.map(k => k.parcalar.map(p => p.n + " " + p.u)), R) > 0; }));
-}
-/* Kadında kaçınılan ayakkabının yerine gelen (trendi taşıyan parça değişmez): siyah topuklu bot; şık olmayan kombinde bütçe için düz sneaker da olur (loafer 700 TL, bot 1.300 TL'den başlıyor). kacin "sneaker": dün ya da öteki adayda sneaker vardı, bot seçilir */
-const ayakYerine = (q, cins, kacin, sik) => {
-  const [kat, tur, izin, ek = {}] = q, loafer = kacin.has("loafer") && (tur === "loafer" || (ek.yerine || [])[0] === "loafer"), renkli = kacin.has("renkli bot") && kat === "bot" && !(izin || []).includes("siyah");
-  if (cins !== "kadin" || ek.t || !(loafer || renkli)) return q; const b = tur === "loafer" ? BOT(["siyah"]) : q, e = Object.assign({}, b[3]);
-  if (loafer) { if (sik || kacin.has("sneaker")) delete e.yerine; else e.yerine = SNEAKER; }
-  return [b[0], b[1], renkli ? ["siyah"] : b[2], e]; };
 function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   const P = T.renkler(), bit = r => { const i = P.indexOf(r); return i < 0 ? 0 : 1 << i; }, CB = CANLI.reduce((m, r) => m | bit(r), 0);
   const gor = W.PRODUCT_SEEN || {}, simdi = Date.now(), taze = s => gor[s] && simdi - new Date(gor[s] + ":00+03:00").getTime() <= TAZE_SAAT * 3600e3;
@@ -54,16 +37,17 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
   if (kis && !parca.some(q => DIS.has(q[0]))) return false;
   // Kışın dış giyimi olmayan tarif (blazer, deri ceket) ancak hava elveriyorsa
   const disVar = parca.some(q => q[0] === "mont"); if (!disVar && hava && hava.ust < 9) return false;
-  const kacin = kul.kacin || new Set(), secim = [], once = [...parca.keys()].sort((a, b) => (parca[b][3] && parca[b][3].t ? 1 : 0) - (parca[a][3] && parca[a][3].t ? 1 : 0));
+  const secim = [], once = [...parca.keys()].sort((a, b) => (parca[b][3] && parca[b][3].t ? 1 : 0) - (parca[a][3] && parca[a][3].t ? 1 : 0));
   let canli = 0, desen = 0; const renkler = [], marka = {};
   for (const i of once) {
-    const [kat, tur, izin, ek = {}] = ayakYerine(parca[i], cins, kacin, A.r.o === "sik"); let l = [];
+    const [kat, tur, izin, ek = {}] = parca[i]; let l = [];
     const yagmur = hava && hava.yagis >= 3 && (kat === "bot" || kat === "ayakkabi") && !ek.t;
     // ek.yerine: aynı işi gören, genelde daha ucuz ikinci tür (kaban yerine şişme mont, topuklu bot yerine loafer); ikisinin ürünleri birlikte yarışır.
-    for (const [tur_, ek_, kat_ = kat] of [[tur, ek, kat], ...(ek.yerine && !(ek.dis && A.r.o === "sik") ? [ek.yerine] : [])].filter(x => !(kacin.has("loafer") && x[0] === "loafer"))) for (const r of izin || [""]) {
+    // kul.loafersiz: o gün bir loafer görsel denetiminden geçmediyse ya da adaylardan birinde loafer varsa bot gibi başka bir ayakkabı seçilir (tools/gunun-kombini.js)
+    for (const [tur_, ek_, kat_ = kat] of [[tur, ek, kat], ...(ek.yerine && !(ek.dis && A.r.o === "sik") ? [ek.yerine] : [])].filter(x => !kul.loafersiz || x[0] !== "loafer")) for (const r of izin || [""]) {
       const yok = ek_.yok, pc = { kategori: kat_, arama: (r ? RENK_AD[r] + " " : "") + tur_, renk: r, yok: "", o: (ek.o === undefined ? A.r.o : ek.o) || undefined, m, sade: 0, ana: true }, a = T.aday(pc, cins); if (a === null) return null;
       const izinBit = izin ? izin.reduce((t, q) => t | bit(q), 0) : ~0;
-      a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad) || CIZILMEZ.test(c.metin) || aileden(kat + " " + tur_ + " " + r + " " + c.metin, kacin) || (!ek.t && (ZOR.test(c.ad) || (!BEDENSIZ.has(kat) && kat !== "bot" && kat !== "ayakkabi" && BAGCIKLI.test(c.ad))))) return;
+      a.forEach(c => { if ((izin && (!c.rk || (c.rk & ~(izinBit | (ek.desen ? ~0 : 0))))) || !taze(c.s) || KOTU.test(c.ad) || CIZILMEZ.test(c.metin) || (!ek.t && (ZOR.test(c.ad) || (!BEDENSIZ.has(kat) && kat !== "bot" && kat !== "ayakkabi" && BAGCIKLI.test(c.ad))))) return;
         if (izin) { const sz = soz(c.metin); if (!(sz & c.rk) || (!ek.desen && (sz & ~c.rk & ~izinBit))) return; }
         if (!BEDENSIZ.has(kat) && c.sz < EN_AZ_BEDEN) return;
         if (ek_.ad && !ek_.ad.test(ek.t && /renk/.test(A.s.tur) ? c.metin : c.ad)) return; if ((yok && yok.test(c.metin)) || (kat === "triko" && KAZAK_OLMAZ.test(c.ad))) return; if (yagmur && /\bsuet\b/.test(c.ad)) return;
@@ -97,4 +81,4 @@ function sec(A, W, T, cins, gun, kul, hava, enCokTL, hedefTL) {
 /* Kasım-mart: kombinde dış giyim (kaban, mont, ceket, blazer) şarttır; bütçe için çıkarılmaz (Bahadir, 30 Aralık 2026: 3.000 TL hedefi yüzünden kaban çıkıyor, kombinler ceketsiz kalıyordu) */
 const kisMi = gun => [11, 12, 1, 2, 3].includes(+gun.slice(5, 7)), DIS = new Set(["mont", "ceket"]), disli = (k, gun) => !kisMi(gun) || k.parcalar.some(p => DIS.has((p.pc || {}).kategori || p.p));
 const adKod = p => p.b + "|" + p.n;   // aynı ürünün başka renk ya da adresi de aynı hafta yinelenmesin
-module.exports = { adKod, adaylar, sec, tohum, CIZILMEZ, disli, kacinilan, aileden };
+module.exports = { adKod, adaylar, sec, tohum, CIZILMEZ, disli };

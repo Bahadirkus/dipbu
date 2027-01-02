@@ -105,4 +105,3 @@ module.exports = [
   { id: "is-ceketi", ad: "işçi ceketi", tur: "parça", ay: [3, 4, 5, 9, 10, 11], soz: /isci ceket|chore (coat|jacket)|barn jacket|workwear jacket/, kur: { erkek: [
     { baslik: "İşçi ceketi", moda: "Geçiş mevsiminin parçası işçi ceketi, tişört ve jeanle sade kullanıldı.", o: "", p: [["ceket", "ceket", ["kahve", "lacivert", "yesil", "bej"], { t: 1, ad: /gomlek ceket|overshirt|shacket|isci|gabardin/ }], tisort(["beyaz", "gri"]), jean(["lacivert"]), sneaker(["beyaz"])] }] } }
 ];
-Object.assign(module.exports, { BOT: bot, SNEAKER });   // kur.js ayakYerine
