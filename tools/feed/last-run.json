@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T02:51:01.326Z",
+ "at": "2027-01-02T05:13:00.245Z",
  "stores": [
   {
    "store": "colins",
@@ -17,7 +17,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 4779,
     "feedBeden": 4773,
@@ -105,7 +105,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 5698,
     "feedBeden": 5698,
@@ -196,7 +196,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 1219,
     "feedBeden": 0,
@@ -275,7 +275,7 @@
    "lm": "Fri, 01 Jan 2027 21:21:40 GMT",
    "items": 7440,
    "products": 2223,
-   "rows": 362,
+   "rows": 361,
    "kat": 2223,
    "sayac": {
     "gercek": 1,
@@ -284,7 +284,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 1964,
     "feedBeden": 1964,
@@ -380,7 +380,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 4,
    "beden": {
     "bedenli": 8855,
     "feedBeden": 8853,
@@ -483,7 +483,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 1089,
     "feedBeden": 1089,
@@ -551,13 +551,6 @@
       "gizli": 0
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "belirsiz",
-    "art": 581,
-    "az": 0,
-    "ort": 2062,
-    "kayip": 11
    }
   },
   {
@@ -620,7 +613,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 13,
+   "secs": 9,
    "beden": {
     "bedenli": 20272,
     "feedBeden": 20265,
@@ -723,7 +716,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 5489,
     "feedBeden": 0,
@@ -771,7 +764,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3520,
     "feedBeden": 3509,
@@ -869,7 +862,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 2,
+   "secs": 1,
    "beden": {
     "bedenli": 3394,
     "feedBeden": 0,
@@ -979,7 +972,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 7809,
     "feedBeden": 7804,
@@ -1072,15 +1065,15 @@
    "items": 42204,
    "products": 6929,
    "rows": 900,
-   "kat": 9076,
+   "kat": 9077,
    "sayac": {
     "gercek": 7,
     "sahte": 0,
-    "yeni": 9069,
+    "yeni": 9070,
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 4,
    "beden": {
     "bedenli": 8320,
     "feedBeden": 8314,
@@ -1186,7 +1179,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 5,
+   "secs": 3,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1216,7 +1209,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 4,
+   "secs": 2,
    "beden": {
     "bedenli": 0,
     "feedBeden": 0,
@@ -1246,7 +1239,7 @@
     "toplu": 61
    },
    "kesik": {},
-   "secs": 1,
+   "secs": 0,
    "beden": {
     "bedenli": 39,
     "feedBeden": 0,
@@ -1309,7 +1302,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 4,
    "beden": {
     "bedenli": 5785,
     "feedBeden": 5783,
@@ -1405,7 +1398,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 6,
+   "secs": 4,
    "beden": {
     "bedenli": 5797,
     "feedBeden": 5797,
@@ -1491,7 +1484,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "linens",
@@ -1509,7 +1502,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 1
+   "secs": 0
   },
   {
    "store": "madamecoco",
@@ -1554,8 +1547,8 @@
    "lm": "Thu, 31 Dec 2026 23:05:49 GMT",
    "items": 19525,
    "products": 2367,
-   "rows": 50,
-   "kat": 3361,
+   "rows": 0,
+   "kat": 0,
    "sayac": {
     "gercek": 0,
     "sahte": 0,
@@ -1563,7 +1556,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 3,
+   "secs": 2,
    "beden": {
     "bedenli": 3164,
     "feedBeden": 3164,
@@ -1646,7 +1639,8 @@
       "gizli": 0
      }
     }
-   }
+   },
+   "gizli": 1
   },
   {
    "store": "stradivarius",
@@ -1664,7 +1658,7 @@
     "toplu": 0
    },
    "kesik": {},
-   "secs": 7,
+   "secs": 1,
    "beden": {
     "bedenli": 1771,
     "feedBeden": 1767,
@@ -1742,13 +1736,6 @@
       "gizli": 0
      }
     }
-   },
-   "dogrulama": {
-    "sonuc": "belirsiz",
-    "art": 0,
-    "az": 1296,
-    "ort": 2106,
-    "kayip": 1009
    }
   }
  ],
@@ -1815,7 +1802,6 @@
      6854,
      6854,
      6854,
-     6854,
      6851,
      6851,
      6851,
@@ -1825,6 +1811,7 @@
      6814,
      6814,
      6814,
+     6812,
      6812
     ]
    },
@@ -1839,10 +1826,10 @@
      1370,
      1370,
      1370,
-     1370,
      1361,
      1361,
      1361,
+     1358,
      1358
     ]
    },
@@ -1857,7 +1844,7 @@
      2567,
      2567,
      2567,
-     2567,
+     2223,
      2223,
      2223,
      2223,
@@ -1875,7 +1862,7 @@
      10117,
      10117,
      10117,
-     10117,
+     10094,
      10094,
      10094,
      10094,
@@ -1884,7 +1871,6 @@
    },
    "hatemoglu": {
     "s": [
-     2069,
      2067,
      2067,
      2067,
@@ -1897,12 +1883,12 @@
      2066,
      2065,
      2065,
+     2061,
      2061
     ]
    },
    "hotic": {
     "s": [
-     2573,
      2575,
      2576,
      2576,
@@ -1915,6 +1901,7 @@
      2471,
      2471,
      2471,
+     2592,
      2592
     ]
    },
@@ -1929,7 +1916,7 @@
      23146,
      23146,
      23146,
-     23146,
+     23145,
      23145,
      23145,
      23145,
@@ -1947,7 +1934,7 @@
      7307,
      7307,
      7307,
-     7307,
+     7289,
      7289,
      7289,
      7289,
@@ -1965,7 +1952,7 @@
      3841,
      3841,
      3841,
-     3841,
+     3789,
      3789,
      3789,
      3789,
@@ -1974,7 +1961,6 @@
    },
    "jeanslab": {
     "s": [
-     4194,
      4194,
      4194,
      4194,
@@ -1987,6 +1973,7 @@
      4134,
      4134,
      4134,
+     4167,
      4167
     ]
    },
@@ -2001,7 +1988,7 @@
      8461,
      8461,
      8461,
-     8461,
+     8394,
      8394,
      8394,
      8394,
@@ -2015,7 +2002,6 @@
      9131,
      9131,
      9131,
-     9131,
      9132,
      9131,
      9131,
@@ -2023,7 +2009,8 @@
      9091,
      9089,
      9089,
-     9076
+     9076,
+     9077
     ]
    },
    "saatsaat": {
@@ -2031,13 +2018,13 @@
      12612,
      12612,
      12612,
-     12612,
      12596,
      12596,
      12596,
      12596,
      12596,
      12596,
+     12521,
      12521,
      12521,
      12521,
@@ -2055,7 +2042,7 @@
      8606,
      8606,
      8606,
-     8606,
+     8590,
      8590,
      8590,
      8590,
@@ -2073,7 +2060,7 @@
      64,
      64,
      64,
-     64,
+     62,
      62,
      62,
      62,
@@ -2085,7 +2072,6 @@
      6225,
      6225,
      6225,
-     6225,
      6224,
      6224,
      6224,
@@ -2095,6 +2081,7 @@
      6196,
      6196,
      6196,
+     6197,
      6197
     ]
    },
@@ -2109,7 +2096,7 @@
      6415,
      6415,
      6415,
-     6415,
+     6315,
      6315,
      6315,
      6315,
@@ -2139,7 +2126,6 @@
      1166,
      1166,
      1166,
-     1166,
      1165,
      1165,
      1165,
@@ -2147,6 +2133,7 @@
      1165,
      1165,
      1164,
+     1165,
      1165,
      1165,
      1165
@@ -2163,7 +2150,7 @@
      3448,
      3448,
      3448,
-     3448,
+     3395,
      3395,
      3395,
      3395,
@@ -2204,7 +2191,13 @@
      3361,
      3361,
      3361
-    ]
+    ],
+    "d": {
+     "ne": "gizli",
+     "t": "2027-01-02T05:13:00.245Z",
+     "n": 0,
+     "once": 3361
+    }
    },
    "stradivarius": {
     "s": [
@@ -2220,7 +2213,7 @@
      3078,
      3078,
      3078,
-     3078,
+     1905,
      1905
     ]
    }
@@ -2266,360 +2259,9 @@
    ]
   }
  },
- "bedenAt": "2027-01-02T02:48:34.707Z",
+ "bedenAt": "2027-01-02T05:10:35.768Z",
  "bedenGizle": "true",
- "dusen": 1097,
- "dusenler": [
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Metalik Örgü Sert Choker",
-   "u": "https://www.stradivarius.com/tr/metalik-orgu-sert-choker-kolye-l03029211?colorId=220",
-   "once": 950,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Pullu Taç",
-   "u": "https://www.stradivarius.com/tr/pullu-tac-l03159211?colorId=400",
-   "once": 690,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Pullu Taç",
-   "u": "https://www.stradivarius.com/tr/pullu-tac-l03159211?colorId=001",
-   "once": 690,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Su Geçirmez Düz Botlar",
-   "u": "https://www.stradivarius.com/tr/su-gecirmez-duz-botlar-l19615870?colorId=105",
-   "once": 2890,
-   "simdi": 1490
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Şallı Uzun Kaşe Kaban",
-   "u": "https://www.stradivarius.com/tr/atk%C4%B1l%C4%B1-uzun-yun-kaban-l05868292?colorId=001",
-   "once": 5590,
-   "simdi": 2890
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius 2'Li Saten Yüzeyli Saç Bandı Seti",
-   "u": "https://www.stradivarius.com/tr/2li-saten-yuzeyli-sac-band%C4%B1-seti-l03196209?colorId=400",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius 2'Li Saten Kürk Bandı Seti",
-   "u": "https://www.stradivarius.com/tr/2li-saten-yuzeyli-sac-band%C4%B1-seti-l03196209?colorId=001",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Aynalı Gerdanlık",
-   "u": "https://www.stradivarius.com/tr/aynal%C4%B1-choker-kolye-l03385904?colorId=001",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius 2'Li Puantiye Desenli Elastik Kürk Bandı Seti",
-   "u": "https://www.stradivarius.com/tr/2li-puantiye-desenli-elastik-kurk-band%C4%B1-seti-l03215229?colorId=004",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius 2'Li Elastik Saç Bandı Seti",
-   "u": "https://www.stradivarius.com/tr/2li-elastik-sac-band%C4%B1-seti-l03215522?colorId=001",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Halka Küpe",
-   "u": "https://www.stradivarius.com/tr/halka-kupe-l03059205?colorId=220",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Triko Taç",
-   "u": "https://www.stradivarius.com/tr/triko-tac-l03160211?colorId=001",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Triko Taç",
-   "u": "https://www.stradivarius.com/tr/triko-tac-l03160211?colorId=004",
-   "once": 550,
-   "simdi": 290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Elastik Bantlı Sneaker Babet",
-   "u": "https://www.stradivarius.com/tr/elastik-bantl%C4%B1-sneaker-babet-l19513870?colorId=032",
-   "once": 1790,
-   "simdi": 950
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Keten Görünümlü Düz Kesim Pantolon",
-   "u": "https://www.stradivarius.com/tr/keten-gorunumlu-duz-kesim-pantolon-l08253325?colorId=401",
-   "once": 1790,
-   "simdi": 950
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Tokalı Düz Çizmeler",
-   "u": "https://www.stradivarius.com/tr/tokal%C4%B1-duz-bot-l19602870?colorId=100",
-   "once": 4290,
-   "simdi": 2290
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Saten Yüzeyli Halter Yaka Üst",
-   "u": "https://www.stradivarius.com/tr/saten-yuzeyli-halter-yaka-ust-l02010588?colorId=300",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Saten Yüzeyli Halter Top",
-   "u": "https://www.stradivarius.com/tr/saten-yuzeyli-halter-yaka-ust-l02010588?colorId=651",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Desenli Tül, Fular Yakalı Halter Top",
-   "u": "https://www.stradivarius.com/tr/halter-yaka-desenli-tul-fularl%C4%B1-top-l07120164?colorId=550",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Tül Halter Yaka Fular Top",
-   "u": "https://www.stradivarius.com/tr/halter-yaka-desenli-tul-fularl%C4%B1-top-l07120164?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Halter Yaka Düğümlü Büzgülü Top",
-   "u": "https://www.stradivarius.com/tr/dugumlu-hafif-k%C4%B1r%C4%B1s%C4%B1k-gorunumlu-halter-top-l02047657-l02047658?colorId=003",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Uzun Kollu Boxy Çizgili T-Shirt",
-   "u": "https://www.stradivarius.com/tr/cizgili-boxy-uzun-kollu-tshirt-l08072550?colorId=051",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Uzun Kollu Çizgili Boxy T-Shirt",
-   "u": "https://www.stradivarius.com/tr/cizgili-boxy-uzun-kollu-tshirt-l08072550?colorId=400",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Dar Kesim File Balon Top",
-   "u": "https://www.stradivarius.com/tr/file-balon-dar-top-l06763154?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Göğüs Altı Kesimli V Yaka Body",
-   "u": "https://www.stradivarius.com/tr/gogus-alt%C4%B1-kesimli-v-yaka-body-l06519208?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Göğüs Altı Kesimli V Yaka Body",
-   "u": "https://www.stradivarius.com/tr/gogus-alt%C4%B1-kesimli-v-yaka-body-l06519208?colorId=250",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Göğüs Altı Kesimli V Yaka Body",
-   "u": "https://www.stradivarius.com/tr/gogus-alt%C4%B1-kesimli-v-yaka-body-l06519208?colorId=006",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Göğüs Altı Kesimli V Yaka Body",
-   "u": "https://www.stradivarius.com/tr/gogus-alt%C4%B1-kesimli-v-yaka-body-l06519208?colorId=550",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Saten Yüzeyli Racer Top",
-   "u": "https://www.stradivarius.com/tr/saten-yuzeyli-racer-top-l06179202?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Yumuşak Dokulu Pensli Şort",
-   "u": "https://www.stradivarius.com/tr/yumusak-dokulu-pensli-sort-l07715313?colorId=433",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Yumuşak Dokulu Pensli Şort",
-   "u": "https://www.stradivarius.com/tr/yumusak-dokulu-pensli-sort-l07715313?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Kısa Kollu Göğüs Altı Kesim Gömlek",
-   "u": "https://www.stradivarius.com/tr/k%C4%B1sa-kollu-gogus-alt%C4%B1-kesim-gomlek-l02075332?colorId=550",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Kısa Kollu Göğüs Altı Kesim Gömlek",
-   "u": "https://www.stradivarius.com/tr/k%C4%B1sa-kollu-gogus-alt%C4%B1-kesim-gomlek-l02075332?colorId=010",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Uzun Kollu Çizgili T-Shirt",
-   "u": "https://www.stradivarius.com/tr/cizgili-uzun-kollu-tshirt-l07047253?colorId=600",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Dik Yakalı Peplum Kolsuz Top",
-   "u": "https://www.stradivarius.com/tr/peplum-dik-yaka-kolsuz-top-l06092194?colorId=201",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Nakışlı Halter Üst",
-   "u": "https://www.stradivarius.com/tr/halter-nak%C4%B1sl%C4%B1-ust-l02091698?colorId=004",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Uzun Kollu T-Shirt",
-   "u": "https://www.stradivarius.com/tr/uzun-kollu-tshirt-l08073500?colorId=400",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius İşlemeli T-Shirt",
-   "u": "https://www.stradivarius.com/tr/nak%C4%B1sl%C4%B1-tshirt-l08710240?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Nakış Detaylı Asimetrik T-Shirt",
-   "u": "https://www.stradivarius.com/tr/asimetrik-nak%C4%B1sl%C4%B1-tshirt-l08714254?colorId=004",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Deri Topuklu Kovboy Bot",
-   "u": "https://www.stradivarius.com/tr/deri-topuklu-kovboy-bot-l19356770?colorId=102",
-   "once": 5590,
-   "simdi": 2990
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Lastik Belli Akıllı Şort",
-   "u": "https://www.stradivarius.com/tr/lastik-belli-ak%C4%B1ll%C4%B1-sort-l07708147?colorId=506",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Lastik Belli Akıllı Şort",
-   "u": "https://www.stradivarius.com/tr/lastik-belli-ak%C4%B1ll%C4%B1-sort-l07708147?colorId=401",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Lastik Belli Şık Şort",
-   "u": "https://www.stradivarius.com/tr/lastik-belli-ak%C4%B1ll%C4%B1-sort-l07708147?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Parıltılı Grafikli T-Shirt",
-   "u": "https://www.stradivarius.com/tr/par%C4%B1lt%C4%B1l%C4%B1-grafikli-tshirt-l06786322?colorId=650",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Tül Midi Etek",
-   "u": "https://www.stradivarius.com/tr/tul-midi-etek-l08405352?colorId=051",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Tül Midi Etek",
-   "u": "https://www.stradivarius.com/tr/tul-midi-etek-l08405352?colorId=252",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Top Detaylı Normal Kesim Üst",
-   "u": "https://www.stradivarius.com/tr/boncuk-detayl%C4%B1-regular-ust-l06230515?colorId=430",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Peplum Mini Kollu Top",
-   "u": "https://www.stradivarius.com/tr/peplum-mini-kollu-top-l06617266?colorId=650",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Peplum Mini Kollu Top",
-   "u": "https://www.stradivarius.com/tr/peplum-mini-kollu-top-l06617266?colorId=004",
-   "once": 1290,
-   "simdi": 690
-  },
-  {
-   "s": "stradivarius",
-   "n": "Stradivarius Mini Kollu Peplum Top",
-   "u": "https://www.stradivarius.com/tr/peplum-mini-kollu-top-l06617266?colorId=001",
-   "once": 1290,
-   "simdi": 690
-  }
- ],
+ "dusen": 0,
+ "dusenler": [],
  "feedDegisti": true
 }

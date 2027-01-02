@@ -1,6 +1,6 @@
 /* Dipbu ürün detayları (stradivarius): tools/build-products.js yazar; elle düzenlenmez.
    im fotoğraflar (base + ad), d mağazanın açıklamasından kısa alıntı, f kumaş/materyal, o üretim yeri, st beden → mağazada görülen stok adedi. */
-(window.PDETAIL = window.PDETAIL || {})["stradivarius"] = { at: "2027-01-02T05:51", base: "", items: {
+(window.PDETAIL = window.PDETAIL || {})["stradivarius"] = { at: "2027-01-02T08:13", base: "", items: {
   "https://www.stradivarius.com/tr/atk%C4%B1l%C4%B1-uzun-yun-kaban-l05868292?colorId=001": {"d":"Uzun kaban. Yakalı. Uzun kollu. Ön cepli. Düğmeli kruvaze kapama. Kare desenli kumaş detaylı ve şallı."},
   "https://www.stradivarius.com/tr/tokal%C4%B1-duz-bot-l19602870?colorId=100": {"d":"Eskitme efektli düz çizmeler. Tokalı, zımbalı ve dekoratif bant detaylı, uzun konçlu tasarım. Kalın topuklu. Kahverengi renkte. Taban yüksekliği: 5 cm."},
   "https://www.stradivarius.com/tr/halter-yaka-desenli-tul-fularl%C4%B1-top-l07120164?colorId=550": {"d":"Boyundan bağlamalı, ayarlanabilir halter yakalı, dökümlü top. Sırtı açık. Desenli kumaş detaylı. Farklı renkleri mevcuttur."},
